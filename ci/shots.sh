@@ -65,6 +65,7 @@ if ! tapText "العربية" 5; then $ADB shell input tap 990 213; sleep 3; tap
 shot 10-arabic-guides
 export -f dump tapText shot; export ADB OUT; ANONKEY=$(grep -o 'eyJ[A-Za-z0-9._-]*' app/src/main/java/com/egyptguide/Api.kt | head -1) GID=74059f48-f4c8-4ff6-88ba-32832cd8e8c8 GKEY=e2etestkey0001 bash ci/e2e.sh
 $ADB logcat -d | grep -iE "AndroidRuntime|egyptguide" | tail -30 > $OUT/log.txt
+$ADB logcat -d | grep -iE "gads|admob|adrequest|adview|6428022870" | tail -25 > $OUT/ads.log
 echo "=== TOUR LOG ===" >&3; cat $OUT/tour.log >&3 2>&1
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"

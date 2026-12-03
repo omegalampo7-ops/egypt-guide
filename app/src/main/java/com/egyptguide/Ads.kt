@@ -9,8 +9,8 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 
 object AdCfg {
-  // Google test banner unit. Replace with the real unit from the owner's AdMob account.
-  const val BANNER = "ca-app-pub-3940256099942544/6300978111"
+  // Real banner unit "Main Banner" from the owner AdMob account (pub-9364958832360252).
+  const val BANNER = "ca-app-pub-9364958832360252/6428022870"
 }
 
 @Composable
