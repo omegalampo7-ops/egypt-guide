@@ -114,7 +114,7 @@ fun App(prefs: Prefs) {
           val g = open
           when {
             tab == 0 && g != null -> { BackHandler { open = null }; GuideDetail(g, prefs, onBack = { open = null }, onSent = { open = null; tab = 3 }) }
-            tab == 0 -> GuidesScreen(cityFilter, { cityFilter = it }) { open = it }
+            tab == 0 -> GuidesScreen(cityFilter, { cityFilter = it }, prefs) { open = it }
             tab == 1 -> MapScreen { c -> cityFilter = c; tab = 0 }
             tab == 2 -> CommunityScreen(prefs)
             tab == 3 -> TripsScreen(prefs)
@@ -146,7 +146,7 @@ fun RatingText(g: Guide) {
 }
 
 @Composable
-fun GuidesScreen(city: String?, setCity: (String?) -> Unit, onOpen: (Guide) -> Unit) {
+fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen: (Guide) -> Unit) {
   var list by remember { mutableStateOf<List<Guide>>(emptyList()) }
   var loading by remember { mutableStateOf(true) }
   var err by remember { mutableStateOf<String?>(null) }
@@ -186,10 +186,12 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, onOpen: (Guide) -> U
         Text(t("Could not load guides. Check your internet.", "مش قادر أحمّل المرشدين. اتأكد من الإنترنت."), color = Color.Red)
         Button(onClick = { reload++ }, Modifier.padding(top = 12.dp)) { Text(t("Try again", "حاول تاني")) }
       }
-      list.isEmpty() -> Column(Modifier.fillMaxSize().padding(32.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+      list.isEmpty() -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(t("No approved guides here yet.", "مفيش مرشدين معتمدين هنا لسه."), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        Text(t("Guides join through the registration form and appear after we review them.", "المرشدين بيسجلوا من الاستمارة وبيظهروا بعد ما نراجعهم."),
+        Text(t("Licensed guides are being onboarded and appear after we review them. Leave your trip request and a guide will pick it up.", "بنضيف مرشدين مرخّصين حالياً وبيظهروا بعد المراجعة. سيب طلب رحلتك ومرشد هياخده."),
           Modifier.padding(top = 8.dp), color = Color.Gray)
+        Spacer(Modifier.height(16.dp))
+        OpenRequestForm(prefs)
       }
       else -> LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items(list, key = { it.id }) { g ->
@@ -216,6 +218,68 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, onOpen: (Guide) -> U
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OpenRequestForm(prefs: Prefs) {
+  var name by remember { mutableStateOf(prefs.touristName) }
+  var contact by remember { mutableStateOf(prefs.touristContact) }
+  var date by remember { mutableStateOf("") }
+  var days by remember { mutableStateOf("1") }
+  var people by remember { mutableStateOf("1") }
+  var notes by remember { mutableStateOf("") }
+  var showPicker by remember { mutableStateOf(false) }
+  var busy by remember { mutableStateOf(false) }
+  var err by remember { mutableStateOf<String?>(null) }
+  var sent by remember { mutableStateOf(false) }
+  val scope = rememberCoroutineScope()
+  val d = days.toIntOrNull() ?: 0
+  if (sent) {
+    Column(Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+      Text(t("Request sent.", "الطلب اتبعت."), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = GoldDark)
+      Text(t("It is listed under My trips. When a guide picks it up you will see their contact there.", "هتلاقيه في رحلاتي. لما مرشد يقبله هتشوف بياناته هناك."), Modifier.padding(top = 6.dp), color = Color.DarkGray)
+    }
+    return
+  }
+  Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Text(t("Leave a trip request", "سيب طلب رحلة"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t("Your name", "اسمك")) }, singleLine = true)
+    OutlinedTextField(contact, { contact = it }, Modifier.fillMaxWidth(), label = { Text(t("WhatsApp or phone (shared only if the guide accepts)", "واتساب أو تليفون (بيظهر للمرشد لو قبل)")) })
+    OutlinedButton(onClick = { showPicker = true }, Modifier.fillMaxWidth()) { Text(if (date.isBlank()) t("Pick start date", "اختار تاريخ البداية") else date) }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+      OutlinedTextField(days, { days = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("Days", "الأيام")) }, singleLine = true)
+      OutlinedTextField(people, { people = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("People", "الأشخاص")) }, singleLine = true)
+    }
+    OutlinedTextField(notes, { notes = it }, Modifier.fillMaxWidth(), label = { Text(t("Where do you want to go? Any notes", "عايز تروح فين؟ أي ملاحظات")) }, minLines = 2)
+    Text(t("You agree the price with the guide directly, in cash.", "هتتفق على السعر مع المرشد مباشرة، كاش."), fontSize = 13.sp, color = Color.DarkGray)
+    err?.let { Text(it, color = Color.Red) }
+    Button(
+      onClick = {
+        busy = true; err = null
+        scope.launch {
+          try {
+            prefs.touristName = name; prefs.touristContact = contact
+            Api.book(null, name.trim(), contact.trim(), prefs.touristKey, date, d, people.toIntOrNull() ?: 1, notes.trim())
+            sent = true
+          } catch (e: Exception) { err = e.message ?: "error" }
+          busy = false
+        }
+      },
+      enabled = !busy && name.trim().length >= 2 && contact.trim().length >= 5 && date.isNotBlank() && d in 1..60,
+      modifier = Modifier.fillMaxWidth().height(52.dp)
+    ) { Text(if (busy) "..." else t("Send request", "ابعت الطلب"), fontSize = 17.sp) }
+    Spacer(Modifier.height(24.dp))
+  }
+  if (showPicker) {
+    val st = rememberDatePickerState()
+    DatePickerDialog(onDismissRequest = { showPicker = false }, confirmButton = {
+      TextButton(onClick = {
+        st.selectedDateMillis?.let { date = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(Date(it)) }
+        showPicker = false
+      }) { Text("OK") }
+    }) { DatePicker(st) }
+  }
+}
+
 @Composable
 fun BadgeChip(txt: String, ok: Boolean) {
   Text(txt, fontSize = 12.sp, color = if (ok) GoldDark else Color.Gray,
@@ -370,7 +434,8 @@ fun TripsScreen(prefs: Prefs) {
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
           Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { Text(b.guideName, fontWeight = FontWeight.Bold, fontSize = 17.sp); StatusChip(b.status) }
-            Text(b.start + "  |  " + b.days + " " + t("days", "يوم") + "  |  " + b.people + " " + t("people", "أشخاص") + "  |  EGP " + b.price + " " + t("cash", "كاش"), fontSize = 13.sp)
+            Text(b.start + "  |  " + b.days + " " + t("days", "يوم") + "  |  " + b.people + " " + t("people", "أشخاص") + (if (b.price > 0) "  |  EGP " + b.price + " " + t("cash", "كاش") else ""), fontSize = 13.sp)
+            if (b.price <= 0) Text(t("Price to agree with the guide, in cash.", "السعر هتتفق عليه مع المرشد، كاش."), fontSize = 13.sp, color = Color.DarkGray)
             if (b.guidePhone != null) {
               Text(t("Guide contact: ", "تواصل مع المرشد: ") + b.guidePhone, color = GoldDark, fontWeight = FontWeight.Bold)
               val c2 = LocalContext.current
@@ -496,7 +561,8 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
               Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { Text(b.tourist, fontWeight = FontWeight.Bold, fontSize = 17.sp); StatusChip(b.status) }
-                Text(b.start + "  |  " + b.days + " " + t("days", "يوم") + "  |  " + b.people + " " + t("people", "أشخاص") + "  |  EGP " + b.price + " " + t("cash", "كاش"), fontSize = 13.sp)
+                Text(b.start + "  |  " + b.days + " " + t("days", "يوم") + "  |  " + b.people + " " + t("people", "أشخاص") + (if (b.price > 0) "  |  EGP " + b.price + " " + t("cash", "كاش") else ""), fontSize = 13.sp)
+            if (b.price <= 0) Text(t("Price to agree with the guide, in cash.", "السعر هتتفق عليه مع المرشد، كاش."), fontSize = 13.sp, color = Color.DarkGray)
                 Text(t("Contact: ", "تواصل: ") + b.contact)
                 if (b.notes.isNotBlank()) Text(b.notes, fontSize = 13.sp, color = Color.DarkGray)
                 if (b.rating != null) Text(t("Rating: ", "التقييم: ") + b.rating + " / 5" + (b.review?.let { "  -  " + it } ?: ""), fontSize = 13.sp)

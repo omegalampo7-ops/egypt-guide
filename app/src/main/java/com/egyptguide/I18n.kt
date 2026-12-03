@@ -33,8 +33,10 @@ object I18n {
   }
 
   fun all(): List<Pair<String, String>> {
-    val codes = (TranslateLanguage.getAllLanguages() + listOf("ar", "en")).distinct()
-    val rest = codes.filter { it != "ar" && it != "en" }.map { it to Locale.forLanguageTag(it).let { l -> l.getDisplayName(l).replaceFirstChar { c -> c.uppercase() } } }.sortedBy { it.second }
+    // Arabic and English are hand-written; the rest are translated on the device with ML Kit.
+    // Keep the picker to the languages we stand behind, not every ML Kit code.
+    val curated = listOf("de", "ru", "fr", "it", "es", "zh", "tr", "pt")
+    val rest = curated.map { it to Locale.forLanguageTag(it).let { l -> l.getDisplayName(l).replaceFirstChar { c -> c.uppercase() } } }.sortedBy { it.second }
     return listOf("ar" to "العربية", "en" to "English") + rest
   }
 

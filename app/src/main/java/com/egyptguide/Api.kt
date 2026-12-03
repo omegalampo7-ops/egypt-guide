@@ -78,8 +78,8 @@ object Api {
     call("POST", "/rest/v1/rpc/guide_set_status", JSONObject().put("p_guide", guide).put("p_key", key).put("p_booking", booking).put("p_status", status).toString())
   }
 
-  suspend fun book(guide: String, name: String, contact: String, key: String, start: String, days: Int, people: Int, notes: String) {
-    call("POST", "/rest/v1/rpc/create_booking", JSONObject().put("p_guide", guide).put("p_name", name).put("p_contact", contact)
+  suspend fun book(guide: String?, name: String, contact: String, key: String, start: String, days: Int, people: Int, notes: String) {
+    call("POST", "/rest/v1/rpc/create_booking", JSONObject().put("p_guide", guide ?: JSONObject.NULL).put("p_name", name).put("p_contact", contact)
       .put("p_key", key).put("p_start", start).put("p_days", days).put("p_people", people).put("p_notes", notes).toString())
   }
 
