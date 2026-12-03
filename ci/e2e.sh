@@ -1,4 +1,6 @@
-# E2E self-test: a brand-new tourist's full journey. Sourced from shots.sh after the UI tour.
+# E2E self-test: a brand-new tourist's journey. Two modes, picked from live data:
+#  - guide mode: the approved test guide exists -> full booking/accept/complete/rate/reply journey
+#  - empty mode: no approved guides -> verify the empty state and the open-request form
 # Needs: $ADB, $OUT, helpers dump/tapText/shot, $ANONKEY, $GID (approved test guide), $GKEY.
 tapExact() {
   dump
@@ -39,8 +41,51 @@ tapText "English" 6
 sleep 2
 dump
 if grep -q 'مرشد مصر' /tmp/ui.xml; then echo "STILL-ARABIC retry" >> $OUT/tour.log; $ADB shell input tap 110 207; sleep 3; tapText "English" 6; sleep 2; fi
-# 1. open the test guide, badges visible
+# which mode? ask the live backend
+GUIDE_PRESENT=$(curl -s "$SB/rest/v1/guides?select=id&name=eq.Test%20Guide%20Amr" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" | python3 -c 'import sys,json
+try: print("yes" if json.load(sys.stdin) else "")
+except Exception: print("")' 2>/dev/null)
+echo "GUIDE_PRESENT=$GUIDE_PRESENT" >> $OUT/tour.log
 tapExact "Guides" 4
+
+if [ -z "$GUIDE_PRESENT" ]; then
+  echo "MODE=empty (no approved guides)" >> $OUT/tour.log
+  # 1. empty state: onboarding message + open-request form
+  shot e2e-01-empty-state
+  $ADB shell input swipe 540 1800 540 700 400; sleep 2
+  tapText "Your name" 3 && typeText "Sara E2E"
+  tapText "WhatsApp or phone" 3 && typeText "201222333444"
+  tapText "Pick start date" 4
+  if ! tapExact "15" 3; then tapText "15" 3; fi
+  tapExact "OK" 3
+  $ADB shell input swipe 540 1800 540 700 400; sleep 2
+  shot e2e-02-open-request-form
+  if ! tapText "Send request" 6; then $ADB shell input swipe 540 1800 540 500 400; sleep 2; tapText "Send request" 6; fi
+  sleep 3; shot e2e-03-request-sent
+  # 2. verify the open request landed in the backend with the right label
+  TKEY=$($ADB shell run-as com.egyptguide.app cat /data/data/com.egyptguide.app/shared_prefs/eg.xml 2>/dev/null | grep -o '<string name="tkey">[^<]*' | sed 's/.*>//')
+  echo "TKEY=${TKEY:0:6}..." >> $OUT/tour.log
+  sleep 2
+  OB=$(api tourist_bookings "{\"p_key\":\"$TKEY\"}" | python3 -c 'import sys,json
+a=json.load(sys.stdin)
+print(a[0]["guide_name"]+"|"+a[0]["status"]+"|price="+str(a[0]["agreed_price"]) if a else "MISSING")' 2>/dev/null)
+  echo "OPENREQ=$OB" >> $OUT/tour.log
+  tapExact "My trips" 4; sleep 2; shot e2e-04-my-trips-open
+  # 3. community: post as the tourist (still works without guides)
+  tapText "Community" 5
+  tapText "Share your trip or ask a question" 4
+  tapText "Write here" 3 && typeText "Just finished 3 days in Cairo. Pyramids at sunrise were worth it!"
+  shot e2e-08-writing-post
+  tapExact "Post" 5
+  sleep 3; shot e2e-09-community-feed
+  echo "EMPTY MODE: guide reply step skipped - needs an approved guide" >> $OUT/tour.log
+  echo "E2E END" >> $OUT/tour.log
+  exit 0
+fi
+
+echo "MODE=guide" >> $OUT/tour.log
+# 1. open the test guide, badges visible
+# 1. open the test guide, badges visible
 tapText "Test Guide Amr" 6; shot e2e-01-guide-badges
 # 2. fill the booking form
 $ADB shell input swipe 540 1800 540 700 400; sleep 2

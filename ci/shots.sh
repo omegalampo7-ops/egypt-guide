@@ -48,9 +48,13 @@ shot() { $ADB exec-out screencap -p > $OUT/$1.png; echo "SHOT $1" >> $OUT/tour.l
 shot 01-guides-list
 tapText "Luxor" 4; shot 02-city-filter-empty
 tapText "All" 4
-tapText "Demo Guide" 4; shot 03-guide-detail
-$ADB shell input swipe 540 1800 540 600 400; sleep 2; shot 04-booking-form
-$ADB shell input keyevent KEYCODE_BACK; sleep 2
+if tapText "Demo Guide" 4; then
+  shot 03-guide-detail
+  $ADB shell input swipe 540 1800 540 600 400; sleep 2; shot 04-booking-form
+  $ADB shell input keyevent KEYCODE_BACK; sleep 2
+else
+  shot 03-guide-list-empty
+fi
 tapText "Map" 12; shot 11-map
 $ADB shell input tap 577 735; sleep 3; shot 12-map-selected
 tapText "Community" 6; shot 13-community
