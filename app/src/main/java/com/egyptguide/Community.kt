@@ -109,7 +109,7 @@ fun CommunityScreen(prefs: Prefs) {
   var openPost by remember { mutableStateOf<Post?>(null) }
   var refresh by remember { mutableStateOf(0) }
   LaunchedEffect(refresh) {
-    try { posts = postsOf(Api.posts(prefs.touristKey, prefs.guideKey)) } catch (e: Exception) { err = e.message; posts = emptyList() }
+    try { posts = postsOf(Api.posts(prefs.touristKey, prefs.guideKey)) } catch (e: Exception) { err = friendlyErr(e.message); posts = emptyList() }
   }
   Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Text(t("Community", "المجتمع"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = GoldDark)
@@ -123,8 +123,8 @@ fun CommunityScreen(prefs: Prefs) {
         items(list) { p ->
           PostCard(p, own = p.mine,
             onReply = { openPost = p },
-            onReport = { scope.launch { try { Api.reportPost(p.id); refresh++ } catch (e: Exception) { err = e.message } } },
-            onDelete = { scope.launch { try { Api.deletePost(p.id, if (p.kind == "guide") prefs.guideKey else prefs.touristKey); refresh++ } catch (e: Exception) { err = e.message } } })
+            onReport = { scope.launch { try { Api.reportPost(p.id); refresh++ } catch (e: Exception) { err = friendlyErr(e.message) } } },
+            onDelete = { scope.launch { try { Api.deletePost(p.id, if (p.kind == "guide") prefs.guideKey else prefs.touristKey); refresh++ } catch (e: Exception) { err = friendlyErr(e.message) } } })
         }
       }
     }
@@ -132,7 +132,7 @@ fun CommunityScreen(prefs: Prefs) {
   if (showNew) WritePostDialog(t("New post", "منشور جديد"), prefs, { showNew = false }) { name, city, body, photo ->
     showNew = false
     scope.launch {
-      try { Api.createPost(null, "tourist", name, prefs.touristKey, city, body, photo); refresh++ } catch (e: Exception) { err = e.message }
+      try { Api.createPost(null, "tourist", name, prefs.touristKey, city, body, photo); refresh++ } catch (e: Exception) { err = friendlyErr(e.message) }
     }
   }
   openPost?.let { p -> RepliesDialog(p, prefs, { openPost = null }) { err = it } }

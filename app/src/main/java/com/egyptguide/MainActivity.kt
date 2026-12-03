@@ -155,7 +155,7 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onLice
   var reload by remember { mutableStateOf(0) }
   LaunchedEffect(city, reload) {
     loading = true; err = null
-    try { list = Api.guides(city) } catch (e: Exception) { err = e.message ?: "error" }
+    try { list = Api.guides(city) } catch (e: Exception) { err = friendlyErr(e.message) }
     loading = false
   }
   Column(Modifier.fillMaxSize()) {
@@ -274,7 +274,7 @@ fun OpenRequestForm(prefs: Prefs) {
             prefs.touristName = name; prefs.touristContact = contact
             Api.book(null, name.trim(), contact.trim(), prefs.touristKey, date, d, people.toIntOrNull() ?: 1, notes.trim(), city)
             sent = true
-          } catch (e: Exception) { err = e.message ?: "error" }
+          } catch (e: Exception) { err = friendlyErr(e.message) }
           busy = false
         }
       },
@@ -389,7 +389,7 @@ fun GuideDetail(g: Guide, prefs: Prefs, onBack: () -> Unit, onSent: () -> Unit) 
             prefs.touristName = name; prefs.touristContact = contact
             Api.book(g.id, name.trim(), contact.trim(), prefs.touristKey, date, d, people.toIntOrNull() ?: 1, notes.trim())
             onSent()
-          } catch (e: Exception) { err = e.message ?: "error" }
+          } catch (e: Exception) { err = friendlyErr(e.message) }
           busy = false
         }
       },
@@ -430,7 +430,7 @@ fun TripsScreen(prefs: Prefs) {
   val scope = rememberCoroutineScope()
   LaunchedEffect(reload) {
     loading = true; err = null
-    try { list = Api.myBookings(prefs.touristKey) } catch (e: Exception) { err = e.message }
+    try { list = Api.myBookings(prefs.touristKey) } catch (e: Exception) { err = friendlyErr(e.message) }
     loading = false
   }
   Column(Modifier.fillMaxSize().padding(12.dp)) {
@@ -456,13 +456,13 @@ fun TripsScreen(prefs: Prefs) {
               OutlinedButton(onClick = { try { c2.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + b.guidePhone.filter { ch -> ch.isDigit() }))) } catch (e: Exception) {} }) { Text(t("Open WhatsApp", "افتح واتساب")) }
             }
             if (b.status == "requested" || b.status == "accepted") {
-              TextButton(onClick = { scope.launch { try { Api.cancelBooking(b.id, prefs.touristKey); reload++ } catch (e: Exception) { err = e.message } } }) { Text(t("Cancel this trip", "إلغاء الرحلة"), color = Color(0xFFB00020)) }
+              TextButton(onClick = { scope.launch { try { Api.cancelBooking(b.id, prefs.touristKey); reload++ } catch (e: Exception) { err = friendlyErr(e.message) } } }) { Text(t("Cancel this trip", "إلغاء الرحلة"), color = Color(0xFFB00020)) }
             }
             if (b.status == "completed" && b.rating == null) {
               Text(t("Rate your guide", "قيّم المرشد"), fontWeight = FontWeight.Bold)
               Row { for (i in 1..5) IconButton(onClick = { stars = i }) { Icon(Icons.Filled.Star, null, tint = if (i <= stars) Gold else Color.LightGray) } }
               OutlinedTextField(review, { review = it }, Modifier.fillMaxWidth(), label = { Text(t("Comment (optional)", "تعليق (اختياري)")) })
-              Button(onClick = { scope.launch { try { Api.rate(b.id, prefs.touristKey, stars, review); reload++ } catch (e: Exception) { err = e.message } } }, enabled = stars > 0) { Text(t("Submit rating", "ابعت التقييم")) }
+              Button(onClick = { scope.launch { try { Api.rate(b.id, prefs.touristKey, stars, review); reload++ } catch (e: Exception) { err = friendlyErr(e.message) } } }, enabled = stars > 0) { Text(t("Submit rating", "ابعت التقييم")) }
             } else if (b.rating != null) {
               Text(t("Your rating: ", "تقييمك: ") + b.rating + " / 5" + (b.review?.let { "  -  " + it } ?: ""), fontSize = 13.sp)
             }
@@ -496,7 +496,7 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
   var err by remember { mutableStateOf<String?>(null) }
   val scope = rememberCoroutineScope()
   val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-    if (uri != null) try { ctx.contentResolver.openInputStream(uri)?.use { photo = encodePhoto(it.readBytes()) } } catch (e: Exception) { err = e.message }
+    if (uri != null) try { ctx.contentResolver.openInputStream(uri)?.use { photo = encodePhoto(it.readBytes()) } } catch (e: Exception) { err = friendlyErr(e.message) }
   }
   Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Text(t("Register as a guide", "سجّل كمرشد"), fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -523,7 +523,7 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
             val id = Api.registerGuide(name.trim(), city, bio.trim(), langs.trim(), price.toInt(), license.trim(), phone.trim(), photo, key)
             prefs.guideId = id; prefs.guideKey = key
             onDone(id, key)
-          } catch (e: Exception) { err = e.message ?: "error" }
+          } catch (e: Exception) { err = friendlyErr(e.message) }
           busy = false
         }
       },
@@ -547,7 +547,7 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
     try {
       state = Api.guideState(id, key)
       list = if (state?.optString("status") == "approved") Api.guideRequests(id, key) else emptyList()
-    } catch (e: Exception) { err = e.message }
+    } catch (e: Exception) { err = friendlyErr(e.message) }
     loading = false
   }
   val status = state?.optString("status") ?: ""
@@ -582,7 +582,7 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
                 if (b.notes.isNotBlank()) Text(b.notes, fontSize = 13.sp, color = Color.DarkGray)
                 if (b.rating != null) Text(t("Rating: ", "التقييم: ") + b.rating + " / 5" + (b.review?.let { "  -  " + it } ?: ""), fontSize = 13.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                  fun act(s: String) { scope.launch { try { Api.setStatus(id, key, b.id, s); reload++ } catch (e: Exception) { err = e.message } } }
+                  fun act(s: String) { scope.launch { try { Api.setStatus(id, key, b.id, s); reload++ } catch (e: Exception) { err = friendlyErr(e.message) } } }
                   if (b.status == "requested") { Button(onClick = { act("accepted") }) { Text(t("Accept", "اقبل")) }; OutlinedButton(onClick = { act("declined") }) { Text(t("Decline", "ارفض")) } }
                   if (b.status == "accepted") Button(onClick = { act("completed") }) { Text(t("Trip done, cash received", "الرحلة خلصت واستلمت الكاش")) }
                 }
@@ -593,6 +593,13 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
       }
     }
     Spacer(Modifier.weight(1f, fill = false))
+    var confirmDel by remember { mutableStateOf(false) }
+    TextButton(onClick = { confirmDel = true }, Modifier.fillMaxWidth()) { Text(t("Delete my guide profile", "امسح ملف المرشد بتاعي"), color = Color(0xFFB00020)) }
+    if (confirmDel) AlertDialog(onDismissRequest = { confirmDel = false },
+      title = { Text(t("Delete your profile?", "تمسح ملفك؟")) },
+      text = { Text(t("Your profile, ratings and references are removed. This cannot be undone. Not possible while you have an accepted trip.", "ملفك وتقييماتك وتوصياتك هيتحذفوا. مفيش تراجع. مش ممكن وانت عندك رحلة مقبولة.")) },
+      confirmButton = { TextButton(onClick = { confirmDel = false; scope.launch { try { Api.deleteGuide(id, key); onLogout() } catch (e: Exception) { err = friendlyErr(e.message) } } }) { Text(t("Delete", "امسح"), color = Color(0xFFB00020)) } },
+      dismissButton = { TextButton(onClick = { confirmDel = false }) { Text(t("Cancel", "إلغاء")) } })
     TextButton(onClick = onLogout) { Text(t("Sign out of this guide profile", "اخرج من ملف المرشد"), color = Color.Gray) }
   }
 }
@@ -631,7 +638,7 @@ fun OpenRequestsSection(gid: String, gkey: String, onAccepted: () -> Unit) {
           try {
             val r = Api.acceptOpenRequest(gid, gkey, acc.getString("id"), price.toIntOrNull() ?: 0)
             accepting = null; revealed = (r.getString("tourist_name") + "\u0000" + r.getString("tourist_contact") + "\u0000" + r.optString("notes", "")).split("\u0000").let { Triple(it[0], it[1], it[2]) }; reload++; onAccepted()
-          } catch (e: Exception) { err = e.message; accepting = null }
+          } catch (e: Exception) { err = friendlyErr(e.message); accepting = null }
         }
       }, enabled = (price.toIntOrNull() ?: 0) > 0) { Text(t("Confirm", "أكد")) } },
       dismissButton = { TextButton(onClick = { accepting = null }) { Text(t("Cancel", "إلغاء")) } },
@@ -662,7 +669,7 @@ fun GuideTrustDialog(key: String, onClose: () -> Unit) {
   var msg by remember { mutableStateOf<String?>(null) }
   var err by remember { mutableStateOf<String?>(null) }
   val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-    if (uri != null) try { ctx.contentResolver.openInputStream(uri)?.use { licensePhoto = encodePhoto(it.readBytes()) } } catch (e: Exception) { err = e.message }
+    if (uri != null) try { ctx.contentResolver.openInputStream(uri)?.use { licensePhoto = encodePhoto(it.readBytes()) } } catch (e: Exception) { err = friendlyErr(e.message) }
   }
   AlertDialog(onDismissRequest = onClose, confirmButton = {}, dismissButton = { TextButton(onClick = onClose) { Text(t("Close", "اقفل")) } },
     title = { Text(t("Build trust", "قوّي ملفك")) }, text = {
@@ -672,11 +679,11 @@ fun GuideTrustDialog(key: String, onClose: () -> Unit) {
           Text(if (licensePhoto == null) t("Photo of your licence card", "صورة كارنيه الرخصة") else t("Licence photo added", "صورة الرخصة اتضافت"))
         }
         if (licensePhoto != null) Button(onClick = {
-          scope.launch { try { Api.addMedia(key, licensePhoto, null); msg = "ok"; err = null } catch (e: Exception) { err = e.message } }
+          scope.launch { try { Api.addMedia(key, licensePhoto, null); msg = "ok"; err = null } catch (e: Exception) { err = friendlyErr(e.message) } }
         }, Modifier.fillMaxWidth()) { Text(t("Send licence photo for review", "ابعت صورة الرخصة للمراجعة")) }
         OutlinedTextField(video, { video = it }, Modifier.fillMaxWidth(), label = { Text(t("Intro video link (YouTube etc.)", "لينك فيديو تعريفي (يوتيوب مثلاً)")) }, singleLine = true)
         Button(onClick = {
-          scope.launch { try { Api.addMedia(key, null, video.trim()); msg = "ok"; err = null } catch (e: Exception) { err = e.message } }
+          scope.launch { try { Api.addMedia(key, null, video.trim()); msg = "ok"; err = null } catch (e: Exception) { err = friendlyErr(e.message) } }
         }, Modifier.fillMaxWidth(), enabled = video.trim().length > 8) { Text(t("Save intro video", "احفظ الفيديو التعريفي")) }
         HorizontalDivider()
         Text(t("Add a reference from a tourist who travelled with you", "ضيف توصية من سائح سافر معاك"), fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -684,7 +691,7 @@ fun GuideTrustDialog(key: String, onClose: () -> Unit) {
         OutlinedTextField(refContact, { refContact = it }, Modifier.fillMaxWidth(), label = { Text(t("Their contact (not shown)", "وسيلة تواصلهم (مش بتظهر)")) }, singleLine = true)
         OutlinedTextField(refNote, { refNote = it }, Modifier.fillMaxWidth(), label = { Text(t("What they say about you", "بيقولوا عنك إيه")) })
         Button(onClick = {
-          scope.launch { try { Api.addReference(key, refName.trim(), refContact.trim(), refNote.trim()); refName = ""; refNote = ""; refContact = ""; msg = "ok"; err = null } catch (e: Exception) { err = e.message } }
+          scope.launch { try { Api.addReference(key, refName.trim(), refContact.trim(), refNote.trim()); refName = ""; refNote = ""; refContact = ""; msg = "ok"; err = null } catch (e: Exception) { err = friendlyErr(e.message) } }
         }, Modifier.fillMaxWidth(), enabled = refName.trim().length >= 2) { Text(t("Add reference", "ضيف التوصية")) }
         msg?.let { Text(t("Saved.", "اتحفظ."), color = GoldDark, fontWeight = FontWeight.Bold) }
         err?.let { Text(it, color = Color.Red) }
@@ -702,6 +709,22 @@ fun LanguageDialog(onPick: (String) -> Unit, onClose: () -> Unit) {
     } } })
 }
 
+
+fun friendlyErr(msg: String?): String {
+  val m0 = msg ?: return I18n.tr("Something went wrong", "حاجة غلط حصلت")
+  val l = m0.lowercase()
+  return when {
+    "internet" in l -> m0
+    "accepted" in l && "delet" in l -> I18n.tr("You can't delete your profile while you have an accepted trip. Finish or cancel it first.", "مينفعش تمسح حسابك وعندك رحلة مقبولة. خلّصها أو إلغيها الأول.")
+    "already have a guide profile" in l -> I18n.tr("You already have a guide profile.", "عندك حساب مرشد بالفعل.")
+    "already have" in l -> I18n.tr("You already have open requests. Wait for a guide to answer first.", "عندك طلبات مفتوحة بالفعل. استنى مرشد يرد الأول.")
+    "too many" in l -> I18n.tr("Too many at once - wait a few minutes and try again.", "عملت كتير بسرعة - استنى كام دقيقة وجرب تاني.")
+    "too long" in l || "1-2000" in l || "chars" in l -> I18n.tr("Text is too long or too short - check it and try again.", "النص طويل أو قصير - راجعه وجرب تاني.")
+    "must be" in l || "out of range" in l || "bad " in l || "not found" in l || "unavailable" in l -> I18n.tr("Check the fields - something is missing or invalid.", "راجع البيانات - في حاجة ناقصة أو غلط.")
+    "already taken" in l -> I18n.tr("Another guide just took this request.", "مرشد تاني أخد الطلب ده دلوقتي.")
+    else -> m0
+  }
+}
 
 @Composable
 fun LicensesScreen(onClose: () -> Unit) {

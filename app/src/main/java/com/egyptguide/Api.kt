@@ -137,6 +137,9 @@ object Api {
     return call("POST", "/rest/v1/rpc/create_post", o.toString()).trim().trim('"')
   }
 
+  suspend fun deleteGuide(id: String, key: String) {
+    call("POST", "/rest/v1/rpc/delete_own_guide", JSONObject().put("p_guide", id).put("p_key", key).toString())
+  }
   suspend fun reportPost(post: String) { call("POST", "/rest/v1/rpc/report_post", JSONObject().put("p_post", post).toString()) }
   suspend fun deletePost(post: String, key: String) { call("POST", "/rest/v1/rpc/delete_own_post", JSONObject().put("p_post", post).put("p_key", key).toString()) }
 }
