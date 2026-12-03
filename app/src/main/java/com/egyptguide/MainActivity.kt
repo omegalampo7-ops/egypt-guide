@@ -188,7 +188,7 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen
       }
       list.isEmpty() -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(t("No approved guides here yet.", "مفيش مرشدين معتمدين هنا لسه."), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        Text(t("Licensed guides are being onboarded and appear after we review them. You can leave a trip request now. It is saved, but guides cannot see open requests yet, so pick a guide once one is listed.", "بنضيف مرشدين مرخّصين حالياً وبيظهروا بعد المراجعة. تقدر تسيب طلب رحلتك دلوقتي وهيتحفظ، بس المرشدين لسه مش بيشوفوا الطلبات المفتوحة، فاختار مرشد أول ما يظهر واحد."),
+        Text(t("Licensed guides are being onboarded and appear after we review them. Leave a trip request now. Approved guides see only its city, dates and group size. The guide who accepts it gets your name, contact and notes.", "بنضيف مرشدين مرخّصين حالياً وبيظهروا بعد المراجعة. سيب طلب رحلتك دلوقتي. المرشدين المعتمدين بيشوفوا بس المدينة والتواريخ وعدد الأشخاص، والمرشد اللي يقبله بياخد اسمك ووسيلة تواصلك وملاحظاتك."),
           Modifier.padding(top = 8.dp), color = Color.Gray)
         Spacer(Modifier.height(16.dp))
         OpenRequestForm(prefs)
@@ -243,7 +243,7 @@ fun OpenRequestForm(prefs: Prefs) {
   Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Text(t("Leave a trip request", "سيب طلب رحلة"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
     OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t("Your name", "اسمك")) }, singleLine = true)
-    OutlinedTextField(contact, { contact = it }, Modifier.fillMaxWidth(), label = { Text(t("WhatsApp or phone (saved with your request; no guide can see it yet)", "واتساب أو تليفون (بيتحفظ مع طلبك، ولسه مفيش مرشد يقدر يشوفه)")) })
+    OutlinedTextField(contact, { contact = it }, Modifier.fillMaxWidth(), label = { Text(t("WhatsApp or phone (shown only to the guide who accepts your request)", "واتساب أو تليفون (بيظهر بس للمرشد اللي يقبل طلبك)")) })
     OutlinedButton(onClick = { showPicker = true }, Modifier.fillMaxWidth()) { Text(if (date.isBlank()) t("Pick start date", "اختار تاريخ البداية") else date) }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
       OutlinedTextField(days, { days = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("Days", "الأيام")) }, singleLine = true)
@@ -629,7 +629,7 @@ fun OpenRequestsSection(gid: String, gkey: String, onAccepted: () -> Unit) {
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text(t("Set the total price in EGP. Once you accept, you get the tourist's contact and the request is yours.", "حدد السعر الإجمالي بالجنيه. أول ما تقبل، بيانات السائح هتظهرلك والطلب يبقى بتاعك."), fontSize = 14.sp)
-          OutlinedTextField(price, { price = it.filter { c -> c.isDigit() }.take(6) }, Modifier.fillMaxWidth(), label = { Text(t("Total price (EGP)", "السعر الإجمالي (جنيه")) }, singleLine = true)
+          OutlinedTextField(price, { price = it.filter { c -> c.isDigit() }.take(6) }, Modifier.fillMaxWidth(), label = { Text(t("Total price (EGP)", "السعر الإجمالي (جنيه)") }, singleLine = true)
         }
       })
   }
