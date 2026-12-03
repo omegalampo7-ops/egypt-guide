@@ -72,18 +72,23 @@ $ADB shell input tap 990 213; sleep 3
 if ! tapText "العربية" 5; then $ADB shell input tap 990 213; sleep 3; tapText "العربية" 5; fi
 shot 10-arabic-guides
 # --- 0.3 release-readiness additions ---
-# about & legal footer on the guides screen
+# switch to English for unambiguous taps in the new steps
+$ADB shell input tap 990 213; sleep 3
+tapText "English" 5; sleep 2
+# legal footer at the bottom of the guides screen
 $ADB shell input swipe 540 1800 540 800 400; sleep 2
 $ADB shell input swipe 540 1800 540 800 400; sleep 2
 shot 14-about-footer
 tapText "Licenses" 6; shot 15-licenses
 $ADB shell input keyevent KEYCODE_BACK; sleep 2
-# offline behavior: cut connectivity, force a reload, expect a friendly error
-$ADB shell svc wifi disable; $ADB shell svc data disable; sleep 2
-tapText "المرشدين" 3
-tapText "Luxor" 6; shot 16-offline-error
-$ADB shell svc wifi enable; $ADB shell svc data enable; sleep 8
-if ! tapText "Try again" 8; then tapText "حاول تاني" 8; fi
+# offline behavior: cut connectivity, change city (forces a server load), expect the friendly error
+$ADB shell cmd connectivity airplane-mode enable >/dev/null 2>&1
+$ADB shell svc wifi disable >/dev/null 2>&1; $ADB shell svc data disable >/dev/null 2>&1; sleep 3
+echo "NET CHECK (expect fail): $($ADB shell ping -c 1 -W 2 1.1.1.1 2>&1 | tail -1)" >> $OUT/tour.log
+tapText "Luxor" 8; shot 16-offline-error
+$ADB shell cmd connectivity airplane-mode disable >/dev/null 2>&1
+$ADB shell svc wifi enable >/dev/null 2>&1; $ADB shell svc data enable >/dev/null 2>&1; sleep 10
+if ! tapText "Try again" 8; then $ADB shell input swipe 540 1000 540 1400 300; sleep 1; tapText "Try again" 8; fi
 shot 17-back-online
 # e2e.sh is NOT run here: it writes test guides, bookings and posts into the LIVE database. Never run it against production.
 $ADB logcat -d | grep -iE "AndroidRuntime|egyptguide" | tail -30 > $OUT/log.txt
