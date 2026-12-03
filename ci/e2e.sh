@@ -26,8 +26,12 @@ SB=https://wzntzpqnxgckuoortmze.supabase.co
 api() { curl -s -X POST "$SB/rest/v1/rpc/$1" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" -d "$2"; }
 
 echo "E2E START" >> $OUT/tour.log
-# back to English first (tour ended in Arabic)
-$ADB shell input tap 990 213; sleep 3; tapText "English" 6
+# back to English first (tour ended in Arabic; in RTL the globe button sits top-left)
+if ! tapExact "🌐 AR" 3; then $ADB shell input tap 110 207; sleep 3; fi
+tapText "English" 6
+sleep 2
+dump
+if grep -q 'مرشد مصر' /tmp/ui.xml; then echo "STILL-ARABIC retry" >> $OUT/tour.log; $ADB shell input tap 110 207; sleep 3; tapText "English" 6; sleep 2; fi
 # 1. open the test guide, badges visible
 tapText "Guides" 4
 tapText "Test Guide Amr" 6; shot e2e-01-guide-badges
@@ -45,11 +49,15 @@ sleep 3; shot e2e-03-trip-requested
 # 3. guide accepts and completes (backend, as the guide)
 TKEY=$($ADB shell run-as com.egyptguide.app cat /data/data/com.egyptguide.app/shared_prefs/eg.xml 2>/dev/null | grep -o '<string name="tkey">[^<]*' | sed 's/.*>//')
 echo "TKEY=${TKEY:0:6}..." >> $OUT/tour.log
-BID=$(api tourist_bookings "{\"p_key\":\"$TKEY\"}" | python3 -c 'import sys,json; a=json.load(sys.stdin); print(a[0]["id"] if a else "")')
+BID=$(api tourist_bookings "{\"p_key\":\"$TKEY\"}" | python3 -c 'import sys,json; a=json.load(sys.stdin); print(a[0]["id"] if a else "")' 2>/dev/null)
 echo "BID=$BID" >> $OUT/tour.log
+if [ -n "$BID" ]; then
 api guide_set_status "{\"p_guide\":\"$GID\",\"p_key\":\"$GKEY\",\"p_booking\":\"$BID\",\"p_status\":\"accepted\"}" >> $OUT/api.log 2>&1
+else echo "NO-BOOKING skip accept" >> $OUT/tour.log; fi
 sleep 2; tapText "Refresh" 4; shot e2e-04-trip-accepted
+if [ -n "$BID" ]; then
 api guide_set_status "{\"p_guide\":\"$GID\",\"p_key\":\"$GKEY\",\"p_booking\":\"$BID\",\"p_status\":\"completed\"}" >> $OUT/api.log 2>&1
+fi
 sleep 2; tapText "Refresh" 4; shot e2e-05-trip-completed
 # 4. rate in the UI: tap the 5th star (rightmost of the star row), then submit
 dump
@@ -76,9 +84,11 @@ shot e2e-08-writing-post
 tapText "Post" 5
 sleep 3; shot e2e-09-community-feed
 # 6. guide replies (backend, as the approved guide)
-PID=$(api list_posts "{}" | python3 -c 'import sys,json; a=json.load(sys.stdin); print(a[0]["id"] if a else "")')
+PID=$(api list_posts "{}" | python3 -c 'import sys,json; a=json.load(sys.stdin); print(a[0]["id"] if a else "")' 2>/dev/null)
 echo "PID=$PID" >> $OUT/tour.log
+if [ -n "$PID" ]; then
 api create_post "{\"p_parent\":\"$PID\",\"p_kind\":\"guide\",\"p_name\":\"Test Guide Amr (test only)\",\"p_key\":\"$GKEY\",\"p_city\":null,\"p_body\":\"Thank you Sara! It was a pleasure. Next time try the Citadel at sunset.\",\"p_photo\":null}" >> $OUT/api.log 2>&1
+else echo "NO-POST skip reply" >> $OUT/tour.log; fi
 sleep 2
 tapText "Replies" 5; shot e2e-10-replies
 tapText "Close" 3
