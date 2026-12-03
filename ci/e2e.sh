@@ -1,0 +1,89 @@
+# E2E self-test: a brand-new tourist's full journey. Sourced from shots.sh after the UI tour.
+# Needs: $ADB, $OUT, helpers dump/tapText/shot, $ANONKEY, $GID (approved test guide), $GKEY.
+tapExact() {
+  dump
+  local coords
+  coords=$(python3 - "$1" <<'PY'
+import sys, re, xml.etree.ElementTree as ET
+needle = sys.argv[1]
+try: root = ET.parse('/tmp/ui.xml').getroot()
+except Exception:
+    print(''); raise SystemExit
+for node in root.iter('node'):
+    for attr in ('text', 'content-desc'):
+        if needle == (node.get(attr) or ''):
+            b = [int(x) for x in re.findall(r'\d+', node.get('bounds', '[0,0][0,0]'))]
+            print((b[0] + b[2]) // 2, (b[1] + b[3]) // 2); raise SystemExit
+print('')
+PY
+)
+  if [ -z "$coords" ]; then echo "MISSX $1" >> $OUT/tour.log; return 1; fi
+  echo "TAPX $1 -> $coords" >> $OUT/tour.log
+  $ADB shell input tap $coords; sleep ${2:-4}
+}
+typeText() { $ADB shell input text "${1// /%s}"; sleep 1; }
+SB=https://wzntzpqnxgckuoortmze.supabase.co
+api() { curl -s -X POST "$SB/rest/v1/rpc/$1" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" -d "$2"; }
+
+echo "E2E START" >> $OUT/tour.log
+# back to English first (tour ended in Arabic)
+$ADB shell input tap 990 213; sleep 3; tapText "English" 6
+# 1. open the test guide, badges visible
+tapText "Guides" 4
+tapText "Test Guide Amr" 6; shot e2e-01-guide-badges
+# 2. fill the booking form
+$ADB shell input swipe 540 1800 540 700 400; sleep 2
+tapText "Your name" 3 && typeText "Sara E2E"
+tapText "WhatsApp or phone" 3 && typeText "201222333444"
+tapText "Pick start date" 4
+tapExact "15" 3
+tapExact "OK" 3
+$ADB shell input swipe 540 1800 540 700 400; sleep 2
+shot e2e-02-form-filled
+tapText "Send request" 6
+sleep 3; shot e2e-03-trip-requested
+# 3. guide accepts and completes (backend, as the guide)
+TKEY=$($ADB shell run-as com.egyptguide.app cat /data/data/com.egyptguide.app/shared_prefs/eg.xml 2>/dev/null | grep -o '<string name="tkey">[^<]*' | sed 's/.*>//')
+echo "TKEY=${TKEY:0:6}..." >> $OUT/tour.log
+BID=$(api tourist_bookings "{\"p_key\":\"$TKEY\"}" | python3 -c 'import sys,json; a=json.load(sys.stdin); print(a[0]["id"] if a else "")')
+echo "BID=$BID" >> $OUT/tour.log
+api guide_set_status "{\"p_guide\":\"$GID\",\"p_key\":\"$GKEY\",\"p_booking\":\"$BID\",\"p_status\":\"accepted\"}" >> $OUT/api.log 2>&1
+sleep 2; tapText "Refresh" 4; shot e2e-04-trip-accepted
+api guide_set_status "{\"p_guide\":\"$GID\",\"p_key\":\"$GKEY\",\"p_booking\":\"$BID\",\"p_status\":\"completed\"}" >> $OUT/api.log 2>&1
+sleep 2; tapText "Refresh" 4; shot e2e-05-trip-completed
+# 4. rate in the UI: tap the 5th star (rightmost of the star row), then submit
+dump
+STARY=$(python3 - <<'PY'
+import re, xml.etree.ElementTree as ET
+try: root = ET.parse('/tmp/ui.xml').getroot()
+except Exception: print(''); raise SystemExit
+for node in root.iter('node'):
+    if 'Rate your guide' in (node.get('text') or ''):
+        b = [int(x) for x in re.findall(r'\d+', node.get('bounds', '[0,0][0,0]'))]
+        print((b[1]+b[3])//2); raise SystemExit
+print('')
+PY
+)
+if [ -n "$STARY" ]; then $ADB shell input tap 1000 $((STARY + 150)); sleep 2; fi
+shot e2e-06-stars-picked
+tapText "Submit rating" 5
+sleep 2; shot e2e-07-rated
+# 5. community: post as the tourist
+tapText "Community" 5
+tapText "Share your trip or ask a question" 4
+tapText "Write here" 3 && typeText "Just finished 3 days in Cairo with a guide from this app. Pyramids at sunrise were worth it!"
+shot e2e-08-writing-post
+tapText "Post" 5
+sleep 3; shot e2e-09-community-feed
+# 6. guide replies (backend, as the approved guide)
+PID=$(api list_posts "{}" | python3 -c 'import sys,json; a=json.load(sys.stdin); print(a[0]["id"] if a else "")')
+echo "PID=$PID" >> $OUT/tour.log
+api create_post "{\"p_parent\":\"$PID\",\"p_kind\":\"guide\",\"p_name\":\"Test Guide Amr (test only)\",\"p_key\":\"$GKEY\",\"p_city\":null,\"p_body\":\"Thank you Sara! It was a pleasure. Next time try the Citadel at sunset.\",\"p_photo\":null}" >> $OUT/api.log 2>&1
+sleep 2
+tapText "Replies" 5; shot e2e-10-replies
+tapText "Close" 3
+# 7. back to the guide profile: badges now show a completed trip + rating
+tapText "Guides" 4
+tapText "Test Guide Amr" 5
+shot e2e-11-badges-after-trip
+echo "E2E END" >> $OUT/tour.log

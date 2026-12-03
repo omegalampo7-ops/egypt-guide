@@ -63,6 +63,7 @@ tapText "Deutsch" 40; shot 09-german-ui
 $ADB shell input tap 990 213; sleep 3
 if ! tapText "العربية" 5; then $ADB shell input tap 990 213; sleep 3; tapText "العربية" 5; fi
 shot 10-arabic-guides
+export -f dump tapText shot; export ADB OUT; ANONKEY=$(grep -o 'eyJ[A-Za-z0-9._-]*' app/src/main/java/com/egyptguide/Api.kt | head -1) GID=74059f48-f4c8-4ff6-88ba-32832cd8e8c8 GKEY=e2etestkey0001 bash ci/e2e.sh
 $ADB logcat -d | grep -iE "AndroidRuntime|egyptguide" | tail -30 > $OUT/log.txt
 echo "=== TOUR LOG ===" >&3; cat $OUT/tour.log >&3 2>&1
 cd $GITHUB_WORKSPACE
