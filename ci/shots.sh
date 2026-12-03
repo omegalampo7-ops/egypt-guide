@@ -45,6 +45,9 @@ PY
   $ADB shell input tap $coords; sleep ${2:-4}
 }
 shot() { $ADB exec-out screencap -p > $OUT/$1.png; echo "SHOT $1" >> $OUT/tour.log; }
+# first launch shows the language picker dialog - pick English so the tour starts clean
+dump
+if grep -q "Language /" /tmp/ui.xml; then tapText "English" 5; sleep 2; fi
 shot 01-guides-list
 tapText "Luxor" 4; shot 02-city-filter-empty
 tapText "All" 4
