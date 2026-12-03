@@ -28,16 +28,17 @@ grant execute on function public.create_booking(uuid,text,text,text,date,integer
 
 -- 3. open_requests: an approved guide (proven by id + guide_key) reads open requests.
 --    Returns no tourist_name, no tourist_contact, no tourist_key - only what a guide
---    needs to decide: city, dates, days, people, notes.
+--    needs to decide: city, date, days, people. Notes are excluded: tourists may
+--    put contact details there; they are revealed only after accept.
 create or replace function public.open_requests(p_guide uuid, p_key text)
-returns table(id uuid, city text, start_date date, days integer, people integer, notes text, created_at timestamptz)
-language sql security definer set search_path = 'public' as $f$
+returns table(id uuid, city text, start_date date, days integer, people integer, created_at timestamptz)
+language plpgsql security definer set search_path = 'public' as $f$
 begin
   if not exists (select 1 from public.guides where id = p_guide and guide_key = p_key and status = 'approved') then
     raise exception 'not an approved guide';
   end if;
   return query
-    select b.id, b.city, b.start_date, b.days, b.people, b.notes, b.created_at
+    select b.id, b.city, b.start_date, b.days, b.people, b.created_at
     from public.bookings b
     where b.guide_id is null and b.status = 'requested'
     order by b.created_at desc limit 50;
@@ -48,7 +49,7 @@ grant execute on function public.open_requests(uuid, text) to anon;
 --    and only to the guide who takes the request. Atomic: the second accept of the
 --    same request fails ('already taken'), so contact can never be revealed twice.
 create or replace function public.accept_open_request(p_guide uuid, p_key text, p_booking uuid, p_price int)
-returns table(tourist_name text, tourist_contact text)
+returns table(tourist_name text, tourist_contact text, notes text)
 language plpgsql security definer set search_path = 'public' as $f$
 declare g public.guides; n int;
 begin
@@ -59,7 +60,7 @@ begin
    where b.id = p_booking and b.guide_id is null and b.status = 'requested';
   get diagnostics n = row_count;
   if n = 0 then raise exception 'request already taken or unavailable'; end if;
-  return query select b2.tourist_name, b2.tourist_contact from public.bookings b2 where b2.id = p_booking;
+  return query select b2.tourist_name, b2.tourist_contact, b2.notes from public.bookings b2 where b2.id = p_booking;
 end $f$;
 grant execute on function public.accept_open_request(uuid, text, uuid, integer) to anon;
 

@@ -8,7 +8,7 @@ The pickup flow is tested against a dedicated **staging** Supabase project (free
 
 ## API tests (curl script, runs anywhere, staging only)
 1. `open_requests` with a wrong key -> error 'not an approved guide'.
-2. `open_requests` with the valid key -> 2 rows; assert the JSON has NO tourist_name, tourist_contact or tourist_key keys; city/dates/days/people/notes present.
+2. `open_requests` with the valid key -> 2 rows; assert the JSON has NO tourist_name, tourist_contact, tourist_key or notes keys (notes may carry contact details; they appear only after accept); city/dates/days/people present.
 3. Direct table reads stay closed: GET /rest/v1/bookings -> permission denied; GET guides selecting guide_key/phone/license_no/license_photo -> permission denied.
 4. `accept_open_request` with price 0 -> error 'price required'.
 5. `accept_open_request` with a valid price -> returns tourist_name + tourist_contact (reveal works exactly here).

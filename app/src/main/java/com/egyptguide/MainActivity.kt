@@ -591,7 +591,7 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
 fun OpenRequestsSection(gid: String, gkey: String, onAccepted: () -> Unit) {
   var open by remember { mutableStateOf<List<JSONObject>?>(null) }
   var accepting by remember { mutableStateOf<JSONObject?>(null) }
-  var revealed by remember { mutableStateOf<Pair<String, String>?>(null) }
+  var revealed by remember { mutableStateOf<Triple<String, String, String>?>(null) }
   var err by remember { mutableStateOf<String?>(null) }
   var reload by remember { mutableStateOf(0) }
   val scope = rememberCoroutineScope()
@@ -606,7 +606,6 @@ fun OpenRequestsSection(gid: String, gkey: String, onAccepted: () -> Unit) {
       Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFF7F2E3))) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
           Text((if (o.isNull("city")) t("Any city", "أي مدينة") else cityName(o.getString("city"))) + "  |  " + o.getString("start_date") + "  |  " + o.getInt("days") + " " + t("days", "يوم") + "  |  " + o.getInt("people") + " " + t("people", "أشخاص"), fontWeight = FontWeight.Bold, fontSize = 14.sp)
-          if (o.optString("notes", "").isNotBlank()) Text(o.getString("notes"), fontSize = 13.sp, color = Color.DarkGray)
           Button(onClick = { accepting = o }, Modifier.fillMaxWidth()) { Text(t("Accept this request", "اقبل الطلب ده")) }
         }
       }
@@ -621,7 +620,7 @@ fun OpenRequestsSection(gid: String, gkey: String, onAccepted: () -> Unit) {
         scope.launch {
           try {
             val r = Api.acceptOpenRequest(gid, gkey, acc.getString("id"), price.toIntOrNull() ?: 0)
-            accepting = null; revealed = r.getString("tourist_name") to r.getString("tourist_contact"); reload++; onAccepted()
+            accepting = null; revealed = (r.getString("tourist_name") + "\u0000" + r.getString("tourist_contact") + "\u0000" + r.optString("notes", "")).split("\u0000").let { Triple(it[0], it[1], it[2]) }; reload++; onAccepted()
           } catch (e: Exception) { err = e.message; accepting = null }
         }
       }, enabled = (price.toIntOrNull() ?: 0) > 0) { Text(t("Confirm", "أكد")) } },
@@ -634,10 +633,10 @@ fun OpenRequestsSection(gid: String, gkey: String, onAccepted: () -> Unit) {
         }
       })
   }
-  revealed?.let { (n, c) ->
+  revealed?.let { (n, c, note) ->
     AlertDialog(onDismissRequest = { revealed = null }, confirmButton = { TextButton(onClick = { revealed = null }) { Text(t("OK", "تمام")) } },
       title = { Text(t("Request is yours", "الطلب بتاعك")) },
-      text = { Text(t("Tourist: ", "السائح: ") + n + "\n" + t("Contact: ", "تواصل: ") + c) })
+      text = { Text(t("Tourist: ", "السائح: ") + n + "\n" + t("Contact: ", "تواصل: ") + c + (if (note.isNotBlank()) "\n" + t("Notes: ", "ملاحظات: ") + note else "")) })
   }
 }
 
