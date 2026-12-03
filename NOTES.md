@@ -1,0 +1,12 @@
+# Egypt Guide: state and roadmap (agent notes)
+
+Backend: Supabase project egypt-guide (ref wzntzpqnxgckuoortmze), free plan, owned by GitHub login omegalampo7-ops. Schema in schema notes: tables guides, bookings; RPCs register_guide, create_booking, tourist_bookings, guide_state, guide_requests, guide_set_status, rate_booking. Anon key is in Api.kt (public by design). Guides are approved by SQL in the Supabase SQL editor: update public.guides set status='approved' where id='...'.
+CI: .github/workflows/build-apk.yml (APK to release latest-apk), shots.yml (emulator tour, pushes PNGs to branch shots-out). GitHub token has no workflow scope: workflow files must be created through the web UI (browser logged in as omegalampo7-ops on config-b).
+Demo row: guide "Demo Guide (test only)", license TEST-0000. Delete before real launch: delete from public.guides where license_no='TEST-0000'.
+
+Roadmap (his mandate Dec 3 10:19): all languages, online check, ads, distinctive style, easy use, map; then self-test as a new tourist and report numbered screenshots + what was fixed.
+1. i18n: string table, hand-written en/ar/fr/de/es/it/ru/zh/ja/ko/tr/pt; others via ML Kit on-device translate (free) cached; RTL for ar/he/fa/ur.
+2. Map: MapLibre + OpenFreeMap style (https://tiles.openfreemap.org/styles/liberty, no key). Cities and landmarks; meeting point on booking.
+3. Ads: AdMob, Google test IDs until real units are created in his AdMob account (Lampo Note already uses account ca-app-pub-9364958832360252). Banner on list, rewarded not needed.
+4. Style: Egyptian gold theme, hero, onboarding language pick, WhatsApp button, reviews list.
+5. Self-test run as tourist via CI emulator; fix what breaks; report.
