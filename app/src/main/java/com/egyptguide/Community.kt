@@ -31,10 +31,10 @@ data class Post(
 )
 
 fun postOf(o: JSONObject) = Post(
-  o.getString("id"), o.optString("parent_id").ifBlank { null }, o.getString("author_kind"),
-  o.getString("author_name"), o.optString("guide_id").ifBlank { null },
-  o.optString("city").ifBlank { null }, o.getString("body"),
-  o.optString("photo").ifBlank { null }, o.optString("created_at").take(16).replace("T", " "),
+  o.getString("id"), if (o.isNull("parent_id")) null else o.getString("parent_id"), o.getString("author_kind"),
+  o.getString("author_name"), if (o.isNull("guide_id")) null else o.getString("guide_id"),
+  if (o.isNull("city")) null else o.getString("city"), o.getString("body"),
+  if (o.isNull("photo")) null else o.getString("photo"), o.optString("created_at").take(16).replace("T", " "),
   o.getString("author_key")
 )
 

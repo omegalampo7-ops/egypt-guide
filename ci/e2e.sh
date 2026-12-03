@@ -21,7 +21,7 @@ PY
   echo "TAPX $1 -> $coords" >> $OUT/tour.log
   $ADB shell input tap $coords; sleep ${2:-4}
 }
-typeText() { $ADB shell input text "${1// /%s}"; sleep 1; $ADB shell input keyevent 4; sleep 1; }
+typeText() { $ADB shell input text "${1// /%s}"; sleep 3; $ADB shell input keyevent 4; sleep 1; }
 SB=https://wzntzpqnxgckuoortmze.supabase.co
 api() { curl -s -X POST "$SB/rest/v1/rpc/$1" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" -d "$2"; }
 

@@ -255,7 +255,7 @@ fun BadgesSection(g: Guide) {
     if (!rl.isNullOrEmpty()) {
       Text(t("References from tourists", "توصيات من سياح"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
       rl.take(5).forEach { r ->
-        Text("• " + r.getString("tourist_name") + (r.optString("note").takeIf { it.isNotBlank() }?.let { ": " + it } ?: ""), fontSize = 13.sp)
+        Text("• " + r.getString("tourist_name") + ((if (r.isNull("note")) null else r.getString("note"))?.takeIf { it.isNotBlank() }?.let { ": " + it } ?: ""), fontSize = 13.sp)
       }
     }
   }
