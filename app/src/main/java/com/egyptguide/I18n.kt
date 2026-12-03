@@ -34,7 +34,8 @@ object I18n {
 
   fun all(): List<Pair<String, String>> {
     val codes = (TranslateLanguage.getAllLanguages() + listOf("ar", "en")).distinct()
-    return codes.map { it to Locale.forLanguageTag(it).let { l -> l.getDisplayName(l).replaceFirstChar { c -> c.uppercase() } } }.sortedBy { it.second }
+    val rest = codes.filter { it != "ar" && it != "en" }.map { it to Locale.forLanguageTag(it).let { l -> l.getDisplayName(l).replaceFirstChar { c -> c.uppercase() } } }.sortedBy { it.second }
+    return listOf("ar" to "العربية", "en" to "English") + rest
   }
 
   fun choose(code: String) {
