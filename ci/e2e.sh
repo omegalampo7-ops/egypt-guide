@@ -21,7 +21,7 @@ PY
   echo "TAPX $1 -> $coords" >> $OUT/tour.log
   $ADB shell input tap $coords; sleep ${2:-4}
 }
-typeText() { $ADB shell input text "${1// /%s}"; sleep 1; }
+typeText() { $ADB shell input text "${1// /%s}"; sleep 1; $ADB shell input keyevent 4; sleep 1; }
 SB=https://wzntzpqnxgckuoortmze.supabase.co
 api() { curl -s -X POST "$SB/rest/v1/rpc/$1" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" -d "$2"; }
 
@@ -40,12 +40,13 @@ $ADB shell input swipe 540 1800 540 700 400; sleep 2
 tapText "Your name" 3 && typeText "Sara E2E"
 tapText "WhatsApp or phone" 3 && typeText "201222333444"
 tapText "Pick start date" 4
-tapExact "15" 3
+if ! tapExact "15" 3; then tapText "15" 3; fi
 tapExact "OK" 3
 $ADB shell input swipe 540 1800 540 700 400; sleep 2
 shot e2e-02-form-filled
-tapText "Send request" 6
+if ! tapText "Send request" 6; then $ADB shell input swipe 540 1800 540 500 400; sleep 2; tapText "Send request" 6; fi
 sleep 3; shot e2e-03-trip-requested
+tapText "My trips" 4
 # 3. guide accepts and completes (backend, as the guide)
 TKEY=$($ADB shell run-as com.egyptguide.app cat /data/data/com.egyptguide.app/shared_prefs/eg.xml 2>/dev/null | grep -o '<string name="tkey">[^<]*' | sed 's/.*>//')
 echo "TKEY=${TKEY:0:6}..." >> $OUT/tour.log
@@ -79,6 +80,7 @@ sleep 2; shot e2e-07-rated
 # 5. community: post as the tourist
 tapText "Community" 5
 tapText "Share your trip or ask a question" 4
+tapText "Your name" 3 && typeText "Sara E2E"
 tapText "Write here" 3 && typeText "Just finished 3 days in Cairo with a guide from this app. Pyramids at sunrise were worth it!"
 shot e2e-08-writing-post
 tapText "Post" 5
