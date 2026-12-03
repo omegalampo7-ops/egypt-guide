@@ -47,14 +47,12 @@ import java.util.UUID
 val Gold = Color(0xFFB8860B)
 val GoldDark = Color(0xFF7A5A06)
 val Sand = Color(0xFFFFFBF2)
-val LocalAr = compositionLocalOf { false }
-
-@Composable fun t(en: String, ar: String) = if (LocalAr.current) ar else en
+@Composable fun t(en: String, ar: String): String { I18n.version; return I18n.tr(en, ar) }
 
 val CITIES = listOf("Cairo", "Giza", "Alexandria", "Luxor", "Aswan", "Sharm El Sheikh", "Hurghada", "Dahab", "Siwa", "Fayoum")
 val CITIES_AR = mapOf("Cairo" to "القاهرة", "Giza" to "الجيزة", "Alexandria" to "الإسكندرية", "Luxor" to "الأقصر", "Aswan" to "أسوان",
   "Sharm El Sheikh" to "شرم الشيخ", "Hurghada" to "الغردقة", "Dahab" to "دهب", "Siwa" to "سيوة", "Fayoum" to "الفيوم")
-@Composable fun cityName(c: String) = if (LocalAr.current) (CITIES_AR[c] ?: c) else c
+@Composable fun cityName(c: String): String = t(c, CITIES_AR[c] ?: c)
 
 class Prefs(ctx: Context) {
   private val p = ctx.getSharedPreferences("eg", Context.MODE_PRIVATE)
@@ -76,10 +74,13 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App(prefs: Prefs) {
-  var ar by remember { mutableStateOf(prefs.lang == "ar") }
+  val ctx = LocalContext.current
+  LaunchedEffect(Unit) { I18n.init(ctx, prefs.lang) }
+  val ar = I18n.lang in I18n.rtl
+  var pickLang by remember { mutableStateOf(false) }
   var tab by remember { mutableStateOf(0) }
   var open by remember { mutableStateOf<Guide?>(null) }
-  CompositionLocalProvider(LocalAr provides ar, LocalLayoutDirection provides if (ar) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+  CompositionLocalProvider(LocalLayoutDirection provides if (ar) LayoutDirection.Rtl else LayoutDirection.Ltr) {
     MaterialTheme(colorScheme = lightColorScheme(primary = Gold, onPrimary = Color.White, secondary = GoldDark, background = Sand, surface = Color.White,
       primaryContainer = Color(0xFFFFE9A8), onPrimaryContainer = GoldDark)) {
       Scaffold(
@@ -88,7 +89,7 @@ fun App(prefs: Prefs) {
           TopAppBar(
             title = { Text(t("Egypt Guide", "مرشد مصر"), fontWeight = FontWeight.Bold) },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Gold, titleContentColor = Color.White, actionIconContentColor = Color.White),
-            actions = { TextButton(onClick = { ar = !ar; prefs.lang = if (ar) "ar" else "en" }) { Text(if (ar) "English" else "العربية", color = Color.White) } }
+            actions = { TextButton(onClick = { pickLang = true }) { Text("\uD83C\uDF10 " + I18n.lang.uppercase(), color = Color.White) } }
           )
         },
         bottomBar = {
@@ -99,7 +100,9 @@ fun App(prefs: Prefs) {
           }
         }
       ) { pad ->
+        if (pickLang) LanguageDialog(onPick = { c -> prefs.lang = c; I18n.setLang(c); pickLang = false }, onClose = { pickLang = false })
         Box(Modifier.padding(pad).fillMaxSize()) {
+          if (I18n.status.isNotBlank()) Text(I18n.status, Modifier.align(Alignment.TopCenter).background(Color(0xFFFFE9A8)).padding(8.dp).fillMaxWidth(), fontSize = 13.sp)
           val g = open
           when {
             tab == 0 && g != null -> { BackHandler { open = null }; GuideDetail(g, prefs, onBack = { open = null }, onSent = { open = null; tab = 1 }) }
@@ -427,4 +430,14 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
     Spacer(Modifier.weight(1f, fill = false))
     TextButton(onClick = onLogout) { Text(t("Sign out of this guide profile", "اخرج من ملف المرشد"), color = Color.Gray) }
   }
+}
+
+@Composable
+fun LanguageDialog(onPick: (String) -> Unit, onClose: () -> Unit) {
+  val langs = remember { I18n.all() }
+  AlertDialog(onDismissRequest = onClose, confirmButton = { TextButton(onClick = onClose) { Text("OK") } },
+    title = { Text("Language / اللغة") },
+    text = { LazyColumn(Modifier.heightIn(max = 420.dp)) { items(langs) { (code, name) ->
+      Text(name + "  (" + code + ")", Modifier.fillMaxWidth().clickable { onPick(code) }.padding(vertical = 10.dp), fontWeight = if (code == I18n.lang) FontWeight.Bold else FontWeight.Normal)
+    } } })
 }

@@ -1,0 +1,83 @@
+package com.egyptguide
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.google.mlkit.nl.translate.TranslateLanguage
+import com.google.mlkit.nl.translate.Translation
+import com.google.mlkit.nl.translate.Translator
+import com.google.mlkit.nl.translate.TranslatorOptions
+import com.google.mlkit.common.model.DownloadConditions
+import org.json.JSONObject
+import java.util.Locale
+
+/** English and Arabic are written by hand. Every other language is translated on the device with ML Kit (free, offline after one model download) and cached. */
+object I18n {
+  var lang by mutableStateOf("en")
+  var version by mutableStateOf(0)
+  var status by mutableStateOf("")
+  private var prefs: android.content.SharedPreferences? = null
+  private val cache = HashMap<String, String>()
+  private val pending = LinkedHashSet<String>()
+  private var translator: Translator? = null
+  private var translatorLang = ""
+  private var ready = false
+  private var running = false
+  val rtl = setOf("ar", "he", "fa", "ur", "yi")
+
+  fun init(ctx: Context, code: String) {
+    prefs = ctx.getSharedPreferences("eg_i18n", Context.MODE_PRIVATE)
+    prefs!!.all.forEach { (k, v) -> if (v is String) cache[k] = v }
+    setLang(code)
+  }
+
+  fun all(): List<Pair<String, String>> {
+    val codes = (TranslateLanguage.getAllLanguages() + listOf("ar", "en")).distinct()
+    return codes.map { it to Locale.forLanguageTag(it).let { l -> l.getDisplayName(l).replaceFirstChar { c -> c.uppercase() } } }.sortedBy { it.second }
+  }
+
+  fun setLang(code: String) {
+    lang = code; ready = false; pending.clear()
+    translator?.close(); translator = null
+    status = ""
+    if (code != "en" && code != "ar") {
+      translatorLang = code
+      val t = Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(TranslateLanguage.ENGLISH).setTargetLanguage(code).build())
+      translator = t
+      status = "Downloading language..."
+      t.downloadModelIfNeeded(DownloadConditions.Builder().build())
+        .addOnSuccessListener { if (translatorLang == code) { ready = true; status = ""; version++; pump() } }
+        .addOnFailureListener { if (translatorLang == code) status = "Language download failed. Check internet." ; version++ }
+    }
+    version++
+  }
+
+  fun tr(en: String, ar: String): String {
+    val l = lang
+    if (l == "en") return en
+    if (l == "ar") return ar
+    val k = l + "|" + en
+    val c = cache[k]
+    if (c != null) return c
+    if (pending.add(en) && ready) pump()
+    return en
+  }
+
+  private fun pump() {
+    if (running || !ready) return
+    val t = translator ?: return
+    val l = translatorLang
+    val next = pending.firstOrNull() ?: return
+    running = true
+    t.translate(next).addOnSuccessListener { out ->
+      running = false
+      if (l == lang) {
+        cache[l + "|" + next] = out; pending.remove(next)
+        prefs?.edit()?.putString(l + "|" + next, out)?.apply()
+        version++
+        pump()
+      }
+    }.addOnFailureListener { running = false; pending.remove(next); pump() }
+  }
+}
