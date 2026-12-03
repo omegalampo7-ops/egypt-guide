@@ -245,6 +245,7 @@ fun BadgesSection(g: Guide) {
   }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GuideDetail(g: Guide, prefs: Prefs, onBack: () -> Unit, onSent: () -> Unit) {
   var name by remember { mutableStateOf(prefs.touristName) }
