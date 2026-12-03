@@ -468,8 +468,11 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
       "rejected" -> Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFE0E0))) { Text(t("Your registration was not approved.", "طلب التسجيل ماتوافقش عليه."), Modifier.padding(14.dp)) }
       "suspended" -> Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFE0E0))) { Text(t("Your profile is suspended.", "الملف موقوف."), Modifier.padding(14.dp)) }
       "approved" -> {
+        var showTrust by remember { mutableStateOf(false) }
         val rc = state!!.optInt("rating_count"); val rs = state!!.optInt("rating_sum")
         Text(t("Approved. Trips: ", "معتمد. الرحلات: ") + state!!.optInt("trips_count") + "  |  " + (if (rc > 0) String.format(Locale.US, "%.1f", rs.toDouble() / rc) + " / 5 (" + rc + ")" else t("no ratings yet", "لسه مفيش تقييمات")), color = GoldDark, fontWeight = FontWeight.Bold)
+        OutlinedButton(onClick = { showTrust = true }, Modifier.fillMaxWidth()) { Text(t("Verification, intro video and references", "التوثيق وفيديو التعريف والتوصيات")) }
+        if (showTrust) GuideTrustDialog(key) { showTrust = false }
         if (list.isEmpty()) Text(t("No requests yet.", "مفيش طلبات لسه."), color = Color.Gray)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
           items(list, key = { it.id }) { b ->
@@ -494,6 +497,48 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
     Spacer(Modifier.weight(1f, fill = false))
     TextButton(onClick = onLogout) { Text(t("Sign out of this guide profile", "اخرج من ملف المرشد"), color = Color.Gray) }
   }
+}
+
+@Composable
+fun GuideTrustDialog(key: String, onClose: () -> Unit) {
+  val ctx = LocalContext.current
+  val scope = rememberCoroutineScope()
+  var licensePhoto by remember { mutableStateOf<String?>(null) }
+  var video by remember { mutableStateOf("") }
+  var refName by remember { mutableStateOf("") }
+  var refNote by remember { mutableStateOf("") }
+  var refContact by remember { mutableStateOf("") }
+  var msg by remember { mutableStateOf<String?>(null) }
+  var err by remember { mutableStateOf<String?>(null) }
+  val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+    if (uri != null) try { ctx.contentResolver.openInputStream(uri)?.use { licensePhoto = encodePhoto(it.readBytes()) } } catch (e: Exception) { err = e.message }
+  }
+  AlertDialog(onDismissRequest = onClose, confirmButton = {}, dismissButton = { TextButton(onClick = onClose) { Text(t("Close", "اقفل")) } },
+    title = { Text(t("Build trust", "قوّي ملفك")) }, text = {
+      Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(t("More proof, more bookings.", "كل ما تثبت أكتر، كل ما تحصل حجوزات أكتر."), fontSize = 13.sp, color = GoldDark)
+        OutlinedButton(onClick = { pick.launch("image/*") }, Modifier.fillMaxWidth()) {
+          Text(if (licensePhoto == null) t("Photo of your licence card", "صورة كارنيه الرخصة") else t("Licence photo added", "صورة الرخصة اتضافت"))
+        }
+        if (licensePhoto != null) Button(onClick = {
+          scope.launch { try { Api.addMedia(key, licensePhoto, null); msg = "ok"; err = null } catch (e: Exception) { err = e.message } }
+        }, Modifier.fillMaxWidth()) { Text(t("Send licence photo for review", "ابعت صورة الرخصة للمراجعة")) }
+        OutlinedTextField(video, { video = it }, Modifier.fillMaxWidth(), label = { Text(t("Intro video link (YouTube etc.)", "لينك فيديو تعريفي (يوتيوب مثلاً)")) }, singleLine = true)
+        Button(onClick = {
+          scope.launch { try { Api.addMedia(key, null, video.trim()); msg = "ok"; err = null } catch (e: Exception) { err = e.message } }
+        }, Modifier.fillMaxWidth(), enabled = video.trim().length > 8) { Text(t("Save intro video", "احفظ الفيديو التعريفي")) }
+        HorizontalDivider()
+        Text(t("Add a reference from a tourist who travelled with you", "ضيف توصية من سائح سافر معاك"), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        OutlinedTextField(refName, { refName = it }, Modifier.fillMaxWidth(), label = { Text(t("Tourist name", "اسم السائح")) }, singleLine = true)
+        OutlinedTextField(refContact, { refContact = it }, Modifier.fillMaxWidth(), label = { Text(t("Their contact (not shown)", "وسيلة تواصلهم (مش بتظهر)")) }, singleLine = true)
+        OutlinedTextField(refNote, { refNote = it }, Modifier.fillMaxWidth(), label = { Text(t("What they say about you", "بيقولوا عنك إيه")) })
+        Button(onClick = {
+          scope.launch { try { Api.addReference(key, refName.trim(), refContact.trim(), refNote.trim()); refName = ""; refNote = ""; refContact = ""; msg = "ok"; err = null } catch (e: Exception) { err = e.message } }
+        }, Modifier.fillMaxWidth(), enabled = refName.trim().length >= 2) { Text(t("Add reference", "ضيف التوصية")) }
+        msg?.let { Text(t("Saved.", "اتحفظ."), color = GoldDark, fontWeight = FontWeight.Bold) }
+        err?.let { Text(it, color = Color.Red) }
+      }
+    })
 }
 
 @Composable
