@@ -1,0 +1,113 @@
+package com.egyptguide
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Base64
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+object Cfg {
+  const val URL = "https://wzntzpqnxgckuoortmze.supabase.co"
+  const val KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind6bnR6cHFueGdja3Vvb3J0bXplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzEyMzgsImV4cCI6MjExMTg0NzIzOH0.IxDOyexmmUje_a6-Ri1pSzDpse2ZeWIBk-1kAPIhthc"
+  // Payments stay OFF until the owner has a real payment account. Cash only for now.
+  const val PAYMENTS_ENABLED = false
+}
+
+data class Guide(val id: String, val name: String, val city: String, val bio: String, val languages: String,
+                 val price: Int, val photo: String?, val ratingSum: Int, val ratingCount: Int, val trips: Int) {
+  val rating: Double? get() = if (ratingCount > 0) ratingSum.toDouble() / ratingCount else null
+}
+
+data class Booking(val id: String, val guideName: String, val guidePhone: String?, val tourist: String, val contact: String,
+                   val status: String, val start: String, val days: Int, val people: Int, val notes: String,
+                   val price: Int, val rating: Int?, val review: String?)
+
+class ApiError(msg: String) : Exception(msg)
+
+object Api {
+  private suspend fun call(method: String, path: String, body: String? = null): String = withContext(Dispatchers.IO) {
+    val c = URL(Cfg.URL + path).openConnection() as HttpURLConnection
+    c.requestMethod = method
+    c.connectTimeout = 15000; c.readTimeout = 20000
+    c.setRequestProperty("apikey", Cfg.KEY)
+    c.setRequestProperty("Authorization", "Bearer " + Cfg.KEY)
+    c.setRequestProperty("Content-Type", "application/json")
+    if (body != null) { c.doOutput = true; c.outputStream.use { it.write(body.toByteArray()) } }
+    val code = c.responseCode
+    val text = (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.readText() ?: ""
+    if (code !in 200..299) {
+      val m = try { JSONObject(text).optString("message", text) } catch (e: Exception) { text }
+      throw ApiError(m.ifBlank { "HTTP " + code })
+    }
+    text
+  }
+
+  suspend fun guides(city: String?): List<Guide> {
+    val q = "/rest/v1/guides?select=id,name,city,bio,languages,price_per_day,photo,rating_sum,rating_count,trips_count&order=rating_count.desc,created_at.desc" +
+      (if (city != null) "&city=eq." + java.net.URLEncoder.encode(city, "UTF-8") else "")
+    val a = JSONArray(call("GET", q))
+    return (0 until a.length()).map { val o = a.getJSONObject(it)
+      Guide(o.getString("id"), o.getString("name"), o.getString("city"), o.optString("bio", ""), o.optString("languages", ""),
+        o.getInt("price_per_day"), o.optString("photo", "").ifBlank { null }, o.getInt("rating_sum"), o.getInt("rating_count"), o.getInt("trips_count")) }
+  }
+
+  suspend fun registerGuide(name: String, city: String, bio: String, langs: String, price: Int, license: String, phone: String, photo: String?, key: String): String {
+    val o = JSONObject().put("p_name", name).put("p_city", city).put("p_bio", bio).put("p_languages", langs).put("p_price", price)
+      .put("p_license", license).put("p_phone", phone).put("p_photo", photo ?: JSONObject.NULL).put("p_key", key)
+    return call("POST", "/rest/v1/rpc/register_guide", o.toString()).trim().trim('"')
+  }
+
+  suspend fun guideState(id: String, key: String): JSONObject? {
+    val a = JSONArray(call("POST", "/rest/v1/rpc/guide_state", JSONObject().put("p_guide", id).put("p_key", key).toString()))
+    return if (a.length() > 0) a.getJSONObject(0) else null
+  }
+
+  suspend fun guideRequests(id: String, key: String): List<Booking> {
+    val a = JSONArray(call("POST", "/rest/v1/rpc/guide_requests", JSONObject().put("p_guide", id).put("p_key", key).toString()))
+    return (0 until a.length()).map { val o = a.getJSONObject(it)
+      Booking(o.getString("id"), "", null, o.getString("tourist_name"), o.getString("tourist_contact"), o.getString("status"),
+        o.getString("start_date"), o.getInt("days"), o.getInt("people"), o.optString("notes", ""), o.getInt("agreed_price"),
+        if (o.isNull("rating")) null else o.getInt("rating"), o.optString("review", "").ifBlank { null }) }
+  }
+
+  suspend fun setStatus(guide: String, key: String, booking: String, status: String) {
+    call("POST", "/rest/v1/rpc/guide_set_status", JSONObject().put("p_guide", guide).put("p_key", key).put("p_booking", booking).put("p_status", status).toString())
+  }
+
+  suspend fun book(guide: String, name: String, contact: String, key: String, start: String, days: Int, people: Int, notes: String) {
+    call("POST", "/rest/v1/rpc/create_booking", JSONObject().put("p_guide", guide).put("p_name", name).put("p_contact", contact)
+      .put("p_key", key).put("p_start", start).put("p_days", days).put("p_people", people).put("p_notes", notes).toString())
+  }
+
+  suspend fun myBookings(key: String): List<Booking> {
+    val a = JSONArray(call("POST", "/rest/v1/rpc/tourist_bookings", JSONObject().put("p_key", key).toString()))
+    return (0 until a.length()).map { val o = a.getJSONObject(it)
+      Booking(o.getString("id"), o.getString("guide_name"), if (o.isNull("guide_phone")) null else o.getString("guide_phone"), "", "",
+        o.getString("status"), o.getString("start_date"), o.getInt("days"), o.getInt("people"), o.optString("notes", ""),
+        o.getInt("agreed_price"), if (o.isNull("rating")) null else o.getInt("rating"), o.optString("review", "").ifBlank { null }) }
+  }
+
+  suspend fun rate(booking: String, key: String, stars: Int, review: String) {
+    call("POST", "/rest/v1/rpc/rate_booking", JSONObject().put("p_booking", booking).put("p_key", key).put("p_stars", stars).put("p_review", review).toString())
+  }
+}
+
+fun decodePhoto(b64: String?): android.graphics.Bitmap? = try {
+  if (b64 == null) null else { val b = Base64.decode(b64, Base64.DEFAULT); BitmapFactory.decodeByteArray(b, 0, b.size) }
+} catch (e: Exception) { null }
+
+fun encodePhoto(bytes: ByteArray): String? {
+  val src = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+  val side = 360
+  val scale = side.toFloat() / minOf(src.width, src.height)
+  val w = (src.width * scale).toInt().coerceAtLeast(side); val h = (src.height * scale).toInt().coerceAtLeast(side)
+  val scaled = Bitmap.createScaledBitmap(src, w, h, true)
+  val crop = Bitmap.createBitmap(scaled, (w - side) / 2, (h - side) / 2, side, side)
+  val out = java.io.ByteArrayOutputStream()
+  crop.compress(Bitmap.CompressFormat.JPEG, 72, out)
+  return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+}

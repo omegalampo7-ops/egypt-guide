@@ -1,0 +1,430 @@
+package com.egyptguide
+
+import android.content.Context
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
+
+val Gold = Color(0xFFB8860B)
+val GoldDark = Color(0xFF7A5A06)
+val Sand = Color(0xFFFFFBF2)
+val LocalAr = compositionLocalOf { false }
+
+@Composable fun t(en: String, ar: String) = if (LocalAr.current) ar else en
+
+val CITIES = listOf("Cairo", "Giza", "Alexandria", "Luxor", "Aswan", "Sharm El Sheikh", "Hurghada", "Dahab", "Siwa", "Fayoum")
+val CITIES_AR = mapOf("Cairo" to "القاهرة", "Giza" to "الجيزة", "Alexandria" to "الإسكندرية", "Luxor" to "الأقصر", "Aswan" to "أسوان",
+  "Sharm El Sheikh" to "شرم الشيخ", "Hurghada" to "الغردقة", "Dahab" to "دهب", "Siwa" to "سيوة", "Fayoum" to "الفيوم")
+@Composable fun cityName(c: String) = if (LocalAr.current) (CITIES_AR[c] ?: c) else c
+
+class Prefs(ctx: Context) {
+  private val p = ctx.getSharedPreferences("eg", Context.MODE_PRIVATE)
+  var lang: String get() = p.getString("lang", "en") ?: "en"; set(v) { p.edit().putString("lang", v).apply() }
+  val touristKey: String get() = p.getString("tkey", null) ?: UUID.randomUUID().toString().replace("-", "").also { p.edit().putString("tkey", it).apply() }
+  var guideId: String get() = p.getString("gid", "") ?: ""; set(v) { p.edit().putString("gid", v).apply() }
+  var guideKey: String get() = p.getString("gkey", "") ?: ""; set(v) { p.edit().putString("gkey", v).apply() }
+  var touristName: String get() = p.getString("tname", "") ?: ""; set(v) { p.edit().putString("tname", v).apply() }
+  var touristContact: String get() = p.getString("tcontact", "") ?: ""; set(v) { p.edit().putString("tcontact", v).apply() }
+}
+
+class MainActivity : ComponentActivity() {
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    setContent { App(Prefs(this)) }
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun App(prefs: Prefs) {
+  var ar by remember { mutableStateOf(prefs.lang == "ar") }
+  var tab by remember { mutableStateOf(0) }
+  var open by remember { mutableStateOf<Guide?>(null) }
+  CompositionLocalProvider(LocalAr provides ar, LocalLayoutDirection provides if (ar) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+    MaterialTheme(colorScheme = lightColorScheme(primary = Gold, onPrimary = Color.White, secondary = GoldDark, background = Sand, surface = Color.White,
+      primaryContainer = Color(0xFFFFE9A8), onPrimaryContainer = GoldDark)) {
+      Scaffold(
+        containerColor = Sand,
+        topBar = {
+          TopAppBar(
+            title = { Text(t("Egypt Guide", "مرشد مصر"), fontWeight = FontWeight.Bold) },
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = Gold, titleContentColor = Color.White, actionIconContentColor = Color.White),
+            actions = { TextButton(onClick = { ar = !ar; prefs.lang = if (ar) "ar" else "en" }) { Text(if (ar) "English" else "العربية", color = Color.White) } }
+          )
+        },
+        bottomBar = {
+          NavigationBar(containerColor = Color.White) {
+            NavigationBarItem(selected = tab == 0, onClick = { tab = 0; open = null }, icon = { Icon(Icons.Filled.Home, null) }, label = { Text(t("Guides", "المرشدين")) })
+            NavigationBarItem(selected = tab == 1, onClick = { tab = 1; open = null }, icon = { Icon(Icons.Filled.Check, null) }, label = { Text(t("My trips", "رحلاتي")) })
+            NavigationBarItem(selected = tab == 2, onClick = { tab = 2; open = null }, icon = { Icon(Icons.Filled.Person, null) }, label = { Text(t("I am a guide", "أنا مرشد")) })
+          }
+        }
+      ) { pad ->
+        Box(Modifier.padding(pad).fillMaxSize()) {
+          val g = open
+          when {
+            tab == 0 && g != null -> { BackHandler { open = null }; GuideDetail(g, prefs, onBack = { open = null }, onSent = { open = null; tab = 1 }) }
+            tab == 0 -> GuidesScreen { open = it }
+            tab == 1 -> TripsScreen(prefs)
+            else -> GuideArea(prefs)
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun Avatar(photo: String?, name: String, size: Int = 72) {
+  val bmp = remember(photo) { decodePhoto(photo) }
+  if (bmp != null) Image(bmp.asImageBitmap(), null, Modifier.size(size.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+  else Box(Modifier.size(size.dp).clip(CircleShape).background(Color(0xFFFFE9A8)), contentAlignment = Alignment.Center) {
+    Text(name.take(1).uppercase(), fontSize = (size / 2.2).sp, color = GoldDark, fontWeight = FontWeight.Bold)
+  }
+}
+
+@Composable
+fun RatingText(g: Guide) {
+  val r = g.rating
+  if (r == null) Text(t("New guide", "مرشد جديد"), color = Color.Gray, fontSize = 13.sp)
+  else Row(verticalAlignment = Alignment.CenterVertically) {
+    Icon(Icons.Filled.Star, null, tint = Gold, modifier = Modifier.size(16.dp))
+    Text(" " + String.format(Locale.US, "%.1f", r) + " (" + g.ratingCount + ")", fontSize = 13.sp)
+  }
+}
+
+@Composable
+fun GuidesScreen(onOpen: (Guide) -> Unit) {
+  var city by remember { mutableStateOf<String?>(null) }
+  var list by remember { mutableStateOf<List<Guide>>(emptyList()) }
+  var loading by remember { mutableStateOf(true) }
+  var err by remember { mutableStateOf<String?>(null) }
+  var reload by remember { mutableStateOf(0) }
+  LaunchedEffect(city, reload) {
+    loading = true; err = null
+    try { list = Api.guides(city) } catch (e: Exception) { err = e.message ?: "error" }
+    loading = false
+  }
+  Column(Modifier.fillMaxSize()) {
+    Text(t("Pick a licensed guide who stays with you for the whole trip.", "اختار مرشد مرخّص يفضل معاك طول رحلتك."),
+      Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp), fontSize = 15.sp, color = GoldDark)
+    LazyRow(contentPadding = PaddingValues(12.dp, 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      item { FilterChip(selected = city == null, onClick = { city = null }, label = { Text(t("All", "الكل")) }) }
+      items(CITIES) { c -> FilterChip(selected = city == c, onClick = { city = c }, label = { Text(cityName(c)) }) }
+    }
+    when {
+      loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator(color = Gold) }
+      err != null -> Column(Modifier.fillMaxSize().padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+        Text(t("Could not load guides. Check your internet.", "مش قادر أحمّل المرشدين. اتأكد من الإنترنت."), color = Color.Red)
+        Button(onClick = { reload++ }, Modifier.padding(top = 12.dp)) { Text(t("Try again", "حاول تاني")) }
+      }
+      list.isEmpty() -> Column(Modifier.fillMaxSize().padding(32.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+        Text(t("No approved guides here yet.", "مفيش مرشدين معتمدين هنا لسه."), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(t("Guides join through the registration form and appear after we review them.", "المرشدين بيسجلوا من الاستمارة وبيظهروا بعد ما نراجعهم."),
+          Modifier.padding(top = 8.dp), color = Color.Gray)
+      }
+      else -> LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(list, key = { it.id }) { g ->
+          Card(Modifier.fillMaxWidth().clickable { onOpen(g) }, colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
+            Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+              Avatar(g.photo, g.name)
+              Column(Modifier.weight(1f)) {
+                Text(g.name, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text(cityName(g.city) + (if (g.languages.isNotBlank()) "  |  " + g.languages else ""), fontSize = 13.sp, color = Color.DarkGray)
+                RatingText(g)
+                Text(g.trips.toString() + " " + t("trips", "رحلة"), fontSize = 13.sp, color = Color.DarkGray)
+              }
+              Column(horizontalAlignment = Alignment.End) {
+                Text("EGP " + g.price, fontWeight = FontWeight.Bold, color = GoldDark, fontSize = 17.sp)
+                Text(t("per day", "في اليوم"), fontSize = 12.sp, color = Color.Gray)
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GuideDetail(g: Guide, prefs: Prefs, onBack: () -> Unit, onSent: () -> Unit) {
+  var name by remember { mutableStateOf(prefs.touristName) }
+  var contact by remember { mutableStateOf(prefs.touristContact) }
+  var date by remember { mutableStateOf("") }
+  var days by remember { mutableStateOf("1") }
+  var people by remember { mutableStateOf("1") }
+  var notes by remember { mutableStateOf("") }
+  var showPicker by remember { mutableStateOf(false) }
+  var busy by remember { mutableStateOf(false) }
+  var err by remember { mutableStateOf<String?>(null) }
+  val scope = rememberCoroutineScope()
+  val d = days.toIntOrNull() ?: 0
+  Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    TextButton(onClick = onBack) { Text(t("< Back", "رجوع >")) }
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+      Avatar(g.photo, g.name, 96)
+      Column {
+        Text(g.name, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(cityName(g.city), color = Color.DarkGray)
+        RatingText(g)
+        Text(g.trips.toString() + " " + t("trips", "رحلة") + "  |  EGP " + g.price + " " + t("per day", "في اليوم"), fontSize = 13.sp)
+      }
+    }
+    if (g.languages.isNotBlank()) Text(t("Languages: ", "اللغات: ") + g.languages)
+    if (g.bio.isNotBlank()) Text(g.bio)
+    HorizontalDivider()
+    Text(t("Request this guide", "اطلب المرشد ده"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t("Your name", "اسمك")) }, singleLine = true)
+    OutlinedTextField(contact, { contact = it }, Modifier.fillMaxWidth(), label = { Text(t("WhatsApp or phone (shared only if the guide accepts)", "واتساب أو تليفون (بيظهر للمرشد لو قبل)")) })
+    OutlinedButton(onClick = { showPicker = true }, Modifier.fillMaxWidth()) { Text(if (date.isBlank()) t("Pick start date", "اختار تاريخ البداية") else date) }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+      OutlinedTextField(days, { days = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("Days", "الأيام")) }, singleLine = true)
+      OutlinedTextField(people, { people = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("People", "الأشخاص")) }, singleLine = true)
+    }
+    OutlinedTextField(notes, { notes = it }, Modifier.fillMaxWidth(), label = { Text(t("Where do you want to go? Any notes", "عايز تروح فين؟ أي ملاحظات")) }, minLines = 2)
+    Text(t("Estimated total: EGP ", "الإجمالي التقريبي: ") + (g.price * d) + t("  (cash, paid to the guide directly)", "  (كاش للمرشد مباشرة)"), fontWeight = FontWeight.Bold, color = GoldDark)
+    Text(t("Pay your guide in cash. The app records the trip and the rating.", "ادفع للمرشد كاش. التطبيق بيسجل الرحلة والتقييم."), fontSize = 13.sp, color = Color.DarkGray)
+    OutlinedButton(onClick = {}, enabled = Cfg.PAYMENTS_ENABLED, modifier = Modifier.fillMaxWidth()) { Text(t("Pay in app (coming soon)", "الدفع من التطبيق (قريباً)")) }
+    err?.let { Text(it, color = Color.Red) }
+    Button(
+      onClick = {
+        busy = true; err = null
+        scope.launch {
+          try {
+            prefs.touristName = name; prefs.touristContact = contact
+            Api.book(g.id, name.trim(), contact.trim(), prefs.touristKey, date, d, people.toIntOrNull() ?: 1, notes.trim())
+            onSent()
+          } catch (e: Exception) { err = e.message ?: "error" }
+          busy = false
+        }
+      },
+      enabled = !busy && name.trim().length >= 2 && contact.trim().length >= 5 && date.isNotBlank() && d in 1..60,
+      modifier = Modifier.fillMaxWidth().height(52.dp)
+    ) { Text(if (busy) "..." else t("Send request", "ابعت الطلب"), fontSize = 17.sp) }
+    Spacer(Modifier.height(24.dp))
+  }
+  if (showPicker) {
+    val st = rememberDatePickerState()
+    DatePickerDialog(onDismissRequest = { showPicker = false }, confirmButton = {
+      TextButton(onClick = {
+        st.selectedDateMillis?.let { date = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(Date(it)) }
+        showPicker = false
+      }) { Text("OK") }
+    }) { DatePicker(st) }
+  }
+}
+
+@Composable
+fun StatusChip(status: String) {
+  val (txt, col) = when (status) {
+    "requested" -> t("Waiting for guide", "مستني المرشد") to Color(0xFFB26A00)
+    "accepted" -> t("Accepted", "اتقبل") to Color(0xFF1B7F3B)
+    "declined" -> t("Declined", "اترفض") to Color(0xFFB00020)
+    "completed" -> t("Completed", "خلصت") to Color(0xFF1565C0)
+    else -> status to Color.Gray
+  }
+  Text(txt, color = Color.White, modifier = Modifier.clip(RoundedCornerShape(50)).background(col).padding(10.dp, 3.dp), fontSize = 12.sp)
+}
+
+@Composable
+fun TripsScreen(prefs: Prefs) {
+  var list by remember { mutableStateOf<List<Booking>>(emptyList()) }
+  var loading by remember { mutableStateOf(true) }
+  var err by remember { mutableStateOf<String?>(null) }
+  var reload by remember { mutableStateOf(0) }
+  val scope = rememberCoroutineScope()
+  LaunchedEffect(reload) {
+    loading = true; err = null
+    try { list = Api.myBookings(prefs.touristKey) } catch (e: Exception) { err = e.message }
+    loading = false
+  }
+  Column(Modifier.fillMaxSize().padding(12.dp)) {
+    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+      Text(t("My trips", "رحلاتي"), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+      TextButton(onClick = { reload++ }) { Text(t("Refresh", "تحديث")) }
+    }
+    if (loading) Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator(color = Gold) }
+    else if (err != null) Text(err!!, color = Color.Red)
+    else if (list.isEmpty()) Text(t("No trips yet. Pick a guide and send a request.", "مفيش رحلات لسه. اختار مرشد وابعت طلب."), color = Color.Gray, modifier = Modifier.padding(top = 16.dp))
+    else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      items(list, key = { it.id }) { b ->
+        var stars by remember { mutableStateOf(0) }
+        var review by remember { mutableStateOf("") }
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
+          Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { Text(b.guideName, fontWeight = FontWeight.Bold, fontSize = 17.sp); StatusChip(b.status) }
+            Text(b.start + "  |  " + b.days + " " + t("days", "يوم") + "  |  " + b.people + " " + t("people", "أشخاص") + "  |  EGP " + b.price + " " + t("cash", "كاش"), fontSize = 13.sp)
+            if (b.guidePhone != null) Text(t("Guide contact: ", "تواصل مع المرشد: ") + b.guidePhone, color = GoldDark, fontWeight = FontWeight.Bold)
+            if (b.status == "completed" && b.rating == null) {
+              Text(t("Rate your guide", "قيّم المرشد"), fontWeight = FontWeight.Bold)
+              Row { for (i in 1..5) IconButton(onClick = { stars = i }) { Icon(Icons.Filled.Star, null, tint = if (i <= stars) Gold else Color.LightGray) } }
+              OutlinedTextField(review, { review = it }, Modifier.fillMaxWidth(), label = { Text(t("Comment (optional)", "تعليق (اختياري)")) })
+              Button(onClick = { scope.launch { try { Api.rate(b.id, prefs.touristKey, stars, review); reload++ } catch (e: Exception) { err = e.message } } }, enabled = stars > 0) { Text(t("Submit rating", "ابعت التقييم")) }
+            } else if (b.rating != null) {
+              Text(t("Your rating: ", "تقييمك: ") + b.rating + " / 5" + (b.review?.let { "  -  " + it } ?: ""), fontSize = 13.sp)
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun GuideArea(prefs: Prefs) {
+  var gid by remember { mutableStateOf(prefs.guideId) }
+  var gkey by remember { mutableStateOf(prefs.guideKey) }
+  if (gid.isBlank()) GuideRegister(prefs) { id, key -> gid = id; gkey = key }
+  else GuideDashboard(gid, gkey, onLogout = { prefs.guideId = ""; prefs.guideKey = ""; gid = ""; gkey = "" })
+}
+
+@Composable
+fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
+  val ctx = LocalContext.current
+  var name by remember { mutableStateOf("") }
+  var city by remember { mutableStateOf(CITIES[0]) }
+  var langs by remember { mutableStateOf("") }
+  var price by remember { mutableStateOf("") }
+  var license by remember { mutableStateOf("") }
+  var phone by remember { mutableStateOf("") }
+  var bio by remember { mutableStateOf("") }
+  var photo by remember { mutableStateOf<String?>(null) }
+  var busy by remember { mutableStateOf(false) }
+  var err by remember { mutableStateOf<String?>(null) }
+  val scope = rememberCoroutineScope()
+  val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+    if (uri != null) try { ctx.contentResolver.openInputStream(uri)?.use { photo = encodePhoto(it.readBytes()) } } catch (e: Exception) { err = e.message }
+  }
+  Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Text(t("Register as a guide", "سجّل كمرشد"), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+    Text(t("We check every guide (license and details) before tourists can see you.", "بنراجع كل مرشد (الرخصة والبيانات) قبل ما السياح يشوفوك."), color = GoldDark)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      Avatar(photo, name.ifBlank { "?" }, 80)
+      OutlinedButton(onClick = { pick.launch("image/*") }) { Text(if (photo == null) t("Add your photo", "ضيف صورتك") else t("Change photo", "غيّر الصورة")) }
+    }
+    OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t("Full name", "الاسم بالكامل")) }, singleLine = true)
+    Text(t("City", "المدينة"), fontWeight = FontWeight.Bold)
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(CITIES) { c -> FilterChip(selected = city == c, onClick = { city = c }, label = { Text(cityName(c)) }) } }
+    OutlinedTextField(langs, { langs = it }, Modifier.fillMaxWidth(), label = { Text(t("Languages (e.g. English, German)", "اللغات (مثلاً عربي، انجليزي)")) }, singleLine = true)
+    OutlinedTextField(price, { price = it.filter { c -> c.isDigit() }.take(6) }, Modifier.fillMaxWidth(), label = { Text(t("Price per day (EGP)", "السعر في اليوم (جنيه)")) }, singleLine = true)
+    OutlinedTextField(license, { license = it }, Modifier.fillMaxWidth(), label = { Text(t("Tourist guide license number", "رقم رخصة المرشد السياحي")) }, singleLine = true)
+    OutlinedTextField(phone, { phone = it }, Modifier.fillMaxWidth(), label = { Text(t("WhatsApp / phone (shown only to tourists you accept)", "واتساب / تليفون (بيظهر بس للسياح اللي بتقبلهم)")) }, singleLine = true)
+    OutlinedTextField(bio, { bio = it }, Modifier.fillMaxWidth(), label = { Text(t("About you and the places you cover", "نبذة عنك والأماكن اللي بتغطيها")) }, minLines = 3)
+    err?.let { Text(it, color = Color.Red) }
+    Button(
+      onClick = {
+        busy = true; err = null
+        scope.launch {
+          try {
+            val key = UUID.randomUUID().toString().replace("-", "").take(16)
+            val id = Api.registerGuide(name.trim(), city, bio.trim(), langs.trim(), price.toInt(), license.trim(), phone.trim(), photo, key)
+            prefs.guideId = id; prefs.guideKey = key
+            onDone(id, key)
+          } catch (e: Exception) { err = e.message ?: "error" }
+          busy = false
+        }
+      },
+      enabled = !busy && name.trim().length >= 2 && (price.toIntOrNull() ?: 0) >= 100 && license.trim().length >= 3 && phone.trim().length >= 7,
+      modifier = Modifier.fillMaxWidth().height(52.dp)
+    ) { Text(if (busy) "..." else t("Send for review", "ابعت للمراجعة"), fontSize = 17.sp) }
+    Spacer(Modifier.height(24.dp))
+  }
+}
+
+@Composable
+fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
+  var state by remember { mutableStateOf<org.json.JSONObject?>(null) }
+  var list by remember { mutableStateOf<List<Booking>>(emptyList()) }
+  var err by remember { mutableStateOf<String?>(null) }
+  var reload by remember { mutableStateOf(0) }
+  var loading by remember { mutableStateOf(true) }
+  val scope = rememberCoroutineScope()
+  LaunchedEffect(reload) {
+    loading = true; err = null
+    try {
+      state = Api.guideState(id, key)
+      list = if (state?.optString("status") == "approved") Api.guideRequests(id, key) else emptyList()
+    } catch (e: Exception) { err = e.message }
+    loading = false
+  }
+  val status = state?.optString("status") ?: ""
+  Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+      Text(t("Guide area", "منطقة المرشد"), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+      TextButton(onClick = { reload++ }) { Text(t("Refresh", "تحديث")) }
+    }
+    if (loading) Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator(color = Gold) }
+    err?.let { Text(it, color = Color.Red) }
+    if (!loading && state == null && err == null) Text(t("Profile not found.", "الملف مش موجود."))
+    when (status) {
+      "pending" -> Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3CD))) { Text(t("Your details are under review. You will appear to tourists once approved.", "بياناتك تحت المراجعة. هتظهر للسياح بعد الموافقة."), Modifier.padding(14.dp)) }
+      "rejected" -> Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFE0E0))) { Text(t("Your registration was not approved.", "طلب التسجيل ماتوافقش عليه."), Modifier.padding(14.dp)) }
+      "suspended" -> Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFE0E0))) { Text(t("Your profile is suspended.", "الملف موقوف."), Modifier.padding(14.dp)) }
+      "approved" -> {
+        val rc = state!!.optInt("rating_count"); val rs = state!!.optInt("rating_sum")
+        Text(t("Approved. Trips: ", "معتمد. الرحلات: ") + state!!.optInt("trips_count") + "  |  " + (if (rc > 0) String.format(Locale.US, "%.1f", rs.toDouble() / rc) + " / 5 (" + rc + ")" else t("no ratings yet", "لسه مفيش تقييمات")), color = GoldDark, fontWeight = FontWeight.Bold)
+        if (list.isEmpty()) Text(t("No requests yet.", "مفيش طلبات لسه."), color = Color.Gray)
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+          items(list, key = { it.id }) { b ->
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
+              Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { Text(b.tourist, fontWeight = FontWeight.Bold, fontSize = 17.sp); StatusChip(b.status) }
+                Text(b.start + "  |  " + b.days + " " + t("days", "يوم") + "  |  " + b.people + " " + t("people", "أشخاص") + "  |  EGP " + b.price + " " + t("cash", "كاش"), fontSize = 13.sp)
+                Text(t("Contact: ", "تواصل: ") + b.contact)
+                if (b.notes.isNotBlank()) Text(b.notes, fontSize = 13.sp, color = Color.DarkGray)
+                if (b.rating != null) Text(t("Rating: ", "التقييم: ") + b.rating + " / 5" + (b.review?.let { "  -  " + it } ?: ""), fontSize = 13.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                  fun act(s: String) { scope.launch { try { Api.setStatus(id, key, b.id, s); reload++ } catch (e: Exception) { err = e.message } } }
+                  if (b.status == "requested") { Button(onClick = { act("accepted") }) { Text(t("Accept", "اقبل")) }; OutlinedButton(onClick = { act("declined") }) { Text(t("Decline", "ارفض")) } }
+                  if (b.status == "accepted") Button(onClick = { act("completed") }) { Text(t("Trip done, cash received", "الرحلة خلصت واستلمت الكاش")) }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    Spacer(Modifier.weight(1f, fill = false))
+    TextButton(onClick = onLogout) { Text(t("Sign out of this guide profile", "اخرج من ملف المرشد"), color = Color.Gray) }
+  }
+}
