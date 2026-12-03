@@ -160,6 +160,21 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, onOpen: (Guide) -> U
     Column(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE9A8), Sand))).padding(16.dp, 14.dp, 16.dp, 8.dp)) {
       Text(t("Welcome to Egypt", "أهلاً بك في مصر"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = GoldDark)
       Text(t("Pick a licensed guide who stays with you for the whole trip. No scams, ratings from real tourists.", "اختار مرشد مرخّص يفضل معاك طول رحلتك. من غير نصب، وتقييمات من سياح حقيقيين."), fontSize = 14.sp, color = Color.DarkGray)
+      Spacer(Modifier.height(8.dp))
+      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(
+          "1" to t("Pick a guide", "اختار مرشد"),
+          "2" to t("Send a request", "ابعت طلب"),
+          "3" to t("Meet and pay cash", "اتقابلوا وادفع كاش")
+        ).forEach { (n, txt) ->
+          Row(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0x99FFFFFF)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(n, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+              modifier = Modifier.clip(CircleShape).background(Gold).padding(7.dp, 1.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(txt, fontSize = 11.sp, color = GoldDark, fontWeight = FontWeight.Bold)
+          }
+        }
+      }
     }
     LazyRow(contentPadding = PaddingValues(12.dp, 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       item { FilterChip(selected = city == null, onClick = { setCity(null) }, label = { Text(t("All", "الكل")) }) }
