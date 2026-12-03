@@ -65,6 +65,7 @@ class Prefs(ctx: Context) {
   var guideKey: String get() = p.getString("gkey", "") ?: ""; set(v) { p.edit().putString("gkey", v).apply() }
   var touristName: String get() = p.getString("tname", "") ?: ""; set(v) { p.edit().putString("tname", v).apply() }
   var touristContact: String get() = p.getString("tcontact", "") ?: ""; set(v) { p.edit().putString("tcontact", v).apply() }
+  var langPicked: Boolean get() = p.getBoolean("lp", false); set(v) { p.edit().putBoolean("lp", v).apply() }
 }
 
 class MainActivity : ComponentActivity() {
@@ -81,7 +82,7 @@ fun App(prefs: Prefs) {
   val ctx = LocalContext.current
   LaunchedEffect(Unit) { I18n.init(ctx, prefs.lang) }
   val ar = I18n.lang in I18n.rtl
-  var pickLang by remember { mutableStateOf(false) }
+  var pickLang by remember { mutableStateOf(!prefs.langPicked) }
   var tab by remember { mutableStateOf(0) }
   var cityFilter by remember { mutableStateOf<String?>(null) }
   var open by remember { mutableStateOf<Guide?>(null) }
@@ -107,7 +108,7 @@ fun App(prefs: Prefs) {
           }
         }
       ) { pad ->
-        if (pickLang) LanguageDialog(onPick = { c -> prefs.lang = c; I18n.choose(c); pickLang = false }, onClose = { pickLang = false })
+        if (pickLang) LanguageDialog(onPick = { c -> prefs.lang = c; prefs.langPicked = true; I18n.choose(c); pickLang = false }, onClose = { prefs.langPicked = true; pickLang = false })
         Box(Modifier.padding(pad).fillMaxSize()) {
           if (I18n.status.isNotBlank()) Text(I18n.status, Modifier.align(Alignment.TopCenter).background(Color(0xFFFFE9A8)).padding(8.dp).fillMaxWidth(), fontSize = 13.sp)
           val g = open
