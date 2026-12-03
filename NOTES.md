@@ -10,3 +10,11 @@ Roadmap (his mandate Dec 3 10:19): all languages, online check, ads, distinctive
 3. Ads: AdMob, Google test IDs until real units are created in his AdMob account (Lampo Note already uses account ca-app-pub-9364958832360252). Banner on list, rewarded not needed.
 4. Style: Egyptian gold theme, hero, onboarding language pick, WhatsApp button, reviews list.
 5. Self-test run as tourist via CI emulator; fix what breaks; report.
+
+
+Dec 3 late morning state:
+- Map verified working (circle-layer pins, tap -> place card -> Find guides). AdMob test banner live. Hero + WhatsApp button live. First-launch language pick added.
+- Community + trust: app side DONE (Community.kt tab, badges in GuideDetail via guide_badges RPC, cancel trip, GuideTrustDialog for licence photo/intro video/references). DB side NOT applied: db/migration-20261203-verification-community.sql pending. Supabase Monaco editor corrupts pasted SQL (duplicates); use psql with vault "Supabase DB password (Egypt Guide)" once user approves sandbox access (approval request_K4CZAIFGG6PG7T6XTB6UTCEY4BWJYXAS sent to parent 11:26).
+- psql: psql "host=db.wzntzpqnxgckuoortmze.supabase.co user=postgres dbname=postgres sslmode=require" -f db/migration-....sql
+- guides cols: id,name,city,bio,languages,price_per_day,license_no,phone,photo,guide_key,status,rating_sum,rating_count,trips_count,created_at. bookings cols: id,guide_id,tourist_name,tourist_contact,tourist_key,start_date,days,people,notes,status(requested/accepted/declined/completed),pay_method,agreed_price,rating,review,created_at.
+- After migration: dispatch shots.yml (community shot 13 added), then full self-test walkthrough, then delete demo row, then style pass if time.
