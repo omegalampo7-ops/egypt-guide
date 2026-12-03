@@ -11,6 +11,8 @@ android {
     targetSdk = 36
     versionCode = 1
     versionName = "0.1"
+    // Screenshot builds hide the ad banner (CI sets NO_ADS=1). Store builds always show ads.
+    buildConfigField("boolean", "NO_ADS", (System.getenv("NO_ADS") == "1").toString())
   }
   signingConfigs {
     create("debugConfig") {

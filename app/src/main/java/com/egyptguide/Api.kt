@@ -116,8 +116,8 @@ object Api {
       .put("p_license_photo", licensePhoto ?: JSONObject.NULL).put("p_intro_video", introVideo ?: JSONObject.NULL).toString())
   }
 
-  suspend fun posts(): JSONArray = JSONArray(call("POST", "/rest/v1/rpc/list_posts", "{}"))
-  suspend fun replies(post: String): JSONArray = JSONArray(call("POST", "/rest/v1/rpc/list_replies", JSONObject().put("p_post", post).toString()))
+  suspend fun posts(tkey: String, gkey: String): JSONArray = JSONArray(call("POST", "/rest/v1/rpc/list_posts", JSONObject().put("p_key", tkey).put("p_key2", if (gkey.isBlank()) JSONObject.NULL else gkey).toString()))
+  suspend fun replies(post: String, tkey: String, gkey: String): JSONArray = JSONArray(call("POST", "/rest/v1/rpc/list_replies", JSONObject().put("p_post", post).put("p_key", tkey).put("p_key2", if (gkey.isBlank()) JSONObject.NULL else gkey).toString()))
 
   suspend fun createPost(parent: String?, kind: String, name: String, key: String, city: String?, body: String, photo: String?): String {
     val o = JSONObject().put("p_parent", parent ?: JSONObject.NULL).put("p_kind", kind).put("p_name", name)

@@ -27,7 +27,7 @@ import org.json.JSONObject
 
 data class Post(
   val id: String, val parent: String?, val kind: String, val name: String, val guideId: String?,
-  val city: String?, val body: String, val photo: String?, val time: String, val authorKey: String
+  val city: String?, val body: String, val photo: String?, val time: String, val mine: Boolean
 )
 
 fun postOf(o: JSONObject) = Post(
@@ -35,7 +35,7 @@ fun postOf(o: JSONObject) = Post(
   o.getString("author_name"), if (o.isNull("guide_id")) null else o.getString("guide_id"),
   if (o.isNull("city")) null else o.getString("city"), o.getString("body"),
   if (o.isNull("photo")) null else o.getString("photo"), o.optString("created_at").take(16).replace("T", " "),
-  o.getString("author_key")
+  o.optBoolean("is_mine", false)
 )
 
 fun postsOf(a: JSONArray): List<Post> = (0 until a.length()).map { postOf(a.getJSONObject(it)) }
@@ -109,7 +109,7 @@ fun CommunityScreen(prefs: Prefs) {
   var openPost by remember { mutableStateOf<Post?>(null) }
   var refresh by remember { mutableStateOf(0) }
   LaunchedEffect(refresh) {
-    try { posts = postsOf(Api.posts()) } catch (e: Exception) { err = e.message; posts = emptyList() }
+    try { posts = postsOf(Api.posts(prefs.touristKey, prefs.guideKey)) } catch (e: Exception) { err = e.message; posts = emptyList() }
   }
   Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Text(t("Community", "المجتمع"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = GoldDark)
@@ -121,10 +121,10 @@ fun CommunityScreen(prefs: Prefs) {
       if (list.isEmpty()) Text(t("No posts yet. Be the first!", "مفيش منشورات لسه. كن أول واحد!"), color = Color.Gray)
       LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items(list) { p ->
-          PostCard(p, own = p.authorKey == prefs.touristKey || (prefs.guideKey.isNotBlank() && p.authorKey == prefs.guideKey),
+          PostCard(p, own = p.mine,
             onReply = { openPost = p },
             onReport = { scope.launch { try { Api.reportPost(p.id); refresh++ } catch (e: Exception) { err = e.message } } },
-            onDelete = { scope.launch { try { Api.deletePost(p.id, if (p.authorKey == prefs.touristKey) prefs.touristKey else prefs.guideKey); refresh++ } catch (e: Exception) { err = e.message } } })
+            onDelete = { scope.launch { try { Api.deletePost(p.id, if (p.kind == "guide") prefs.guideKey else prefs.touristKey); refresh++ } catch (e: Exception) { err = e.message } } })
         }
       }
     }
@@ -146,7 +146,7 @@ fun RepliesDialog(p: Post, prefs: Prefs, onClose: () -> Unit, onErr: (String?) -
   var asGuide by remember { mutableStateOf(false) }
   var refresh by remember { mutableStateOf(0) }
   val canGuide = prefs.guideKey.isNotBlank()
-  LaunchedEffect(refresh) { try { replies = postsOf(Api.replies(p.id)) } catch (e: Exception) { onErr(e.message) } }
+  LaunchedEffect(refresh) { try { replies = postsOf(Api.replies(p.id, prefs.touristKey, prefs.guideKey)) } catch (e: Exception) { onErr(e.message) } }
   AlertDialog(onDismissRequest = onClose, confirmButton = {}, dismissButton = { TextButton(onClick = onClose) { Text(t("Close", "اقفل")) } },
     title = { Text(t("Replies", "الردود")) }, text = {
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

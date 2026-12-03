@@ -18,6 +18,7 @@ ADB=$ANDROID_HOME/platform-tools/adb
 timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
+(NO_ADS=1 ./gradlew assembleDebug -q --console=plain) >> $OUT/rebuild.log 2>&1
 $ADB install -r app/build/outputs/apk/debug/*.apk
 $ADB shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 $ADB shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
@@ -70,7 +71,7 @@ tapText "Deutsch" 40; shot 09-german-ui
 $ADB shell input tap 990 213; sleep 3
 if ! tapText "العربية" 5; then $ADB shell input tap 990 213; sleep 3; tapText "العربية" 5; fi
 shot 10-arabic-guides
-export -f dump tapText shot; export ADB OUT; ANONKEY=$(grep -o 'eyJ[A-Za-z0-9._-]*' app/src/main/java/com/egyptguide/Api.kt | head -1) GID=74059f48-f4c8-4ff6-88ba-32832cd8e8c8 GKEY=e2etestkey0001 bash ci/e2e.sh
+# e2e.sh is NOT run here: it writes test guides, bookings and posts into the LIVE database. Never run it against production.
 $ADB logcat -d | grep -iE "AndroidRuntime|egyptguide" | tail -30 > $OUT/log.txt
 $ADB logcat -d | grep -iE "gads|admob|adrequest|adview|6428022870" | tail -25 > $OUT/ads.log
 echo "=== TOUR LOG ===" >&3; cat $OUT/tour.log >&3 2>&1

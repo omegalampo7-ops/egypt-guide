@@ -15,6 +15,7 @@ object AdCfg {
 
 @Composable
 fun BannerAd() {
+  if (BuildConfig.NO_ADS) return
   AndroidView(modifier = Modifier.fillMaxWidth(), factory = { c ->
     AdView(c).apply { setAdSize(AdSize.BANNER); adUnitId = AdCfg.BANNER; loadAd(AdRequest.Builder().build()) }
   })

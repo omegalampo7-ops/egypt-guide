@@ -1,3 +1,4 @@
+# DANGER: WRITES TO THE LIVE DATABASE (creates bookings and posts). Do not run against production.
 # E2E self-test: a brand-new tourist's journey. Two modes, picked from live data:
 #  - guide mode: the approved test guide exists -> full booking/accept/complete/rate/reply journey
 #  - empty mode: no approved guides -> verify the empty state and the open-request form
