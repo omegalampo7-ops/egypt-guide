@@ -78,9 +78,19 @@ object Api {
     call("POST", "/rest/v1/rpc/guide_set_status", JSONObject().put("p_guide", guide).put("p_key", key).put("p_booking", booking).put("p_status", status).toString())
   }
 
-  suspend fun book(guide: String?, name: String, contact: String, key: String, start: String, days: Int, people: Int, notes: String) {
+  suspend fun book(guide: String?, name: String, contact: String, key: String, start: String, days: Int, people: Int, notes: String, city: String? = null) {
     call("POST", "/rest/v1/rpc/create_booking", JSONObject().put("p_guide", guide ?: JSONObject.NULL).put("p_name", name).put("p_contact", contact)
-      .put("p_key", key).put("p_start", start).put("p_days", days).put("p_people", people).put("p_notes", notes).toString())
+      .put("p_key", key).put("p_start", start).put("p_days", days).put("p_people", people).put("p_notes", notes)
+      .put("p_city", city ?: JSONObject.NULL).toString())
+  }
+
+  suspend fun openRequests(id: String, key: String): JSONArray =
+    JSONArray(call("POST", "/rest/v1/rpc/open_requests", JSONObject().put("p_guide", id).put("p_key", key).toString()))
+
+  suspend fun acceptOpenRequest(id: String, key: String, booking: String, price: Int): JSONObject {
+    val a = JSONArray(call("POST", "/rest/v1/rpc/accept_open_request", JSONObject().put("p_guide", id).put("p_key", key)
+      .put("p_booking", booking).put("p_price", price).toString()))
+    return a.getJSONObject(0)
   }
 
   suspend fun myBookings(key: String): List<Booking> {

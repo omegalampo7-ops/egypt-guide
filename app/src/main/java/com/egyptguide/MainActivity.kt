@@ -230,6 +230,7 @@ fun OpenRequestForm(prefs: Prefs) {
   var busy by remember { mutableStateOf(false) }
   var err by remember { mutableStateOf<String?>(null) }
   var sent by remember { mutableStateOf(false) }
+  var city by remember { mutableStateOf(CITIES[0]) }
   val scope = rememberCoroutineScope()
   val d = days.toIntOrNull() ?: 0
   if (sent) {
@@ -248,6 +249,10 @@ fun OpenRequestForm(prefs: Prefs) {
       OutlinedTextField(days, { days = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("Days", "الأيام")) }, singleLine = true)
       OutlinedTextField(people, { people = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("People", "الأشخاص")) }, singleLine = true)
     }
+    Text(t("City", "المدينة"), fontSize = 14.sp, color = Color.DarkGray)
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      items(CITIES) { c -> FilterChip(selected = city == c, onClick = { city = c }, label = { Text(cityName(c)) }) }
+    }
     OutlinedTextField(notes, { notes = it }, Modifier.fillMaxWidth(), label = { Text(t("Where do you want to go? Any notes", "عايز تروح فين؟ أي ملاحظات")) }, minLines = 2)
     Text(t("You agree the price with the guide directly, in cash.", "هتتفق على السعر مع المرشد مباشرة، كاش."), fontSize = 13.sp, color = Color.DarkGray)
     err?.let { Text(it, color = Color.Red) }
@@ -257,7 +262,7 @@ fun OpenRequestForm(prefs: Prefs) {
         scope.launch {
           try {
             prefs.touristName = name; prefs.touristContact = contact
-            Api.book(null, name.trim(), contact.trim(), prefs.touristKey, date, d, people.toIntOrNull() ?: 1, notes.trim())
+            Api.book(null, name.trim(), contact.trim(), prefs.touristKey, date, d, people.toIntOrNull() ?: 1, notes.trim(), city)
             sent = true
           } catch (e: Exception) { err = e.message ?: "error" }
           busy = false
@@ -554,6 +559,7 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
         Text(t("Approved. Trips: ", "معتمد. الرحلات: ") + state!!.optInt("trips_count") + "  |  " + (if (rc > 0) String.format(Locale.US, "%.1f", rs.toDouble() / rc) + " / 5 (" + rc + ")" else t("no ratings yet", "لسه مفيش تقييمات")), color = GoldDark, fontWeight = FontWeight.Bold)
         OutlinedButton(onClick = { showTrust = true }, Modifier.fillMaxWidth()) { Text(t("Verification, intro video and references", "التوثيق وفيديو التعريف والتوصيات")) }
         if (showTrust) GuideTrustDialog(key) { showTrust = false }
+        OpenRequestsSection(id, key) { reload++ }
         if (list.isEmpty()) Text(t("No requests yet.", "مفيش طلبات لسه."), color = Color.Gray)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
           items(list, key = { it.id }) { b ->
@@ -578,6 +584,60 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
     }
     Spacer(Modifier.weight(1f, fill = false))
     TextButton(onClick = onLogout) { Text(t("Sign out of this guide profile", "اخرج من ملف المرشد"), color = Color.Gray) }
+  }
+}
+
+@Composable
+fun OpenRequestsSection(gid: String, gkey: String, onAccepted: () -> Unit) {
+  var open by remember { mutableStateOf<List<JSONObject>?>(null) }
+  var accepting by remember { mutableStateOf<JSONObject?>(null) }
+  var revealed by remember { mutableStateOf<Pair<String, String>?>(null) }
+  var err by remember { mutableStateOf<String?>(null) }
+  var reload by remember { mutableStateOf(0) }
+  val scope = rememberCoroutineScope()
+  LaunchedEffect(reload) {
+    try { val a = Api.openRequests(gid, gkey); open = (0 until a.length()).map { a.getJSONObject(it) } } catch (e: Exception) { open = emptyList() }
+  }
+  val list = open ?: return
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Text(t("Open trip requests", "طلبات رحلات مفتوحة"), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+    if (list.isEmpty()) Text(t("No open requests right now.", "مفيش طلبات مفتوحة دلوقتي."), color = Color.Gray, fontSize = 13.sp)
+    list.forEach { o ->
+      Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFF7F2E3))) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+          Text((if (o.isNull("city")) t("Any city", "أي مدينة") else cityName(o.getString("city"))) + "  |  " + o.getString("start_date") + "  |  " + o.getInt("days") + " " + t("days", "يوم") + "  |  " + o.getInt("people") + " " + t("people", "أشخاص"), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+          if (o.optString("notes", "").isNotBlank()) Text(o.getString("notes"), fontSize = 13.sp, color = Color.DarkGray)
+          Button(onClick = { accepting = o }, Modifier.fillMaxWidth()) { Text(t("Accept this request", "اقبل الطلب ده")) }
+        }
+      }
+    }
+    err?.let { Text(it, color = Color.Red, fontSize = 13.sp) }
+  }
+  val acc = accepting
+  if (acc != null) {
+    var price by remember { mutableStateOf("") }
+    AlertDialog(onDismissRequest = { accepting = null },
+      confirmButton = { Button(onClick = {
+        scope.launch {
+          try {
+            val r = Api.acceptOpenRequest(gid, gkey, acc.getString("id"), price.toIntOrNull() ?: 0)
+            accepting = null; revealed = r.getString("tourist_name") to r.getString("tourist_contact"); reload++; onAccepted()
+          } catch (e: Exception) { err = e.message; accepting = null }
+        }
+      }, enabled = (price.toIntOrNull() ?: 0) > 0) { Text(t("Confirm", "أكد")) } },
+      dismissButton = { TextButton(onClick = { accepting = null }) { Text(t("Cancel", "إلغاء")) } },
+      title = { Text(t("Accept request", "قبول الطلب")) },
+      text = {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          Text(t("Set the total price in EGP. Once you accept, you get the tourist's contact and the request is yours.", "حدد السعر الإجمالي بالجنيه. أول ما تقبل، بيانات السائح هتظهرلك والطلب يبقى بتاعك."), fontSize = 14.sp)
+          OutlinedTextField(price, { price = it.filter { c -> c.isDigit() }.take(6) }, Modifier.fillMaxWidth(), label = { Text(t("Total price (EGP)", "السعر الإجمالي (جنيه")) }, singleLine = true)
+        }
+      })
+  }
+  revealed?.let { (n, c) ->
+    AlertDialog(onDismissRequest = { revealed = null }, confirmButton = { TextButton(onClick = { revealed = null }) { Text(t("OK", "تمام")) } },
+      title = { Text(t("Request is yours", "الطلب بتاعك")) },
+      text = { Text(t("Tourist: ", "السائح: ") + n + "\n" + t("Contact: ", "تواصل: ") + c) })
   }
 }
 
