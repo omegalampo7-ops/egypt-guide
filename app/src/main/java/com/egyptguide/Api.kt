@@ -47,7 +47,7 @@ object Api {
   }
 
   suspend fun guides(city: String?): List<Guide> {
-    val q = "/rest/v1/guides?select=id,name,city,bio,languages,price_per_day,photo,rating_sum,rating_count,trips_count&order=rating_count.desc,created_at.desc" +
+    val q = "/rest/v1/guides?select=id,name,city,bio,languages,price_per_day,photo,rating_sum,rating_count,trips_count&order=rating_count.desc,id" +
       (if (city != null) "&city=eq." + java.net.URLEncoder.encode(city, "UTF-8") else "")
     val a = JSONArray(call("GET", q))
     return (0 until a.length()).map { val o = a.getJSONObject(it)
