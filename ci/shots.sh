@@ -59,12 +59,13 @@ tapText "Guides" 3; sleep 1
 $ADB shell input tap 990 213; sleep 3; shot 08-language-picker
 tapText "Deutsch" 40; shot 09-german-ui
 $ADB shell input tap 990 213; sleep 3
-tapText "العربية" 5; shot 10-arabic-guides
+if ! tapText "العربية" 5; then $ADB shell input tap 990 213; sleep 3; tapText "العربية" 5; fi
+shot 10-arabic-guides
 $ADB logcat -d | grep -iE "AndroidRuntime|egyptguide" | tail -30 > $OUT/log.txt
 echo "=== TOUR LOG ===" >&3; cat $OUT/tour.log >&3 2>&1
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
-git checkout --orphan shots-out; git rm -rf . >/dev/null 2>&1
+git checkout --orphan shots-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
 cp $OUT/* . ; git add -A; git commit -qm shots
 git push -f origin shots-out > $OUT/push.log 2>&1
 echo "PUSH EXIT $?" >&3; cat $OUT/push.log >&3
