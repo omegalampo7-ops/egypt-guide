@@ -20,7 +20,26 @@ android {
       keyPassword = "android"
     }
   }
-  buildTypes { debug { signingConfig = signingConfigs.getByName("debugConfig") } }
+  signingConfigs {
+    // Release key comes from CI secrets only. Never commit it. It is permanent: do not rotate.
+    val ks = System.getenv("RELEASE_KEYSTORE")
+    if (ks != null) {
+      create("release") {
+        storeFile = file(ks)
+        storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+        keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+        keyPassword = System.getenv("RELEASE_STORE_PASSWORD")
+      }
+    }
+  }
+  buildTypes {
+    debug { signingConfig = signingConfigs.getByName("debugConfig") }
+    release {
+      signingConfigs.findByName("release")?.let { signingConfig = it }
+      // Store build ships 64-bit ARM only (every phone sold in years). Debug keeps all ABIs for the emulator tour.
+      ndk { abiFilters += listOf("arm64-v8a") }
+    }
+  }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11
     targetCompatibility = JavaVersion.VERSION_11
