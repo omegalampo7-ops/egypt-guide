@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.MailOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -99,8 +101,9 @@ fun App(prefs: Prefs) {
           NavigationBar(containerColor = Color.White) {
             NavigationBarItem(selected = tab == 0, onClick = { tab = 0; open = null }, icon = { Icon(Icons.Filled.Home, null) }, label = { Text(t("Guides", "المرشدين")) })
             NavigationBarItem(selected = tab == 1, onClick = { tab = 1; open = null }, icon = { Icon(Icons.Filled.Place, null) }, label = { Text(t("Map", "الخريطة")) })
-            NavigationBarItem(selected = tab == 2, onClick = { tab = 2; open = null }, icon = { Icon(Icons.Filled.Check, null) }, label = { Text(t("My trips", "رحلاتي")) })
-            NavigationBarItem(selected = tab == 3, onClick = { tab = 3; open = null }, icon = { Icon(Icons.Filled.Person, null) }, label = { Text(t("I am a guide", "أنا مرشد")) })
+            NavigationBarItem(selected = tab == 2, onClick = { tab = 2; open = null }, icon = { Icon(Icons.Filled.MailOutline, null) }, label = { Text(t("Community", "المجتمع")) })
+            NavigationBarItem(selected = tab == 3, onClick = { tab = 3; open = null }, icon = { Icon(Icons.Filled.Check, null) }, label = { Text(t("My trips", "رحلاتي")) })
+            NavigationBarItem(selected = tab == 4, onClick = { tab = 4; open = null }, icon = { Icon(Icons.Filled.Person, null) }, label = { Text(t("I am a guide", "أنا مرشد")) })
           }
         }
       ) { pad ->
@@ -109,10 +112,11 @@ fun App(prefs: Prefs) {
           if (I18n.status.isNotBlank()) Text(I18n.status, Modifier.align(Alignment.TopCenter).background(Color(0xFFFFE9A8)).padding(8.dp).fillMaxWidth(), fontSize = 13.sp)
           val g = open
           when {
-            tab == 0 && g != null -> { BackHandler { open = null }; GuideDetail(g, prefs, onBack = { open = null }, onSent = { open = null; tab = 1 }) }
+            tab == 0 && g != null -> { BackHandler { open = null }; GuideDetail(g, prefs, onBack = { open = null }, onSent = { open = null; tab = 3 }) }
             tab == 0 -> GuidesScreen(cityFilter, { cityFilter = it }) { open = it }
             tab == 1 -> MapScreen { c -> cityFilter = c; tab = 0 }
-            tab == 2 -> TripsScreen(prefs)
+            tab == 2 -> CommunityScreen(prefs)
+            tab == 3 -> TripsScreen(prefs)
             else -> GuideArea(prefs)
           }
         }
@@ -197,6 +201,51 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, onOpen: (Guide) -> U
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+fun BadgeChip(txt: String, ok: Boolean) {
+  Text(txt, fontSize = 12.sp, color = if (ok) GoldDark else Color.Gray,
+    modifier = Modifier.clip(RoundedCornerShape(50)).background(if (ok) Color(0xFFFFE9A8) else Color(0xFFEEEEEE)).padding(8.dp, 3.dp))
+}
+
+@Composable
+fun BadgesSection(g: Guide) {
+  var badges by remember { mutableStateOf<JSONObject?>(null) }
+  var refs by remember { mutableStateOf<List<JSONObject>?>(null) }
+  LaunchedEffect(g.id) {
+    try { badges = Api.badges(g.id) } catch (e: Exception) {}
+    try { val a = Api.references(g.id); refs = (0 until a.length()).map { a.getJSONObject(it) } } catch (e: Exception) {}
+  }
+  val b = badges
+  Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Text(t("Trust and verification", "التوثيق والثقة"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+      BadgeChip(if (b?.optBoolean("license_checked") == true) t("Licence checked", "الرخصة اتمراجعت") else t("Licence under review", "الرخصة تحت المراجعة"), b?.optBoolean("license_checked") == true)
+      BadgeChip(if (b?.optBoolean("identity_checked") == true) t("Identity confirmed", "الهوية مؤكدة") else t("Identity not confirmed yet", "الهوية لسه"), b?.optBoolean("identity_checked") == true)
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+      BadgeChip(g.trips.toString() + " " + t("trips done", "رحلة خلصت"), g.trips > 0)
+      val resp = b?.opt("avg_response_minutes")?.takeIf { it != JSONObject.NULL }?.toString()?.toDoubleOrNull()?.toInt()
+      if (resp != null) BadgeChip(t("Replies in ~", "بيرد في حوالي ") + resp + t(" min", " دقيقة"), true)
+      val canc = b?.opt("cancellation_rate")?.takeIf { it != JSONObject.NULL }?.toString()?.toDoubleOrNull()?.toInt()
+      if (canc != null) BadgeChip(t("Cancels ", "بيلغي ") + canc + "%", canc < 10)
+    }
+    val video = b?.optString("intro_video")?.takeIf { it.isNotBlank() && it != "null" }
+    if (video != null) {
+      val c3 = LocalContext.current
+      OutlinedButton(onClick = { try { c3.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(video))) } catch (e: Exception) {} }, Modifier.fillMaxWidth()) {
+        Text(t("Watch the guide's intro video", "شوف فيديو تعريفي من المرشد"))
+      }
+    }
+    val rl = refs
+    if (!rl.isNullOrEmpty()) {
+      Text(t("References from tourists", "توصيات من سياح"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+      rl.take(5).forEach { r ->
+        Text("• " + r.getString("tourist_name") + (r.optString("note").takeIf { it.isNotBlank() }?.let { ": " + it } ?: ""), fontSize = 13.sp)
+      }
+    }
+  }
+}
+
+@Composable
 fun GuideDetail(g: Guide, prefs: Prefs, onBack: () -> Unit, onSent: () -> Unit) {
   var name by remember { mutableStateOf(prefs.touristName) }
   var contact by remember { mutableStateOf(prefs.touristContact) }
@@ -222,6 +271,7 @@ fun GuideDetail(g: Guide, prefs: Prefs, onBack: () -> Unit, onSent: () -> Unit) 
     }
     if (g.languages.isNotBlank()) Text(t("Languages: ", "اللغات: ") + g.languages)
     if (g.bio.isNotBlank()) Text(g.bio)
+    BadgesSection(g)
     HorizontalDivider()
     Text(t("Request this guide", "اطلب المرشد ده"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
     OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t("Your name", "اسمك")) }, singleLine = true)
@@ -308,6 +358,9 @@ fun TripsScreen(prefs: Prefs) {
               Text(t("Guide contact: ", "تواصل مع المرشد: ") + b.guidePhone, color = GoldDark, fontWeight = FontWeight.Bold)
               val c2 = LocalContext.current
               OutlinedButton(onClick = { try { c2.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + b.guidePhone.filter { ch -> ch.isDigit() }))) } catch (e: Exception) {} }) { Text(t("Open WhatsApp", "افتح واتساب")) }
+            }
+            if (b.status == "requested" || b.status == "accepted") {
+              TextButton(onClick = { scope.launch { try { Api.cancelBooking(b.id, prefs.touristKey); reload++ } catch (e: Exception) { err = e.message } } }) { Text(t("Cancel this trip", "إلغاء الرحلة"), color = Color(0xFFB00020)) }
             }
             if (b.status == "completed" && b.rating == null) {
               Text(t("Rate your guide", "قيّم المرشد"), fontWeight = FontWeight.Bold)

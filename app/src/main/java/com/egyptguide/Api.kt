@@ -96,6 +96,39 @@ object Api {
   }
 }
 
+  suspend fun cancelBooking(booking: String, key: String) {
+    call("POST", "/rest/v1/rpc/cancel_booking", JSONObject().put("p_booking", booking).put("p_key", key).toString())
+  }
+
+  suspend fun badges(guide: String): JSONObject {
+    val r = call("POST", "/rest/v1/rpc/guide_badges", JSONObject().put("p_guide", guide).toString())
+    return JSONObject(r.trim().let { if (it.startsWith("[")) JSONArray(it).getJSONObject(0).getString("guide_badges") else it })
+  }
+
+  suspend fun references(guide: String): JSONArray =
+    JSONArray(call("POST", "/rest/v1/rpc/guide_references_list", JSONObject().put("p_guide", guide).toString()))
+
+  suspend fun addReference(key: String, name: String, contact: String, note: String) {
+    call("POST", "/rest/v1/rpc/add_guide_reference", JSONObject().put("p_key", key).put("p_tourist_name", name).put("p_contact", contact).put("p_note", note).toString())
+  }
+
+  suspend fun addMedia(key: String, licensePhoto: String?, introVideo: String?) {
+    call("POST", "/rest/v1/rpc/guide_add_media", JSONObject().put("p_key", key)
+      .put("p_license_photo", licensePhoto ?: JSONObject.NULL).put("p_intro_video", introVideo ?: JSONObject.NULL).toString())
+  }
+
+  suspend fun posts(): JSONArray = JSONArray(call("POST", "/rest/v1/rpc/list_posts", "{}"))
+  suspend fun replies(post: String): JSONArray = JSONArray(call("POST", "/rest/v1/rpc/list_replies", JSONObject().put("p_post", post).toString()))
+
+  suspend fun createPost(parent: String?, kind: String, name: String, key: String, city: String?, body: String, photo: String?): String {
+    val o = JSONObject().put("p_parent", parent ?: JSONObject.NULL).put("p_kind", kind).put("p_name", name)
+      .put("p_key", key).put("p_city", city ?: JSONObject.NULL).put("p_body", body).put("p_photo", photo ?: JSONObject.NULL)
+    return call("POST", "/rest/v1/rpc/create_post", o.toString()).trim().trim('"')
+  }
+
+  suspend fun reportPost(post: String) { call("POST", "/rest/v1/rpc/report_post", JSONObject().put("p_post", post).toString()) }
+  suspend fun deletePost(post: String, key: String) { call("POST", "/rest/v1/rpc/delete_own_post", JSONObject().put("p_post", post).put("p_key", key).toString()) }
+
 fun decodePhoto(b64: String?): android.graphics.Bitmap? = try {
   if (b64 == null) null else { val b = Base64.decode(b64, Base64.DEFAULT); BitmapFactory.decodeByteArray(b, 0, b.size) }
 } catch (e: Exception) { null }
