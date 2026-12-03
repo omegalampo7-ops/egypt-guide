@@ -52,7 +52,7 @@ tapText "Demo Guide" 4; shot 03-guide-detail
 $ADB shell input swipe 540 1800 540 600 400; sleep 2; shot 04-booking-form
 $ADB shell input keyevent KEYCODE_BACK; sleep 2
 tapText "Map" 12; shot 11-map
-$ADB shell input tap 400 500; sleep 3; shot 12-map-selected
+$ADB shell input tap 577 735; sleep 3; shot 12-map-selected
 tapText "My trips" 4; shot 05-my-trips
 tapText "I am a guide" 4; shot 06-guide-register
 $ADB shell input swipe 540 1800 540 600 400; sleep 2; shot 07-guide-register-bottom
