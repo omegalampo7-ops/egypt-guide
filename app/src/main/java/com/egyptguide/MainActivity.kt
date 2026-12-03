@@ -218,7 +218,6 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OpenRequestForm(prefs: Prefs) {
   var name by remember { mutableStateOf(prefs.touristName) }
