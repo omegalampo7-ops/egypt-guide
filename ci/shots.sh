@@ -19,8 +19,9 @@ timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
 $ADB install -r app/build/outputs/apk/debug/*.apk
-$ADB shell am start -n $PKG/.MainActivity >/dev/null 2>&1
-sleep 15
+$ADB shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+$ADB shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 20
 dump() { rm -f /tmp/ui.xml; for i in 1 2 3; do $ADB shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; $ADB pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; [ -s /tmp/ui.xml ] && break; sleep 2; done; }
 tapText() {
   dump
@@ -54,7 +55,10 @@ tapText "My trips" 4; shot 05-my-trips
 tapText "I am a guide" 4; shot 06-guide-register
 $ADB shell input swipe 540 1800 540 600 400; sleep 2; shot 07-guide-register-bottom
 tapText "Guides" 3; sleep 1
-tapText "العربية" 4; shot 08-arabic-guides
+tapText "EN" 3; shot 08-language-picker
+tapText "Deutsch" 40; shot 09-german-ui
+tapText "EN" 3
+tapText "العربية" 5; shot 10-arabic-guides
 $ADB logcat -d | grep -iE "AndroidRuntime|egyptguide" | tail -30 > $OUT/log.txt
 echo "=== TOUR LOG ===" >&3; cat $OUT/tour.log >&3 2>&1
 cd $GITHUB_WORKSPACE
