@@ -17,7 +17,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import org.maplibre.android.MapLibre
-import org.maplibre.android.annotations.MarkerOptions
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
@@ -70,9 +69,26 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     AndroidView(factory = {
       mapView.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
       mapView.getMapAsync { map ->
-        map.setStyle("https://tiles.openfreemap.org/styles/liberty") {
-          PLACES.forEach { map.addMarker(MarkerOptions().position(LatLng(it.lat, it.lon)).title(it.name)) }
-          map.setOnMarkerClickListener { m -> sel = PLACES.firstOrNull { it.name == m.title }; true }
+        map.setStyle("https://tiles.openfreemap.org/styles/liberty") { style ->
+          val fc = org.maplibre.geojson.FeatureCollection.fromFeatures(PLACES.map {
+            val f = org.maplibre.geojson.Feature.fromGeometry(org.maplibre.geojson.Point.fromLngLat(it.lon, it.lat))
+            f.addStringProperty("name", it.name); f
+          })
+          style.addSource(org.maplibre.android.style.sources.GeoJsonSource("places", fc))
+          style.addLayer(org.maplibre.android.style.layers.CircleLayer("places-halo", "places").withProperties(
+            org.maplibre.android.style.layers.PropertyFactory.circleRadius(13f),
+            org.maplibre.android.style.layers.PropertyFactory.circleColor("#FFFFFF")))
+          style.addLayer(org.maplibre.android.style.layers.CircleLayer("places-dot", "places").withProperties(
+            org.maplibre.android.style.layers.PropertyFactory.circleRadius(9f),
+            org.maplibre.android.style.layers.PropertyFactory.circleColor("#B8860B"),
+            org.maplibre.android.style.layers.PropertyFactory.circleStrokeColor("#5C4300"),
+            org.maplibre.android.style.layers.PropertyFactory.circleStrokeWidth(2f)))
+          map.addOnMapClickListener { ll ->
+            val pt = map.projection.toScreenLocation(ll)
+            val r = android.graphics.RectF(pt.x - 40f, pt.y - 40f, pt.x + 40f, pt.y + 40f)
+            val hit = map.queryRenderedFeatures(r, "places-dot").firstOrNull()?.getStringProperty("name")
+            if (hit != null) { sel = PLACES.firstOrNull { it.name == hit }; true } else false
+          }
           map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(27.0, 31.0), 5.2))
         }
       }
