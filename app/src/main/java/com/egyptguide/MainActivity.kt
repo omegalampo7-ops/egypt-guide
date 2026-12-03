@@ -100,7 +100,7 @@ fun App(prefs: Prefs) {
           }
         }
       ) { pad ->
-        if (pickLang) LanguageDialog(onPick = { c -> prefs.lang = c; I18n.setLang(c); pickLang = false }, onClose = { pickLang = false })
+        if (pickLang) LanguageDialog(onPick = { c -> prefs.lang = c; I18n.choose(c); pickLang = false }, onClose = { pickLang = false })
         Box(Modifier.padding(pad).fillMaxSize()) {
           if (I18n.status.isNotBlank()) Text(I18n.status, Modifier.align(Alignment.TopCenter).background(Color(0xFFFFE9A8)).padding(8.dp).fillMaxWidth(), fontSize = 13.sp)
           val g = open

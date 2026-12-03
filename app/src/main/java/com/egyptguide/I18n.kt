@@ -29,7 +29,7 @@ object I18n {
   fun init(ctx: Context, code: String) {
     prefs = ctx.getSharedPreferences("eg_i18n", Context.MODE_PRIVATE)
     prefs!!.all.forEach { (k, v) -> if (v is String) cache[k] = v }
-    setLang(code)
+    choose(code)
   }
 
   fun all(): List<Pair<String, String>> {
@@ -37,7 +37,7 @@ object I18n {
     return codes.map { it to Locale.forLanguageTag(it).let { l -> l.getDisplayName(l).replaceFirstChar { c -> c.uppercase() } } }.sortedBy { it.second }
   }
 
-  fun setLang(code: String) {
+  fun choose(code: String) {
     lang = code; ready = false; pending.clear()
     translator?.close(); translator = null
     status = ""
