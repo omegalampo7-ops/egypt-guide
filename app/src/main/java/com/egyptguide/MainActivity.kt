@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -67,6 +68,7 @@ class Prefs(ctx: Context) {
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    try { com.google.android.gms.ads.MobileAds.initialize(this) } catch (e: Exception) {}
     setContent { App(Prefs(this)) }
   }
 }
@@ -79,6 +81,7 @@ fun App(prefs: Prefs) {
   val ar = I18n.lang in I18n.rtl
   var pickLang by remember { mutableStateOf(false) }
   var tab by remember { mutableStateOf(0) }
+  var cityFilter by remember { mutableStateOf<String?>(null) }
   var open by remember { mutableStateOf<Guide?>(null) }
   CompositionLocalProvider(LocalLayoutDirection provides if (ar) LayoutDirection.Rtl else LayoutDirection.Ltr) {
     MaterialTheme(colorScheme = lightColorScheme(primary = Gold, onPrimary = Color.White, secondary = GoldDark, background = Sand, surface = Color.White,
@@ -95,8 +98,9 @@ fun App(prefs: Prefs) {
         bottomBar = {
           NavigationBar(containerColor = Color.White) {
             NavigationBarItem(selected = tab == 0, onClick = { tab = 0; open = null }, icon = { Icon(Icons.Filled.Home, null) }, label = { Text(t("Guides", "المرشدين")) })
-            NavigationBarItem(selected = tab == 1, onClick = { tab = 1; open = null }, icon = { Icon(Icons.Filled.Check, null) }, label = { Text(t("My trips", "رحلاتي")) })
-            NavigationBarItem(selected = tab == 2, onClick = { tab = 2; open = null }, icon = { Icon(Icons.Filled.Person, null) }, label = { Text(t("I am a guide", "أنا مرشد")) })
+            NavigationBarItem(selected = tab == 1, onClick = { tab = 1; open = null }, icon = { Icon(Icons.Filled.Place, null) }, label = { Text(t("Map", "الخريطة")) })
+            NavigationBarItem(selected = tab == 2, onClick = { tab = 2; open = null }, icon = { Icon(Icons.Filled.Check, null) }, label = { Text(t("My trips", "رحلاتي")) })
+            NavigationBarItem(selected = tab == 3, onClick = { tab = 3; open = null }, icon = { Icon(Icons.Filled.Person, null) }, label = { Text(t("I am a guide", "أنا مرشد")) })
           }
         }
       ) { pad ->
@@ -106,8 +110,9 @@ fun App(prefs: Prefs) {
           val g = open
           when {
             tab == 0 && g != null -> { BackHandler { open = null }; GuideDetail(g, prefs, onBack = { open = null }, onSent = { open = null; tab = 1 }) }
-            tab == 0 -> GuidesScreen { open = it }
-            tab == 1 -> TripsScreen(prefs)
+            tab == 0 -> GuidesScreen(cityFilter, { cityFilter = it }) { open = it }
+            tab == 1 -> MapScreen { c -> cityFilter = c; tab = 0 }
+            tab == 2 -> TripsScreen(prefs)
             else -> GuideArea(prefs)
           }
         }
@@ -136,8 +141,7 @@ fun RatingText(g: Guide) {
 }
 
 @Composable
-fun GuidesScreen(onOpen: (Guide) -> Unit) {
-  var city by remember { mutableStateOf<String?>(null) }
+fun GuidesScreen(city: String?, setCity: (String?) -> Unit, onOpen: (Guide) -> Unit) {
   var list by remember { mutableStateOf<List<Guide>>(emptyList()) }
   var loading by remember { mutableStateOf(true) }
   var err by remember { mutableStateOf<String?>(null) }
@@ -148,13 +152,15 @@ fun GuidesScreen(onOpen: (Guide) -> Unit) {
     loading = false
   }
   Column(Modifier.fillMaxSize()) {
-    Text(t("Pick a licensed guide who stays with you for the whole trip.", "اختار مرشد مرخّص يفضل معاك طول رحلتك."),
-      Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp), fontSize = 15.sp, color = GoldDark)
-    LazyRow(contentPadding = PaddingValues(12.dp, 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      item { FilterChip(selected = city == null, onClick = { city = null }, label = { Text(t("All", "الكل")) }) }
-      items(CITIES) { c -> FilterChip(selected = city == c, onClick = { city = c }, label = { Text(cityName(c)) }) }
+    Column(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE9A8), Sand))).padding(16.dp, 14.dp, 16.dp, 8.dp)) {
+      Text(t("Welcome to Egypt", "أهلاً بك في مصر"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = GoldDark)
+      Text(t("Pick a licensed guide who stays with you for the whole trip. No scams, ratings from real tourists.", "اختار مرشد مرخّص يفضل معاك طول رحلتك. من غير نصب، وتقييمات من سياح حقيقيين."), fontSize = 14.sp, color = Color.DarkGray)
     }
-    when {
+    LazyRow(contentPadding = PaddingValues(12.dp, 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      item { FilterChip(selected = city == null, onClick = { setCity(null) }, label = { Text(t("All", "الكل")) }) }
+      items(CITIES) { c -> FilterChip(selected = city == c, onClick = { setCity(c) }, label = { Text(cityName(c)) }) }
+    }
+    Box(Modifier.weight(1f)) { when {
       loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator(color = Gold) }
       err != null -> Column(Modifier.fillMaxSize().padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
         Text(t("Could not load guides. Check your internet.", "مش قادر أحمّل المرشدين. اتأكد من الإنترنت."), color = Color.Red)
@@ -184,7 +190,8 @@ fun GuidesScreen(onOpen: (Guide) -> Unit) {
           }
         }
       }
-    }
+    } }
+    BannerAd()
   }
 }
 
@@ -297,7 +304,11 @@ fun TripsScreen(prefs: Prefs) {
           Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { Text(b.guideName, fontWeight = FontWeight.Bold, fontSize = 17.sp); StatusChip(b.status) }
             Text(b.start + "  |  " + b.days + " " + t("days", "يوم") + "  |  " + b.people + " " + t("people", "أشخاص") + "  |  EGP " + b.price + " " + t("cash", "كاش"), fontSize = 13.sp)
-            if (b.guidePhone != null) Text(t("Guide contact: ", "تواصل مع المرشد: ") + b.guidePhone, color = GoldDark, fontWeight = FontWeight.Bold)
+            if (b.guidePhone != null) {
+              Text(t("Guide contact: ", "تواصل مع المرشد: ") + b.guidePhone, color = GoldDark, fontWeight = FontWeight.Bold)
+              val c2 = LocalContext.current
+              OutlinedButton(onClick = { try { c2.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + b.guidePhone.filter { ch -> ch.isDigit() }))) } catch (e: Exception) {} }) { Text(t("Open WhatsApp", "افتح واتساب")) }
+            }
             if (b.status == "completed" && b.rating == null) {
               Text(t("Rate your guide", "قيّم المرشد"), fontWeight = FontWeight.Bold)
               Row { for (i in 1..5) IconButton(onClick = { stars = i }) { Icon(Icons.Filled.Star, null, tint = if (i <= stars) Gold else Color.LightGray) } }
