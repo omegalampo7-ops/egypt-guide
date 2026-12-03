@@ -94,7 +94,6 @@ object Api {
   suspend fun rate(booking: String, key: String, stars: Int, review: String) {
     call("POST", "/rest/v1/rpc/rate_booking", JSONObject().put("p_booking", booking).put("p_key", key).put("p_stars", stars).put("p_review", review).toString())
   }
-}
 
   suspend fun cancelBooking(booking: String, key: String) {
     call("POST", "/rest/v1/rpc/cancel_booking", JSONObject().put("p_booking", booking).put("p_key", key).toString())
@@ -128,6 +127,7 @@ object Api {
 
   suspend fun reportPost(post: String) { call("POST", "/rest/v1/rpc/report_post", JSONObject().put("p_post", post).toString()) }
   suspend fun deletePost(post: String, key: String) { call("POST", "/rest/v1/rpc/delete_own_post", JSONObject().put("p_post", post).put("p_key", key).toString()) }
+}
 
 fun decodePhoto(b64: String?): android.graphics.Bitmap? = try {
   if (b64 == null) null else { val b = Base64.decode(b64, Base64.DEFAULT); BitmapFactory.decodeByteArray(b, 0, b.size) }
