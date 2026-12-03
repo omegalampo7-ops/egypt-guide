@@ -60,40 +60,47 @@ if [ -n "$BID" ]; then
 api guide_set_status "{\"p_guide\":\"$GID\",\"p_key\":\"$GKEY\",\"p_booking\":\"$BID\",\"p_status\":\"completed\"}" >> $OUT/api.log 2>&1
 fi
 sleep 2; tapText "Refresh" 4; shot e2e-05-trip-completed
-# 4. rate in the UI: tap the 5th star (rightmost of the star row), then submit
+# 4. rate in the UI: tap the 5th star (rightmost clickable between the title and the comment field), then submit
 dump
-STARY=$(python3 - <<'PY'
+STAR=$(python3 - <<'PY'
 import re, xml.etree.ElementTree as ET
 try: root = ET.parse('/tmp/ui.xml').getroot()
 except Exception: print(''); raise SystemExit
+def bb(n): return [int(x) for x in re.findall(r'\d+', n.get('bounds', '[0,0][0,0]'))]
+y1 = y2 = None
 for node in root.iter('node'):
-    if 'Rate your guide' in (node.get('text') or ''):
-        b = [int(x) for x in re.findall(r'\d+', node.get('bounds', '[0,0][0,0]'))]
-        print((b[1]+b[3])//2); raise SystemExit
-print('')
+    t = node.get('text') or ''
+    if t == 'Rate your guide': y1 = bb(node)[3]
+    if t.startswith('Comment'): y2 = bb(node)[1]
+best = None
+for node in root.iter('node'):
+    if node.get('clickable') == 'true' and y1 is not None and y2 is not None:
+        b = bb(node); cx = (b[0]+b[2])//2; cy = (b[1]+b[3])//2
+        if y1 < cy < y2 and (best is None or cx > best[0]): best = (cx, cy)
+print(' '.join(map(str, best)) if best else '')
 PY
 )
-if [ -n "$STARY" ]; then $ADB shell input tap 1000 $((STARY + 150)); sleep 2; fi
+if [ -n "$STAR" ]; then echo "TAPSTAR -> $STAR" >> $OUT/tour.log; $ADB shell input tap $STAR; sleep 2; else echo "MISSSTAR" >> $OUT/tour.log; fi
 shot e2e-06-stars-picked
 tapText "Submit rating" 5
 sleep 2; shot e2e-07-rated
 # 5. community: post as the tourist
 tapText "Community" 5
 tapText "Share your trip or ask a question" 4
-tapText "Your name" 3 && typeText "Sara E2E"
+# name is pre-filled from the booking (prefs.touristName); just write the body
 tapText "Write here" 3 && typeText "Just finished 3 days in Cairo with a guide from this app. Pyramids at sunrise were worth it!"
 shot e2e-08-writing-post
-tapText "Post" 5
+tapExact "Post" 5
 sleep 3; shot e2e-09-community-feed
 # 6. guide replies (backend, as the approved guide)
 PID=$(api list_posts "{}" | python3 -c 'import sys,json; a=json.load(sys.stdin); print(a[0]["id"] if a else "")' 2>/dev/null)
 echo "PID=$PID" >> $OUT/tour.log
 if [ -n "$PID" ]; then
 api create_post "{\"p_parent\":\"$PID\",\"p_kind\":\"guide\",\"p_name\":\"Test Guide Amr (test only)\",\"p_key\":\"$GKEY\",\"p_city\":null,\"p_body\":\"Thank you Sara! It was a pleasure. Next time try the Citadel at sunset.\",\"p_photo\":null}" >> $OUT/api.log 2>&1
-else echo "NO-POST skip reply" >> $OUT/tour.log; fi
 sleep 2
-tapText "Replies" 5; shot e2e-10-replies
-tapText "Close" 3
+tapExact "Replies" 5; shot e2e-10-replies
+tapExact "Close" 3
+else echo "NO-POST skip reply" >> $OUT/tour.log; fi
 # 7. back to the guide profile: badges now show a completed trip + rating
 tapText "Guides" 4
 tapText "Test Guide Amr" 5
