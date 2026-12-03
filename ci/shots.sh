@@ -71,6 +71,20 @@ tapText "Deutsch" 40; shot 09-german-ui
 $ADB shell input tap 990 213; sleep 3
 if ! tapText "العربية" 5; then $ADB shell input tap 990 213; sleep 3; tapText "العربية" 5; fi
 shot 10-arabic-guides
+# --- 0.3 release-readiness additions ---
+# about & legal footer on the guides screen
+$ADB shell input swipe 540 1800 540 800 400; sleep 2
+$ADB shell input swipe 540 1800 540 800 400; sleep 2
+shot 14-about-footer
+tapText "Licenses" 6; shot 15-licenses
+$ADB shell input keyevent KEYCODE_BACK; sleep 2
+# offline behavior: cut connectivity, force a reload, expect a friendly error
+$ADB shell svc wifi disable; $ADB shell svc data disable; sleep 2
+tapText "المرشدين" 3
+tapText "Luxor" 6; shot 16-offline-error
+$ADB shell svc wifi enable; $ADB shell svc data enable; sleep 8
+if ! tapText "Try again" 8; then tapText "حاول تاني" 8; fi
+shot 17-back-online
 # e2e.sh is NOT run here: it writes test guides, bookings and posts into the LIVE database. Never run it against production.
 $ADB logcat -d | grep -iE "AndroidRuntime|egyptguide" | tail -30 > $OUT/log.txt
 $ADB logcat -d | grep -iE "gads|admob|adrequest|adview|6428022870" | tail -25 > $OUT/ads.log
