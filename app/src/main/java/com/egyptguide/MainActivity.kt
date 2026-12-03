@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -112,11 +113,11 @@ fun App(prefs: Prefs) {
         if (pickLang) LanguageDialog(onPick = { c -> prefs.lang = c; prefs.langPicked = true; I18n.choose(c); pickLang = false }, onClose = { prefs.langPicked = true; pickLang = false })
         Box(Modifier.padding(pad).fillMaxSize()) {
           if (I18n.status.isNotBlank()) Text(I18n.status, Modifier.align(Alignment.TopCenter).background(Color(0xFFFFE9A8)).padding(8.dp).fillMaxWidth(), fontSize = 13.sp)
+          if (showLicenses) { BackHandler { showLicenses = false }; LicensesScreen { showLicenses = false } }
           val g = open
           when {
             tab == 0 && g != null -> { BackHandler { open = null }; GuideDetail(g, prefs, onBack = { open = null }, onSent = { open = null; tab = 3 }) }
             tab == 0 -> GuidesScreen(cityFilter, { cityFilter = it }, prefs, onLicenses = { showLicenses = true }) { open = it }
-            if (showLicenses) { BackHandler { showLicenses = false }; LicensesScreen { showLicenses = false } }
             tab == 1 -> MapScreen { c -> cityFilter = c; tab = 0 }
             tab == 2 -> CommunityScreen(prefs)
             tab == 3 -> TripsScreen(prefs)
