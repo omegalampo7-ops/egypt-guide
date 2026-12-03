@@ -109,7 +109,7 @@ fun CommunityScreen(prefs: Prefs) {
   var openPost by remember { mutableStateOf<Post?>(null) }
   var refresh by remember { mutableStateOf(0) }
   LaunchedEffect(refresh) {
-    try { posts = postsOf(Api.posts()) } catch (e: Exception) { err = e.message }
+    try { posts = postsOf(Api.posts()) } catch (e: Exception) { err = e.message; posts = emptyList() }
   }
   Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Text(t("Community", "المجتمع"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = GoldDark)
