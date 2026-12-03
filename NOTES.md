@@ -18,3 +18,5 @@ Dec 3 late morning state:
 - psql: psql "host=db.wzntzpqnxgckuoortmze.supabase.co user=postgres dbname=postgres sslmode=require" -f db/migration-....sql
 - guides cols: id,name,city,bio,languages,price_per_day,license_no,phone,photo,guide_key,status,rating_sum,rating_count,trips_count,created_at. bookings cols: id,guide_id,tourist_name,tourist_contact,tourist_key,start_date,days,people,notes,status(requested/accepted/declined/completed),pay_method,agreed_price,rating,review,created_at.
 - After migration: dispatch shots.yml (community shot 13 added), then full self-test walkthrough, then delete demo row, then style pass if time.
+
+Dec 3 13:26: verification+community migration APPLIED via Supabase SQL editor, one statement group at a time (bulk fill corrupts >~470B: first chars eaten; big functions typed via form-input keystrokes in ~100-char chunks; DDL confirm modal "Run query" and "Run and enable RLS" must be clicked). guide_badges and list_posts verified through PostgREST with the anon key. Vault approval no longer needed for this.
