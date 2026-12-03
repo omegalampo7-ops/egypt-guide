@@ -30,15 +30,17 @@ class ApiError(msg: String) : Exception(msg)
 
 object Api {
   private suspend fun call(method: String, path: String, body: String? = null): String = withContext(Dispatchers.IO) {
-    val c = URL(Cfg.URL + path).openConnection() as HttpURLConnection
+    val c = try { URL(Cfg.URL + path).openConnection() as HttpURLConnection }
+      catch (e: java.io.IOException) { throw ApiError("No internet connection - مفيش اتصال بالنت") }
     c.requestMethod = method
     c.connectTimeout = 15000; c.readTimeout = 20000
     c.setRequestProperty("apikey", Cfg.KEY)
     c.setRequestProperty("Authorization", "Bearer " + Cfg.KEY)
     c.setRequestProperty("Content-Type", "application/json")
     if (body != null) { c.doOutput = true; c.outputStream.use { it.write(body.toByteArray()) } }
-    val code = c.responseCode
-    val text = (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.readText() ?: ""
+    val code = try { c.responseCode } catch (e: java.io.IOException) { throw ApiError("No internet connection - مفيش اتصال بالنت") }
+    val text = try { (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.readText() ?: "" }
+      catch (e: java.io.IOException) { throw ApiError("No internet connection - مفيش اتصال بالنت") }
     if (code !in 200..299) {
       val m = try { JSONObject(text).optString("message", text) } catch (e: Exception) { text }
       throw ApiError(m.ifBlank { "HTTP " + code })

@@ -96,6 +96,8 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     }, modifier = Modifier.fillMaxSize())
     Text(t("Tap a pin to see the place and find guides near it.", "اضغط على علامة لتشوف المكان وتلاقي مرشدين جنبه."),
       Modifier.align(Alignment.TopCenter).fillMaxWidth().background(Color(0xCCFFFBF2)).padding(8.dp), fontSize = 13.sp, color = GoldDark)
+    Text("© OpenStreetMap contributors · Tiles: OpenFreeMap · MapLibre",
+      Modifier.align(Alignment.BottomStart).background(Color(0x99FFFFFF)).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = 10.sp, color = Color.DarkGray)
     val p = sel
     if (p != null) Card(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(6.dp)) {
       Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

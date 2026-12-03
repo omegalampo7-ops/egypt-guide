@@ -82,7 +82,8 @@ fun App(prefs: Prefs) {
   val ctx = LocalContext.current
   LaunchedEffect(Unit) { I18n.init(ctx, prefs.lang) }
   val ar = I18n.lang in I18n.rtl
-  var pickLang by remember { mutableStateOf(!prefs.langPicked) }
+  var showLicenses by remember { mutableStateOf(false) }
+          var pickLang by remember { mutableStateOf(!prefs.langPicked) }
   var tab by remember { mutableStateOf(0) }
   var cityFilter by remember { mutableStateOf<String?>(null) }
   var open by remember { mutableStateOf<Guide?>(null) }
@@ -114,7 +115,8 @@ fun App(prefs: Prefs) {
           val g = open
           when {
             tab == 0 && g != null -> { BackHandler { open = null }; GuideDetail(g, prefs, onBack = { open = null }, onSent = { open = null; tab = 3 }) }
-            tab == 0 -> GuidesScreen(cityFilter, { cityFilter = it }, prefs) { open = it }
+            tab == 0 -> GuidesScreen(cityFilter, { cityFilter = it }, prefs, onLicenses = { showLicenses = true }) { open = it }
+            if (showLicenses) { BackHandler { showLicenses = false }; LicensesScreen { showLicenses = false } }
             tab == 1 -> MapScreen { c -> cityFilter = c; tab = 0 }
             tab == 2 -> CommunityScreen(prefs)
             tab == 3 -> TripsScreen(prefs)
@@ -146,7 +148,7 @@ fun RatingText(g: Guide) {
 }
 
 @Composable
-fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen: (Guide) -> Unit) {
+fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onLicenses: () -> Unit, onOpen: (Guide) -> Unit) {
   var list by remember { mutableStateOf<List<Guide>>(emptyList()) }
   var loading by remember { mutableStateOf(true) }
   var err by remember { mutableStateOf<String?>(null) }
@@ -213,6 +215,14 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen
         }
       }
     } }
+    // About & legal footer
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+      val ctx = LocalContext.current
+      TextButton(onClick = { try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("https://omegalampo7-ops.github.io/egypt-guide/"))) } catch (e: Exception) {} }) { Text(t("Privacy", "الخصوصية"), fontSize = 12.sp, color = GoldDark) }
+      TextButton(onClick = { try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("https://omegalampo7-ops.github.io/egypt-guide/terms.html"))) } catch (e: Exception) {} }) { Text(t("Terms", "الشروط"), fontSize = 12.sp, color = GoldDark) }
+      TextButton(onClick = onLicenses) { Text(t("Licenses", "التراخيص"), fontSize = 12.sp, color = GoldDark) }
+      Text("v0.3", fontSize = 11.sp, color = Color.Gray)
+    }
     BannerAd()
   }
 }
@@ -690,4 +700,23 @@ fun LanguageDialog(onPick: (String) -> Unit, onClose: () -> Unit) {
     text = { LazyColumn(Modifier.heightIn(max = 420.dp)) { items(langs) { (code, name) ->
       Text(name + "  (" + code + ")", Modifier.fillMaxWidth().clickable { onPick(code) }.padding(vertical = 10.dp), fontWeight = if (code == I18n.lang) FontWeight.Bold else FontWeight.Normal)
     } } })
+}
+
+
+@Composable
+fun LicensesScreen(onClose: () -> Unit) {
+  Column(Modifier.fillMaxSize().background(Sand)) {
+    Row(Modifier.fillMaxWidth().background(Gold).padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
+      TextButton(onClick = onClose) { Text(t("Back", "رجوع"), color = Color.White) }
+      Text(t("Open-source licenses", "تراخيص المصادر المفتوحة"), color = Color.White, fontWeight = FontWeight.Bold)
+    }
+    Text("Map data © OpenStreetMap contributors (ODbL) - Tiles: OpenFreeMap (openfreemap.org) - Map rendering: MapLibre (BSD). ML Kit Translate and AdMob are Google proprietary SDKs under Google's terms.",
+      Modifier.padding(12.dp), fontSize = 12.sp, color = Color.DarkGray)
+    AndroidView(factory = { c ->
+      android.webkit.WebView(c).apply {
+        settings.javaScriptEnabled = false
+        try { loadUrl("file:///android_asset/open_source_licenses.html") } catch (e: Exception) {}
+      }
+    }, modifier = Modifier.fillMaxSize())
+  }
 }
