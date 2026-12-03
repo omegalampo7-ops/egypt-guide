@@ -629,7 +629,7 @@ fun OpenRequestsSection(gid: String, gkey: String, onAccepted: () -> Unit) {
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text(t("Set the total price in EGP. Once you accept, you get the tourist's contact and the request is yours.", "حدد السعر الإجمالي بالجنيه. أول ما تقبل، بيانات السائح هتظهرلك والطلب يبقى بتاعك."), fontSize = 14.sp)
-          OutlinedTextField(price, { price = it.filter { c -> c.isDigit() }.take(6) }, Modifier.fillMaxWidth(), label = { Text(t("Total price (EGP)", "السعر الإجمالي (جنيه)") }, singleLine = true)
+          OutlinedTextField(price, { price = it.filter { c -> c.isDigit() }.take(6) }, Modifier.fillMaxWidth(), label = { Text(t("Total price (EGP)", "السعر الإجمالي (جنيه)")) }, singleLine = true)
         }
       })
   }
