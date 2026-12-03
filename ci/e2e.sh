@@ -33,7 +33,7 @@ sleep 2
 dump
 if grep -q 'مرشد مصر' /tmp/ui.xml; then echo "STILL-ARABIC retry" >> $OUT/tour.log; $ADB shell input tap 110 207; sleep 3; tapText "English" 6; sleep 2; fi
 # 1. open the test guide, badges visible
-tapText "Guides" 4
+tapExact "Guides" 4
 tapText "Test Guide Amr" 6; shot e2e-01-guide-badges
 # 2. fill the booking form
 $ADB shell input swipe 540 1800 540 700 400; sleep 2
@@ -46,7 +46,7 @@ $ADB shell input swipe 540 1800 540 700 400; sleep 2
 shot e2e-02-form-filled
 if ! tapText "Send request" 6; then $ADB shell input swipe 540 1800 540 500 400; sleep 2; tapText "Send request" 6; fi
 sleep 3; shot e2e-03-trip-requested
-tapText "My trips" 4
+tapExact "My trips" 4
 # 3. guide accepts and completes (backend, as the guide)
 TKEY=$($ADB shell run-as com.egyptguide.app cat /data/data/com.egyptguide.app/shared_prefs/eg.xml 2>/dev/null | grep -o '<string name="tkey">[^<]*' | sed 's/.*>//')
 echo "TKEY=${TKEY:0:6}..." >> $OUT/tour.log
@@ -102,7 +102,7 @@ tapExact "Replies" 5; shot e2e-10-replies
 tapExact "Close" 3
 else echo "NO-POST skip reply" >> $OUT/tour.log; fi
 # 7. back to the guide profile: badges now show a completed trip + rating
-tapText "Guides" 4
+tapExact "Guides" 4
 tapText "Test Guide Amr" 5
 shot e2e-11-badges-after-trip
 echo "E2E END" >> $OUT/tour.log
