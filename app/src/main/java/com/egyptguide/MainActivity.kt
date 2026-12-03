@@ -733,12 +733,13 @@ fun LicensesScreen(onClose: () -> Unit) {
       TextButton(onClick = onClose) { Text(t("Back", "رجوع"), color = Color.White) }
       Text(t("Open-source licenses", "تراخيص المصادر المفتوحة"), color = Color.White, fontWeight = FontWeight.Bold)
     }
-    Text("Map data © OpenStreetMap contributors (ODbL) - Tiles: OpenFreeMap (openfreemap.org) - Map rendering: MapLibre (BSD). ML Kit Translate and AdMob are Google proprietary SDKs under Google's terms.",
+    Text(t("Map data © OpenStreetMap contributors (ODbL) - Tiles: OpenFreeMap - Map rendering: MapLibre (BSD). ML Kit and AdMob are Google SDKs under Google's terms.",
+           "بيانات الخرايط © مساهمي OpenStreetMap (ODbL) - التايلز من OpenFreeMap - الرسم بـ MapLibre (BSD). ML Kit و AdMob حاجات جوجل بشروطها."),
       Modifier.padding(12.dp), fontSize = 12.sp, color = Color.DarkGray)
     AndroidView(factory = { c ->
       android.webkit.WebView(c).apply {
         settings.javaScriptEnabled = false
-        try { loadUrl("file:///android_asset/open_source_licenses.html") } catch (e: Exception) {}
+        try { loadUrl("file:///android_asset/licenses.txt") } catch (e: Exception) {}
       }
     }, modifier = Modifier.fillMaxSize())
   }
