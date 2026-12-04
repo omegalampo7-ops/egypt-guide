@@ -20,3 +20,23 @@ Dec 3 late morning state:
 - After migration: dispatch shots.yml (community shot 13 added), then full self-test walkthrough, then delete demo row, then style pass if time.
 
 Dec 3 13:26: verification+community migration APPLIED via Supabase SQL editor, one statement group at a time (bulk fill corrupts >~470B: first chars eaten; big functions typed via form-input keystrokes in ~100-char chunks; DDL confirm modal "Run query" and "Run and enable RLS" must be clicked). guide_badges and list_posts verified through PostgREST with the anon key. Vault approval no longer needed for this.
+
+## Owner approval step (2026-12-04)
+
+Getting a guide into the app used to mean hand-editing a row in Supabase. Now:
+
+- `db/migration-20261204-admin-approval.sql` - table `public.admin_keys` (RLS on, no policies, no anon
+  grant) plus two SECURITY DEFINER functions granted to anon:
+  - `admin_pending_guides(p_key text)` returns id, name, city, license_no, photo, status, created_at
+    for every guide with status 'pending'. Raises 'not authorized' if the key is not in admin_keys.
+  - `admin_set_guide_status(p_key text, p_guide text, p_status text)` sets approved/rejected/pending.
+    Same key check, same 'not authorized' error. Bad uuid or unknown id raises 'guide not found'.
+- `db/migration-20261204-public-guides-read.sql` - THE reason the catalogue was always empty:
+  anon had no SELECT grant on public.guides and RLS was on with no policy, so the app's
+  GET /rest/v1/guides failed with 42501 permission denied no matter how many guides existed.
+  Now anon can select, and policy `guides_public_read` shows only rows with status = 'approved'.
+- App: long-press the top bar title opens the hidden admin screen (`Admin.kt`). It asks for the admin
+  key once, keeps it in SharedPreferences ("adminkey"), lists pending guides with photo, name, city,
+  license number and application date, and has Approve / Reject per row. The key is not in the APK
+  and not in the repo; the server refuses everything without it.
+- The admin key itself lives in the vault as "Egypt Guide admin key" and in public.admin_keys.
