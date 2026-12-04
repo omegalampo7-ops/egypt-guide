@@ -508,7 +508,11 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
     }
     OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t("Full name", "الاسم بالكامل")) }, singleLine = true)
     Text(t("City", "المدينة"), fontWeight = FontWeight.Bold)
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(CITIES) { c -> FilterChip(selected = city == c, onClick = { city = c }, label = { Text(cityName(c)) }) } }
+    // Padded at both ends so the first and last chip are never cut by the screen edge.
+    LazyRow(
+      contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 2.dp),
+      horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) { items(CITIES) { c -> FilterChip(selected = city == c, onClick = { city = c }, label = { Text(cityName(c)) }) } }
     OutlinedTextField(langs, { langs = it }, Modifier.fillMaxWidth(), label = { Text(t("Languages (e.g. English, German)", "اللغات (مثلاً عربي، انجليزي)")) }, singleLine = true)
     OutlinedTextField(price, { price = it.filter { c -> c.isDigit() }.take(6) }, Modifier.fillMaxWidth(), label = { Text(t("Price per day (EGP)", "السعر في اليوم (جنيه)")) }, singleLine = true)
     OutlinedTextField(license, { license = it }, Modifier.fillMaxWidth(), label = { Text(t("Tourist guide license number", "رقم رخصة المرشد السياحي")) }, singleLine = true)
@@ -595,7 +599,9 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
       }
     }
     Spacer(Modifier.weight(1f, fill = false))
-    TextButton(onClick = onLogout) { Text(t("Sign out of this guide profile", "اخرج من ملف المرشد"), color = Color.Gray) }
+    OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth()) {
+      Text(t("Sign out of this guide profile", "اخرج من ملف المرشد"), color = Color.Gray)
+    }
   }
 }
 
