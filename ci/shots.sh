@@ -149,18 +149,26 @@ $ADB shell uiautomator dump /sdcard/s7.xml >/dev/null 2>&1; $ADB shell cat /sdca
 
 # registration flow, recorded
 $ADB shell screenrecord --size 720x1280 --time-limit 90 /sdcard/reg.mp4 >/dev/null 2>&1 &
-fill() { tap "$1" && $ADB shell input text "$2" && sleep 1; }
+# the keyboard covers the lower half of this scrollable form, so hide it before every scroll
+hidekb() { $ADB shell input keyevent 4; sleep 1; }
+scrollf() { hidekb; $ADB shell input swipe 540 1250 540 450 400; sleep 2; }
+fill() {
+  tap "$1" || return 1
+  $ADB shell input text "$2"; sleep 1; hidekb
+  $ADB shell uiautomator dump /sdcard/sf.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/sf.xml >> $OUT/form-steps.xml 2>&1
+  echo "FILLED $1" >> $OUT/tour.log
+}
 fill "الاسم بالكامل" "Example"
 fill "اللغات" "ar,en"
-# the form is a scrollable column: the lower fields are not on screen until it scrolls
-$ADB shell input swipe 540 1500 540 800 300; sleep 2
+scrollf
 fill "السعر في اليوم" "500"
 fill "رقم رخصة المرشد" "DEMO-0000"
 fill "واتساب" "01000000000"
-$ADB shell input swipe 540 1500 540 800 300; sleep 2
+scrollf
 fill "نبذة" "Placeholder"
-$ADB shell input keyevent 4; sleep 1
-$ADB shell input swipe 540 1500 540 700 300; sleep 2
+scrollf
+$ADB shell uiautomator dump /sdcard/sb.xml >/dev/null 2>&1; $ADB shell cat /sdcard/sb.xml > $OUT/screen-08-before-submit.xml 2>&1
 tap "ابعت للمراجعة" || tap "Send for review"
 sleep 10
 $ADB exec-out screencap -p > $OUT/08-guide-dashboard-pending.png
