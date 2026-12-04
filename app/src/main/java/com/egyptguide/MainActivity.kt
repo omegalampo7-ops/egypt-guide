@@ -10,7 +10,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -66,6 +68,8 @@ class Prefs(ctx: Context) {
   var touristName: String get() = p.getString("tname", "") ?: ""; set(v) { p.edit().putString("tname", v).apply() }
   var touristContact: String get() = p.getString("tcontact", "") ?: ""; set(v) { p.edit().putString("tcontact", v).apply() }
   var langPicked: Boolean get() = p.getBoolean("lp", false); set(v) { p.edit().putBoolean("lp", v).apply() }
+  // Owner admin key, typed once on the hidden screen. Never shipped in the APK.
+  var adminKey: String get() = p.getString("adminkey", "") ?: ""; set(v) { p.edit().putString("adminkey", v).apply() }
 }
 
 class MainActivity : ComponentActivity() {
@@ -76,7 +80,7 @@ class MainActivity : ComponentActivity() {
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun App(prefs: Prefs) {
   val ctx = LocalContext.current
@@ -86,6 +90,7 @@ fun App(prefs: Prefs) {
   var tab by remember { mutableStateOf(0) }
   var cityFilter by remember { mutableStateOf<String?>(null) }
   var open by remember { mutableStateOf<Guide?>(null) }
+  var adminOpen by remember { mutableStateOf(false) }
   CompositionLocalProvider(LocalLayoutDirection provides if (ar) LayoutDirection.Rtl else LayoutDirection.Ltr) {
     MaterialTheme(colorScheme = lightColorScheme(primary = Gold, onPrimary = Color.White, secondary = GoldDark, background = Sand, surface = Color.White,
       primaryContainer = Color(0xFFFFE9A8), onPrimaryContainer = GoldDark)) {
@@ -93,7 +98,11 @@ fun App(prefs: Prefs) {
         containerColor = Sand,
         topBar = {
           TopAppBar(
-            title = { Text(t("Egypt Guide", "مرشد مصر"), fontWeight = FontWeight.Bold) },
+            title = {
+              // Hidden owner entry: long-press the title. Nothing else in the UI leads here.
+              Text(t("Egypt Guide", "مرشد مصر"), fontWeight = FontWeight.Bold,
+                modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { adminOpen = true }))
+            },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Gold, titleContentColor = Color.White, actionIconContentColor = Color.White),
             actions = { TextButton(onClick = { pickLang = true }) { Text("\uD83C\uDF10 " + I18n.lang.uppercase(), color = Color.White) } }
           )
@@ -120,6 +129,7 @@ fun App(prefs: Prefs) {
             tab == 3 -> TripsScreen(prefs)
             else -> GuideArea(prefs)
           }
+          if (adminOpen) AdminPanel(prefs) { adminOpen = false }
         }
       }
     }

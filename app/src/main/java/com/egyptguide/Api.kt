@@ -126,6 +126,14 @@ object Api {
       .put("p_license_photo", licensePhoto ?: JSONObject.NULL).put("p_intro_video", introVideo ?: JSONObject.NULL).toString())
   }
 
+
+  // Admin (owner-only) calls. The server checks the key against public.admin_keys on every call.
+  suspend fun adminPendingGuides(key: String): JSONArray =
+    JSONArray(call("POST", "/rest/v1/rpc/admin_pending_guides", JSONObject().put("p_key", key).toString()))
+
+  suspend fun adminSetGuideStatus(key: String, guide: String, status: String): String =
+    call("POST", "/rest/v1/rpc/admin_set_guide_status", JSONObject().put("p_key", key).put("p_guide", guide).put("p_status", status).toString())
+
   suspend fun posts(tkey: String, gkey: String): JSONArray = JSONArray(call("POST", "/rest/v1/rpc/list_posts", JSONObject().put("p_key", tkey).put("p_key2", if (gkey.isBlank()) JSONObject.NULL else gkey).toString()))
   suspend fun replies(post: String, tkey: String, gkey: String): JSONArray = JSONArray(call("POST", "/rest/v1/rpc/list_replies", JSONObject().put("p_post", post).put("p_key", tkey).put("p_key2", if (gkey.isBlank()) JSONObject.NULL else gkey).toString()))
 

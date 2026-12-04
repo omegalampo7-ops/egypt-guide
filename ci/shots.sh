@@ -77,6 +77,59 @@ tap "While using" || tap "أثناء استخدام" || tap "Allow" || tap "ال
 sleep 6
 $ADB exec-out screencap -p > $OUT/03-after-location.png
 $ADB shell uiautomator dump /sdcard/s3.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s3.xml > $OUT/screen-03-after-location.xml 2>&1
+# ---- hidden owner admin screen: long-press the title, key in, approve a pending guide ----
+# The key is never in this repo. CI derives it from the run id and the owner inserts the matching
+# row in public.admin_keys for the length of the run, then deletes it.
+API=https://wzntzpqnxgckuoortmze.supabase.co
+ANONKEY=$(grep -o 'const val KEY = "[^"]*"' app/src/main/java/com/egyptguide/Api.kt | head -1 | sed 's/.*"\([^"]*\)"/\1/')
+ADMIN_KEY="${ADMIN_KEY:-}"
+if [ -z "$ADMIN_KEY" ] && [ -n "$GITHUB_RUN_ID" ]; then
+  ADMIN_KEY=$(printf 'eg-admin-ci:%s:%s' "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" | sha256sum | cut -d' ' -f1)
+fi
+echo "ADMIN KEY LEN ${#ADMIN_KEY}" >> $OUT/tour.log
+for i in $(seq 1 40); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/rest/v1/rpc/admin_pending_guides" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" -d "{\"p_key\":\"$ADMIN_KEY\"}")
+  echo "admin key check $i -> $code" >> $OUT/tour.log
+  [ "$code" = "200" ] && break
+  sleep 15
+done
+
+longpress() {
+  $ADB shell uiautomator dump /sdcard/s.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/s.xml > /tmp/s.xml 2>&1
+  local c
+  c=$(python3 - "$1" <<'PYS'
+import sys, re, xml.etree.ElementTree as ET
+needle = sys.argv[1].lower()
+try: root = ET.parse('/tmp/s.xml').getroot()
+except Exception: print(''); raise SystemExit
+for n in root.iter('node'):
+    for a in ('text','content-desc'):
+        if needle in (n.get(a) or '').lower():
+            b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+            print((b[0]+b[2])//2,(b[1]+b[3])//2); raise SystemExit
+print('')
+PYS
+)
+  [ -z "$c" ] && { echo "MISS-LONG $1" >> $OUT/tour.log; return 1; }
+  echo "LONG $1 -> $c" >> $OUT/tour.log
+  set -- $c
+  $ADB shell input swipe $1 $2 $1 $2 900; sleep 5
+}
+
+longpress "مرشد مصر" || longpress "Egypt Guide"
+$ADB exec-out screencap -p > $OUT/04-admin-gate.png
+$ADB shell uiautomator dump /sdcard/s4.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s4.xml > $OUT/screen-04-admin-gate.xml 2>&1
+$ADB shell input text "$ADMIN_KEY"; sleep 2
+tap "فتح" || tap "Open"
+sleep 8
+$ADB exec-out screencap -p > $OUT/05-admin-pending.png
+$ADB shell uiautomator dump /sdcard/s5.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s5.xml > $OUT/screen-05-admin-pending.xml 2>&1
+tap "اعتماد" || tap "Approve"
+sleep 8
+$ADB exec-out screencap -p > $OUT/06-admin-approved.png
+$ADB shell uiautomator dump /sdcard/s6.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6.xml > $OUT/screen-06-admin-approved.xml 2>&1
+
 $ADB logcat -d > $OUT/logcat-full.txt 2>&1
 $ADB logcat -d | grep -iE "FATAL EXCEPTION" -A 20 | tail -80 > $OUT/crash-full.txt
 $ADB shell dumpsys activity processes | grep -i "$PKG" | head -5 > $OUT/process.txt 2>&1
