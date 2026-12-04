@@ -156,7 +156,7 @@ $ADB shell uiautomator dump /sdcard/s7.xml >/dev/null 2>&1; $ADB shell cat /sdca
 $ADB shell screenrecord --size 720x1280 --time-limit 90 /sdcard/reg.mp4 >/dev/null 2>&1 &
 # the keyboard covers the lower half of this scrollable form, so hide it before every scroll
 hidekb() { $ADB shell input keyevent 4; sleep 1; }
-scrollf() { hidekb; $ADB shell input swipe 540 1250 540 450 400; sleep 2; }
+scrollf() { $ADB shell input swipe 540 1250 540 450 400; sleep 2; }
 fill() {
   tap "$1" || return 1
   $ADB shell input text "$2"; sleep 1; hidekb
