@@ -113,7 +113,6 @@ fun App(prefs: Prefs) {
         if (pickLang) LanguageDialog(onPick = { c -> prefs.lang = c; prefs.langPicked = true; I18n.choose(c); pickLang = false }, onClose = { prefs.langPicked = true; pickLang = false })
         Box(Modifier.padding(pad).fillMaxSize()) {
           if (I18n.status.isNotBlank()) Text(I18n.status, Modifier.align(Alignment.TopCenter).background(Color(0xFFFFE9A8)).padding(8.dp).fillMaxWidth(), fontSize = 13.sp)
-          if (showLicenses) { BackHandler { showLicenses = false }; LicensesScreen { showLicenses = false } }
           val g = open
           when {
             tab == 0 && g != null -> { BackHandler { open = null }; GuideDetail(g, prefs, onBack = { open = null }, onSent = { open = null; tab = 3 }) }
@@ -123,6 +122,7 @@ fun App(prefs: Prefs) {
             tab == 3 -> TripsScreen(prefs)
             else -> GuideArea(prefs)
           }
+          if (showLicenses) { BackHandler { showLicenses = false }; LicensesScreen { showLicenses = false } }
         }
       }
     }
@@ -739,6 +739,7 @@ fun LicensesScreen(onClose: () -> Unit) {
       Modifier.padding(12.dp), fontSize = 12.sp, color = Color.DarkGray)
     AndroidView(factory = { c ->
       android.webkit.WebView(c).apply {
+        setBackgroundColor(android.graphics.Color.rgb(247, 243, 234))
         settings.javaScriptEnabled = false
         try { loadUrl("file:///android_asset/licenses.txt") } catch (e: Exception) {}
       }
