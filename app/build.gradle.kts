@@ -39,7 +39,9 @@ android {
     release {
       signingConfigs.findByName("release")?.let { signingConfig = it }
       // Store build ships 64-bit ARM only (every phone sold in years). Debug keeps all ABIs for the emulator tour.
-      ndk { abiFilters += listOf("arm64-v8a") }
+      // ABI_ALL=1 is for the launch check only: the release build type, built for the emulator's own ABI,
+      // so the thing tested is the release variant rather than a debug build that behaves differently.
+      if (System.getenv("ABI_ALL") != "1") ndk { abiFilters += listOf("arm64-v8a") }
     }
   }
   compileOptions {
