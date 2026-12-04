@@ -62,6 +62,7 @@ val CITIES_AR = mapOf("Cairo" to "القاهرة", "Giza" to "الجيزة", "Al
 class Prefs(ctx: Context) {
   private val p = ctx.getSharedPreferences("eg", Context.MODE_PRIVATE)
   var lang: String get() = p.getString("lang", "en") ?: "en"; set(v) { p.edit().putString("lang", v).apply() }
+  val installId: String get() = p.getString("iid", null) ?: UUID.randomUUID().toString().replace("-", "").also { p.edit().putString("iid", it).apply() }
   val touristKey: String get() = p.getString("tkey", null) ?: UUID.randomUUID().toString().replace("-", "").also { p.edit().putString("tkey", it).apply() }
   var guideId: String get() = p.getString("gid", "") ?: ""; set(v) { p.edit().putString("gid", v).apply() }
   var guideKey: String get() = p.getString("gkey", "") ?: ""; set(v) { p.edit().putString("gkey", v).apply() }
@@ -84,7 +85,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun App(prefs: Prefs) {
   val ctx = LocalContext.current
-  LaunchedEffect(Unit) { I18n.init(ctx, prefs.lang) }
+  LaunchedEffect(Unit) { I18n.init(ctx, prefs.lang); try { Api.pingInstall(prefs.installId) } catch (e: Exception) {} }
   val ar = I18n.lang in I18n.rtl
   var pickLang by remember { mutableStateOf(!prefs.langPicked) }
   var tab by remember { mutableStateOf(0) }

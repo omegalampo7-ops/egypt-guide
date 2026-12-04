@@ -127,6 +127,12 @@ object Api {
   }
 
 
+
+  // Install count we can actually verify. One random id per install, no personal data.
+  suspend fun pingInstall(install: String) {
+    call("POST", "/rest/v1/rpc/app_ping", JSONObject().put("p_install", install).toString())
+  }
+
   // Admin (owner-only) calls. The server checks the key against public.admin_keys on every call.
   suspend fun adminPendingGuides(key: String): JSONArray =
     JSONArray(call("POST", "/rest/v1/rpc/admin_pending_guides", JSONObject().put("p_key", key).toString()))
