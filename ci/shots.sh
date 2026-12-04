@@ -131,6 +131,11 @@ $ADB exec-out screencap -p > $OUT/06-admin-approved.png
 $ADB shell uiautomator dump /sdcard/s6.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6.xml > $OUT/screen-06-admin-approved.xml 2>&1
 
 # ---- clean screens for the social package: no test names, no phone numbers on screen ----
+# leave the owner panel first: the hidden admin screen must never appear behind a social asset
+tap "إغلاق" || tap "Close" || true
+sleep 2
+tap "المرشدين" || tap "Guides"
+sleep 3
 tap "🌐"
 sleep 3
 $ADB exec-out screencap -p > $OUT/10-language-dialog.png
