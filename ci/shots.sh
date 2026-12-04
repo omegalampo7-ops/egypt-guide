@@ -130,6 +130,58 @@ sleep 8
 $ADB exec-out screencap -p > $OUT/06-admin-approved.png
 $ADB shell uiautomator dump /sdcard/s6.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6.xml > $OUT/screen-06-admin-approved.xml 2>&1
 
+# ---- clean screens for the social package: no test names, no phone numbers on screen ----
+tap "🌐"
+sleep 3
+$ADB exec-out screencap -p > $OUT/10-language-dialog.png
+$ADB shell uiautomator dump /sdcard/s10.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s10.xml > $OUT/screen-10-language-dialog.xml 2>&1
+tap "العربية" || tap "Arabic"
+sleep 3
+tap "إغلاق" || tap "Close" || true
+tap "المرشدين" || tap "Guides"
+sleep 5
+$ADB exec-out screencap -p > $OUT/11-home-ar.png
+$ADB shell uiautomator dump /sdcard/s11.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s11.xml > $OUT/screen-11-home-ar.xml 2>&1
+tap "أنا مرشد" || tap "I am a guide"
+sleep 4
+$ADB exec-out screencap -p > $OUT/07-guide-form.png
+$ADB shell uiautomator dump /sdcard/s7.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7.xml > $OUT/screen-07-guide-form.xml 2>&1
+
+# registration flow, recorded
+$ADB shell screenrecord --size 720x1280 --time-limit 90 /sdcard/reg.mp4 >/dev/null 2>&1 &
+fill() { tap "$1" && $ADB shell input text "$2" && sleep 1; }
+fill "الاسم بالكامل" "Example"
+fill "اللغات" "ar,en"
+fill "السعر في اليوم" "500"
+fill "رقم رخصة المرشد" "DEMO-0000"
+fill "واتساب" "01000000000"
+tap "نبذة" && $ADB shell input text "Placeholder" && sleep 1
+$ADB shell input keyevent 4
+sleep 1
+tap "ابعت للمراجعة" || tap "Send for review"
+sleep 10
+$ADB exec-out screencap -p > $OUT/08-guide-dashboard-pending.png
+
+# approve the demo guide from inside the run with the same derived admin key, so the
+# open-requests section (approved guides only) renders
+GID_DEMO=$(curl -s -X POST "$API/rest/v1/rpc/admin_pending_guides" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" -d "{\"p_key\":\"$ADMIN_KEY\"}" | python3 -c "import sys,json
+try:
+  a=json.load(sys.stdin)
+  print(a[-1]['id'] if a else '')
+except Exception: print('')")
+echo "DEMO GUIDE $GID_DEMO" >> $OUT/tour.log
+if [ -n "$GID_DEMO" ]; then
+  curl -s -o /dev/null -X POST "$API/rest/v1/rpc/admin_set_guide_status" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" -d "{\"p_key\":\"$ADMIN_KEY\",\"p_guide\":\"$GID_DEMO\",\"p_status\":\"approved\"}"
+fi
+tap "تحديث" || tap "Refresh"
+sleep 8
+$ADB shell input swipe 540 1400 540 500 400; sleep 2
+$ADB exec-out screencap -p > $OUT/09-open-requests.png
+$ADB shell uiautomator dump /sdcard/s9.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s9.xml > $OUT/screen-09-open-requests.xml 2>&1
+$ADB shell pkill -INT screenrecord >/dev/null 2>&1; sleep 2
+$ADB pull /sdcard/reg.mp4 $OUT/reg.mp4 >/dev/null 2>&1
+echo "DEMO GID $GID_DEMO" >&3
+
 $ADB logcat -d > $OUT/logcat-full.txt 2>&1
 $ADB logcat -d | grep -iE "FATAL EXCEPTION" -A 20 | tail -80 > $OUT/crash-full.txt
 $ADB shell dumpsys activity processes | grep -i "$PKG" | head -5 > $OUT/process.txt 2>&1
