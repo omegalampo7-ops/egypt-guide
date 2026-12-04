@@ -152,12 +152,15 @@ $ADB shell screenrecord --size 720x1280 --time-limit 90 /sdcard/reg.mp4 >/dev/nu
 fill() { tap "$1" && $ADB shell input text "$2" && sleep 1; }
 fill "الاسم بالكامل" "Example"
 fill "اللغات" "ar,en"
+# the form is a scrollable column: the lower fields are not on screen until it scrolls
+$ADB shell input swipe 540 1500 540 800 300; sleep 2
 fill "السعر في اليوم" "500"
 fill "رقم رخصة المرشد" "DEMO-0000"
 fill "واتساب" "01000000000"
-tap "نبذة" && $ADB shell input text "Placeholder" && sleep 1
-$ADB shell input keyevent 4
-sleep 1
+$ADB shell input swipe 540 1500 540 800 300; sleep 2
+fill "نبذة" "Placeholder"
+$ADB shell input keyevent 4; sleep 1
+$ADB shell input swipe 540 1500 540 700 300; sleep 2
 tap "ابعت للمراجعة" || tap "Send for review"
 sleep 10
 $ADB exec-out screencap -p > $OUT/08-guide-dashboard-pending.png
@@ -175,7 +178,8 @@ if [ -n "$GID_DEMO" ]; then
 fi
 tap "تحديث" || tap "Refresh"
 sleep 8
-$ADB shell input swipe 540 1400 540 500 400; sleep 2
+$ADB shell input swipe 540 1500 540 600 400; sleep 2
+$ADB shell input swipe 540 1500 540 600 400; sleep 2
 $ADB exec-out screencap -p > $OUT/09-open-requests.png
 $ADB shell uiautomator dump /sdcard/s9.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s9.xml > $OUT/screen-09-open-requests.xml 2>&1
 $ADB shell pkill -INT screenrecord >/dev/null 2>&1; sleep 2
