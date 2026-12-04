@@ -571,7 +571,8 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
         OutlinedButton(onClick = { showTrust = true }, Modifier.fillMaxWidth()) { Text(t("Verification, intro video and references", "التوثيق وفيديو التعريف والتوصيات")) }
         if (showTrust) GuideTrustDialog(key) { showTrust = false }
         OpenRequestsSection(id, key) { reload++ }
-        if (list.isEmpty()) Text(t("No requests yet.", "مفيش طلبات لسه."), color = Color.Gray)
+        Text(t("Your bookings", "حجوزاتك"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        if (list.isEmpty()) Text(t("No bookings yet.", "مفيش حجوزات لسه."), color = Color.Gray)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
           items(list, key = { it.id }) { b ->
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
