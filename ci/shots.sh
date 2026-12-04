@@ -69,6 +69,18 @@ PY
   $ADB shell input tap $c; sleep 4
 }
 
+# The tour once drifted into the Google search app and typed the admin key there. Check which app
+# has focus before anything is typed or captured, and bring Egypt Guide back if it is not on top.
+ensure_app() {
+  local f
+  f=$($ADB shell dumpsys window | grep -E "mCurrentFocus" | head -1)
+  case "$f" in
+    *$PKG*) return 0 ;;
+  esac
+  echo "FOCUS LOST ($f) -> relaunch" >> $OUT/tour.log
+  $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 6
+}
+
 tap "العربية" || tap "English"
 sleep 5
 $ADB exec-out screencap -p > $OUT/02-after-language.png
@@ -120,7 +132,12 @@ PYS
 longpress "مرشد مصر" || longpress "Egypt Guide"
 $ADB exec-out screencap -p > $OUT/04-admin-gate.png
 $ADB shell uiautomator dump /sdcard/s4.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s4.xml > $OUT/screen-04-admin-gate.xml 2>&1
-$ADB shell input text "$ADMIN_KEY"; sleep 2
+ensure_app
+if grep -q 'android.widget.EditText' $OUT/screen-04-admin-gate.xml 2>/dev/null; then
+  $ADB shell input text "$ADMIN_KEY"; sleep 2
+else
+  echo "NO ADMIN FIELD, key not typed" >> $OUT/tour.log
+fi
 tap "فتح" || tap "Open"
 sleep 8
 $ADB exec-out screencap -p > $OUT/05-admin-pending.png
@@ -138,18 +155,18 @@ tap "المرشدين" || tap "Guides"
 sleep 3
 tap "🌐"
 sleep 3
-$ADB exec-out screencap -p > $OUT/10-language-dialog.png
+ensure_app; $ADB exec-out screencap -p > $OUT/10-language-dialog.png
 $ADB shell uiautomator dump /sdcard/s10.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s10.xml > $OUT/screen-10-language-dialog.xml 2>&1
 tap "العربية" || tap "Arabic"
 sleep 3
 tap "إغلاق" || tap "Close" || true
 tap "المرشدين" || tap "Guides"
 sleep 5
-$ADB exec-out screencap -p > $OUT/11-home-ar.png
+ensure_app; $ADB exec-out screencap -p > $OUT/11-home-ar.png
 $ADB shell uiautomator dump /sdcard/s11.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s11.xml > $OUT/screen-11-home-ar.xml 2>&1
 tap "أنا مرشد" || tap "I am a guide"
 sleep 4
-$ADB exec-out screencap -p > $OUT/07-guide-form.png
+ensure_app; $ADB exec-out screencap -p > $OUT/07-guide-form.png
 $ADB shell uiautomator dump /sdcard/s7.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7.xml > $OUT/screen-07-guide-form.xml 2>&1
 
 # registration flow, recorded
@@ -193,7 +210,7 @@ tap "تحديث" || tap "Refresh"
 sleep 8
 $ADB shell input swipe 540 1500 540 600 400; sleep 2
 $ADB shell input swipe 540 1500 540 600 400; sleep 2
-$ADB exec-out screencap -p > $OUT/09-open-requests.png
+ensure_app; $ADB exec-out screencap -p > $OUT/09-open-requests.png
 $ADB shell uiautomator dump /sdcard/s9.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s9.xml > $OUT/screen-09-open-requests.xml 2>&1
 $ADB shell pkill -INT screenrecord >/dev/null 2>&1; sleep 2
 $ADB pull /sdcard/reg.mp4 $OUT/reg.mp4 >/dev/null 2>&1
