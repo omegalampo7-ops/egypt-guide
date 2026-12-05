@@ -38,7 +38,7 @@ sign_inject="-Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/debug.keyst
  -Pandroid.injected.signing.key.password=android"
 
 echo "STAGE 2/6 build new (vc3)" >&3
-VC=3 VN=0.2.1 ABI_ALL=1 timeout 1500 ./gradlew assembleRelease --console=plain $sign_inject > $OUT/build3.log 2>&1
+VC=3 VN=0.2.1 ABI_FILTER=x86_64 timeout 1500 ./gradlew assembleRelease --console=plain $sign_inject > $OUT/build3.log 2>&1
 echo "BUILD3 EXIT $?" >&3
 APK3=$(ls app/build/outputs/apk/release/*.apk 2>/dev/null | head -1)
 echo "APK3 $APK3" >&3
@@ -51,7 +51,10 @@ cat > /tmp/pub/version.json <<EOF
 EOF
 git checkout -q -B $BR
 cp /tmp/pub/eg-3.apk /tmp/pub/version.json . && git add -f eg-3.apk version.json && git commit -qm "update test artefacts" && timeout 180 git push -f origin $BR > $OUT/push1.log 2>&1
-echo "PUBLISH EXIT $?" >&3
+PUB=$?
+echo "PUBLISH EXIT $PUB" >&3
+ls -l eg-3.apk >&3
+[ $PUB -ne 0 ] && tail -5 $OUT/push1.log >&3
 git checkout -q main 2>/dev/null || git checkout -q -
 
 MANIFEST="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$BR/version.json"
@@ -59,7 +62,7 @@ echo "MANIFEST $MANIFEST" >&3
 timeout 60 curl -s "$MANIFEST" > $OUT/manifest-check.json; echo "MANIFEST-FETCH $(head -c 120 $OUT/manifest-check.json)" >&3
 
 echo "STAGE 3/6 build old (vc2) pointing at the test manifest" >&3
-VC=2 VN=0.2.0 UPDATE_MANIFEST="$MANIFEST" ABI_ALL=1 timeout 1500 ./gradlew assembleRelease --console=plain $sign_inject > $OUT/build2.log 2>&1
+VC=2 VN=0.2.0 UPDATE_MANIFEST="$MANIFEST" ABI_FILTER=x86_64 timeout 1500 ./gradlew assembleRelease --console=plain $sign_inject > $OUT/build2.log 2>&1
 echo "BUILD2 EXIT $?" >&3
 APK2=$(ls app/build/outputs/apk/release/*.apk 2>/dev/null | head -1)
 echo "APK2 $APK2" >&3
@@ -72,8 +75,21 @@ echo "INSTALL-OLD EXIT $?" >&3
 timeout 60 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 12
 timeout 30 $ADB shell input tap 540 1200 >/dev/null 2>&1   # dismiss the first-run language picker if it is up
 sleep 3
-# data written by the old version: the app stores its state in the "eg" preferences file
-timeout 60 $ADB shell run-as $PKG sh -c 'ls -l /data/data/com.egyptguide.app/shared_prefs/ 2>/dev/null' > $OUT/prefs-before.txt 2>&1
+# data written through the old version, as the app's own user, in the app's own prefs file.
+# The probe key is unknown to the app, so it cannot be recreated by the new version: if it is still
+# there after the install, the installer kept the data directory.
+STAMP="vc2-$(date +%s)"
+cat > $OUT/eg.xml <<XMLEOF
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="upd_probe" value="true" />
+    <string name="upd_probe_stamp">$STAMP</string>
+</map>
+XMLEOF
+timeout 60 $ADB push $OUT/eg.xml /data/local/tmp/eg.xml > /dev/null 2>&1
+timeout 60 $ADB shell run-as $PKG sh -c 'mkdir -p /data/data/com.egyptguide.app/shared_prefs && cp /data/local/tmp/eg.xml /data/data/com.egyptguide.app/shared_prefs/eg.xml' > $OUT/prefs-before.txt 2>&1
+echo "PROBE-STAMP $STAMP" >&3
+timeout 60 $ADB shell run-as $PKG sh -c 'ls -l /data/data/com.egyptguide.app/shared_prefs/' >> $OUT/prefs-before.txt 2>&1
 timeout 60 $ADB shell run-as $PKG sh -c 'cat /data/data/com.egyptguide.app/shared_prefs/eg.xml 2>/dev/null' > $OUT/eg-before.xml 2>&1
 BEFORE=$(sha256sum $OUT/eg-before.xml | cut -d' ' -f1)
 echo "PREFS-BEFORE $BEFORE" >&3
@@ -127,6 +143,7 @@ timeout 60 $ADB shell run-as $PKG sh -c 'cat /data/data/com.egyptguide.app/share
 AFTER=$(sha256sum $OUT/eg-after.xml | cut -d' ' -f1)
 echo "PREFS-AFTER $AFTER" >&3
 echo "PREFS-SAME $([ "$BEFORE" = "$AFTER" ] && echo YES || echo NO)" >&3
+echo "PROBE-SURVIVED $(grep -c "$STAMP" $OUT/eg-after.xml)" >&3
 timeout 60 $ADB shell dumpsys package $PKG | grep -E "versionCode|versionName" | head -3 >&3
 cat $OUT/eg-after.xml >&3
 

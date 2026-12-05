@@ -52,7 +52,12 @@ android {
       // reads as "the package appears to be invalid" rather than as a compatibility message.
       // ABI_ALL=1 is for the launch check only: the release build type with no filters, built for the
       // emulator's own ABI, so the thing tested is the release variant rather than a debug build.
-      if (System.getenv("ABI_ALL") != "1") ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+      // ABI_FILTER=<abi> is for the emulator update proof: one ABI keeps the test APK small enough
+      // to publish on a branch, and the emulator is x86_64 anyway.
+      val abiFilter = System.getenv("ABI_FILTER")
+      if (System.getenv("ABI_ALL") != "1") {
+        ndk { abiFilters += (if (!abiFilter.isNullOrBlank()) listOf(abiFilter) else listOf("arm64-v8a", "armeabi-v7a")) }
+      }
     }
   }
   compileOptions {
