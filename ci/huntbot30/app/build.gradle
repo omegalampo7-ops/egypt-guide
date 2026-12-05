@@ -1,5 +1,22 @@
 plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
+
+// Release signing: the keystore lives outside the repo (signing.properties is gitignored).
+def signProps = new Properties()
+def signFile = rootProject.file('signing.properties')
+if (signFile.exists()) { signFile.withInputStream { signProps.load(it) } }
+def hasReleaseKey = signProps['storeFile'] != null
+
 android {
+    signingConfigs {
+        release {
+            if (hasReleaseKey) {
+                storeFile rootProject.file(signProps['storeFile'])
+                storePassword signProps['storePassword']
+                keyAlias signProps['keyAlias']
+                keyPassword signProps['keyPassword']
+            }
+        }
+    }
     namespace 'com.omega.huntbot'
     compileSdk 33
     defaultConfig {
@@ -17,7 +34,7 @@ android {
         release {
             minifyEnabled true
             shrinkResources true
-            signingConfig signingConfigs.debug
+            signingConfig hasReleaseKey ? signingConfigs.release : signingConfigs.debug
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
