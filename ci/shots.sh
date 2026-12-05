@@ -344,6 +344,26 @@ tap "اطلب المرشد ده" || true; sleep 5; shot $OUT/raw-request-ar.png
 $ADB shell uiautomator dump /sdcard/srq.xml >/dev/null 2>&1; $ADB shell cat /sdcard/srq.xml > $OUT/screen-raw-request-ar.xml 2>&1
 $ADB shell input keyevent 4; sleep 2
 $ADB shell input keyevent 4; sleep 3
+
+# The request form again at a large system font size. A label that wraps inside the field crosses the
+# field's own outline and draws over the next line, so the proof is the same screen at 1.3 and 2.0.
+for FS in 1.3 2.0; do
+  $ADB shell settings put system font_scale $FS; sleep 2
+  $ADB shell am force-stop $PKG; sleep 1
+  $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 8
+  tap "المرشدين" || true; sleep 4
+  $ADB shell input tap 540 1000; sleep 5
+  $ADB shell input swipe 540 1400 540 600 400; sleep 2
+  tap "اطلب المرشد ده" || true; sleep 5; shot $OUT/raw-request-font-$FS.png
+  $ADB shell uiautomator dump /sdcard/sf.xml >/dev/null 2>&1; $ADB shell cat /sdcard/sf.xml > $OUT/screen-request-font-$FS.xml 2>&1
+  echo "FONT $FS shot=$(stat -c%s $OUT/raw-request-font-$FS.png 2>/dev/null)" >> $OUT/tour.log
+  $ADB shell input keyevent 4; sleep 2
+  $ADB shell input keyevent 4; sleep 3
+done
+$ADB shell settings put system font_scale 1.0; sleep 2
+$ADB shell am force-stop $PKG; sleep 1
+$ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 8
+
 tap "الخريطة" || true; sleep 8; shot $OUT/raw-map-ar.png
 # three zoom levels, for the map review: the whole country, a region, and a city
 $ADB shell input tap 540 1400; sleep 0.25; $ADB shell input tap 540 1400; sleep 4; shot $OUT/map-zoom-region.png
