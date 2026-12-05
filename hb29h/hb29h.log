@@ -13,3 +13,22 @@ FRAME 593366 bytes PNG image data, 576 x 1280, 8-bit/color RGB, non-interlaced
 MEDIAID 1000000019
 OPEN FOCUS   mCurrentFocus=Window{911e55b u0 com.google.android.apps.photos/com.google.android.apps.photos.pager.HostPhotoPagerActivity}
 SHOT 02-game-frame.png 0 bytes
+STAGE pushed
+TAP 230 543
+CALIB LINE: 19:52:16 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 539 1634
+SHOT 03-pick.png 0 bytes
+TAP 540 1300
+no save after 540 1300
+TAP 540 1400
+no save after 540 1400
+TAP 540 1500
+no save after 540 1500
+TAP 540 1550
+no save after 540 1550
+TAP 540 1600
+SAVED via 540 1600
+ENTRYPNG 28041 bytes PNG image data, 237 x 168, 8-bit/color RGBA, non-interlaced
+META "entry":{"w":1080,"h":2400,"confirmed":true,"atX":539,"atY":1590}
+BUTTON CENTRE on the 1080x2400 frame: 539,1591 (his frame x 200..375, y 826..871 of 576x1280)
+SHOT 04-learned.png 0 bytes
