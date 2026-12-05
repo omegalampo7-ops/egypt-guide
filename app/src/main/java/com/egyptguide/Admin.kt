@@ -23,8 +23,8 @@ import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 
-// Arabic-Indic digits: a number inside an Arabic sentence should look Arabic.
-private fun arNum(n: Int): String = n.toString().map { if (it in '0'..'9') "٠١٢٣٤٥٦٧٨٩"[it - '0'] else it }.joinToString("")
+// Digits follow the language, through the one helper in I18n.
+private fun arNum(n: Int): String = I18n.num(n)
 // Arabic counts a report, two reports and three-plus reports with different words.
 private fun arReports(n: Int): String = when (n) { 1 -> "تبليغ"; 2 -> "تبليغين"; else -> "تبليغات" }
 

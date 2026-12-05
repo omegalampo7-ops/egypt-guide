@@ -56,6 +56,14 @@ object I18n {
     version++
   }
 
+  // Digits follow the language: Arabic reads ٥٠٠ where English reads 500. Anything that puts a number
+  // on screen goes through here, so one screen never mixes the two systems.
+  fun num(x: Any?): String {
+    val s = x?.toString() ?: ""
+    if (lang != "ar") return s
+    return s.map { if (it in '0'..'9') "٠١٢٣٤٥٦٧٨٩"[it - '0'] else it }.joinToString("")
+  }
+
   fun tr(en: String, ar: String): String {
     val l = lang
     if (l == "en") return en

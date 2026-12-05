@@ -157,7 +157,7 @@ fun RatingText(g: Guide) {
   if (r == null) Text(t("New guide", "مرشد جديد"), color = Color.Gray, fontSize = 13.sp)
   else Row(verticalAlignment = Alignment.CenterVertically) {
     Icon(Icons.Filled.Star, null, tint = Gold, modifier = Modifier.size(16.dp))
-    Text(" " + String.format(Locale.US, "%.1f", r) + " (" + g.ratingCount + ")", fontSize = 13.sp)
+    Text(" " + I18n.num(String.format(Locale.US, "%.1f", r)) + " (" + I18n.num(g.ratingCount) + ")", fontSize = 13.sp)
   }
 }
 
@@ -226,10 +226,10 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen
                   else t("Licence number on file, not checked", "رقم الرخصة مسجل، مش متأكد منه"),
                   fontSize = 12.sp, fontWeight = if (checked) FontWeight.Bold else FontWeight.Normal,
                   color = if (checked) Color(0xFF1B5E20) else Color.Gray)
-                Text(g.trips.toString() + " " + t("trips", "رحلة"), fontSize = 13.sp, color = Color.DarkGray)
+                Text(I18n.num(g.trips) + " " + t("trips", "رحلة"), fontSize = 13.sp, color = Color.DarkGray)
               }
               Column(horizontalAlignment = Alignment.End) {
-                Text("EGP " + g.price, fontWeight = FontWeight.Bold, color = GoldDark, fontSize = 17.sp)
+                Text("EGP " + I18n.num(g.price), fontWeight = FontWeight.Bold, color = GoldDark, fontSize = 17.sp)
                 Text(t("per day", "في اليوم"), fontSize = 12.sp, color = Color.Gray)
               }
             }
@@ -432,7 +432,7 @@ fun GuideDetail(g: Guide, prefs: Prefs, onBack: () -> Unit, onSent: () -> Unit) 
         Text(g.name, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text(cityName(g.city), color = Color.DarkGray)
         RatingText(g)
-        Text(g.trips.toString() + " " + t("trips", "رحلة") + "  |  EGP " + g.price + " " + t("per day", "في اليوم"), fontSize = 13.sp)
+        Text(I18n.num(g.trips) + " " + t("trips", "رحلة") + "  |  EGP " + I18n.num(g.price) + " " + t("per day", "في اليوم"), fontSize = 13.sp)
       }
     }
     if (g.languages.isNotBlank()) Text(t("Languages: ", "اللغات: ") + g.languages)
@@ -448,7 +448,7 @@ fun GuideDetail(g: Guide, prefs: Prefs, onBack: () -> Unit, onSent: () -> Unit) 
       OutlinedTextField(people, { people = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("People", "الأشخاص")) }, singleLine = true)
     }
     OutlinedTextField(notes, { notes = it }, Modifier.fillMaxWidth(), label = { Text(t("Where do you want to go? Any notes", "عايز تروح فين؟ أي ملاحظات")) }, minLines = 2)
-    Text(t("Estimated total: EGP ", "الإجمالي التقريبي: ") + (g.price * d) + t("  (cash, paid to the guide directly)", "  (كاش للمرشد مباشرة)"), fontWeight = FontWeight.Bold, color = GoldDark)
+    Text(t("Estimated total: EGP ", "الإجمالي التقريبي: ") + I18n.num(g.price * d) + t("  (cash, paid to the guide directly)", "  (كاش للمرشد مباشرة)"), fontWeight = FontWeight.Bold, color = GoldDark)
     Text(t("Pay your guide in cash. The app records the trip and the rating.", "ادفع للمرشد كاش. التطبيق بيسجل الرحلة والتقييم."), fontSize = 13.sp, color = Color.DarkGray)
     OutlinedButton(onClick = {}, enabled = Cfg.PAYMENTS_ENABLED, modifier = Modifier.fillMaxWidth()) { Text(t("Pay in app (coming soon)", "الدفع من التطبيق (قريباً)")) }
     err?.let { Text(it, color = Color.Red) }
@@ -522,7 +522,7 @@ fun TripsScreen(prefs: Prefs) {
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
           Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { Text(b.guideName, fontWeight = FontWeight.Bold, fontSize = 17.sp); StatusChip(b.status) }
-            Text(b.start + "  |  " + b.days + " " + t("days", "يوم") + "  |  " + b.people + " " + t("people", "أشخاص") + (if (b.price > 0) "  |  EGP " + b.price + " " + t("cash", "كاش") else ""), fontSize = 13.sp)
+            Text(I18n.num(b.start) + "  |  " + I18n.num(b.days) + " " + t("days", "يوم") + "  |  " + I18n.num(b.people) + " " + t("people", "أشخاص") + (if (b.price > 0) "  |  EGP " + I18n.num(b.price) + " " + t("cash", "كاش") else ""), fontSize = 13.sp)
             if (b.price <= 0) Text(t("Price to agree with the guide, in cash.", "السعر هتتفق عليه مع المرشد، كاش."), fontSize = 13.sp, color = Color.DarkGray)
             if (b.guidePhone != null) {
               Text(t("Guide contact: ", "تواصل مع المرشد: ") + b.guidePhone, color = GoldDark, fontWeight = FontWeight.Bold)
@@ -658,7 +658,7 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
               Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { Text(b.tourist, fontWeight = FontWeight.Bold, fontSize = 17.sp); StatusChip(b.status) }
-                Text(b.start + "  |  " + b.days + " " + t("days", "يوم") + "  |  " + b.people + " " + t("people", "أشخاص") + (if (b.price > 0) "  |  EGP " + b.price + " " + t("cash", "كاش") else ""), fontSize = 13.sp)
+                Text(I18n.num(b.start) + "  |  " + I18n.num(b.days) + " " + t("days", "يوم") + "  |  " + I18n.num(b.people) + " " + t("people", "أشخاص") + (if (b.price > 0) "  |  EGP " + I18n.num(b.price) + " " + t("cash", "كاش") else ""), fontSize = 13.sp)
             if (b.price <= 0) Text(t("Price to agree with the guide, in cash.", "السعر هتتفق عليه مع المرشد، كاش."), fontSize = 13.sp, color = Color.DarkGray)
                 Text(t("Contact: ", "تواصل: ") + b.contact)
                 if (b.notes.isNotBlank()) Text(b.notes, fontSize = 13.sp, color = Color.DarkGray)
@@ -718,7 +718,7 @@ fun OpenRequestsSection(gid: String, gkey: String, onAccepted: () -> Unit) {
     list.forEach { o ->
       Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFF7F2E3))) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          Text((if (o.isNull("city")) t("Any city", "أي مدينة") else cityName(o.getString("city"))) + "  |  " + o.getString("start_date") + "  |  " + o.getInt("days") + " " + t("days", "يوم") + "  |  " + o.getInt("people") + " " + t("people", "أشخاص"), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+          Text((if (o.isNull("city")) t("Any city", "أي مدينة") else cityName(o.getString("city"))) + "  |  " + I18n.num(o.getString("start_date")) + "  |  " + I18n.num(o.getInt("days")) + " " + t("days", "يوم") + "  |  " + I18n.num(o.getInt("people")) + " " + t("people", "أشخاص"), fontWeight = FontWeight.Bold, fontSize = 14.sp)
           Button(onClick = { accepting = o }, Modifier.fillMaxWidth()) { Text(t("Accept this request", "اقبل الطلب ده")) }
         }
       }
