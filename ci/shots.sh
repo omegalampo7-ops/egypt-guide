@@ -220,9 +220,49 @@ $ADB logcat -d > $OUT/logcat-full.txt 2>&1
 $ADB logcat -d | grep -iE "FATAL EXCEPTION" -A 20 | tail -80 > $OUT/crash-full.txt
 $ADB shell dumpsys activity processes | grep -i "$PKG" | head -5 > $OUT/process.txt 2>&1
 echo "=== TOUR LOG ===" >&3; cat $OUT/tour.log >&3
+# ---- APKPure store assets: real screens, 1080x1920 PNG24, no alpha ----
+# APKPure wants JPEG or 24-bit PNG without alpha, min side 320, max side 3840, and the long side
+# at most twice the short side. 1080x1920 (9:16) meets all three.
+STORE=$OUT/store; mkdir -p $STORE
+command -v convert >/dev/null 2>&1 || sudo apt-get install -y imagemagick >/dev/null 2>&1
+shot() { ensure_app; $ADB exec-out screencap -p > "$1"; }
+mk() {
+  [ -s "$1" ] || { echo "STORE MISSING $1" >> $OUT/tour.log; return 0; }
+  convert "$1" -resize 1080x -gravity center -crop 1080x1920+0+0 +repage -alpha off -depth 8 -strip "PNG24:$STORE/$2" 2>>$OUT/tour.log \
+    || cp "$1" "$STORE/$2"
+  echo "STORE $2 bytes=$(stat -c%s "$STORE/$2" 2>/dev/null)" >> $OUT/tour.log
+}
+
+# Arabic pass (the tour leaves the app in Arabic)
+tap "المرشدين" || true; sleep 4; shot $OUT/raw-guides-ar.png
+$ADB shell input tap 540 1000; sleep 5; shot $OUT/raw-detail-ar.png
+$ADB shell input keyevent 4; sleep 3
+tap "الخريطة" || true; sleep 6; shot $OUT/raw-map-ar.png
+tap "المجتمع" || true; sleep 6; shot $OUT/raw-community-ar.png
+mk $OUT/raw-guides-ar.png 01-guides-ar.png
+mk $OUT/raw-detail-ar.png 02-guide-detail-ar.png
+mk $OUT/raw-map-ar.png 03-map-ar.png
+mk $OUT/raw-community-ar.png 04-community-ar.png
+
+# English pass
+tap "🌐" || true; sleep 3
+tap "English" || true; sleep 4
+tap "Guides" || true; sleep 5; shot $OUT/raw-guides-en.png
+$ADB shell input tap 540 1000; sleep 5; shot $OUT/raw-detail-en.png
+$ADB shell input keyevent 4; sleep 3
+tap "Map" || true; sleep 6; shot $OUT/raw-map-en.png
+tap "Community" || true; sleep 6; shot $OUT/raw-community-en.png
+mk $OUT/raw-guides-en.png 05-guides-en.png
+mk $OUT/raw-detail-en.png 06-guide-detail-en.png
+mk $OUT/raw-map-en.png 07-map-en.png
+mk $OUT/raw-community-en.png 08-community-en.png
+echo "STORE FILES:" >> $OUT/tour.log; ls -l $STORE >> $OUT/tour.log 2>&1
+
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
 git checkout --orphan shots-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-cp $OUT/*.png $OUT/*.xml $OUT/*.txt $OUT/tour.log . 2>/dev/null; git add -A; git commit -qm shots
+cp $OUT/*.png $OUT/*.xml $OUT/*.txt $OUT/tour.log . 2>/dev/null
+mkdir -p store-assets/apkpure && cp $STORE/*.png store-assets/apkpure/ 2>/dev/null
+git add -A; git commit -qm shots
 git push -f origin shots-out > $OUT/push.log 2>&1
 echo "PUSH EXIT $?" >&3; cat $OUT/push.log >&3
