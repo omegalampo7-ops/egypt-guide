@@ -1,0 +1,20 @@
+package com.omega.huntbot
+
+/** Pure coordinate maths, kept out of the Android classes so it can be unit tested on the JVM. */
+object CoordMath {
+    /** A touch on the displayed image -> the same point in the captured bitmap. */
+    fun mapTouch(x: Float, y: Float, viewW: Int, viewH: Int, bmpW: Int, bmpH: Int): Pair<Float, Float> {
+        val bx = if (viewW <= 0) 0f else x * bmpW / viewW
+        val by = if (viewH <= 0) 0f else y * bmpH / viewH
+        return bx.coerceIn(0f, (bmpW - 1).toFloat()) to by.coerceIn(0f, (bmpH - 1).toFloat())
+    }
+
+    /** Crop box centred on [bx],[by], clamped inside the bitmap. Returns x, y, w, h. */
+    fun cropRect(bx: Float, by: Float, bmpW: Int, bmpH: Int, fracW: Double, fracH: Double): IntArray {
+        val w = (bmpW * fracW).toInt().coerceIn(1, bmpW)
+        val h = (bmpH * fracH).toInt().coerceIn(1, bmpH)
+        val x = (bx - w / 2f).toInt().coerceIn(0, bmpW - w)
+        val y = (by - h / 2f).toInt().coerceIn(0, bmpH - h)
+        return intArrayOf(x, y, w, h)
+    }
+}
