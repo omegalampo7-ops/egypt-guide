@@ -6,3 +6,8 @@ PREFS 0 dryRun=false written
 A11Y      Bound services:{Service[label=HuntBot, feedbackType[FEEDBACK_GENERIC], capabilities=161, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=200, requestA11yBtn=false]}
 SELFTEST 19:39:18 معلومة: OpenCV شغال (اختبار داخلي 1.00)
 SCREENLINE 19:39:18 معلومة: الخدمة جاهزة. الشاشة 1080x2209 (نافذة التطبيق) — الشاشة الحقيقية 1080x2400
+STAGE pushed
+FRAME 593366 bytes PNG image data, 576 x 1280, 8-bit/color RGB, non-interlaced
+MEDIAID 1000000019
+OPEN FOCUS   mCurrentFocus=Window{882da8c u0 com.google.android.apps.photos/com.google.android.apps.photos.pager.HostPhotoPagerActivity}
+SHOT 02-game-frame.png 0 bytes
