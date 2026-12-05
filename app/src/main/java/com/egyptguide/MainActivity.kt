@@ -343,6 +343,9 @@ fun BadgesSection(g: Guide) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GuideDetail(g: Guide, prefs: Prefs, onBack: () -> Unit, onSent: () -> Unit) {
+  val ctx = LocalContext.current
+  // A guide page just opened: the first of the two Monetag placements. Off unless the flag is on.
+  LaunchedEffect(g.id) { Monetag.guideOpened(ctx) }
   var name by remember { mutableStateOf(prefs.touristName) }
   var contact by remember { mutableStateOf(prefs.touristContact) }
   var date by remember { mutableStateOf("") }
@@ -389,6 +392,8 @@ fun GuideDetail(g: Guide, prefs: Prefs, onBack: () -> Unit, onSent: () -> Unit) 
           try {
             prefs.touristName = name; prefs.touristContact = contact
             Api.book(g.id, name.trim(), contact.trim(), prefs.touristKey, date, d, people.toIntOrNull() ?: 1, notes.trim())
+            // The request was accepted by the server: the second placement.
+            Monetag.bookingSent(ctx)
             onSent()
           } catch (e: Exception) { err = e.message ?: "error" }
           busy = false

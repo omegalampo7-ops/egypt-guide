@@ -13,6 +13,10 @@ android {
     versionName = "0.2"
     // Screenshot builds hide the ad banner (CI sets NO_ADS=1). Store builds always show ads.
     buildConfigField("boolean", "NO_ADS", (System.getenv("NO_ADS") == "1").toString())
+    // Monetag interstitial: off until the owner's zone exists. With the flag off nothing is
+    // initialised or shown, so the shipped behaviour is unchanged.
+    buildConfigField("boolean", "MONETAG_ENABLED", (System.getenv("MONETAG_ENABLED") == "1").toString())
+    buildConfigField("String", "MONETAG_ZONE_ID", "\"" + (System.getenv("MONETAG_ZONE_ID") ?: "") + "\"")
   }
   signingConfigs {
     create("debugConfig") {
