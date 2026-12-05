@@ -26,12 +26,25 @@ shot() {
 }
 dumpx() { $ADB shell uiautomator dump /sdcard/h.xml >/dev/null 2>&1; $ADB shell cat /sdcard/h.xml > /tmp/h.xml 2>&1; }
 tapxy() { say "TAP $1 $2"; $ADB shell input tap $1 $2; }
+# Push whatever evidence exists so far to the proof branch. If a later step hangs, the log still lands.
+pushstage() {
+  [ -n "$GITHUB_WORKSPACE" ] && [ -d "$GITHUB_WORKSPACE/.git" ] || return 0
+  ( cd "$GITHUB_WORKSPACE"
+    git config user.name ci; git config user.email ci@example.com
+    mkdir -p hb28g
+    cp $OUT/hb28g.log hb28g/hb28g.log 2>/dev/null
+    cp $OUT/*.txt $OUT/*.xml $OUT/*.png hb28g/ 2>/dev/null
+    git add -A hb28g >/dev/null 2>&1
+    git commit -qm "huntbot v2.8g stage" >/dev/null 2>&1
+    git push -f origin HEAD:refs/heads/huntbot28g >/dev/null 2>&1 )
+  say "STAGE pushed"
+}
 
 cd "$(dirname "$0")/huntbot28" || exit 1
 chmod +x gradlew
 say "SOURCE $(grep -m1 versionName app/build.gradle | tr -d ' ') in $(pwd)"
 grep -q "versionName '2.8'" app/build.gradle || say "WRONG SOURCE: not v2.8"
-./gradlew assembleDebug --no-daemon > $OUT/build.log 2>&1
+timeout 1200 ./gradlew assembleDebug --no-daemon > $OUT/build.log 2>&1
 say "BUILD EXIT $?"
 APK=app/build/outputs/apk/debug/app-debug.apk
 unzip -l "$APK" | grep "lib/" > $OUT/apk-libs.txt 2>&1
@@ -40,7 +53,7 @@ say "APK $(stat -c%s "$APK" 2>/dev/null) bytes  libs: $(grep -c 'libopencv_java4
 $ADB shell rm -f /sdcard/hb28g.mp4 >/dev/null 2>&1
 $ADB shell screenrecord --bit-rate 4000000 --time-limit 300 /sdcard/hb28g.mp4 > $OUT/rec.log 2>&1 &
 
-$ADB install -r "$APK" > $OUT/install.txt 2>&1
+timeout 300 $ADB install -r "$APK" > $OUT/install.txt 2>&1
 say "INSTALL $? $(tail -2 $OUT/install.txt | tr '\n' ' ')"
 
 # DRY off before the app ever starts. The panel's DRY button cannot be located (FLAG_SECURE), so the
@@ -52,6 +65,7 @@ $ADB shell "run-as $PKG mkdir -p /data/data/$PKG/shared_prefs" >> $OUT/prefs.txt
 $ADB shell "run-as $PKG cp /data/local/tmp/cfg.xml /data/data/$PKG/shared_prefs/cfg.xml" >> $OUT/prefs.txt 2>&1
 $ADB shell "run-as $PKG cat /data/data/$PKG/shared_prefs/cfg.xml" >> $OUT/prefs.txt 2>&1
 say "PREFS $(grep -c 'dryRun" value="false' $OUT/prefs.txt) dryRun=false written"
+pushstage
 
 $ADB shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 $ADB shell settings put secure enabled_accessibility_services $PKG/$PKG.BotService
@@ -71,12 +85,16 @@ shot 01-app-screen.png
 $ADB shell dumpsys window windows | grep -iE "huntbot|mCurrentFocus" | head -8 > $OUT/01-windows.txt 2>&1
 
 # Real game pixels: a frame from his own game video, fetched at run time so it never enters this repo.
-curl -sL -o $OUT/frame.png "https://drive.google.com/uc?export=download&id=1A220kzZdiGWQAr8wgaAYG62OiU5DBBzf" >> $OUT/frame.txt 2>&1
+curl -sL -m 90 -o $OUT/frame.png "https://drive.google.com/uc?export=download&id=1A220kzZdiGWQAr8wgaAYG62OiU5DBBzf" >> $OUT/frame.txt 2>&1
+if [ "$(file -b $OUT/frame.png 2>/dev/null | cut -c1-3)" != "PNG" ]; then
+  say "FRAME fetch 1 failed, retrying the alternate host"
+  curl -sL -m 90 -o $OUT/frame.png "https://drive.usercontent.google.com/download?id=1A220kzZdiGWQAr8wgaAYG62OiU5DBBzf&export=download&confirm=t" >> $OUT/frame.txt 2>&1
+fi
 say "FRAME $(stat -c%s $OUT/frame.png 2>/dev/null) bytes $(file -b $OUT/frame.png 2>/dev/null)"
 $ADB push $OUT/frame.png /sdcard/Pictures/gameframe.png > $OUT/push-frame.txt 2>&1
 $ADB shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/gameframe.png > $OUT/scan.txt 2>&1
 sleep 2
-MID=$($ADB shell content query --uri content://media/external/images/media --projection _id:_display_name 2>/dev/null | grep "gameframe.png" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
+MID=$(timeout 120 $ADB shell content query --uri content://media/external/images/media --projection _id:_display_name 2>/dev/null | grep "gameframe.png" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
 say "MEDIAID $MID"
 if [ -n "$MID" ]; then
   $ADB shell am start -a android.intent.action.VIEW -d "content://media/external/images/media/$MID" -t image/png > $OUT/open.txt 2>&1
@@ -87,6 +105,7 @@ sleep 7
 shot 02-game-frame.png
 $ADB shell dumpsys window | grep mCurrentFocus | head -1 > $OUT/02-focus.txt 2>&1
 say "OPEN FOCUS $(cat $OUT/02-focus.txt)"
+pushstage
 dumpx; $ADB shell cat /sdcard/h.xml > $OUT/02-frame.xml 2>&1
 
 # The confirm button of the victory screen sits at 286,845 inside a 576x1280 frame; map it into the
@@ -108,6 +127,7 @@ b=best[1]
 print(int(b[0]+(b[2]-b[0])*286/576), int(b[1]+(b[3]-b[1])*845/1280))
 PY2
 )
+say "FRAME RECT [$(grep -o "bounds=\"[^\"]*\"" /tmp/h.xml 2>/dev/null | sort | uniq -c | sort -rn | head -3 | tr '\n' ' ')]"
 say "FRAME TARGET [$TARGET]"
 [ -z "$TARGET" ] && TARGET="288 1440"
 
@@ -118,6 +138,7 @@ for xy in "230 543" "300 543" "160 543" "86 543" "230 560"; do
   say "no calib after $xy: $(applog | tail -1)"
 done
 say "CALIB=$calib"
+pushstage
 shot 03-learn-overlay.png
 
 pick=0
@@ -133,6 +154,7 @@ else
   say "SKIP pick: calibration never started"
 fi
 say "PICK=$pick"
+pushstage
 $ADB shell "run-as $PKG ls -l files/templates" > $OUT/templates.txt 2>&1
 $ADB shell "run-as $PKG cat files/templates/meta.json" >> $OUT/templates.txt 2>&1
 $ADB shell "run-as $PKG cat files/templates/entry.png" > $OUT/entry.png 2>&1
@@ -149,6 +171,7 @@ for xy in "86 417" "60 417" "40 417" "86 440"; do
   say "no start after $xy: $(applog | tail -1)"
 done
 say "STARTED=$started"
+pushstage
 
 sleep 15
 shot 07-running.png
