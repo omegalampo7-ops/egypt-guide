@@ -6,7 +6,7 @@ android {
         applicationId 'com.omega.huntbot'
         minSdk 24
         targetSdk 30
-        versionCode 30
+        versionCode 29
         versionName '2.10'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
