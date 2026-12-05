@@ -64,6 +64,16 @@ object I18n {
     return s.map { if (it in '0'..'9') "٠١٢٣٤٥٦٧٨٩"[it - '0'] else it }.joinToString("")
   }
 
+  // A price in the language's own words: ٥٠٠ جنيه in Arabic, EGP 500 in English.
+  fun money(x: Any?): String = if (lang == "ar") num(x) + " جنيه" else "EGP " + num(x)
+
+  // Arabic counts its nouns differently at 1, 2, 3 to 10, and 11 and up. English only at 1.
+  fun count(n: Int, enOne: String, enMany: String, arOne: String, arTwo: String, arFew: String, arMany: String): String {
+    if (lang != "ar") return num(n) + " " + (if (n == 1) enOne else enMany)
+    val w = when { n == 1 -> arOne; n == 2 -> arTwo; n in 3..10 -> arFew; else -> arMany }
+    return num(n) + " " + w
+  }
+
   private val AR_MONTHS = listOf("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
     "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
 
