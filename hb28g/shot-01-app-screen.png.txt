@@ -1,0 +1,2 @@
+-rw-rw-r-- 1 shell shell 0 2026-12-05 19:23 /data/local/tmp/s.png
+/data/local/tmp/s.png: 1 file pulled, 0 skipped.
