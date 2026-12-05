@@ -64,6 +64,21 @@ object I18n {
     return s.map { if (it in '0'..'9') "٠١٢٣٤٥٦٧٨٩"[it - '0'] else it }.joinToString("")
   }
 
+  private val AR_MONTHS = listOf("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
+
+  // A date written the way the language writes it: ٤ ديسمبر ٢٠٢٦ in Arabic, 2026-12-04 in English.
+  // A raw ISO string inside an Arabic sentence reads as a jumble because of the mixed direction.
+  fun date(raw: String): String {
+    val m = Regex("(\\d{4})-(\\d{2})-(\\d{2})(?:[T ](\\d{2}):(\\d{2}))?").find(raw) ?: return num(raw)
+    val y = m.groupValues[1]; val mo = m.groupValues[2]; val d = m.groupValues[3]
+    val hh = m.groupValues[4]; val mi = m.groupValues[5]
+    if (lang != "ar") return y + "-" + mo + "-" + d + (if (hh.isNotEmpty()) " " + hh + ":" + mi else "")
+    val mon = AR_MONTHS.getOrNull((mo.toIntOrNull() ?: 0) - 1) ?: mo
+    val base = num(d.toIntOrNull() ?: 0) + " " + mon + " " + num(y)
+    return if (hh.isNotEmpty()) base + " · " + num(hh) + ":" + num(mi) else base
+  }
+
   fun tr(en: String, ar: String): String {
     val l = lang
     if (l == "en") return en

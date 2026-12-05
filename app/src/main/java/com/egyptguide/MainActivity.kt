@@ -59,7 +59,11 @@ val Sand = Color(0xFFFFFBF2)
 val CITIES = listOf("Cairo", "Giza", "Alexandria", "Luxor", "Aswan", "Sharm El Sheikh", "Hurghada", "Dahab", "Siwa", "Fayoum")
 val CITIES_AR = mapOf("Cairo" to "القاهرة", "Giza" to "الجيزة", "Alexandria" to "الإسكندرية", "Luxor" to "الأقصر", "Aswan" to "أسوان",
   "Sharm El Sheikh" to "شرم الشيخ", "Hurghada" to "الغردقة", "Dahab" to "دهب", "Siwa" to "سيوة", "Fayoum" to "الفيوم")
-@Composable fun cityName(c: String): String = t(c, CITIES_AR[c] ?: c)
+@Composable fun cityName(c: String): String {
+  // The database stores the city as typed, so "cairo" and "Cairo" both have to resolve.
+  val key = CITIES.firstOrNull { it.equals(c.trim(), ignoreCase = true) } ?: c.trim()
+  return t(key, CITIES_AR[key] ?: key)
+}
 
 class Prefs(ctx: Context) {
   private val p = ctx.getSharedPreferences("eg", Context.MODE_PRIVATE)
@@ -183,8 +187,9 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen
           "2" to t("Send a request", "ابعت طلب"),
           "3" to t("Meet and pay cash", "اتقابلوا وادفع كاش")
         ).forEach { (n, txt) ->
+          val step = I18n.num(n)
           Row(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0x99FFFFFF)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(n, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+            Text(step, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp,
               modifier = Modifier.clip(CircleShape).background(Gold).padding(7.dp, 1.dp))
             Spacer(Modifier.width(6.dp))
             Text(txt, fontSize = 11.sp, color = GoldDark, fontWeight = FontWeight.Bold)
@@ -522,7 +527,7 @@ fun TripsScreen(prefs: Prefs) {
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
           Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { Text(b.guideName, fontWeight = FontWeight.Bold, fontSize = 17.sp); StatusChip(b.status) }
-            Text(I18n.num(b.start) + "  |  " + I18n.num(b.days) + " " + t("days", "يوم") + "  |  " + I18n.num(b.people) + " " + t("people", "أشخاص") + (if (b.price > 0) "  |  EGP " + I18n.num(b.price) + " " + t("cash", "كاش") else ""), fontSize = 13.sp)
+            Text(I18n.date(b.start) + "  |  " + I18n.num(b.days) + " " + t("days", "يوم") + "  |  " + I18n.num(b.people) + " " + t("people", "أشخاص") + (if (b.price > 0) "  |  EGP " + I18n.num(b.price) + " " + t("cash", "كاش") else ""), fontSize = 13.sp)
             if (b.price <= 0) Text(t("Price to agree with the guide, in cash.", "السعر هتتفق عليه مع المرشد، كاش."), fontSize = 13.sp, color = Color.DarkGray)
             if (b.guidePhone != null) {
               Text(t("Guide contact: ", "تواصل مع المرشد: ") + b.guidePhone, color = GoldDark, fontWeight = FontWeight.Bold)
@@ -658,7 +663,7 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
               Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { Text(b.tourist, fontWeight = FontWeight.Bold, fontSize = 17.sp); StatusChip(b.status) }
-                Text(I18n.num(b.start) + "  |  " + I18n.num(b.days) + " " + t("days", "يوم") + "  |  " + I18n.num(b.people) + " " + t("people", "أشخاص") + (if (b.price > 0) "  |  EGP " + I18n.num(b.price) + " " + t("cash", "كاش") else ""), fontSize = 13.sp)
+                Text(I18n.date(b.start) + "  |  " + I18n.num(b.days) + " " + t("days", "يوم") + "  |  " + I18n.num(b.people) + " " + t("people", "أشخاص") + (if (b.price > 0) "  |  EGP " + I18n.num(b.price) + " " + t("cash", "كاش") else ""), fontSize = 13.sp)
             if (b.price <= 0) Text(t("Price to agree with the guide, in cash.", "السعر هتتفق عليه مع المرشد، كاش."), fontSize = 13.sp, color = Color.DarkGray)
                 Text(t("Contact: ", "تواصل: ") + b.contact)
                 if (b.notes.isNotBlank()) Text(b.notes, fontSize = 13.sp, color = Color.DarkGray)
@@ -718,7 +723,7 @@ fun OpenRequestsSection(gid: String, gkey: String, onAccepted: () -> Unit) {
     list.forEach { o ->
       Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFF7F2E3))) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          Text((if (o.isNull("city")) t("Any city", "أي مدينة") else cityName(o.getString("city"))) + "  |  " + I18n.num(o.getString("start_date")) + "  |  " + I18n.num(o.getInt("days")) + " " + t("days", "يوم") + "  |  " + I18n.num(o.getInt("people")) + " " + t("people", "أشخاص"), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+          Text((if (o.isNull("city")) t("Any city", "أي مدينة") else cityName(o.getString("city"))) + "  |  " + I18n.date(o.getString("start_date")) + "  |  " + I18n.num(o.getInt("days")) + " " + t("days", "يوم") + "  |  " + I18n.num(o.getInt("people")) + " " + t("people", "أشخاص"), fontWeight = FontWeight.Bold, fontSize = 14.sp)
           Button(onClick = { accepting = o }, Modifier.fillMaxWidth()) { Text(t("Accept this request", "اقبل الطلب ده")) }
         }
       }

@@ -34,7 +34,7 @@ fun postOf(o: JSONObject) = Post(
   o.getString("id"), if (o.isNull("parent_id")) null else o.getString("parent_id"), o.getString("author_kind"),
   o.getString("author_name"), if (o.isNull("guide_id")) null else o.getString("guide_id"),
   if (o.isNull("city")) null else o.getString("city"), o.getString("body"),
-  if (o.isNull("photo")) null else o.getString("photo"), I18n.num(o.optString("created_at").take(16).replace("T", " ")),
+  if (o.isNull("photo")) null else o.getString("photo"), I18n.date(o.optString("created_at")),
   o.optBoolean("is_mine", false)
 )
 

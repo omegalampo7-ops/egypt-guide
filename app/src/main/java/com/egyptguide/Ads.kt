@@ -98,7 +98,7 @@ fun UnlockRow(modifier: Modifier = Modifier) {
   }
 
   Row(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-    Text(t("Remove the ads for 24 hours by watching one video.", "شيل الإعلانات 24 ساعة بمشاهدة فيديو واحد."), fontSize = 12.sp, color = Color.DarkGray, modifier = Modifier.weight(1f))
+    Text(t("Remove the ads for 24 hours by watching one video.", "شيل الإعلانات " + I18n.num(24) + " ساعة بمشاهدة فيديو واحد."), fontSize = 12.sp, color = Color.DarkGray, modifier = Modifier.weight(1f))
     TextButton(enabled = !busy, onClick = {
       busy = true; msg = null
       RewardedAd.load(ctx, AdCfg.REWARDED, AdRequest.Builder().build(), object : RewardedAdLoadCallback() {
