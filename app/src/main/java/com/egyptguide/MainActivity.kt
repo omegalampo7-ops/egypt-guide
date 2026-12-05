@@ -566,7 +566,10 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
   }
   Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Text(t("Register as a guide", "سجّل كمرشد"), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-    Text(t("We check every guide (license and details) before tourists can see you.", "بنراجع كل مرشد (الرخصة والبيانات) قبل ما السياح يشوفوك."), color = GoldDark)
+    // A person reads every registration before it is listed. The licence number is what they look at,
+    // so the sentence says exactly that and does not claim a check the flow does not perform.
+    Text(t("A person reads every registration before it is listed. Enter your own current licence number; that is what we look at.",
+           "كل تسجيل بيتراجع من شخص قبل ما يظهر. اكتب رقم رخصتك السارية، وهو اللي بنبص عليه."), color = GoldDark)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
       Avatar(photo, name.ifBlank { "?" }, 80)
       OutlinedButton(onClick = { pick.launch("image/*") }) { Text(if (photo == null) t("Add your photo", "ضيف صورتك") else t("Change photo", "غيّر الصورة")) }
