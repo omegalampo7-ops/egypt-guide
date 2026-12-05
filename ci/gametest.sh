@@ -41,7 +41,7 @@ curl -sL --max-time 900 -o $OUT/game.apk "$URL"
 say "GAME APK $(stat -c%s $OUT/game.apk) bytes sha=$(sha256sum $OUT/game.apk | cut -d' ' -f1)"
 $AAPT2 dump badging $OUT/game.apk 2>/dev/null | head -4 > $OUT/game-badging.txt
 cat $OUT/game-badging.txt >&3
-GPKG=$(grep -m1 "^package:" $OUT/game-badging.txt | sed "s/.*name='\([^']*\)'.*/\1/")
+GPKG=$(head -1 $OUT/game-badging.txt | cut -d"'" -f2)
 say "GAME PACKAGE: $GPKG"
 say "GAME LIBS: $(python3 -c "
 import zipfile
