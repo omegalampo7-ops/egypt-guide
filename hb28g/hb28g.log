@@ -13,3 +13,9 @@ FRAME 836712 bytes PNG image data, 576 x 1280, 8-bit/color RGB, non-interlaced
 MEDIAID 1000000019
 SHOT 02-game-frame.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 19:24 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
 OPEN FOCUS   mCurrentFocus=Window{d4d93b4 u0 com.google.android.apps.photos/com.google.android.apps.photos.pager.HostPhotoPagerActivity}
+STAGE pushed
+FRAME RECT [     23 bounds="[0,0][1080,2400]"       3 bounds="[0,2001][1080,2400]"       2 bounds="[969,138][1080,285]" ]
+FRAME TARGET [536 1584]
+TAP 230 543
+CALIB via 230 543
+CALIB=1
