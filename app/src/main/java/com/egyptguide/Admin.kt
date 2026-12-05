@@ -123,8 +123,10 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
       }
       if (authed) {
         TabRow(selectedTabIndex = tab, containerColor = Color.White, contentColor = GoldDark) {
-          Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(t("Reports", "التقارير") + " (" + reports.size + ")", fontSize = 14.sp, fontWeight = FontWeight.Bold) })
-          Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(t("Guides", "المرشدين") + " (" + guides.size + ")", fontSize = 14.sp, fontWeight = FontWeight.Bold) })
+          Tab(selected = tab == 0, onClick = { tab = 0 }, text = {
+            Text(t("Reports (" + reports.size + ")", "التقارير (" + arNum(reports.size) + ")"), fontSize = 14.sp, fontWeight = FontWeight.Bold) })
+          Tab(selected = tab == 1, onClick = { tab = 1 }, text = {
+            Text(t("Guides (" + guides.size + ")", "المرشدين (" + arNum(guides.size) + ")"), fontSize = 14.sp, fontWeight = FontWeight.Bold) })
         }
       }
       if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Gold)
