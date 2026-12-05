@@ -1,0 +1,4 @@
+package: name='and.onemt.war.en' versionCode='340' versionName='1.11.85' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+install-location:'preferExternal'
+minSdkVersion:'22'
+targetSdkVersion:'35'

@@ -1,0 +1,15 @@
+  bash arg: -p
+  bash arg: and.onemt.war.en
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, and.onemt.war.en, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "and.onemt.war.en"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="and.onemt.war.en"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=235ms (0ms mobile, 0ms wifi, 235ms not connected)

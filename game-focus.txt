@@ -1,0 +1,1 @@
+  mFocusedApp=ActivityRecord{89ae3d u0 and.onemt.war.en/com.unity3d.player.UnityPlayerActivity t9}

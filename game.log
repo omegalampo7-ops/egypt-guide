@@ -1,0 +1,17 @@
+=== DEVICE: x86_64,arm64-v8a
+=== DATA FREE: /dev/block/dm-40 5.8G 564M 5.1G 10% /data/user/0
+PROBE APK 9887174 bytes
+PROBE INSTALL: Performing Streamed Install Success 
+PROBE RESULT: ok
+PROBE PID: 3438
+=== DOWNLOAD http://download.revengeofsultans.com/ros/1.11.85.apk
+GAME APK 1261619072 bytes sha=8e1a7334de505f4b9228cf041556b45090dfc2735cf83a732c3e41fcb34906e1
+GAME PACKAGE: and.onemt.war.en
+GAME LIBS: ['arm64-v8a', 'armeabi-v7a'] 42 libs
+=== DATA FREE BEFORE: /dev/block/dm-40 5.8G 761M 4.9G 14% /data/user/0
+GAME INSTALL: Performing Streamed Install Success 
+LAUNCH: Events injected: 1 ## Network stats: elapsed time=235ms (0ms mobile, 0ms wifi, 235ms not connected) 
+PID@20s: 5204
+PID@40s: 5204
+PID@70s: 5204
+--- logcat tail ---

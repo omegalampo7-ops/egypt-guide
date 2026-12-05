@@ -1,0 +1,20 @@
+12-05 23:49:54.189   524  2340 I ImeTracker: com.omega.huntbot:e80766df: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-05 23:49:54.190   524  2340 I ImeTracker: com.omega.huntbot:e80766df: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-05 23:49:54.236  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.omega.huntbot fieldId=0 fieldName=null extras=null}, false)
+12-05 23:49:54.308   524   938 W InputManager-JNI: Input channel object 'e304a14 com.omega.huntbot/com.omega.huntbot.MainActivity (client)' was disposed without first being removed with the input manager!
+12-05 23:49:54.311  1038  1038 D CarrierSvcBindHelper: onPackageModified: com.omega.huntbot
+12-05 23:49:54.409   524  2340 I WindowManager: setOnBackInvokedCallback(): No window state for package:com.omega.huntbot
+12-05 23:49:54.417  1038  1316 D ImsResolver: maybeAddedImsService, packageName: com.omega.huntbot
+12-05 23:49:54.643   524  1176 W InputManager-JNI: Input channel object '28e43d0 Splash Screen com.omega.huntbot (client)' was disposed without first being removed with the input manager!
+12-05 23:49:54.679   524  2503 D CoreBackPreview: Window{d0f6752 u0 com.omega.huntbot/com.omega.huntbot.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@938cb20, mPriority=0, mIsAnimationCallback=false}
+12-05 23:49:54.737   524  2374 I WindowManager: finishDrawing of relaunch: Window{d0f6752 u0 com.omega.huntbot/com.omega.huntbot.MainActivity} 561ms
+12-05 23:49:54.858   524  2380 I ImeTracker: com.omega.huntbot:993adf06: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-05 23:49:54.859   524  2380 I ImeTracker: com.omega.huntbot:993adf06: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-05 23:49:54.860  1514  1514 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.omega.huntbot fieldId=0 fieldName=null extras=null}, false)
+12-05 23:49:59.703   394   394 W WVCdm   : [oemcrypto_adapter_dynamic.cpp(864):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+12-05 23:50:01.115  1604  1604 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.omega.huntbot], userId:[0], reason:[package is added.].
+12-05 23:50:01.350  1604  1604 I AiAiEcho: AppFetcherImpl onPackageChanged com.omega.huntbot.
+12-05 23:50:01.351  1604  2432 I AiAiEcho: AppIndexer Package:[com.omega.huntbot] UserProfile:[0] Enabled:[true].
+12-05 23:50:01.351  1604  2432 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.omega.huntbot], userId:[0], reason:[package is updated.].
+12-05 23:50:03.964  1456  3462 I BlockstoreStorage: Clearing Blockstore Data for package com.omega.huntbot [CONTEXT service_id=258 ]
+12-05 23:50:04.039  1424  4053 I FontLog : Package com.omega.huntbot has no metadata [CONTEXT service_id=132 ]
