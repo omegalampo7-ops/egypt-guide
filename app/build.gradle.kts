@@ -12,7 +12,7 @@ android {
     // VC lets a CI run build the same code under an older version code, so an update can be tested
     // against a real previous install. Release builds never set it.
     versionCode = (System.getenv("VC") ?: "7").toInt()
-    versionName = System.getenv("VN") ?: "0.2.3"
+    versionName = System.getenv("VN") ?: "0.2.5"
     // Screenshot builds hide the ad banner (CI sets NO_ADS=1). Store builds always show ads.
     buildConfigField("boolean", "NO_ADS", (System.getenv("NO_ADS") == "1").toString())
     // Monetag interstitial: off until the owner's zone exists. With the flag off nothing is
