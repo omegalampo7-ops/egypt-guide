@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -121,7 +122,9 @@ fun App(prefs: Prefs) {
       ) { pad ->
         if (pickLang) LanguageDialog(onPick = { c -> prefs.lang = c; prefs.langPicked = true; I18n.choose(c); pickLang = false }, onClose = { prefs.langPicked = true; pickLang = false })
         Box(Modifier.padding(pad).fillMaxSize()) {
-          UpdateBanner(prefs, Modifier.align(Alignment.TopCenter))
+          // zIndex, because a later child in this Box draws over an earlier one: without it the
+          // banner sat in the tree but behind the screen content, invisible to the user.
+          UpdateBanner(prefs, Modifier.align(Alignment.TopCenter).zIndex(2f))
           if (I18n.status.isNotBlank()) Text(I18n.status, Modifier.align(Alignment.TopCenter).background(Color(0xFFFFE9A8)).padding(8.dp).fillMaxWidth(), fontSize = 13.sp)
           val g = open
           when {
