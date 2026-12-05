@@ -1,0 +1,5 @@
+/tmp/hb26out/cfg.xml: 1 file pushed, 0 skipped. 1.0 MB/s (114 bytes in 0.000s)
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="dryRun" value="false" />
+</map>

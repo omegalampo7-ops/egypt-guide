@@ -1,0 +1,45 @@
+BUILD EXIT 0
+APK 36410873 bytes  libs: 2 opencv, 2 x86_64 entries
+INSTALL 0 Performing Streamed Install Success 
+PREFS 1 dryRun=false written
+A11Y      Bound services:{Service[label=HuntBot, feedbackType[FEEDBACK_GENERIC], capabilities=161, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=200, requestA11yBtn=false]}
+SHOT 01-app-screen.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 18:32 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+SHOT 02-home.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 18:32 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+TAP 230 543
+CALIB via 230 543
+CALIB=1
+SHOT 03-learn-overlay.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 18:32 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+TAP 414 1615
+SHOT 04-confirm.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 18:32 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+TAP 540 1300
+no save after 540 1300: 18:32:27 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1350
+no save after 540 1350: 18:32:27 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1400
+no save after 540 1400: 18:32:27 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1450
+no save after 540 1450: 18:32:27 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1500
+no save after 540 1500: 18:32:27 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1550
+no save after 540 1550: 18:32:27 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1600
+SAVED via 540 1600
+PICK=1
+AFTER LEARN: 18:32:10 معلومة: لسه مفيش قوالب. اضغط زرار «معايرة» في البانل وانت واقف على شاشة اللعبة 18:32:27 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول» 18:32:55 معلومة: اتحفظ قالب «entry». اللي بعده: challenge 
+SHOT 06-after-learn.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 18:32 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+TAP 86 417
+START via 86 417
+STARTED=1
+SHOT 07-running.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 18:33 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+FOCUS1   mCurrentFocus=Window{108fe11 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} 
+SHOT 09-running2.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 18:33 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+FOCUS2   mCurrentFocus=Window{108fe11 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} 
+MATCH LINES: 44
+WINDOW HITS: 22  FULLSCREEN FALLBACKS: 0
+DRY LINES (should be 0): 0  REAL TAPS: 23
+OPENCV ERRORS: /tmp/hb26out/11-applog.txt:0 /tmp/hb26out/13-logcat-matched.txt:0 
+APP LOG TAIL:
+APPSHOTS 0
+RECORDING 8358796 bytes
+FRAMES 0

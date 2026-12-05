@@ -1,0 +1,8 @@
+  Window #2 Window{2c919e2 u0 com.omega.huntbot}:
+    mOwnerUid=10192 showForAllUsers=false package=com.omega.huntbot appop=NONE
+  Window #10 Window{280745a u0 com.omega.huntbot/com.omega.huntbot.MainActivity}:
+    mOwnerUid=10192 showForAllUsers=false package=com.omega.huntbot appop=NONE
+    mBaseLayer=21000 mSubLayer=0    mToken=ActivityRecord{131f65c u0 com.omega.huntbot/.MainActivity t8}
+    mActivityRecord=ActivityRecord{131f65c u0 com.omega.huntbot/.MainActivity t8}
+    WindowStateAnimator{17d6819 com.omega.huntbot/com.omega.huntbot.MainActivity}:
+      mSurface=Surface(name=com.omega.huntbot/com.omega.huntbot.MainActivity)/@0x47320de
