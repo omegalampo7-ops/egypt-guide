@@ -18,7 +18,8 @@ object Cfg {
 }
 
 data class Guide(val id: String, val name: String, val city: String, val bio: String, val languages: String,
-                 val price: Int, val photo: String?, val ratingSum: Int, val ratingCount: Int, val trips: Int) {
+                 val price: Int, val photo: String?, val ratingSum: Int, val ratingCount: Int, val trips: Int,
+                 val verifiedAt: String? = null, val verifyExpiresAt: String? = null) {
   val rating: Double? get() = if (ratingCount > 0) ratingSum.toDouble() / ratingCount else null
 }
 
@@ -47,12 +48,14 @@ object Api {
   }
 
   suspend fun guides(city: String?): List<Guide> {
-    val q = "/rest/v1/guides?select=id,name,city,bio,languages,price_per_day,photo,rating_sum,rating_count,trips_count&order=rating_count.desc,id" +
+    val q = "/rest/v1/guides?select=id,name,city,bio,languages,price_per_day,photo,rating_sum,rating_count,trips_count,verified_at,verify_expires_at&order=rating_count.desc,id" +
       (if (city != null) "&city=eq." + java.net.URLEncoder.encode(city, "UTF-8") else "")
     val a = JSONArray(call("GET", q))
     return (0 until a.length()).map { val o = a.getJSONObject(it)
       Guide(o.getString("id"), o.getString("name"), o.getString("city"), o.optString("bio", ""), o.optString("languages", ""),
-        o.getInt("price_per_day"), o.optString("photo", "").ifBlank { null }, o.getInt("rating_sum"), o.getInt("rating_count"), o.getInt("trips_count")) }
+        o.getInt("price_per_day"), o.optString("photo", "").ifBlank { null }, o.getInt("rating_sum"), o.getInt("rating_count"), o.getInt("trips_count"),
+        if (o.isNull("verified_at")) null else o.optString("verified_at"),
+        if (o.isNull("verify_expires_at")) null else o.optString("verify_expires_at")) }
   }
 
   suspend fun registerGuide(name: String, city: String, bio: String, langs: String, price: Int, license: String, phone: String, photo: String?, key: String): String {
@@ -136,6 +139,12 @@ object Api {
   // Admin (owner-only) calls. The server checks the key against public.admin_keys on every call.
   suspend fun adminPendingGuides(key: String): JSONArray =
     JSONArray(call("POST", "/rest/v1/rpc/admin_pending_guides", JSONObject().put("p_key", key).toString()))
+
+  // Approving a guide requires evidence: who looked, when, and at what. The database refuses an
+  // approval without it, so this is the only way to approve from the panel.
+  suspend fun adminReviewGuide(key: String, guide: String, status: String, kind: String?, ref: String?): String =
+    call("POST", "/rest/v1/rpc/admin_review_guide", JSONObject().put("p_key", key).put("p_guide", guide)
+      .put("p_status", status).put("p_kind", kind ?: JSONObject.NULL).put("p_ref", ref ?: JSONObject.NULL).toString())
 
   suspend fun adminSetGuideStatus(key: String, guide: String, status: String): String =
     call("POST", "/rest/v1/rpc/admin_set_guide_status", JSONObject().put("p_key", key).put("p_guide", guide).put("p_status", status).toString())

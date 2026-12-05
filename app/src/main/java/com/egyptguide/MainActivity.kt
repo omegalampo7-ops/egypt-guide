@@ -218,6 +218,14 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen
                 Text(g.name, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 Text(cityName(g.city) + (if (g.languages.isNotBlank()) "  |  " + g.languages else ""), fontSize = 13.sp, color = Color.DarkGray)
                 RatingText(g)
+                // A badge only when a person actually checked the licence; otherwise the honest line.
+                val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                val checked = g.verifiedAt != null && (g.verifyExpiresAt == null || g.verifyExpiresAt.take(10) >= today)
+                Text(
+                  if (checked) t("Licence checked " + g.verifiedAt!!.take(10), "الرخصة اتأكدت " + g.verifiedAt!!.take(10))
+                  else t("Licence number on file, not checked", "رقم الرخصة مسجل، مش متأكد منه"),
+                  fontSize = 12.sp, fontWeight = if (checked) FontWeight.Bold else FontWeight.Normal,
+                  color = if (checked) Color(0xFF1B5E20) else Color.Gray)
                 Text(g.trips.toString() + " " + t("trips", "رحلة"), fontSize = 13.sp, color = Color.DarkGray)
               }
               Column(horizontalAlignment = Alignment.End) {

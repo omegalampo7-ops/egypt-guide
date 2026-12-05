@@ -57,6 +57,10 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
   var busy by remember { mutableStateOf(false) }
   // The post a decision is being made on, and which decision.
   var deciding by remember { mutableStateOf<Pair<ReportItem, String>?>(null) }
+  // Approving a guide asks for the evidence first; the database refuses an approval without it.
+  var reviewing by remember { mutableStateOf<PendingGuide?>(null) }
+  var evKind by remember { mutableStateOf<String?>(null) }
+  var evRef by remember { mutableStateOf("") }
   var reason by remember { mutableStateOf("") }
   val scope = rememberCoroutineScope()
   val okApproved = t("Approved: ", "تم الاعتماد: ")
@@ -206,7 +210,7 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
                   }
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                  Button(onClick = { scope.launch { busy = true; msg = try { Api.adminSetGuideStatus(key, p.id, "approved"); guides = guides.filter { it.id != p.id }; okApproved + p.name } catch (e: Exception) { e.message ?: "error" }; busy = false } },
+                  Button(onClick = { evKind = null; evRef = ""; reviewing = p },
                     modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))) { Text(t("Approve", "اعتماد")) }
                   OutlinedButton(onClick = { scope.launch { busy = true; msg = try { Api.adminSetGuideStatus(key, p.id, "rejected"); guides = guides.filter { it.id != p.id }; okRejected + p.name } catch (e: Exception) { e.message ?: "error" }; busy = false } },
                     modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))) { Text(t("Reject", "رفض"), color = Color(0xFF8B0000)) }
@@ -255,6 +259,50 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
           }) { Text(if (isHide) t("Hide", "إخفاء") else t("Keep", "إبقاء")) }
       },
       dismissButton = { TextButton(onClick = { deciding = null }) { Text(t("Cancel", "إلغاء")) } }
+    )
+  }
+
+  // The evidence sheet for an approval: what was looked at, and where it is.
+  val rv = reviewing
+  if (rv != null) {
+    AlertDialog(
+      onDismissRequest = { reviewing = null },
+      title = { Text(t("Approve this guide", "اعتماد المرشد"), fontWeight = FontWeight.Bold, color = GoldDark) },
+      text = {
+        Column {
+          Text(t("Approving records what you checked. Without evidence the server refuses the approval.",
+                 "الاعتماد بيسجل أنت راجعت إيه. من غير دليل السيرفر بيرفض الاعتماد."), fontSize = 14.sp)
+          Text(rv.name + " · " + cityName(rv.city) + " · " + t("licence ", "رخصة ") + rv.license,
+            fontSize = 13.sp, color = GoldDark, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+          Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("registry" to t("Registry", "السجل"), "licence_photo" to t("Licence photo", "صورة الرخصة")).forEach { (k, label) ->
+              FilterChip(selected = evKind == k, onClick = { evKind = k }, label = { Text(label, fontSize = 13.sp) })
+            }
+          }
+          OutlinedTextField(value = evRef, onValueChange = { evRef = it }, singleLine = false,
+            label = { Text(t("What did you see, and where", "شوفت إيه، وفين")) },
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
+        }
+      },
+      confirmButton = {
+        Button(enabled = evKind != null && evRef.trim().length >= 3 && !busy,
+          colors = ButtonDefaults.buttonColors(containerColor = GoldDark),
+          onClick = {
+            val target = rv; val kind = evKind!!; val ref = evRef.trim()
+            reviewing = null
+            scope.launch {
+              busy = true
+              msg = try {
+                Api.adminReviewGuide(key, target.id, "approved", kind, ref)
+                guides = guides.filter { it.id != target.id }
+                okApproved + target.name
+              } catch (e: Exception) { e.message ?: "error" }
+              busy = false
+              reload()
+            }
+          }) { Text(t("Approve", "اعتماد")) }
+      },
+      dismissButton = { TextButton(onClick = { reviewing = null }) { Text(t("Cancel", "إلغاء")) } }
     )
   }
 }
