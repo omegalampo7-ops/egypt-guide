@@ -19,8 +19,10 @@ exec 3>&1
 exec > $OUT/hb28.log 2>&1
 say() { echo "$@" >&3; echo "$@"; }
 
-cd "$(dirname "$0")/huntbot27" || exit 1
+cd "$(dirname "$0")/huntbot28" || exit 1
 chmod +x gradlew
+say "SOURCE $(grep -m1 versionName app/build.gradle | tr -d ' ') in $(pwd)"
+grep -q "versionName '2.8'" app/build.gradle || say "WRONG SOURCE: not v2.8"
 ./gradlew assembleDebug --no-daemon > $OUT/build.log 2>&1
 say "BUILD EXIT $?"
 APK=app/build/outputs/apk/debug/app-debug.apk
@@ -163,8 +165,8 @@ if [ -n "$GITHUB_WORKSPACE" ] && [ -d "$GITHUB_WORKSPACE/.git" ]; then
     cp -r $OUT/frames hb28/frames 2>/dev/null
     cp -r $OUT/appshots hb28/appshots 2>/dev/null
     git add -A hb28 >/dev/null 2>&1
-    git commit -qm "huntbot v2.6 proof" >/dev/null 2>&1
-    git push -f origin HEAD:refs/heads/huntbot27 > $OUT/push.log 2>&1
+    git commit -qm "huntbot v2.8 proof" >/dev/null 2>&1
+    git push -f origin HEAD:refs/heads/huntbot28 > $OUT/push.log 2>&1
     echo "PROOF PUSH EXIT $?" >&3 )
 fi
 say "HB26 DONE"
