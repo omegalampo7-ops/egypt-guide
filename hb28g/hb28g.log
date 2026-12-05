@@ -38,3 +38,11 @@ no save after 540 1550: 19:24:08 معلومة: معايرة «entry» — شاش
 TAP 540 1600
 SAVED via 540 1600
 PICK=1
+STAGE pushed
+ENTRYPNG 47550 bytes PNG image data, 237 x 168, 8-bit/color RGBA, non-interlaced
+META "entry":{"w":1080,"h":2400,"confirmed":true,"atX":536,"atY":1538}
+AFTER LEARN: 19:24:07 معلومة: لسه مفيش قوالب. اضغط زرار «معايرة» في البانل وانت واقف على شاشة اللعبة 19:24:08 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول» 19:24:38 معلومة: اتحفظ قالب «entry». اللي بعده: challenge 
+SHOT 06-after-learn.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 19:24 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+TAP 86 417
+START via 86 417
+STARTED=1
