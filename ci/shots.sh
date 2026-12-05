@@ -350,7 +350,9 @@ mk() {
 
 # Arabic pass (the tour leaves the app in Arabic)
 tap "المرشدين" || true; sleep 4; shot $OUT/raw-guides-ar.png
-$ADB shell input tap 540 1000; sleep 5; shot $OUT/raw-detail-ar.png
+# Open the guide by name, not by a fixed y. The partner card above the list pushed the first card down
+# and a blind tap landed on that card, which leaves the app for a browser.
+tap "Example" || true; sleep 5; shot $OUT/raw-detail-ar.png
 $ADB shell input swipe 540 1400 540 600 400; sleep 2
 tap "اطلب المرشد ده" || true; sleep 5; shot $OUT/raw-request-ar.png
 $ADB shell uiautomator dump /sdcard/srq.xml >/dev/null 2>&1; $ADB shell cat /sdcard/srq.xml > $OUT/screen-raw-request-ar.xml 2>&1
@@ -389,10 +391,12 @@ $ADB shell settings put system font_scale 1.0; sleep 2
 $ADB shell am force-stop $PKG; sleep 1
 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 8
 
-tap "الخريطة" || true; sleep 8; shot $OUT/raw-map-ar.png
+tap "الخريطة" || tap "Map" || true; sleep 14; shot $OUT/raw-map-ar.png
+$ADB shell uiautomator dump /sdcard/smap.xml >/dev/null 2>&1; $ADB shell cat /sdcard/smap.xml > $OUT/screen-map-ar.xml 2>&1
+echo "MAP TEXTS $($ADB shell cat /sdcard/smap.xml | grep -o 'text="[^"]*"' | head -12 | tr '\n' ' ')" >> $OUT/tour.log
 # three zoom levels, for the map review: the whole country, a region, and a city
-$ADB shell input tap 540 1400; sleep 0.25; $ADB shell input tap 540 1400; sleep 4; shot $OUT/map-zoom-region.png
-$ADB shell input tap 540 1400; sleep 0.25; $ADB shell input tap 540 1400; sleep 5; shot $OUT/map-zoom-city.png
+$ADB shell input tap 540 1200; sleep 0.2; $ADB shell input tap 540 1200; sleep 6; shot $OUT/map-zoom-region.png
+$ADB shell input tap 540 1200; sleep 0.2; $ADB shell input tap 540 1200; sleep 7; shot $OUT/map-zoom-city.png
 $ADB shell uiautomator dump /sdcard/sm.xml >/dev/null 2>&1; $ADB shell cat /sdcard/sm.xml > $OUT/screen-map-zoom.xml 2>&1
 tap "المجتمع" || true; sleep 6; shot $OUT/raw-community-ar.png
 tap "منشور جديد" || true; sleep 4; shot $OUT/raw-composer-ar.png
