@@ -274,9 +274,21 @@ fill() {
   echo "FILLED $1" >> $OUT/tour.log
 }
 fill "الاسم بالكامل" "Example"
-fill "اللغات" "ar,en"
+# languages: a scrolling list, two picked, then done
+tap "اللغات" || true; sleep 3; shot $OUT/raw-picker-langs.png
+$ADB shell uiautomator dump /sdcard/pl.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pl.xml > $OUT/screen-picker-langs.xml 2>&1
+tap "عربي" || true; sleep 1
+tap "انجليزي" || true; sleep 1; shot $OUT/raw-picker-langs-picked.png
+tap "تمام" || true; sleep 2
 scrollf
-fill "السعر في اليوم" "500"
+# price: a wheel of amounts, turned to ٥٠٠
+tap "السعر في اليوم" || true; sleep 3; shot $OUT/raw-picker-price.png
+$ADB shell uiautomator dump /sdcard/pp.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pp.xml > $OUT/screen-picker-price.xml 2>&1
+$ADB shell input swipe 540 1250 540 900 250; sleep 1; $ADB shell input swipe 540 1250 540 900 250; sleep 2
+shot $OUT/raw-picker-price-turned.png
+tap "تمام" || true; sleep 2
+PRICE_SHOWN=$($ADB shell uiautomator dump /sdcard/pr.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pr.xml | grep -o 'text="[^"]*"' | head -20 | tr '\n' ' ')
+echo "PRICE AFTER PICK: $PRICE_SHOWN" >> $OUT/tour.log
 fill "رقم رخصة المرشد" "DEMO-0000"
 fill "واتساب" "01000000000"
 scrollf
@@ -342,6 +354,19 @@ $ADB shell input tap 540 1000; sleep 5; shot $OUT/raw-detail-ar.png
 $ADB shell input swipe 540 1400 540 600 400; sleep 2
 tap "اطلب المرشد ده" || true; sleep 5; shot $OUT/raw-request-ar.png
 $ADB shell uiautomator dump /sdcard/srq.xml >/dev/null 2>&1; $ADB shell cat /sdcard/srq.xml > $OUT/screen-raw-request-ar.xml 2>&1
+
+# The wheels themselves: each picker open on screen, then turned one step so the value shown is a
+# chosen one and not the default.
+tap "الأيام" || true; sleep 3; shot $OUT/raw-picker-days.png
+$ADB shell uiautomator dump /sdcard/pd.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pd.xml > $OUT/screen-picker-days.xml 2>&1
+$ADB shell input swipe 540 1250 540 1120 250; sleep 2; shot $OUT/raw-picker-days-turned.png
+tap "تمام" || true; sleep 2
+tap "الأشخاص" || true; sleep 3; shot $OUT/raw-picker-people.png
+tap "تمام" || true; sleep 2
+tap "المدينة" || true; sleep 3; shot $OUT/raw-picker-city.png
+$ADB shell uiautomator dump /sdcard/pc.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pc.xml > $OUT/screen-picker-city.xml 2>&1
+tap "يدوي" || true; sleep 2; shot $OUT/raw-picker-city-manual.png
+tap "إلغاء" || true; sleep 2
 $ADB shell input keyevent 4; sleep 2
 $ADB shell input keyevent 4; sleep 3
 
