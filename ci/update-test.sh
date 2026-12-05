@@ -29,6 +29,10 @@ timeout 240 $ADB wait-for-device
 for i in $(seq 1 75); do [ "$(timeout 20 $ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 4; done
 BOOT=$(timeout 20 $ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
 echo "BOOT sys.boot_completed=$BOOT" >&3
+# root on this image lets the proof read the app's private data; the release build is not debuggable,
+# so run-as is not an option.
+timeout 60 $ADB root >/dev/null 2>&1; sleep 5; timeout 120 $ADB wait-for-device
+echo "ROOT $(timeout 30 $ADB shell id -u 2>/dev/null | tr -d '\r')" >&3
 [ "$BOOT" != "1" ] && { echo "ABORT emulator never booted" >&3; tail -20 $OUT/emu.log >&3; exit 0; }
 
 BR=update-test
@@ -49,12 +53,16 @@ mkdir -p /tmp/pub && cp "$APK3" /tmp/pub/eg-3.apk
 cat > /tmp/pub/version.json <<EOF
 {"versionCode":3,"versionName":"0.2.1","apk":"https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$BR/eg-3.apk","sha256":"$SHA3","notes":"نسخة تجريبية للاختبار: لازم تثبت فوق القديمة والبيانات تفضل."}
 EOF
-git checkout -q -B $BR
-cp /tmp/pub/eg-3.apk /tmp/pub/version.json . && git add -f eg-3.apk version.json && git commit -qm "update test artefacts" && timeout 180 git push -f origin $BR > $OUT/push1.log 2>&1
+git checkout -q -B $BR; echo "CKOUT $?" >&3
+cp /tmp/pub/eg-3.apk /tmp/pub/version.json .
+git add -f eg-3.apk version.json; echo "ADD $?" >&3
+git -c user.email=ci@local -c user.name=ci commit -qm "update test artefacts"; echo "COMMIT $?" >&3
+timeout 240 git push -f origin $BR > $OUT/push1.log 2>&1
 PUB=$?
 echo "PUBLISH EXIT $PUB" >&3
 ls -l eg-3.apk >&3
-[ $PUB -ne 0 ] && tail -5 $OUT/push1.log >&3
+echo "--- push1.log"; cat $OUT/push1.log >&3; echo "--- end push1.log" >&3
+echo "REMOTE $(git config --get remote.origin.url)" >&3
 git checkout -q main 2>/dev/null || git checkout -q -
 
 MANIFEST="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$BR/version.json"
@@ -69,40 +77,6 @@ echo "APK2 $APK2" >&3
 [ -z "$APK2" ] && { echo "ABORT no vc2 apk" >&3; tail -30 $OUT/build2.log >&3; exit 0; }
 
 echo "STAGE 4/6 install old and write data" >&3
-timeout 120 $ADB uninstall $PKG >/dev/null 2>&1
-timeout 300 $ADB install -r "$APK2" > $OUT/install2.log 2>&1
-echo "INSTALL-OLD EXIT $?" >&3
-timeout 60 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 12
-timeout 30 $ADB shell input tap 540 1200 >/dev/null 2>&1   # dismiss the first-run language picker if it is up
-sleep 3
-# data written through the old version, as the app's own user, in the app's own prefs file.
-# The probe key is unknown to the app, so it cannot be recreated by the new version: if it is still
-# there after the install, the installer kept the data directory.
-STAMP="vc2-$(date +%s)"
-cat > $OUT/eg.xml <<XMLEOF
-<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map>
-    <boolean name="upd_probe" value="true" />
-    <string name="upd_probe_stamp">$STAMP</string>
-</map>
-XMLEOF
-timeout 60 $ADB push $OUT/eg.xml /data/local/tmp/eg.xml > /dev/null 2>&1
-timeout 60 $ADB shell run-as $PKG sh -c 'mkdir -p /data/data/com.egyptguide.app/shared_prefs && cp /data/local/tmp/eg.xml /data/data/com.egyptguide.app/shared_prefs/eg.xml' > $OUT/prefs-before.txt 2>&1
-echo "PROBE-STAMP $STAMP" >&3
-timeout 60 $ADB shell run-as $PKG sh -c 'ls -l /data/data/com.egyptguide.app/shared_prefs/' >> $OUT/prefs-before.txt 2>&1
-timeout 60 $ADB shell run-as $PKG sh -c 'cat /data/data/com.egyptguide.app/shared_prefs/eg.xml 2>/dev/null' > $OUT/eg-before.xml 2>&1
-BEFORE=$(sha256sum $OUT/eg-before.xml | cut -d' ' -f1)
-echo "PREFS-BEFORE $BEFORE" >&3
-cat $OUT/prefs-before.txt >&3
-cat $OUT/eg-before.xml >&3
-
-echo "STAGE 5/6 banner and tap" >&3
-timeout 60 $ADB shell am force-stop $PKG; sleep 2
-timeout 60 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 14
-timeout 60 $ADB exec-out screencap -p > $OUT/01-update-banner.png
-timeout 90 $ADB shell uiautomator dump /sdcard/u1.xml >/dev/null 2>&1; timeout 60 $ADB shell cat /sdcard/u1.xml > $OUT/banner.xml 2>&1
-echo "BANNER $(grep -c 'فيه نسخة جديدة' $OUT/banner.xml)" >&3
-
 tap() {
   timeout 90 $ADB shell uiautomator dump /sdcard/s.xml >/dev/null 2>&1
   timeout 60 $ADB shell cat /sdcard/s.xml > /tmp/s.xml 2>&1
@@ -125,6 +99,30 @@ PY
   timeout 60 $ADB shell input tap $c; sleep 3
 }
 
+timeout 120 $ADB uninstall $PKG >/dev/null 2>&1
+timeout 300 $ADB install -r "$APK2" > $OUT/install2.log 2>&1
+echo "INSTALL-OLD EXIT $?" >&3
+timeout 60 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 12
+timeout 60 $ADB exec-out screencap -p > $OUT/00-first-launch.png
+tap "العربية" || tap "English"
+sleep 3
+timeout 60 $ADB exec-out screencap -p > $OUT/00b-after-language.png
+# data written by the old version, read with root: every file the app keeps for itself
+timeout 60 $ADB shell "ls -l /data/data/$PKG/shared_prefs/" > $OUT/prefs-before.txt 2>&1
+timeout 60 $ADB shell "cat /data/data/$PKG/shared_prefs/*.xml" > $OUT/eg-before.xml 2>&1
+BEFORE=$(sha256sum $OUT/eg-before.xml | cut -d' ' -f1)
+echo "PREFS-BEFORE $BEFORE" >&3
+cat $OUT/prefs-before.txt >&3
+cat $OUT/eg-before.xml >&3
+
+echo "STAGE 5/6 banner and tap" >&3
+timeout 60 $ADB shell am force-stop $PKG; sleep 2
+timeout 60 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 14
+timeout 60 $ADB exec-out screencap -p > $OUT/01-update-banner.png
+timeout 90 $ADB shell uiautomator dump /sdcard/u1.xml >/dev/null 2>&1; timeout 60 $ADB shell cat /sdcard/u1.xml > $OUT/banner.xml 2>&1
+echo "BANNER $(grep -c 'فيه نسخة جديدة' $OUT/banner.xml)" >&3
+
+
 tap "حدّث دلوقتي" || tap "Update now"
 sleep 25
 timeout 60 $ADB exec-out screencap -p > $OUT/02-after-download.png
@@ -139,11 +137,12 @@ sleep 25
 timeout 60 $ADB exec-out screencap -p > $OUT/03-after-install.png
 
 # data written by the old version must still be there, and the version code must have changed
-timeout 60 $ADB shell run-as $PKG sh -c 'cat /data/data/com.egyptguide.app/shared_prefs/eg.xml 2>/dev/null' > $OUT/eg-after.xml 2>&1
+timeout 60 $ADB shell "cat /data/data/$PKG/shared_prefs/*.xml" > $OUT/eg-after.xml 2>&1
 AFTER=$(sha256sum $OUT/eg-after.xml | cut -d' ' -f1)
 echo "PREFS-AFTER $AFTER" >&3
 echo "PREFS-SAME $([ "$BEFORE" = "$AFTER" ] && echo YES || echo NO)" >&3
-echo "PROBE-SURVIVED $(grep -c "$STAMP" $OUT/eg-after.xml)" >&3
+echo "PREFS-BYTES-BEFORE $(wc -c < $OUT/eg-before.xml) AFTER $(wc -c < $OUT/eg-after.xml)" >&3
+echo "PREFS-FILES-AFTER" >&3; timeout 60 $ADB shell "ls -l /data/data/$PKG/shared_prefs/" >&3
 timeout 60 $ADB shell dumpsys package $PKG | grep -E "versionCode|versionName" | head -3 >&3
 cat $OUT/eg-after.xml >&3
 
