@@ -11,16 +11,17 @@ android {
     targetSdk = 36
     // VC lets a CI run build the same code under an older version code, so an update can be tested
     // against a real previous install. Release builds never set it.
-    versionCode = (System.getenv("VC") ?: "3").toInt()
-    versionName = System.getenv("VN") ?: "0.2.1"
+    versionCode = (System.getenv("VC") ?: "4").toInt()
+    versionName = System.getenv("VN") ?: "0.2.2"
     // Screenshot builds hide the ad banner (CI sets NO_ADS=1). Store builds always show ads.
     buildConfigField("boolean", "NO_ADS", (System.getenv("NO_ADS") == "1").toString())
     // Monetag interstitial: off until the owner's zone exists. With the flag off nothing is
     // initialised or shown, so the shipped behaviour is unchanged.
     buildConfigField("boolean", "MONETAG_ENABLED", (System.getenv("MONETAG_ENABLED") == "1").toString())
+    // The real rewarded unit: watching one video hides the banner for 24 hours.
+    buildConfigField("String", "REWARDED_UNIT", "\"" + (System.getenv("REWARDED_UNIT") ?: "ca-app-pub-9364958832360252/9243305787") + "\"")
     // Where the updater reads version.json. Overridable so a CI run can point at a test manifest;
     // the default is the published one.
-    buildConfigField("String", "REWARDED_UNIT", "\"" + (System.getenv("REWARDED_UNIT") ?: "ca-app-pub-9364958832360252/9243305787") + "\"")
     buildConfigField("String", "UPDATE_MANIFEST", "\"" + (System.getenv("UPDATE_MANIFEST") ?: "https://omegalampo7-ops.github.io/egypt-guide/version.json") + "\"")
     buildConfigField("String", "MONETAG_ZONE_ID", "\"" + (System.getenv("MONETAG_ZONE_ID") ?: "") + "\"")
   }
