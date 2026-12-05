@@ -19,3 +19,22 @@ FRAME TARGET [536 1584]
 TAP 230 543
 CALIB via 230 543
 CALIB=1
+STAGE pushed
+SHOT 03-learn-overlay.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 19:24 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+TAP 536 1584
+SHOT 04-confirm.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 19:24 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+TAP 540 1300
+no save after 540 1300: 19:24:08 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1350
+no save after 540 1350: 19:24:08 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1400
+no save after 540 1400: 19:24:08 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1450
+no save after 540 1450: 19:24:08 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1500
+no save after 540 1500: 19:24:08 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1550
+no save after 540 1550: 19:24:08 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1600
+SAVED via 540 1600
+PICK=1
