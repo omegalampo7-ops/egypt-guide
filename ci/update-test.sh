@@ -99,6 +99,28 @@ PY
   timeout 60 $ADB shell input tap $c; sleep 3
 }
 
+tap_exact() {
+  timeout 90 $ADB shell uiautomator dump /sdcard/s.xml >/dev/null 2>&1
+  timeout 60 $ADB shell cat /sdcard/s.xml > /tmp/s.xml 2>&1
+  local c
+  c=$(python3 - "$1" <<'XMLPY'
+import sys, re, xml.etree.ElementTree as ET
+needle = sys.argv[1].strip().lower()
+try: root = ET.parse('/tmp/s.xml').getroot()
+except Exception: print(''); raise SystemExit
+for n in root.iter('node'):
+    for a in ('text','content-desc'):
+        if (n.get(a) or '').strip().lower() == needle:
+            b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+            print((b[0]+b[2])//2,(b[1]+b[3])//2); raise SystemExit
+print('')
+XMLPY
+)
+  [ -z "$c" ] && { echo "MISS-EXACT $1" >&3; return 1; }
+  echo "TAP-EXACT $1 -> $c" >&3
+  timeout 60 $ADB shell input tap $c; sleep 3
+}
+
 timeout 120 $ADB uninstall $PKG >/dev/null 2>&1
 timeout 300 $ADB install -r "$APK2" > $OUT/install2.log 2>&1
 echo "INSTALL-OLD EXIT $?" >&3
@@ -120,8 +142,8 @@ cat $OUT/eg-before.xml >&3
 echo "STAGE 5/6 banner and tap" >&3
 timeout 60 $ADB shell am force-stop $PKG; sleep 2
 timeout 60 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 14
-timeout 60 $ADB exec-out screencap -p > $OUT/01-update-banner.png
 timeout 90 $ADB shell uiautomator dump /sdcard/u1.xml >/dev/null 2>&1; timeout 60 $ADB shell cat /sdcard/u1.xml > $OUT/banner.xml 2>&1
+timeout 60 $ADB exec-out screencap -p > $OUT/01-update-banner.png
 echo "BANNER-TEXT $(grep -c 'نسخة جديدة' $OUT/banner.xml)" >&3
 echo "BANNER-BUTTON $(grep -c 'حدّث دلوقتي\|Update now' $OUT/banner.xml)" >&3
 
@@ -137,8 +159,14 @@ timeout 60 $ADB shell dumpsys window | grep -E "mCurrentFocus" >&3
 
 echo "STAGE 6/6 confirm installer, verify data and version" >&3
 # the system installer: confirm with its own button, whatever it is called in this image
-for label in "Install" "تثبيت" "Update" "تحديث" "OK"; do tap "$label" && break; done
-sleep 25
+for label in "Update" "تحديث" "Install" "تثبيت" "OK"; do tap_exact "$label" && break; done
+for i in $(seq 1 12); do
+  VC_NOW=$(timeout 30 $ADB shell dumpsys package $PKG 2>/dev/null | grep -o 'versionCode=[0-9]*' | head -1 | cut -d= -f2)
+  echo "POLL $i versionCode=$VC_NOW" >&3
+  [ "$VC_NOW" = "3" ] && break
+  sleep 5
+done
+sleep 5
 timeout 60 $ADB exec-out screencap -p > $OUT/03-after-install.png
 
 # data written by the old version must still be there, and the version code must have changed
