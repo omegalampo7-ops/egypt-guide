@@ -228,10 +228,21 @@ echo "=== TOUR LOG ===" >&3; cat $OUT/tour.log >&3
 # at most twice the short side. 1080x1920 (9:16) meets all three.
 STORE=$OUT/store; mkdir -p $STORE
 command -v convert >/dev/null 2>&1 || sudo apt-get install -y imagemagick >/dev/null 2>&1
+# Store shots must not contain an AdMob "Test Ad" banner, so this pass rebuilds with NO_ADS=1 (the
+# same flag the screenshot builds already use) and reinstalls before capturing anything.
+NO_ADS=1 ABI_ALL=1 ./gradlew assembleRelease --console=plain \
+  -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/debug.keystore \
+  -Pandroid.injected.signing.store.password=android \
+  -Pandroid.injected.signing.key.alias=androiddebugkey \
+  -Pandroid.injected.signing.key.password=android > $OUT/store-rebuild.log 2>&1
+SAPK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+$ADB install -r "$SAPK" >> $OUT/store-rebuild.log 2>&1
+echo "STORE BUILD EXIT $? ($SAPK)" >> $OUT/tour.log
+$ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 8
 shot() { ensure_app; $ADB exec-out screencap -p > "$1"; }
 mk() {
   [ -s "$1" ] || { echo "STORE MISSING $1" >> $OUT/tour.log; return 0; }
-  convert "$1" -resize 1080x -gravity center -crop 1080x1920+0+0 +repage -alpha off -depth 8 -strip "PNG24:$STORE/$2" 2>>$OUT/tour.log \
+  convert "$1" -resize 1080x -gravity north -crop 1080x1920+0+0 +repage -alpha off -depth 8 -strip "PNG24:$STORE/$2" 2>>$OUT/tour.log \
     || cp "$1" "$STORE/$2"
   echo "STORE $2 bytes=$(stat -c%s "$STORE/$2" 2>/dev/null)" >> $OUT/tour.log
 }
