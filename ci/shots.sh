@@ -26,7 +26,9 @@ sleep 5
 
 # The release build type, ads on (NO_ADS unset), signed with the CI debug key only so it can install
 # here. Same variant as the store APK apart from ABI and signing key, neither of which changes code.
-ABI_ALL=1 ./gradlew assembleRelease --console=plain \
+# Google test units only: an emulator impression on a real unit is invalid traffic against the
+# owner AdMob account, so every emulator build here carries test ids.
+BANNER_UNIT=ca-app-pub-3940256099942544/6300978111 INTERSTITIAL_UNIT=ca-app-pub-3940256099942544/1033173712 REWARDED_UNIT=ca-app-pub-3940256099942544/5224354917 ABI_ALL=1 ./gradlew assembleRelease --console=plain \
   -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/debug.keystore \
   -Pandroid.injected.signing.store.password=android \
   -Pandroid.injected.signing.key.alias=androiddebugkey \
@@ -230,7 +232,7 @@ STORE=$OUT/store; mkdir -p $STORE
 command -v convert >/dev/null 2>&1 || sudo apt-get install -y imagemagick >/dev/null 2>&1
 # Store shots must not contain an AdMob "Test Ad" banner, so this pass rebuilds with NO_ADS=1 (the
 # same flag the screenshot builds already use) and reinstalls before capturing anything.
-NO_ADS=1 ABI_ALL=1 ./gradlew assembleRelease --console=plain \
+NO_ADS=1 BANNER_UNIT=ca-app-pub-3940256099942544/6300978111 INTERSTITIAL_UNIT=ca-app-pub-3940256099942544/1033173712 REWARDED_UNIT=ca-app-pub-3940256099942544/5224354917 ABI_ALL=1 ./gradlew assembleRelease --console=plain \
   -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/debug.keystore \
   -Pandroid.injected.signing.store.password=android \
   -Pandroid.injected.signing.key.alias=androiddebugkey \
@@ -271,6 +273,25 @@ mk $OUT/raw-detail-en.png 06-guide-detail-en.png
 mk $OUT/raw-map-en.png 07-map-en.png
 mk $OUT/raw-community-en.png 08-community-en.png
 echo "STORE FILES:" >> $OUT/tour.log; ls -l $STORE >> $OUT/tour.log 2>&1
+
+# ---- interstitial after an action: post to the community and prove the ad actually opens ----
+tap "المجتمع" || tap "Community" || true
+sleep 5
+tap "شارك رحلتك" || tap "Share your trip" || true
+sleep 4
+fill "اسمك" "CI Check" || true
+fill "اكتب هنا" "Interstitial placement check, not a real post." || true
+$ADB shell uiautomator dump /sdcard/sp.xml >/dev/null 2>&1; $ADB shell cat /sdcard/sp.xml > $OUT/screen-12-before-post.xml 2>&1
+tap "انشر" || tap "Post" || true
+sleep 12
+$ADB exec-out screencap -p > $OUT/12-interstitial.png
+$ADB shell dumpsys activity activities > $OUT/activity-after-post.txt 2>&1
+$ADB shell dumpsys window | grep -E "mCurrentFocus" | head -3 > $OUT/focus-after-post.txt 2>&1
+grep -iE "AdActivity|com.google.android.gms.ads" $OUT/activity-after-post.txt | head -10 > $OUT/interstitial-proof.txt 2>&1
+echo "INTERSTITIAL PROOF LINES $(grep -c . $OUT/interstitial-proof.txt)" >&3
+cat $OUT/interstitial-proof.txt >&3
+$ADB shell input keyevent 4; sleep 3
+$ADB logcat -d | grep -iE "interstitial" | tail -20 >> $OUT/interstitial-proof.txt 2>&1
 
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"

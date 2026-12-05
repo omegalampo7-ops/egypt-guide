@@ -87,7 +87,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun App(prefs: Prefs) {
   val ctx = LocalContext.current
-  LaunchedEffect(Unit) { I18n.init(ctx, prefs.lang); try { Api.pingInstall(prefs.installId) } catch (e: Exception) {} }
+  LaunchedEffect(Unit) { I18n.init(ctx, prefs.lang); try { Api.pingInstall(prefs.installId) } catch (e: Exception) {}; InterstitialAds.preload(ctx) }
   val ar = I18n.lang in I18n.rtl
   var pickLang by remember { mutableStateOf(!prefs.langPicked) }
   var tab by remember { mutableStateOf(0) }
@@ -237,6 +237,7 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OpenRequestForm(prefs: Prefs) {
+  val ctx = LocalContext.current
   var name by remember { mutableStateOf(prefs.touristName) }
   var contact by remember { mutableStateOf(prefs.touristContact) }
   var date by remember { mutableStateOf("") }
@@ -280,6 +281,7 @@ fun OpenRequestForm(prefs: Prefs) {
           try {
             prefs.touristName = name; prefs.touristContact = contact
             Api.book(null, name.trim(), contact.trim(), prefs.touristKey, date, d, people.toIntOrNull() ?: 1, notes.trim(), city)
+            InterstitialAds.maybeShow(ctx, "booking_sent")
             sent = true
           } catch (e: Exception) { err = e.message ?: "error" }
           busy = false
@@ -388,8 +390,8 @@ fun UpdateBanner(prefs: Prefs, modifier: Modifier = Modifier) {
 @Composable
 fun GuideDetail(g: Guide, prefs: Prefs, onBack: () -> Unit, onSent: () -> Unit) {
   val ctx = LocalContext.current
-  // A guide page just opened: the first of the two Monetag placements. Off unless the flag is on.
-  LaunchedEffect(g.id) { Monetag.guideOpened(ctx) }
+  // A guide page opened, so the tourist is looking at a guide's contact: one placement here.
+  LaunchedEffect(g.id) { Monetag.guideOpened(ctx); InterstitialAds.maybeShow(ctx, "guide_open") }
   var name by remember { mutableStateOf(prefs.touristName) }
   var contact by remember { mutableStateOf(prefs.touristContact) }
   var date by remember { mutableStateOf("") }
@@ -436,8 +438,9 @@ fun GuideDetail(g: Guide, prefs: Prefs, onBack: () -> Unit, onSent: () -> Unit) 
           try {
             prefs.touristName = name; prefs.touristContact = contact
             Api.book(g.id, name.trim(), contact.trim(), prefs.touristKey, date, d, people.toIntOrNull() ?: 1, notes.trim())
-            // The request was accepted by the server: the second placement.
+            // The request was accepted by the server: the placement after it.
             Monetag.bookingSent(ctx)
+            InterstitialAds.maybeShow(ctx, "booking_sent")
             onSent()
           } catch (e: Exception) { err = e.message ?: "error" }
           busy = false

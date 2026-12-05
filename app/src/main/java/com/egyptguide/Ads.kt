@@ -25,7 +25,9 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 
 object AdCfg {
   // Real banner unit "Main Banner" from the owner AdMob account (pub-9364958832360252).
-  const val BANNER = "ca-app-pub-9364958832360252/6428022870"
+  // Build-time overridable so an emulator build carries Google's test unit and never pollutes the
+  // owner's account with an impression it did not earn.
+  val BANNER: String = BuildConfig.BANNER_UNIT
   // Rewarded unit. Google's official test unit until a real one exists in the account; a real unit
   // id goes in at build time through REWARDED_UNIT, no code change.
   val REWARDED: String = BuildConfig.REWARDED_UNIT
@@ -51,7 +53,7 @@ object NoAds {
   }
 }
 
-private fun findActivity(c: Context?): Activity? {
+internal fun findActivity(c: Context?): Activity? {
   var x = c
   while (x is ContextWrapper) {
     if (x is Activity) return x

@@ -102,6 +102,7 @@ fun WritePostDialog(title: String, prefs: Prefs, onClose: () -> Unit, onSend: (S
 
 @Composable
 fun CommunityScreen(prefs: Prefs) {
+  val ctx = LocalContext.current
   val scope = rememberCoroutineScope()
   var posts by remember { mutableStateOf<List<Post>?>(null) }
   var err by remember { mutableStateOf<String?>(null) }
@@ -132,7 +133,7 @@ fun CommunityScreen(prefs: Prefs) {
   if (showNew) WritePostDialog(t("New post", "منشور جديد"), prefs, { showNew = false }) { name, city, body, photo ->
     showNew = false
     scope.launch {
-      try { Api.createPost(null, "tourist", name, prefs.touristKey, city, body, photo); refresh++ } catch (e: Exception) { err = e.message }
+      try { Api.createPost(null, "tourist", name, prefs.touristKey, city, body, photo); refresh++; InterstitialAds.maybeShow(ctx, "post_published") } catch (e: Exception) { err = e.message }
     }
   }
   openPost?.let { p -> RepliesDialog(p, prefs, { openPost = null }) { err = it } }
@@ -140,6 +141,7 @@ fun CommunityScreen(prefs: Prefs) {
 
 @Composable
 fun RepliesDialog(p: Post, prefs: Prefs, onClose: () -> Unit, onErr: (String?) -> Unit) {
+  val ctx = LocalContext.current
   val scope = rememberCoroutineScope()
   var replies by remember { mutableStateOf<List<Post>?>(null) }
   var text by remember { mutableStateOf("") }
@@ -176,7 +178,7 @@ fun RepliesDialog(p: Post, prefs: Prefs, onClose: () -> Unit, onErr: (String?) -
             scope.launch {
               try {
                 Api.createPost(p.id, kind, prefs.touristName.ifBlank { "Guide" }, key, null, text.trim(), null)
-                text = ""; refresh++
+                text = ""; refresh++; InterstitialAds.maybeShow(ctx, "post_published")
               } catch (e: Exception) { onErr(e.message) }
             }
           }, enabled = text.trim().length >= 2) { Text(t("Send", "ابعت")) }
