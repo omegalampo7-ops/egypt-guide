@@ -24,6 +24,13 @@ timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
 
+# A HuntBot proof run: that APK comes from outside this repo, so this skips the Egypt Guide build.
+if [ -f ci/huntbot-only ]; then
+  bash ci/huntbot-proof.sh
+  echo "HUNTBOT-ONLY RUN DONE" >&3
+  exit 0
+fi
+
 # The release build type, ads on (NO_ADS unset), signed with the CI debug key only so it can install
 # here. Same variant as the store APK apart from ABI and signing key, neither of which changes code.
 # Google test units only: an emulator impression on a real unit is invalid traffic against the
