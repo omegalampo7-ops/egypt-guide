@@ -1,0 +1,10 @@
+SOURCE versionName'2.10' in /home/runner/work/egypt-guide/egypt-guide/ci/huntbot30
+BUILD EXIT 0
+APK 36413541 bytes
+INSTALL 0 Performing Streamed Install Success 
+PREFS READBACK: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map>     <boolean name="dryRun" value="false" /> </map> 
+A11Y      Bound services:{Service[label=HuntBot, feedbackType[FEEDBACK_GENERIC], capabilities=161, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=200, requestA11yBtn=false]}
+SELFTEST 20:05:48 معلومة: OpenCV شغال (اختبار داخلي 1.00)
+SCREENLINE 20:05:48 معلومة: الخدمة جاهزة. الشاشة 1080x2209 (نافذة التطبيق) — الشاشة الحقيقية 1080x2400
+READY LINE: 20:05:48 معلومة: الخدمة جاهزة. الشاشة 1080x2209 (نافذة التطبيق) — الشاشة الحقيقية 1080x2400
+SHOT 01-app.png 0 bytes
