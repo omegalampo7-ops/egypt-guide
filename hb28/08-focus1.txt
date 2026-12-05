@@ -1,0 +1,1 @@
+  mCurrentFocus=Window{f2584e4 u0 com.google.android.gm/com.google.android.gm.welcome.WelcomeTourActivity}
