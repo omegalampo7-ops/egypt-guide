@@ -1,0 +1,4 @@
+total 32
+-rw------- 1 u0_a192 u0_a192 17694 2026-12-05 18:48 entry.png
+-rw------- 1 u0_a192 u0_a192    67 2026-12-05 18:48 meta.json
+{"entry":{"w":1080,"h":2400,"confirmed":true,"atX":414,"atY":1570}}

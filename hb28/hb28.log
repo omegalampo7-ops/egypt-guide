@@ -1,0 +1,59 @@
+BUILD EXIT 0
+APK 36411945 bytes  libs: 2 opencv, 2 x86_64 entries
+INSTALL 0 Performing Streamed Install Success 
+PREFS 1 dryRun=false written
+A11Y      Bound services:{Service[label=HuntBot, feedbackType[FEEDBACK_GENERIC], capabilities=161, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=200, requestA11yBtn=false]}
+ci/hb28.sh: line 52: applog: command not found
+SELFTEST 
+ci/hb28.sh: line 53: applog: command not found
+SCREENLINE 
+DISPLAY Physical size: 1080x2400 Physical density: 420   DisplayDeviceInfo{"Built-in Screen": uniqueId="local:4619827259835644672", 1080 x 2400, modeId 1, renderFrameRate 60.000004, defaultModeId 1, supportedModes [{id=1, width=1080, height=2400, fps=60.000004, alternativeRefreshRates=[], supportedHdrTypes=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities HdrCapabilities{mSupportedHdrTypes=[], mMaxLuminance=500.0, mMaxAverageLuminance=500.0, mMinLuminance=0.0}, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 1000000, presDeadline 16666666, cutout DisplayCutout{insets=Rect(0, 128 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(492, 0 - 610, 128), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1080 displayHeight=2400 physicalDisplayWidth=1080 physicalDisplayHeight=2400 density={2.625} cutoutSpec={M 507,64 a 33,33 0 1 0 66,0 33,33 0 1 0 -66,0 Z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}}}, touch INTERNAL, rotation 0, type INTERNAL, address {port=0, model=0x401cec6a7a2b7b}, deviceProductInfo DeviceProductInfo{name=EMU_display_0, manufacturerPnpId=GGL, productId=1, modelYear=null, manufactureDate=ManufactureDate{week=27, year=2006}, connectionToSinkType=0}, state ON, committedState ON, frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 1.0, brightnessDefault 0.39763778, hdrSdrRatio NaN, roundedCorners RoundedCorners{[RoundedCorner{position=TopLeft, radius=28, center=Point(28, 28)}, RoundedCorner{position=TopRight, radius=28, center=Point(1052, 28)}, RoundedCorner{position=BottomRight, radius=28, center=Point(1052, 2372)}, RoundedCorner{position=BottomLeft, radius=28, center=Point(28, 2372)}]}, FLAG_ALLOWED_TO_BE_DEFAULT_DISPLAY, FLAG_ROTATES_WITH_CONTENT, FLAG_SECURE, FLAG_SUPPORTS_PROTECTED_BUFFERS, FLAG_TRUSTED, installOrientation 0, displayShape DisplayShape{ spec=-1893857183 displayWidth=1080 displayHeight=2400 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}}     mBaseDisplayInfo=DisplayInfo{"Built-in Screen", displayId 0, displayGroupId 0, FLAG_SECURE, FLAG_SUPPORTS_PROTECTED_BUFFERS, FLAG_TRUSTED, real 1080 x 2400, largest app 1080 x 2400, smallest app 1080 x 2400, appVsyncOff 1000000, presDeadline 16666666, mode 160.000004, defaultMode 1, modes [{id=1, width=1080, height=2400, fps=60.000004, alternativeRefreshRates=[], supportedHdrTypes=[]}], hdrCapabilities HdrCapabilities{mSupportedHdrTypes=[], mMaxLuminance=500.0, mMaxAverageLuminance=500.0, mMinLuminance=0.0}, userDisabledHdrTypes [], minimalPostProcessingSupported false, rotation 0, state ON, committedState ON, type INTERNAL, uniqueId "local:4619827259835644672", app 1080 x 2400, density 420 (420.0 x 420.0) dpi, layerStack 0, colorMode 0, supportedColorModes [0], address {port=0, model=0x401cec6a7a2b7b}, deviceProductInfo DeviceProductInfo{name=EMU_display_0, manufacturerPnpId=GGL, productId=1, modelYear=null, manufactureDate=ManufactureDate{week=27, year=2006}, connectionToSinkType=0}, removeMode 0, refreshRateOverride 0.0, brightnessMinimum 0.0, brightnessMaximum 1.0, brightnessDefault 0.39763778, installOrientation ROTATION_0, layoutLimitedRefreshRate null, hdrSdrRatio not_available, thermalRefreshRateThrottling {}, thermalBrightnessThrottlingDataId default}     mOverrideDisplayInfo=DisplayInfo{"Built-in Screen", displayId 0, displayGroupId 0, FLAG_SECURE, FLAG_SUPPORTS_PROTECTED_BUFFERS, FLAG_TRUSTED, real 1080 x 2400, largest app 2272 x 2209, smallest app 1080 x 954, appVsyncOff 1000000, presDeadline 16666666, mode 160.000004, defaultMode 1, modes [{id=1, width=1080, height=2400, fps=60.000004, alternativeRefreshRates=[], supportedHdrTypes=[]}], hdrCapabilities HdrCapabilities{mSupportedHdrTypes=[], mMaxLuminance=500.0, mMaxAverageLuminance=500.0, mMinLuminance=0.0}, userDisabledHdrTypes [], minimalPostProcessingSupported false, rotation 0, state ON, committedState ON, type INTERNAL, uniqueId "local:4619827259835644672", app 1080 x 2209, density 420 (420.0 x 420.0) dpi, layerStack 0, colorMode 0, supportedColorModes [0], address {port=0, model=0x401cec6a7a2b7b}, deviceProductInfo DeviceProductInfo{name=EMU_display_0, manufacturerPnpId=GGL, productId=1, modelYear=null, manufactureDate=ManufactureDate{week=27, year=2006}, connectionToSinkType=0}, removeMode 0, refreshRateOverride 0.0, brightnessMinimum 0.0, brightnessMaximum 1.0, brightnessDefault 0.39763778, installOrientation ROTATION_0, layoutLimitedRefreshRate null, hdrSdrRatio not_available, thermalRefreshRateThrottling {}, thermalBrightnessThrottlingDataId default} Failed to write while dumping service display: Broken pipe 
+SHOT 01-app-screen.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 18:48 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+SHOT 02-home.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 18:48 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+TAP 230 543
+CALIB via 230 543
+CALIB=1
+SHOT 03-learn-overlay.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 18:48 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+TAP 414 1615
+SHOT 04-confirm.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 18:48 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+TAP 540 1300
+no save after 540 1300: 18:48:30 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1350
+no save after 540 1350: 18:48:30 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1400
+no save after 540 1400: 18:48:30 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1450
+no save after 540 1450: 18:48:30 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1500
+no save after 540 1500: 18:48:30 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1550
+no save after 540 1550: 18:48:30 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1600
+SAVED via 540 1600
+PICK=1
+ENTRYPNG 17694 bytes PNG image data, 237 x 168, 8-bit/color RGBA, non-interlaced
+META "entry":{"w":1080,"h":2400,"confirmed":true,"atX":414,"atY":1570}
+AFTER LEARN: 18:48:14 معلومة: لسه مفيش قوالب. اضغط زرار «معايرة» في البانل وانت واقف على شاشة اللعبة 18:48:30 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول» 18:48:58 معلومة: اتحفظ قالب «entry». اللي بعده: challenge 
+SHOT 06-after-learn.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 18:49 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+TAP 86 417
+START via 86 417
+STARTED=1
+SHOT 07-running.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 18:49 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+FOCUS1   mCurrentFocus=Window{243ee0a u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} 
+SHOT 09-running2.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 18:49 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+FOCUS2   mCurrentFocus=Window{243ee0a u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} 
+TAP RESULT: screen still the launcher - the tap did not open anything
+grep: /tmp/hb28out/11-applog.txt: No such file or directory
+TAP POINTS: 
+grep: /tmp/hb28out/11-applog.txt: No such file or directory
+FRAMELINE: 
+RESUMED: 
+SELFTEST LINE: 18:48:13 معلومة: OpenCV شغال (اختبار داخلي 1.00)
+MATCH LINES: 46
+WINDOW HITS: 23  FULLSCREEN FALLBACKS: 0
+DRY LINES (should be 0): 0  REAL TAPS: 24
+OPENCV ERRORS: /tmp/hb28out/11-applog.txt:0 /tmp/hb28out/13-logcat-matched.txt:0 
+APP LOG TAIL:
+APPSHOTS 0
+RECORDING 8050424 bytes
+FRAMES 0
