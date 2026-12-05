@@ -1,0 +1,1 @@
+  mCurrentFocus=Window{f662e35 u0 com.omega.huntbot/com.omega.huntbot.MainActivity}

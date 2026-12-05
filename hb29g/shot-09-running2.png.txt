@@ -1,0 +1,2 @@
+-rw-rw-r-- 1 shell shell 147646 2026-12-05 19:41 /data/local/tmp/s.png
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 3.4 MB/s (147646 bytes in 0.042s)

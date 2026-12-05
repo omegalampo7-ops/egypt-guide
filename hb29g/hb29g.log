@@ -41,3 +41,26 @@ TAP 540 1300
 ENTRYPNG 58 bytes ASCII text
 META 
 LEARNED atX/atY vs button centre 539,1591
+STAGE pushed
+TAP 86 417
+no start after 86 417: 19:40:21 معلومة: معايرة «challenge» — شاشة التحدي: دوس على زرار التحدي الأخضر
+TAP 60 417
+no start after 60 417: 19:40:21 معلومة: معايرة «challenge» — شاشة التحدي: دوس على زرار التحدي الأخضر
+TAP 40 417
+no start after 40 417: 19:40:21 معلومة: معايرة «challenge» — شاشة التحدي: دوس على زرار التحدي الأخضر
+TAP 86 440
+no start after 86 440: 19:40:21 معلومة: معايرة «challenge» — شاشة التحدي: دوس على زرار التحدي الأخضر
+STARTED=0
+SHOT 07-running.png 147646 bytes
+FOCUS1   mCurrentFocus=Window{f662e35 u0 com.omega.huntbot/com.omega.huntbot.MainActivity}
+SHOT 09-running2.png 147646 bytes
+FOCUS2   mCurrentFocus=Window{f662e35 u0 com.omega.huntbot/com.omega.huntbot.MainActivity}
+SELFTEST LINE: 19:39:18 معلومة: OpenCV شغال (اختبار داخلي 1.00)
+MATCH LINES: 0
+WINDOW HITS: 0  FULLSCREEN FALLBACKS: 0
+DRY LINES (should be 0): 0  REAL TAPS: 2
+REPEAT SKIPS: 0  STOP LINE: 
+TAP POINTS: 
+FRAMELINE: 
+RESUMED: 
+APP LOG TAIL:
