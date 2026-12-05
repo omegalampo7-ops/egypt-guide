@@ -9,13 +9,18 @@ android {
     applicationId = "com.egyptguide.app"
     minSdk = 24
     targetSdk = 36
-    versionCode = 3
-    versionName = "0.2.1"
+    // VC lets a CI run build the same code under an older version code, so an update can be tested
+    // against a real previous install. Release builds never set it.
+    versionCode = (System.getenv("VC") ?: "3").toInt()
+    versionName = System.getenv("VN") ?: "0.2.1"
     // Screenshot builds hide the ad banner (CI sets NO_ADS=1). Store builds always show ads.
     buildConfigField("boolean", "NO_ADS", (System.getenv("NO_ADS") == "1").toString())
     // Monetag interstitial: off until the owner's zone exists. With the flag off nothing is
     // initialised or shown, so the shipped behaviour is unchanged.
     buildConfigField("boolean", "MONETAG_ENABLED", (System.getenv("MONETAG_ENABLED") == "1").toString())
+    // Where the updater reads version.json. Overridable so a CI run can point at a test manifest;
+    // the default is the published one.
+    buildConfigField("String", "UPDATE_MANIFEST", "\"" + (System.getenv("UPDATE_MANIFEST") ?: "https://omegalampo7-ops.github.io/egypt-guide/version.json") + "\"")
     buildConfigField("String", "MONETAG_ZONE_ID", "\"" + (System.getenv("MONETAG_ZONE_ID") ?: "") + "\"")
   }
   signingConfigs {

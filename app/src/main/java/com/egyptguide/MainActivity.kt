@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -120,6 +121,7 @@ fun App(prefs: Prefs) {
       ) { pad ->
         if (pickLang) LanguageDialog(onPick = { c -> prefs.lang = c; prefs.langPicked = true; I18n.choose(c); pickLang = false }, onClose = { prefs.langPicked = true; pickLang = false })
         Box(Modifier.padding(pad).fillMaxSize()) {
+          UpdateBanner(prefs, Modifier.align(Alignment.TopCenter))
           if (I18n.status.isNotBlank()) Text(I18n.status, Modifier.align(Alignment.TopCenter).background(Color(0xFFFFE9A8)).padding(8.dp).fillMaxWidth(), fontSize = 13.sp)
           val g = open
           when {
@@ -335,6 +337,44 @@ fun BadgesSection(g: Guide) {
       Text(t("References listed by the guide (not verified by us)", "توصيات ذكرها المرشد (مش متحقق منها)"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
       rl.take(5).forEach { r ->
         Text("• " + r.getString("tourist_name") + ((if (r.isNull("note")) null else r.getString("note"))?.takeIf { it.isNotBlank() }?.let { ": " + it } ?: ""), fontSize = 13.sp)
+      }
+    }
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * One quiet line at the top when a newer build is published: the version, one Arabic changelog line,
+ * an update button and a "متأخر" button that silences it for a day. Checked once per app open, and
+ * nothing here runs when the device is offline.
+ */
+@Composable
+fun UpdateBanner(prefs: Prefs, modifier: Modifier = Modifier) {
+  val ctx = LocalContext.current
+  var info by remember { mutableStateOf<Update.Info?>(null) }
+  var busy by remember { mutableStateOf(false) }
+  var err by remember { mutableStateOf<String?>(null) }
+  val scope = rememberCoroutineScope()
+  LaunchedEffect(Unit) {
+    if (Update.snoozed(ctx)) return@LaunchedEffect
+    info = withContext(kotlinx.coroutines.Dispatchers.IO) { Update.check(BuildConfig.VERSION_CODE) }
+  }
+  val i = info ?: return
+  Card(modifier.padding(8.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4D6))) {
+    Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      Text(t("A new version is here", "فيه نسخة جديدة") + " " + i.versionName, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GoldDark)
+      if (i.notes.isNotBlank()) Text(i.notes, fontSize = 13.sp, color = Color.DarkGray)
+      err?.let { Text(it, fontSize = 13.sp, color = Color(0xFFB00020)) }
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(enabled = !busy, onClick = {
+          busy = true; err = null
+          scope.launch {
+            val f = withContext(kotlinx.coroutines.Dispatchers.IO) { Update.download(ctx, i) }
+            busy = false
+            if (f == null) err = Update.error ?: "مش عارف أنزّل التحديث دلوقتي." else Update.install(ctx, f)
+          }
+        }) { Text(if (busy) "..." else t("Update now", "حدّث دلوقتي")) }
+        TextButton(onClick = { Update.snooze(ctx); info = null }) { Text(t("Later", "متأخر")) }
       }
     }
   }

@@ -2,6 +2,9 @@
 # Launch check for the RELEASE build type: build it for the emulator's ABI, install it fresh,
 # cold start it, and watch first launch through the language picker and the location prompt.
 set +e
+# The update proof runs first and on its own: it needs a clean install of the previous version, and
+# the tour that follows leaves the app in a state that would confuse it.
+if [ -f ci/run-update-test ]; then bash ci/update-test.sh; echo "UPDATE TEST DONE" >&3; exit 0; fi
 PKG=com.egyptguide.app
 OUT=/tmp/shots; mkdir -p $OUT
 exec 3>&1

@@ -1,18 +1,6 @@
-*.iml
-.gradle
-.kotlin
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+# Build output and local machine files. CI builds from source; nothing here belongs in the repo.
+app/build/
+build/
+.gradle/
 local.properties
-.env
-debug.keystore
+*.apk.bak
