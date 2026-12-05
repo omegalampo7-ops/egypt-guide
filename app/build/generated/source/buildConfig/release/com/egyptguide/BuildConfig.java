@@ -8,7 +8,7 @@ public final class BuildConfig {
   public static final String APPLICATION_ID = "com.egyptguide.app";
   public static final String BUILD_TYPE = "release";
   public static final int VERSION_CODE = 7;
-  public static final String VERSION_NAME = "0.2.3";
+  public static final String VERSION_NAME = "0.2.5";
   // Field from default config.
   public static final String BANNER_UNIT = "ca-app-pub-9364958832360252/6428022870";
   // Field from default config.
