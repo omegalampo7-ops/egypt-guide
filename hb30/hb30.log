@@ -32,3 +32,19 @@ ENTRYPNG 28041 bytes PNG image data, 237 x 168, 8-bit/color RGBA, non-interlaced
 META "entry":{"w":1080,"h":2400,"confirmed":true,"atX":539,"atY":1590}
 BUTTON CENTRE on the 1080x2400 frame: 539,1591 (his frame x 200..375, y 826..871 of 576x1280)
 SHOT 04-learned.png 0 bytes
+STAGE pushed
+TAP 86 417
+START via 86 417
+START LINE: 20:06:46 معلومة: بدأ التشغيل. القوالب: entry
+SHOT 07-running.png 0 bytes
+FOCUS1   mCurrentFocus=Window{3e08c8c u0 com.google.android.apps.photos/com.google.android.apps.photos.pager.HostPhotoPagerActivity}
+SHOT 09-running2.png 0 bytes
+FOCUS2   mCurrentFocus=Window{3e08c8c u0 com.google.android.apps.photos/com.google.android.apps.photos.pager.HostPhotoPagerActivity}
+MATCH LINES: 6
+WINDOW HITS: 4  FULLSCREEN FALLBACKS: 0
+DRY LINES (must be 0): 0  REAL TAPS: 4
+REPEAT SKIPS: 1
+STOP LINE: 20:06:52 STOP: «دخول» اتلمس 3 مرات في نفس النقطة والهدف لسه ظاهر — وقفت
+TAP POINTS: دوس دخول عند 539,1590 
+FRAMELINE: 20:06:46 معلومة: اللقطة اللي البوت بيقرا منها 1080x2400 — الإحداثيات كلها على المقاس ده
+APP LOG TAIL:
