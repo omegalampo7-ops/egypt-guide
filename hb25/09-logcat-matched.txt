@@ -1,0 +1,30 @@
+12-05 18:05:50.309   521   811 W InputManager-JNI: Input channel object '3b97857 com.omega.huntbot (client)' was disposed without first being removed with the input manager!
+12-05 18:05:50.310   521   811 W InputManager-JNI: Input channel object '6804dc1 com.omega.huntbot (client)' was disposed without first being removed with the input manager!
+12-05 18:05:50.311   521   811 W InputManager-JNI: Input channel object '1a5ce00 com.omega.huntbot (client)' was disposed without first being removed with the input manager!
+12-05 18:05:50.333   521   811 I WindowManager: setOnBackInvokedCallback(): No window state for package:com.omega.huntbot
+12-05 18:05:51.673   521   915 D CoreBackPreview: Window{7202bd2 u0 com.omega.huntbot}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@67b5b59, mPriority=0, mIsAnimationCallback=false}
+12-05 18:05:52.523   521  2043 W InputManager-JNI: Input channel object '7202bd2 com.omega.huntbot (client)' was disposed without first being removed with the input manager!
+12-05 18:05:52.533   521   899 I WindowManager: setOnBackInvokedCallback(): No window state for package:com.omega.huntbot
+12-05 18:05:53.718   521   915 D CoreBackPreview: Window{69c6c85 u0 com.omega.huntbot}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3f8de8, mPriority=0, mIsAnimationCallback=false}
+12-05 18:05:54.605   521   899 W InputManager-JNI: Input channel object '69c6c85 com.omega.huntbot (client)' was disposed without first being removed with the input manager!
+12-05 18:05:54.606   521   915 I WindowManager: setOnBackInvokedCallback(): No window state for package:com.omega.huntbot
+12-05 18:05:55.808   521   899 D CoreBackPreview: Window{6ed9ad u0 com.omega.huntbot}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6b81b30, mPriority=0, mIsAnimationCallback=false}
+12-05 18:06:00.793   521   534 D CoreBackPreview: Window{6ed9ad u0 com.omega.huntbot}: Setting back callback null
+12-05 18:06:01.021   521   534 W InputManager-JNI: Input channel object '6ed9ad com.omega.huntbot (client)' was disposed without first being removed with the input manager!
+12-05 18:06:02.247   521  2351 D CoreBackPreview: Window{e5b96bc u0 com.omega.huntbot}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a43cacb, mPriority=0, mIsAnimationCallback=false}
+12-05 18:06:04.795   521  2039 D CoreBackPreview: Window{e5b96bc u0 com.omega.huntbot}: Setting back callback null
+12-05 18:06:04.872   521  2351 W InputManager-JNI: Input channel object 'e5b96bc com.omega.huntbot (client)' was disposed without first being removed with the input manager!
+12-05 18:06:05.088   521   521 I NotificationService: Cannot find enqueued record for key: 0|com.omega.huntbot|4242|null|10192
+12-05 18:06:06.103   521  2039 D CoreBackPreview: Window{84a8952 u0 com.omega.huntbot}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d9976d9, mPriority=0, mIsAnimationCallback=false}
+12-05 18:06:08.989   521  2351 D CoreBackPreview: Window{84a8952 u0 com.omega.huntbot}: Setting back callback null
+12-05 18:06:09.180   521  2351 W InputManager-JNI: Input channel object '84a8952 com.omega.huntbot (client)' was disposed without first being removed with the input manager!
+12-05 18:06:09.517   521   521 I NotificationService: Cannot find enqueued record for key: 0|com.omega.huntbot|4242|null|10192
+12-05 18:06:09.518   521   521 I NotificationService: Cannot find enqueued record for key: 0|com.omega.huntbot|4242|null|10192
+12-05 18:06:10.400   521  2347 D CoreBackPreview: Window{8b8c849 u0 com.omega.huntbot}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@645f7c, mPriority=0, mIsAnimationCallback=false}
+12-05 18:06:13.240   521  2347 D CoreBackPreview: Window{8b8c849 u0 com.omega.huntbot}: Setting back callback null
+12-05 18:06:13.354   521  2347 W InputManager-JNI: Input channel object '8b8c849 com.omega.huntbot (client)' was disposed without first being removed with the input manager!
+12-05 18:06:13.561   521   521 I NotificationService: Cannot find enqueued record for key: 0|com.omega.huntbot|4242|null|10192
+12-05 18:06:14.463   521  2039 D CoreBackPreview: Window{e9f0c0a u0 com.omega.huntbot}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b3102f1, mPriority=0, mIsAnimationCallback=false}
+12-05 18:06:17.135   521  1165 D CoreBackPreview: Window{e9f0c0a u0 com.omega.huntbot}: Setting back callback null
+12-05 18:06:17.224   521  1165 W InputManager-JNI: Input channel object 'e9f0c0a com.omega.huntbot (client)' was disposed without first being removed with the input manager!
+12-05 18:06:18.600   521  2347 D CoreBackPreview: Window{902635e u0 com.omega.huntbot}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b937155, mPriority=0, mIsAnimationCallback=false}

@@ -1,0 +1,23 @@
+BUILD EXIT 0
+APK 36407829 bytes
+INSTALL 0 Performing Streamed Install Success 
+A11Y      Bound services:{Service[label=HuntBot, feedbackType[FEEDBACK_GENERIC], capabilities=161, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=200, requestA11yBtn=false]}
+no learn after 230 543: 18:05:19 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+no learn after 300 543: 18:05:19 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+no learn after 160 543: 18:05:29 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+no learn after 86 543: 18:05:29 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+no learn after 230 560: 18:05:39 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+no learn after 300 560: 18:05:39 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+MISS تمام
+MISS تاني
+AFTER LEARN: 18:05:55 معلومة: الخدمة جاهزة. الشاشة 1080x2209 18:05:55 معلومة: لسه مفيش قوالب. اضغط زرار «معايرة» في البانل وانت واقف على شاشة اللعبة 
+no dry toggle after 160 417: 18:06:00 معلومة: البوت وقف
+no dry toggle after 200 417: 18:06:04 معلومة: البوت وقف
+no dry toggle after 230 417: 18:06:08 معلومة: البوت وقف
+no dry toggle after 120 417: 18:06:13 معلومة: البوت وقف
+DRYOFF=0
+START via 86 417
+STARTED=1
+MATCH LINES: 0
+APP LOG TAIL:
+RECORDING 11480730 bytes
