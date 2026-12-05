@@ -9,8 +9,8 @@ android {
     applicationId = "com.egyptguide.app"
     minSdk = 24
     targetSdk = 36
-    versionCode = 2
-    versionName = "0.2"
+    versionCode = 3
+    versionName = "0.2.1"
     // Screenshot builds hide the ad banner (CI sets NO_ADS=1). Store builds always show ads.
     buildConfigField("boolean", "NO_ADS", (System.getenv("NO_ADS") == "1").toString())
     // Monetag interstitial: off until the owner's zone exists. With the flag off nothing is
