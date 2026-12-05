@@ -46,3 +46,21 @@ SHOT 06-after-learn.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 19:24 /da
 TAP 86 417
 START via 86 417
 STARTED=1
+STAGE pushed
+SHOT 07-running.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 19:25 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+FOCUS1   mCurrentFocus=Window{d4d93b4 u0 com.google.android.apps.photos/com.google.android.apps.photos.pager.HostPhotoPagerActivity} 
+SHOT 09-running2.png 0 bytes  -rw-rw-r-- 1 shell shell 0 2026-12-05 19:25 /data/local/tmp/s.png /data/local/tmp/s.png: 1 file pulled, 0 skipped. 
+FOCUS2   mCurrentFocus=Window{d4d93b4 u0 com.google.android.apps.photos/com.google.android.apps.photos.pager.HostPhotoPagerActivity} 
+SELFTEST LINE: 19:23:36 معلومة: OpenCV شغال (اختبار داخلي 1.00)
+MATCH LINES: 40
+WINDOW HITS: 20  FULLSCREEN FALLBACKS: 0
+DRY LINES (should be 0): 0  REAL TAPS: 21
+OPENCV ERRORS: /tmp/hb28gout/11-applog.txt:0 /tmp/hb28gout/13-logcat-matched.txt:0 
+APP LOG TAIL:
+TAP RESULT: screen changed - the tap opened something
+TAP POINTS: دوس دخول عند 536,1539 
+FRAMELINE: 19:24:43 معلومة: اللقطة اللي البوت بيقرا منها 1080x2400 — الإحداثيات كلها على المقاس ده
+RESUMED: 
+APPSHOTS 0
+RECORDING 8773952 bytes
+FRAMES 0
