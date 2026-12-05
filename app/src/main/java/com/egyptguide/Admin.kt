@@ -115,8 +115,8 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
         Column(Modifier.weight(1f)) {
           Text(t("Owner panel", "لوحة المالك"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
           if (authed) Text(
-            t(reports.size.toString() + " reported, " + guides.size + " guides waiting",
-              arNum(reports.size) + " تبليغ، " + arNum(guides.size) + " مرشدين مستنيين"),
+            t(reports.size.toString() + " reported, " + guides.size + (if (guides.size == 1) " guide waiting" else " guides waiting"),
+              arNum(reports.size) + " تبليغ، " + arNum(guides.size) + (if (guides.size == 1) " مرشد مستني" else " مرشدين مستنيين")),
             color = Color(0xFFFFE9A8), fontSize = 13.sp)
         }
         TextButton(onClick = onClose) { Text(t("Close", "إغلاق"), color = Color.White) }

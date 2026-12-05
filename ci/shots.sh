@@ -114,28 +114,6 @@ echo "CRASH LINES $(grep -c . $OUT/crash.txt)" >&3
 if [ -f ci/interstitial-only ]; then
   bash ci/interstitial-check.sh
 
-# ---- the tour deletes what it created ----
-# Every run registers a demo guide and publishes a demo post. Left behind, they accumulate in the live
-# app and a tourist sees them. Both are removed here through the app's own buttons, so the cleanup
-# uses exactly the same permission a real owner would: the profile's own key, and the post's author.
-cleanup_tour() {
-  $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 8
-  tap_by_shot() { tap "$1" || tap "$2"; sleep 4; }
-  # the post this run published
-  tap_by_shot "المجتمع" "Community"
-  tap_by_shot "امسح" "Delete"
-  echo "CLEANUP: post delete tapped" >> $OUT/tour.log
-  # the demo guide profile; its posts go with it
-  tap_by_shot "أنا مرشد" "I am a guide"
-  sleep 4
-  for i in 1 2 3; do $ADB shell input swipe 540 1500 540 600 400; sleep 2; done
-  tap_by_shot "امسح ملف المرشد" "Delete my guide profile"
-  tap_by_shot "امسح" "Delete"
-  sleep 3
-  $ADB exec-out screencap -p > $OUT/15-cleanup.png
-  $ADB shell uiautomator dump /sdcard/s15.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s15.xml > $OUT/screen-15-cleanup.xml 2>&1
-}
-cleanup_tour
   echo "INTERSTITIAL-ONLY RUN DONE" >&3
   exit 0
 fi
@@ -379,6 +357,29 @@ echo "STORE FILES:" >> $OUT/tour.log; ls -l $STORE >> $OUT/tour.log 2>&1
 
 # Interstitial placement proof: publish a post and check the ad activity comes to the front.
 bash ci/interstitial-check.sh
+
+# ---- the tour deletes what it created ----
+# Every run registers a demo guide and publishes a demo post. Left behind, they accumulate in the live
+# app and a tourist sees them. Both are removed here through the app's own buttons, so the cleanup
+# uses exactly the same permission a real owner would: the profile's own key, and the post's author.
+cleanup_tour() {
+  $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 8
+  tap_by_shot() { tap "$1" || tap "$2"; sleep 4; }
+  # the post this run published
+  tap_by_shot "المجتمع" "Community"
+  tap_by_shot "امسح" "Delete"
+  echo "CLEANUP: post delete tapped" >> $OUT/tour.log
+  # the demo guide profile; its posts go with it
+  tap_by_shot "أنا مرشد" "I am a guide"
+  sleep 4
+  for i in 1 2 3; do $ADB shell input swipe 540 1500 540 600 400; sleep 2; done
+  tap_by_shot "امسح ملف المرشد" "Delete my guide profile"
+  tap_by_shot "امسح" "Delete"
+  sleep 3
+  $ADB exec-out screencap -p > $OUT/15-cleanup.png
+  $ADB shell uiautomator dump /sdcard/s15.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s15.xml > $OUT/screen-15-cleanup.xml 2>&1
+}
+cleanup_tour
 
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
