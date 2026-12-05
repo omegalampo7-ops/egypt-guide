@@ -32,3 +32,12 @@ PROBE B: screen y=1800 -> stored atY=[TAP 230 543
 TAP 539 1800
 TAP 540 1300]
 MEASURED slope/intercept -> target screen y for bitmap 1591 = 1634
+STAGE pushed
+AFTER WIPE: total 0 
+TAP 230 543
+CALIB STARTED: 19:40:21 معلومة: معايرة «challenge» — شاشة التحدي: دوس على زرار التحدي الأخضر
+TAP 539 1634
+TAP 540 1300
+ENTRYPNG 58 bytes ASCII text
+META 
+LEARNED atX/atY vs button centre 539,1591

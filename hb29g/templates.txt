@@ -1,0 +1,2 @@
+total 0
+cat: files/templates/meta.json: No such file or directory
