@@ -165,6 +165,34 @@ fun RatingText(g: Guide) {
   }
 }
 
+// The advertising partner's link. It is one URL opened in the phone's own browser: no WebView, no SDK,
+// nothing that opens by itself and nothing that stands between the user and the app. The card is only
+// drawn when a URL is compiled in, so a build without one shows nothing rather than a dead tap.
+@Composable
+fun PartnerOfferCard() {
+  val ctx = LocalContext.current
+  val url = BuildConfig.SMARTLINK_URL
+  if (!url.startsWith("http")) return
+  Card(Modifier.fillMaxWidth().padding(12.dp, 6.dp),
+    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4D6)), elevation = CardDefaults.cardElevation(0.dp)) {
+    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+      Column(Modifier.weight(1f)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Text(t("Ad", "إعلان"), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White,
+            modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(Gold).padding(6.dp, 2.dp))
+          Spacer(Modifier.width(8.dp))
+          Text(t("Travel offers", "عروض سفر"), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GoldDark)
+        }
+        Text(t("A link from an advertising partner. It opens in your browser.", "لينك من شريك إعلاني. بيفتح في المتصفح."),
+          fontSize = 12.sp, color = Color.DarkGray, modifier = Modifier.padding(top = 4.dp))
+      }
+      Button(onClick = {
+        try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { }
+      }, colors = ButtonDefaults.buttonColors(containerColor = GoldDark)) { Text(t("Open", "افتح")) }
+    }
+  }
+}
+
 @Composable
 fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen: (Guide) -> Unit) {
   var list by remember { mutableStateOf<List<Guide>>(emptyList()) }
@@ -197,6 +225,7 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen
         }
       }
     }
+    PartnerOfferCard()
     LazyRow(contentPadding = PaddingValues(12.dp, 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       item { FilterChip(selected = city == null, onClick = { setCity(null) }, label = { Text(t("All", "الكل")) }) }
       items(CITIES) { c -> FilterChip(selected = city == c, onClick = { setCity(c) }, label = { Text(cityName(c)) }) }

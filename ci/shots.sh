@@ -443,6 +443,16 @@ ensure_app; $ADB exec-out screencap -p > $OUT/16-release-cold-start.png
 $ADB logcat -d | grep -iE "FATAL EXCEPTION" -A 20 | tail -40 > $OUT/release-crash.txt
 $ADB shell dumpsys package $PKG | grep -iE "versionCode|versionName|debuggable" | head -4 >> $OUT/release.txt
 
+# The partner link: the card has to be on the first screen, and one tap has to leave the app for the
+# phone's own browser. Nothing here fires on its own, so the tap is the only thing that opens it.
+tap "English" || tap "العربية"; sleep 5
+tap "Allow" || tap "أثناء استخدام" || true; sleep 5
+ensure_app; $ADB exec-out screencap -p > $OUT/17-smartlink-card.png
+$ADB shell uiautomator dump /sdcard/s17.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s17.xml > $OUT/screen-17-smartlink-card.xml 2>&1
+tap "Open" || tap "افتح"; sleep 8
+$ADB shell dumpsys window | grep -E "mCurrentFocus" | head -1 > $OUT/smartlink-tap-focus.txt
+$ADB exec-out screencap -p > $OUT/18-smartlink-opened.png
+
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
 git checkout --orphan shots-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1

@@ -11,7 +11,7 @@ android {
     targetSdk = 36
     // VC lets a CI run build the same code under an older version code, so an update can be tested
     // against a real previous install. Release builds never set it.
-    versionCode = (System.getenv("VC") ?: "6").toInt()
+    versionCode = (System.getenv("VC") ?: "7").toInt()
     versionName = System.getenv("VN") ?: "0.2.3"
     // Screenshot builds hide the ad banner (CI sets NO_ADS=1). Store builds always show ads.
     buildConfigField("boolean", "NO_ADS", (System.getenv("NO_ADS") == "1").toString())
@@ -28,6 +28,10 @@ android {
     // the default is the published one.
     buildConfigField("String", "UPDATE_MANIFEST", "\"" + (System.getenv("UPDATE_MANIFEST") ?: "https://omegalampo7-ops.github.io/egypt-guide/version.json") + "\"")
     buildConfigField("String", "MONETAG_ZONE_ID", "\"" + (System.getenv("MONETAG_ZONE_ID") ?: "") + "\"")
+    // The advertising partner's Smartlink. It is only ever opened by a tap, in the phone's own browser.
+    // This is a placeholder: replace it with the real Smartlink from the owner's Adsterra account before
+    // a build goes to anyone. While it is the placeholder the card opens a dead page, not an ad.
+    buildConfigField("String", "SMARTLINK_URL", "\"" + (System.getenv("SMARTLINK_URL") ?: "https://example.com/adsterra-smartlink") + "\"")
   }
   signingConfigs {
     create("debugConfig") {
