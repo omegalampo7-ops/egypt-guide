@@ -8,3 +8,8 @@ SELFTEST 20:05:48 معلومة: OpenCV شغال (اختبار داخلي 1.00)
 SCREENLINE 20:05:48 معلومة: الخدمة جاهزة. الشاشة 1080x2209 (نافذة التطبيق) — الشاشة الحقيقية 1080x2400
 READY LINE: 20:05:48 معلومة: الخدمة جاهزة. الشاشة 1080x2209 (نافذة التطبيق) — الشاشة الحقيقية 1080x2400
 SHOT 01-app.png 0 bytes
+STAGE pushed
+FRAME 593366 bytes PNG image data, 576 x 1280, 8-bit/color RGB, non-interlaced
+MEDIAID 1000000019
+OPEN FOCUS   mCurrentFocus=Window{3e08c8c u0 com.google.android.apps.photos/com.google.android.apps.photos.pager.HostPhotoPagerActivity}
+SHOT 02-game-frame.png 0 bytes
