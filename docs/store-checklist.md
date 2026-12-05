@@ -9,9 +9,9 @@ Nothing here is marked done on the strength of a plan; the last column is what a
 | --- | --- | --- |
 | A release build that installs | Yes | `egypt-guide-release.apk` built by the release workflow, signed with the Egypt Guide key, not the debug key. The workflow refuses to publish a debug-signed APK. |
 | A stable package name | Yes | `com.egyptguide.app`. It has never changed and must not. |
-| A version number that only goes up | Yes | versionCode 5, versionName 0.2.3 today. Each new build raises it. |
+| A version number that only goes up | Yes | versionCode 5 and versionName 0.2.3 were the last published ones. This build raises them to 6 and 0.2.4. |
 | Target SDK the store accepts | Yes | targetSdk 36, minSdk 24, both ABIs (arm64-v8a and armeabi-v7a) so a 32-bit phone installs too. |
-| No debug leftovers | Yes | Release build has minify and shrink on; the screenshot builds hide the ad banner, store builds do not. |
+| No debug leftovers | Yes, but not minified | The release APK has no debuggable or testOnly flag, allowBackup is off, and the workflow refuses a debug-signed build. Minify and shrink are NOT on: the release build type does not enable them, so the APK carries unshrunk code and is 57 MB. Turning R8 on needs its own test pass against ML Kit, MapLibre and AdMob before a store gets it. |
 | An in-app way to update | Yes | The app reads `version.json` from the project's Pages site and offers the new APK. This matters for stores we distribute by direct download. |
 
 ## The listing paperwork

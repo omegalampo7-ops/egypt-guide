@@ -412,6 +412,37 @@ cleanup_tour() {
 }
 cleanup_tour
 
+# ---- Release APK check: the exact bytes a store or an in-app update would receive ----
+# The file is downloaded from the public Pages site and its hash is compared with version.json, so a
+# stale or half-published APK fails here instead of on someone's phone.
+REL=$OUT/release.apk
+curl -sL -o "$REL" "https://omegalampo7-ops.github.io/egypt-guide/egypt-guide-release.apk?cb=$RANDOM"
+curl -sL -o "$OUT/version.json" "https://omegalampo7-ops.github.io/egypt-guide/version.json?cb=$RANDOM"
+echo "RELEASE bytes=$(stat -c%s "$REL")" >> $OUT/release.txt
+sha256sum "$REL" >> $OUT/release.txt
+python3 - "$REL" "$OUT/version.json" >> $OUT/release.txt 2>&1 <<'PYR'
+import json, hashlib, sys
+apk, vj = sys.argv[1], sys.argv[2]
+h = hashlib.sha256(open(apk, 'rb').read()).hexdigest()
+try:
+    v = json.load(open(vj))
+except Exception as e:
+    print("version.json unreadable:", e); raise SystemExit
+print("version.json versionCode", v.get("versionCode"), "versionName", v.get("versionName"))
+print("sha256", h)
+print("sha matches version.json:", h == v.get("sha256"))
+PYR
+BT=$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+$ANDROID_HOME/build-tools/$BT/apksigner verify --print-certs "$REL" > $OUT/release-cert.txt 2>&1
+$ANDROID_HOME/build-tools/$BT/aapt2 dump badging "$REL" 2>/dev/null | head -4 > $OUT/release-badging.txt
+$ADB uninstall $PKG >/dev/null 2>&1
+$ADB install "$REL" >> $OUT/release.txt 2>&1; echo "INSTALL EXIT $?" >> $OUT/release.txt
+$ADB shell am start -n $PKG/com.egyptguide.MainActivity >> $OUT/release.txt 2>&1
+sleep 15
+ensure_app; $ADB exec-out screencap -p > $OUT/16-release-cold-start.png
+$ADB logcat -d | grep -iE "FATAL EXCEPTION" -A 20 | tail -40 > $OUT/release-crash.txt
+$ADB shell dumpsys package $PKG | grep -iE "versionCode|versionName|debuggable" | head -4 >> $OUT/release.txt
+
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
 git checkout --orphan shots-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
