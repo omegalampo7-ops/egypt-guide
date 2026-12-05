@@ -10,6 +10,13 @@ import org.opencv.imgproc.Imgproc
 data class Hit(val name: String, val score: Double, val cx: Double, val cy: Double, val scale: Double)
 
 object Matcher {
+    /**
+     * OpenCV's Java bindings only load the native library from Core's static initializer, and this app
+     * never touches Core: the first Mat() would die with "No implementation found for Mat.n_Mat()".
+     * Loading it here, once, before any Mat is built.
+     */
+    init { System.loadLibrary("opencv_java4") }
+
     const val WORK_W = 360
     val SCALES = doubleArrayOf(0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.0, 1.05, 1.10, 1.15, 1.20, 1.25, 1.30)
 

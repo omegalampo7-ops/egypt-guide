@@ -3,12 +3,14 @@
 # enable the accessibility service over adb, learn one template from the live screen, turn DRY off,
 # press START, and record a real detection pass with the app's own log lines and match scores.
 #
-# Two things this script learned the hard way in the v2.5 run:
-#  * the panel is FLAG_SECURE, so neither uiautomator nor a screenshot can see it; every panel tap is
-#    a coordinate probe that is checked against the app log afterwards, never assumed.
-#  * the panel window is put back on top of the calibration overlay after each capture, so the point
-#    tapped to pick the template has to sit outside the panel rectangle (the launcher icons do).
-#  * screencap through exec-out came out empty on the runner, so shots go to /sdcard and are pulled.
+# What the earlier runs taught:
+#  * the panel is FLAG_SECURE: uiautomator and screencap cannot see it, so every panel tap is a
+#    coordinate probe checked against the app log afterwards, never assumed. From the recording the
+#    panel occupies x 0..838, y 320..1101, which is why the calibration pick has to be below y 1101.
+#  * the panel is re-attached on top of the calibration overlay after each capture, so the point
+#    tapped to pick the template must sit outside the panel rectangle (the launcher icons do).
+#  * screencap through exec-out, and to /sdcard, both came out empty on the runner, so the visual
+#    evidence is also rebuilt from the recording with ffmpeg, plus whatever the app saved itself.
 set +e
 PKG=com.omega.huntbot
 OUT=${OUT:-/tmp/hb26out}; mkdir -p $OUT
@@ -22,8 +24,8 @@ chmod +x gradlew
 ./gradlew assembleDebug --no-daemon > $OUT/build.log 2>&1
 say "BUILD EXIT $?"
 APK=app/build/outputs/apk/debug/app-debug.apk
-ls -l "$APK" >> $OUT/build.log 2>&1
-say "APK $(stat -c%s "$APK" 2>/dev/null) bytes"
+unzip -l "$APK" | grep "lib/" > $OUT/apk-libs.txt 2>&1
+say "APK $(stat -c%s "$APK" 2>/dev/null) bytes  libs: $(grep -c 'libopencv_java4.so' $OUT/apk-libs.txt) opencv, $(grep -c 'x86_64' $OUT/apk-libs.txt) x86_64 entries"
 
 $ADB shell rm -f /sdcard/hb26.mp4 >/dev/null 2>&1
 $ADB shell screenrecord --bit-rate 4000000 --time-limit 300 /sdcard/hb26.mp4 > $OUT/rec.log 2>&1 &
@@ -50,14 +52,17 @@ say "A11Y $(head -1 $OUT/a11y.txt)"
 $ADB logcat -c >/dev/null 2>&1
 
 applog() { $ADB shell cat /sdcard/Android/data/$PKG/files/log.txt 2>/dev/null; }
-shot() { $ADB shell screencap -p /sdcard/s.png >/dev/null 2>&1; $ADB pull /sdcard/s.png "$OUT/$1" >/dev/null 2>&1; say "SHOT $1 $(stat -c%s "$OUT/$1" 2>/dev/null) bytes"; }
+shot() {
+  $ADB shell "screencap -p /data/local/tmp/s.png 2>&1; ls -l /data/local/tmp/s.png 2>&1" > $OUT/shot-$1.txt 2>&1
+  $ADB pull /data/local/tmp/s.png "$OUT/$1" >> $OUT/shot-$1.txt 2>&1
+  say "SHOT $1 $(stat -c%s "$OUT/$1" 2>/dev/null) bytes  $(tail -2 $OUT/shot-$1.txt | tr '\n' ' ')"
+}
 dumpx() { $ADB shell uiautomator dump /sdcard/h.xml >/dev/null 2>&1; $ADB shell cat /sdcard/h.xml > /tmp/h.xml 2>&1; }
 tapxy() { say "TAP $1 $2"; $ADB shell input tap $1 $2; }
 
 $ADB shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 7
 shot 01-app-screen.png
 $ADB shell dumpsys window windows | grep -iE "huntbot|mCurrentFocus" | head -8 > $OUT/01-windows.txt 2>&1
-say "PANELWINDOW $(grep -i huntbot $OUT/01-windows.txt | head -2 | tr '\n' ' ')"
 
 # Learn from the launcher: a real screen, a real button, nothing about the game is faked.
 $ADB shell input keyevent KEYCODE_HOME; sleep 4
@@ -72,7 +77,7 @@ done
 say "CALIB=$calib"
 shot 03-learn-overlay.png
 
-# Pick the target: the Gmail icon on the launcher, well clear of the panel rectangle.
+# Pick the target: the Gmail icon on the launcher, below the panel rectangle.
 pick=0
 if [ "$calib" = "1" ]; then
   tapxy 414 1615; sleep 4
@@ -100,31 +105,49 @@ for xy in "86 417" "60 417" "40 417" "86 440"; do
 done
 say "STARTED=$started"
 
-sleep 20
+sleep 15
 shot 07-running.png
-sleep 12
-shot 08-running2.png
-$ADB shell dumpsys window | grep mCurrentFocus | head -2 > $OUT/09-focus.txt 2>&1
-say "FOCUS $(cat $OUT/09-focus.txt | tr '\n' ' ')"
-applog > $OUT/10-applog.txt
-$ADB logcat -d > $OUT/11-logcat.txt 2>&1
-grep -iE "huntbot" $OUT/11-logcat.txt | tail -30 > $OUT/12-logcat-matched.txt 2>&1
-say "MATCH LINES: $(grep -c "تطابق" $OUT/10-applog.txt)"
-say "WINDOW HITS: $(grep -c "في النافذة" $OUT/10-applog.txt)  FULLSCREEN FALLBACKS: $(grep -c "بعد بحث الشاشة كلها" $OUT/10-applog.txt)"
-say "DRY LINES (should be 0): $(grep -c "تجربة بدون لمس" $OUT/10-applog.txt)  REAL TAPS: $(grep -c "دوس " $OUT/10-applog.txt)"
-grep "في النافذة\|بعد بحث الشاشة كلها\|تطابق" $OUT/10-applog.txt | tail -20 >&3
-say "APP LOG TAIL:"; tail -20 $OUT/10-applog.txt >&3
+$ADB shell dumpsys window | grep mCurrentFocus | head -2 > $OUT/08-focus1.txt 2>&1
+say "FOCUS1 $(cat $OUT/08-focus1.txt | tr '\n' ' ')"
+sleep 20
+shot 09-running2.png
+$ADB shell dumpsys window | grep mCurrentFocus | head -2 > $OUT/10-focus2.txt 2>&1
+say "FOCUS2 $(cat $OUT/10-focus2.txt | tr '\n' ' ')"
+applog > $OUT/11-applog.txt
+$ADB logcat -d > $OUT/12-logcat.txt 2>&1
+grep -iE "huntbot|opencv" $OUT/12-logcat.txt | tail -30 > $OUT/13-logcat-matched.txt 2>&1
+say "MATCH LINES: $(grep -c "تطابق" $OUT/11-applog.txt)"
+say "WINDOW HITS: $(grep -c "في النافذة" $OUT/11-applog.txt)  FULLSCREEN FALLBACKS: $(grep -c "بعد بحث الشاشة كلها" $OUT/11-applog.txt)"
+say "DRY LINES (should be 0): $(grep -c "تجربة بدون لمس" $OUT/11-applog.txt)  REAL TAPS: $(grep -c "دوس " $OUT/11-applog.txt)"
+say "OPENCV ERRORS: $(grep -c "UnsatisfiedLink" $OUT/11-applog.txt $OUT/13-logcat-matched.txt | tr '\n' ' ')"
+grep "في النافذة\|بعد بحث الشاشة كلها\|تطابق\|دوس " $OUT/11-applog.txt | tail -20 >&3
+say "APP LOG TAIL:"; tail -20 $OUT/11-applog.txt >&3
+
+# The app saves its own frames on some paths; take them if they exist.
+mkdir -p $OUT/appshots
+$ADB shell ls /sdcard/Pictures/HuntBot 2>/dev/null | head -10 > $OUT/appshots.txt
+for f in $($ADB shell ls /sdcard/Pictures/HuntBot 2>/dev/null | tr -d '\r' | head -8); do
+  $ADB pull "/sdcard/Pictures/HuntBot/$f" "$OUT/appshots/$f" >> $OUT/appshots.txt 2>&1
+done
+say "APPSHOTS $(ls $OUT/appshots | wc -l)"
 
 $ADB shell am force-stop $PKG >/dev/null 2>&1
 $ADB shell pkill -INT screenrecord >/dev/null 2>&1
 sleep 4
 $ADB pull /sdcard/hb26.mp4 $OUT/hb26.mp4 > $OUT/pull-mp4.txt 2>&1
 say "RECORDING $(stat -c%s $OUT/hb26.mp4 2>/dev/null) bytes"
+# Frames out of the recording, so there is visual evidence even when screencap writes an empty file.
+mkdir -p $OUT/frames
+ffmpeg -v error -i $OUT/hb26.mp4 -vf fps=1/5 -q:v 2 $OUT/frames/f%02d.png >> $OUT/ffmpeg.log 2>&1
+say "FRAMES $(ls $OUT/frames | wc -l)"
+
 if [ -n "$GITHUB_WORKSPACE" ] && [ -d "$GITHUB_WORKSPACE/.git" ]; then
   ( cd $GITHUB_WORKSPACE
     git config user.name ci; git config user.email ci@example.com
     mkdir -p hb26
-    cp $OUT/*.png $OUT/*.txt $OUT/*.xml $OUT/hb26.log $OUT/hb26.mp4 hb26/ 2>/dev/null
+    cp -r $OUT/*.png $OUT/*.txt $OUT/*.xml $OUT/hb26.log $OUT/hb26.mp4 hb26/ 2>/dev/null
+    cp -r $OUT/frames hb26/frames 2>/dev/null
+    cp -r $OUT/appshots hb26/appshots 2>/dev/null
     git add -A hb26 >/dev/null 2>&1
     git commit -qm "huntbot v2.6 proof" >/dev/null 2>&1
     git push -f origin HEAD:refs/heads/huntbot26 > $OUT/push.log 2>&1
