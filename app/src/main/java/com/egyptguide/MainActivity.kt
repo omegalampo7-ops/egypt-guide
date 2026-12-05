@@ -229,6 +229,19 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen
         }
       }
     } }
+    // The terms and the privacy policy are one tap away, not buried in a store listing.
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.Center) {
+      val ctx = LocalContext.current
+      fun openPage(url: String) {
+        try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) {}
+      }
+      TextButton(onClick = { openPage("https://omegalampo7-ops.github.io/egypt-guide/terms.html") }) {
+        Text(t("Terms of use", "شروط الاستخدام"), fontSize = 12.sp, color = Color.Gray)
+      }
+      TextButton(onClick = { openPage("https://omegalampo7-ops.github.io/egypt-guide/privacy.html") }) {
+        Text(t("Privacy", "الخصوصية"), fontSize = 12.sp, color = Color.Gray)
+      }
+    }
     UnlockRow()
     BannerAd()
   }
