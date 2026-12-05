@@ -1,0 +1,7 @@
+{
+  "versionCode": 3,
+  "versionName": "0.2.1",
+  "apk": "https://omegalampo7-ops.github.io/egypt-guide/egypt-guide-release.apk",
+  "sha256": "8d91d76f84cc95885ac086fe64edff10b1db574595a931cbf86c2cd394fbeded",
+  "notes": "الإصدار ده بيشتغل على الموبايلات 32 و64 بت، وبيتثبّت فوق النسخة القديمة من غير ما تمسح التطبيق."
+}
