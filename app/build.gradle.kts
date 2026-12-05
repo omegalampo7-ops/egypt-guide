@@ -20,7 +20,7 @@ android {
     buildConfigField("boolean", "MONETAG_ENABLED", (System.getenv("MONETAG_ENABLED") == "1").toString())
     // Where the updater reads version.json. Overridable so a CI run can point at a test manifest;
     // the default is the published one.
-    buildConfigField("String", "REWARDED_UNIT", "\"" + (System.getenv("REWARDED_UNIT") ?: "ca-app-pub-3940256099942544/5224354917") + "\"")
+    buildConfigField("String", "REWARDED_UNIT", "\"" + (System.getenv("REWARDED_UNIT") ?: "ca-app-pub-9364958832360252/9243305787") + "\"")
     buildConfigField("String", "UPDATE_MANIFEST", "\"" + (System.getenv("UPDATE_MANIFEST") ?: "https://omegalampo7-ops.github.io/egypt-guide/version.json") + "\"")
     buildConfigField("String", "MONETAG_ZONE_ID", "\"" + (System.getenv("MONETAG_ZONE_ID") ?: "") + "\"")
   }
