@@ -344,7 +344,11 @@ tap "اطلب المرشد ده" || true; sleep 5; shot $OUT/raw-request-ar.png
 $ADB shell uiautomator dump /sdcard/srq.xml >/dev/null 2>&1; $ADB shell cat /sdcard/srq.xml > $OUT/screen-raw-request-ar.xml 2>&1
 $ADB shell input keyevent 4; sleep 2
 $ADB shell input keyevent 4; sleep 3
-tap "الخريطة" || true; sleep 6; shot $OUT/raw-map-ar.png
+tap "الخريطة" || true; sleep 8; shot $OUT/raw-map-ar.png
+# three zoom levels, for the map review: the whole country, a region, and a city
+$ADB shell input tap 540 1400; sleep 0.25; $ADB shell input tap 540 1400; sleep 4; shot $OUT/map-zoom-region.png
+$ADB shell input tap 540 1400; sleep 0.25; $ADB shell input tap 540 1400; sleep 5; shot $OUT/map-zoom-city.png
+$ADB shell uiautomator dump /sdcard/sm.xml >/dev/null 2>&1; $ADB shell cat /sdcard/sm.xml > $OUT/screen-map-zoom.xml 2>&1
 tap "المجتمع" || true; sleep 6; shot $OUT/raw-community-ar.png
 tap "منشور جديد" || true; sleep 4; shot $OUT/raw-composer-ar.png
 $ADB shell uiautomator dump /sdcard/scp.xml >/dev/null 2>&1; $ADB shell cat /sdcard/scp.xml > $OUT/screen-raw-composer-ar.xml 2>&1
