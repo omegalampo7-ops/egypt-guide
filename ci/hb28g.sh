@@ -18,6 +18,14 @@ ADB=${ADB:-$ANDROID_HOME/platform-tools/adb}
 exec 3>&1
 exec > $OUT/hb28g.log 2>&1
 say() { echo "$@" >&3; echo "$@"; }
+applog() { $ADB shell cat /sdcard/Android/data/$PKG/files/log.txt 2>/dev/null; }
+shot() {
+  $ADB shell "screencap -p /data/local/tmp/s.png 2>&1; ls -l /data/local/tmp/s.png 2>&1" > $OUT/shot-$1.txt 2>&1
+  $ADB pull /data/local/tmp/s.png "$OUT/$1" >> $OUT/shot-$1.txt 2>&1
+  say "SHOT $1 $(stat -c%s "$OUT/$1" 2>/dev/null) bytes  $(tail -2 $OUT/shot-$1.txt | tr '\n' ' ')"
+}
+dumpx() { $ADB shell uiautomator dump /sdcard/h.xml >/dev/null 2>&1; $ADB shell cat /sdcard/h.xml > /tmp/h.xml 2>&1; }
+tapxy() { say "TAP $1 $2"; $ADB shell input tap $1 $2; }
 
 cd "$(dirname "$0")/huntbot28" || exit 1
 chmod +x gradlew
@@ -55,14 +63,6 @@ say "SELFTEST $(applog | grep -i "OpenCV" | head -2 | tr '\n' ' ')"
 say "SCREENLINE $(applog | grep "الشاشة" | head -1)"
 $ADB logcat -c >/dev/null 2>&1
 
-applog() { $ADB shell cat /sdcard/Android/data/$PKG/files/log.txt 2>/dev/null; }
-shot() {
-  $ADB shell "screencap -p /data/local/tmp/s.png 2>&1; ls -l /data/local/tmp/s.png 2>&1" > $OUT/shot-$1.txt 2>&1
-  $ADB pull /data/local/tmp/s.png "$OUT/$1" >> $OUT/shot-$1.txt 2>&1
-  say "SHOT $1 $(stat -c%s "$OUT/$1" 2>/dev/null) bytes  $(tail -2 $OUT/shot-$1.txt | tr '\n' ' ')"
-}
-dumpx() { $ADB shell uiautomator dump /sdcard/h.xml >/dev/null 2>&1; $ADB shell cat /sdcard/h.xml > /tmp/h.xml 2>&1; }
-tapxy() { say "TAP $1 $2"; $ADB shell input tap $1 $2; }
 
 $ADB shell "wm size; wm density; dumpsys display | grep -m3 -E 'real|DisplayDeviceInfo'" > $OUT/00-display.txt 2>&1
 say "DISPLAY $(tr '\n' ' ' < $OUT/00-display.txt)"
@@ -158,10 +158,6 @@ sleep 20
 shot 09-running2.png
 $ADB shell dumpsys window | grep mCurrentFocus | head -2 > $OUT/10-focus2.txt 2>&1
 say "FOCUS2 $(cat $OUT/10-focus2.txt | tr '\n' ' ')"
-if grep -q nexuslauncher $OUT/10-focus2.txt; then say "TAP RESULT: screen still the launcher - the tap did not open anything"; else say "TAP RESULT: screen changed - the tap opened something"; fi
-say "TAP POINTS: $(grep -o 'دوس دخول عند [0-9]*,[0-9]*' $OUT/11-applog.txt | sort -u | tr '\n' ' ')"
-say "FRAMELINE: $(grep "اللقطة اللي البوت بيقرا منها" $OUT/11-applog.txt | head -1)"
-say "RESUMED: $($ADB shell dumpsys activity activities | grep -m2 mResumedActivity | tr '\n' ' ')"
 applog > $OUT/11-applog.txt
 $ADB logcat -d > $OUT/12-logcat.txt 2>&1
 grep -iE "huntbot|opencv" $OUT/12-logcat.txt | tail -30 > $OUT/13-logcat-matched.txt 2>&1
@@ -172,6 +168,11 @@ say "DRY LINES (should be 0): $(grep -c "تجربة بدون لمس" $OUT/11-app
 say "OPENCV ERRORS: $(grep -c "UnsatisfiedLink" $OUT/11-applog.txt $OUT/13-logcat-matched.txt | tr '\n' ' ')"
 grep "في النافذة\|بعد بحث الشاشة كلها\|تطابق\|دوس " $OUT/11-applog.txt | tail -20 >&3
 say "APP LOG TAIL:"; tail -20 $OUT/11-applog.txt >&3
+if grep -q nexuslauncher $OUT/10-focus2.txt; then say "TAP RESULT: screen still the launcher - the tap did not open anything"; else say "TAP RESULT: screen changed - the tap opened something"; fi
+say "TAP POINTS: $(grep -o 'دوس دخول عند [0-9]*,[0-9]*' $OUT/11-applog.txt | sort -u | tr '\n' ' ')"
+say "FRAMELINE: $(grep "اللقطة اللي البوت بيقرا منها" $OUT/11-applog.txt | head -1)"
+say "RESUMED: $($ADB shell dumpsys activity activities | grep -m2 mResumedActivity | tr '\n' ' ')"
+
 
 # The app saves its own frames on some paths; take them if they exist.
 mkdir -p $OUT/appshots
@@ -199,7 +200,7 @@ if [ -n "$GITHUB_WORKSPACE" ] && [ -d "$GITHUB_WORKSPACE/.git" ]; then
     cp -r $OUT/frames hb28g/frames 2>/dev/null
     cp -r $OUT/appshots hb28g/appshots 2>/dev/null
     git add -A hb28g >/dev/null 2>&1
-    git commit -qm "huntbot v2.8 game-frame proof" >/dev/null 2>&1
+    git commit -qm "huntbot v2.8 proof" >/dev/null 2>&1
     git push -f origin HEAD:refs/heads/huntbot28g > $OUT/push.log 2>&1
     echo "PROOF PUSH EXIT $?" >&3 )
 fi
