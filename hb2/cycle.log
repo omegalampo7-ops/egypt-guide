@@ -1,0 +1,12 @@
+APK 1c8bc471b2268cc940ac59fc5349f371294400699f1312f01232479c3940622f
+INSTALL 0
+A11Y:      Bound services:{Service[label=HuntBot, feedbackType[FEEDBACK_GENERIC], capabilities=161, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=200, requestA11yBtn=false]}      Enabled services:{{com.omega.huntbot/com.omega.huntbot.BotService}} 
+no calibration after 86 543 (    topResumedActivity=ActivityRecord{7761866 u0 com.android.settings/.Settings t8})
+no calibration after 160 543 (    topResumedActivity=ActivityRecord{7761866 u0 com.android.settings/.Settings t8})
+no calibration after 240 543 (    topResumedActivity=ActivityRecord{7761866 u0 com.android.settings/.Settings t8})
+no calibration after 86 560 (    topResumedActivity=ActivityRecord{7761866 u0 com.android.settings/.Settings t8})
+no calibration after 160 560 (    topResumedActivity=ActivityRecord{7761866 u0 com.android.settings/.Settings t8})
+START via 86 417
+STARTED=1 TEMPLATES=0
+APP LOG:
+RECORDING 2638859 bytes

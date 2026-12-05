@@ -1,0 +1,2 @@
+     Bound services:{Service[label=HuntBot, feedbackType[FEEDBACK_GENERIC], capabilities=161, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=200, requestA11yBtn=false]}
+     Enabled services:{{com.omega.huntbot/com.omega.huntbot.BotService}}
