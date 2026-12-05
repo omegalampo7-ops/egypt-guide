@@ -193,6 +193,42 @@ fun PartnerOfferCard() {
   }
 }
 
+// Our own apps in the slot above the guide list. It is written here, by hand, and it never changes
+// with a network's inventory: no ad code runs behind it, so nothing can put a trading ad on a screen
+// that has to look official. The partner card stays in the file and stays hidden while its URL is the
+// placeholder, so the ad code path is still here the day a network with real category control opens.
+val OUR_HUNTBOT_URL = "https://omegalampo7-ops.github.io/egypt-guide/huntbot/huntbot-2.10-arm64.apk"
+val OUR_MELODIA_URL = "https://github.com/omegalampo7-ops/melodia-v2/releases/latest"
+
+@Composable
+fun OurAppsRow(name: String, line: String, url: String) {
+  val ctx = LocalContext.current
+  Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.weight(1f)) {
+      Text(name, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = GoldDark)
+      Text(line, fontSize = 13.sp, color = Color.DarkGray, modifier = Modifier.padding(top = 2.dp))
+    }
+    TextButton(onClick = {
+      try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { }
+    }) { Text(t("Get it", "نزّله"), fontWeight = FontWeight.Bold, color = GoldDark) }
+  }
+}
+
+@Composable
+fun OurAppsCard() {
+  Card(Modifier.fillMaxWidth().padding(12.dp, 6.dp),
+    colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
+    Column(Modifier.padding(14.dp)) {
+      Text(t("From the same person", "من نفس اللي بيعمل مرشد مصر"), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GoldDark)
+      Text(t("Two more free apps, made here.", "تطبيقين تانيين مجانيين، من نفس المكان."), fontSize = 12.sp, color = Color.DarkGray, modifier = Modifier.padding(top = 2.dp))
+      HorizontalDivider(Modifier.padding(vertical = 6.dp))
+      OurAppsRow("HuntBot", t("A helper for the game Sultans' Revenge.", "مساعد للعبة انتقام السلاطين."), OUR_HUNTBOT_URL)
+      OurAppsRow("Melodia", t("Finds songs that feel like a song you like.", "بيلاقي أغاني بنفس إحساس أغنية بتحبها."), OUR_MELODIA_URL)
+    }
+  }
+}
+
 @Composable
 fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen: (Guide) -> Unit) {
   var list by remember { mutableStateOf<List<Guide>>(emptyList()) }
@@ -225,6 +261,7 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen
         }
       }
     }
+    OurAppsCard()
     PartnerOfferCard()
     LazyRow(contentPadding = PaddingValues(12.dp, 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       item { FilterChip(selected = city == null, onClick = { setCity(null) }, label = { Text(t("All", "الكل")) }) }
