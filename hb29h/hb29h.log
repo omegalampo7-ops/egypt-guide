@@ -32,3 +32,19 @@ ENTRYPNG 28041 bytes PNG image data, 237 x 168, 8-bit/color RGBA, non-interlaced
 META "entry":{"w":1080,"h":2400,"confirmed":true,"atX":539,"atY":1590}
 BUTTON CENTRE on the 1080x2400 frame: 539,1591 (his frame x 200..375, y 826..871 of 576x1280)
 SHOT 04-learned.png 0 bytes
+STAGE pushed
+TAP 86 417
+START via 86 417
+START LINE: 19:52:52 معلومة: بدأ التشغيل. القوالب: entry
+SHOT 07-running.png 0 bytes
+FOCUS1   mCurrentFocus=Window{cb0b05f u0 ImmersiveModeConfirmation}
+SHOT 09-running2.png 1836151 bytes
+FOCUS2   mCurrentFocus=Window{c616980 u0 ImmersiveModeConfirmation}
+MATCH LINES: 26
+WINDOW HITS: 15  FULLSCREEN FALLBACKS: 0
+DRY LINES (must be 0): 0  REAL TAPS: 16
+REPEAT SKIPS: 4
+STOP LINE: 
+TAP POINTS: دوس دخول عند 539,1590 
+FRAMELINE: 19:52:52 معلومة: اللقطة اللي البوت بيقرا منها 1080x2400 — الإحداثيات كلها على المقاس ده
+APP LOG TAIL:

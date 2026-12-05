@@ -1,0 +1,1 @@
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 39.2 MB/s (1836151 bytes in 0.045s)
