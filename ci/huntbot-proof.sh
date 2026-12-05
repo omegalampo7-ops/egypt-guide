@@ -1,5 +1,5 @@
 #!/bin/bash
-# HuntBot v2.2 proof on a real Android emulator: the accessibility permission screen, the floating
+# HuntBot v2.3 proof on a real Android emulator: the accessibility permission screen, the floating
 # panel after the service is enabled over adb, and one capture+match cycle with its log lines.
 # Everything the run produces is published to the huntbot-proof branch: screenshots, the UI dump,
 # the logcat, and a short report.
@@ -12,13 +12,13 @@ exec > $OUT/huntbot.log 2>&1
 
 say() { echo "$@" >&3; echo "$@"; }
 
-APK=/tmp/HuntBot-v2.2.apk
-curl -sSL -o "$APK" 'https://drive.usercontent.google.com/download?id=1yKEjVXo6uh1FB5KRZoAVsK7jR35u4TvN&export=download&confirm=t'
+APK=/tmp/HuntBot-v2.3.apk
+curl -sSL -o "$APK" 'https://drive.usercontent.google.com/download?id=1EfBd3G2TRwHRB5iV2CX4QPzt9SLrnetZ&export=download&confirm=t'
 SIZE=$(stat -c%s "$APK" 2>/dev/null)
 SHA=$(sha256sum "$APK" 2>/dev/null | cut -c1-64)
 say "APK SIZE $SIZE SHA $SHA"
 case "$SHA" in
-  15d13736*) : ;;
+  1c8bc471*) : ;;
   *) say "APK HASH MISMATCH, stopping"; exit 1 ;;
 esac
 
