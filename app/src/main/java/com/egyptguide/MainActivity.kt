@@ -226,6 +226,7 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen
         }
       }
     } }
+    UnlockRow()
     BannerAd()
   }
 }
