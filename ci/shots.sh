@@ -217,6 +217,21 @@ sleep 8
 $ADB exec-out screencap -p > $OUT/06-admin-approved.png
 $ADB shell uiautomator dump /sdcard/s6.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6.xml > $OUT/screen-06-admin-approved.xml 2>&1
 
+# ---- moderation queue: the reports tab, the decision sheet, and the required reason ----
+$ADB exec-out screencap -p > $OUT/12-admin-reports.png
+$ADB shell uiautomator dump /sdcard/s12.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s12.xml > $OUT/screen-12-admin-reports.xml 2>&1
+tap "إخفاء" || tap "Hide"
+sleep 4
+$ADB exec-out screencap -p > $OUT/13-admin-hide-reason.png
+$ADB shell uiautomator dump /sdcard/s13.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s13.xml > $OUT/screen-13-admin-hide-reason.xml 2>&1
+tap "إلغاء" || tap "Cancel"
+sleep 3
+tap "إبقاء" || tap "Keep"
+sleep 4
+$ADB exec-out screencap -p > $OUT/14-admin-keep-reason.png
+tap "إلغاء" || tap "Cancel"
+sleep 2
+
 # ---- clean screens for the social package: no test names, no phone numbers on screen ----
 # leave the owner panel first: the hidden admin screen must never appear behind a social asset
 tap "إغلاق" || tap "Close" || true

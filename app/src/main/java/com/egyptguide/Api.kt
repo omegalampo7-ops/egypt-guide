@@ -140,6 +140,20 @@ object Api {
   suspend fun adminSetGuideStatus(key: String, guide: String, status: String): String =
     call("POST", "/rest/v1/rpc/admin_set_guide_status", JSONObject().put("p_key", key).put("p_guide", guide).put("p_status", status).toString())
 
+  // The moderation queue: every reported post, newest first, with the reasons people gave.
+  suspend fun adminReports(key: String): JSONArray {
+    val r = call("POST", "/rest/v1/rpc/admin_reports", JSONObject().put("p_key", key).toString()).trim()
+    // The function returns json; depending on the gateway it arrives bare or as a quoted string.
+    val body = if (r.startsWith("\"")) JSONObject("{\"v\":$r}").getString("v") else r
+    return JSONArray(body)
+  }
+
+  // action is "hide" or "keep". The server requires a reason of at least three characters and records
+  // it with the decision.
+  suspend fun adminModerate(key: String, post: String, action: String, reason: String): String =
+    call("POST", "/rest/v1/rpc/admin_moderate", JSONObject().put("p_key", key).put("p_post", post)
+      .put("p_action", action).put("p_reason", reason).toString())
+
   suspend fun posts(tkey: String, gkey: String): JSONArray = JSONArray(call("POST", "/rest/v1/rpc/list_posts", JSONObject().put("p_key", tkey).put("p_key2", if (gkey.isBlank()) JSONObject.NULL else gkey).toString()))
   suspend fun replies(post: String, tkey: String, gkey: String): JSONArray = JSONArray(call("POST", "/rest/v1/rpc/list_replies", JSONObject().put("p_post", post).put("p_key", tkey).put("p_key2", if (gkey.isBlank()) JSONObject.NULL else gkey).toString()))
 
