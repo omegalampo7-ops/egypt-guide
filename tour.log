@@ -1,0 +1,101 @@
+TAP العربية -> 540 718
+MISS While using
+MISS أثناء استخدام
+MISS Allow
+MISS السماح
+ADMIN KEY LEN 64
+admin key check 1 -> 400
+admin key check 2 -> 400
+admin key check 3 -> 400
+admin key check 4 -> 400
+admin key check 5 -> 400
+admin key check 6 -> 400
+admin key check 7 -> 400
+admin key check 8 -> 400
+admin key check 9 -> 400
+admin key check 10 -> 400
+admin key check 11 -> 400
+admin key check 12 -> 400
+admin key check 13 -> 400
+admin key check 14 -> 400
+admin key check 15 -> 400
+admin key check 16 -> 400
+admin key check 17 -> 400
+admin key check 18 -> 400
+admin key check 19 -> 400
+admin key check 20 -> 400
+admin key check 21 -> 400
+admin key check 22 -> 400
+admin key check 23 -> 400
+admin key check 24 -> 400
+admin key check 25 -> 400
+admin key check 26 -> 400
+admin key check 27 -> 400
+admin key check 28 -> 400
+admin key check 29 -> 400
+admin key check 30 -> 400
+admin key check 31 -> 400
+admin key check 32 -> 400
+admin key check 33 -> 400
+admin key check 34 -> 400
+admin key check 35 -> 400
+admin key check 36 -> 400
+admin key check 37 -> 400
+admin key check 38 -> 400
+admin key check 39 -> 400
+admin key check 40 -> 400
+LONG مرشد مصر -> 922 212
+TAP فتح -> 540 1103
+MISS اعتماد
+MISS Approve
+TAP إغلاق -> 113 396
+TAP المرشدين -> 540 1119
+TAP 🌐 -> 95 212
+TAP العربية -> 540 718
+MISS إغلاق
+MISS Close
+TAP المرشدين -> 540 1119
+TAP أنا مرشد -> 100 2274
+TAP الاسم بالكامل -> 895 862
+FILLED الاسم بالكامل
+TAP اللغات -> 786 1307
+FILLED اللغات
+TAP السعر في اليوم -> 825 1051
+FILLED السعر في اليوم
+TAP رقم رخصة المرشد -> 788 1245
+FILLED رقم رخصة المرشد
+TAP واتساب -> 624 1439
+FILLED واتساب
+TAP نبذة -> 762 1633
+FILLED نبذة
+TAP ابعت للمراجعة -> 540 1927
+DEMO GUIDE 
+TAP تحديث -> 110 391
+TAP المرشدين -> 980 2274
+MISS الخريطة
+FOCUS LOST (  mCurrentFocus=Window{ddc6abd u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}) -> relaunch
+TAP المجتمع -> 540 2274
+STORE 01-guides-ar.png bytes=220333
+STORE 02-guide-detail-ar.png bytes=220333
+STORE 03-map-ar.png bytes=191820
+STORE 04-community-ar.png bytes=597845
+TAP 🌐 -> 95 212
+TAP English -> 540 823
+TAP Guides -> 444 448
+MISS Map
+FOCUS LOST (  mCurrentFocus=Window{ddc6abd u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}) -> relaunch
+TAP Community -> 540 2274
+STORE 05-guides-en.png bytes=600558
+STORE 06-guide-detail-en.png bytes=600558
+STORE 07-map-en.png bytes=224915
+STORE 08-community-en.png bytes=600558
+STORE FILES:
+total 3188
+-rw-r--r-- 1 runner runner 220333 Dec  5 12:46 01-guides-ar.png
+-rw-r--r-- 1 runner runner 220333 Dec  5 12:46 02-guide-detail-ar.png
+-rw-r--r-- 1 runner runner 191820 Dec  5 12:46 03-map-ar.png
+-rw-r--r-- 1 runner runner 597845 Dec  5 12:46 04-community-ar.png
+-rw-r--r-- 1 runner runner 600558 Dec  5 12:47 05-guides-en.png
+-rw-r--r-- 1 runner runner 600558 Dec  5 12:47 06-guide-detail-en.png
+-rw-r--r-- 1 runner runner 224915 Dec  5 12:47 07-map-en.png
+-rw-r--r-- 1 runner runner 600558 Dec  5 12:47 08-community-en.png
