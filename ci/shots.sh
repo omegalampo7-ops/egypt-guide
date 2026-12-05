@@ -333,9 +333,16 @@ mk() {
 # Arabic pass (the tour leaves the app in Arabic)
 tap "المرشدين" || true; sleep 4; shot $OUT/raw-guides-ar.png
 $ADB shell input tap 540 1000; sleep 5; shot $OUT/raw-detail-ar.png
+$ADB shell input swipe 540 1400 540 600 400; sleep 2
+tap "اطلب المرشد ده" || true; sleep 5; shot $OUT/raw-request-ar.png
+$ADB shell uiautomator dump /sdcard/srq.xml >/dev/null 2>&1; $ADB shell cat /sdcard/srq.xml > $OUT/screen-raw-request-ar.xml 2>&1
+$ADB shell input keyevent 4; sleep 2
 $ADB shell input keyevent 4; sleep 3
 tap "الخريطة" || true; sleep 6; shot $OUT/raw-map-ar.png
 tap "المجتمع" || true; sleep 6; shot $OUT/raw-community-ar.png
+tap "منشور جديد" || true; sleep 4; shot $OUT/raw-composer-ar.png
+$ADB shell uiautomator dump /sdcard/scp.xml >/dev/null 2>&1; $ADB shell cat /sdcard/scp.xml > $OUT/screen-raw-composer-ar.xml 2>&1
+$ADB shell input keyevent 4; sleep 2
 mk $OUT/raw-guides-ar.png 01-guides-ar.png
 mk $OUT/raw-detail-ar.png 02-guide-detail-ar.png
 mk $OUT/raw-map-ar.png 03-map-ar.png
