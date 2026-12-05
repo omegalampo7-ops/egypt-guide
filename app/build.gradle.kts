@@ -42,10 +42,11 @@ android {
     debug { signingConfig = signingConfigs.getByName("debugConfig") }
     release {
       signingConfigs.findByName("release")?.let { signingConfig = it }
-      // Store build ships 64-bit ARM only (every phone sold in years). Debug keeps all ABIs for the emulator tour.
-      // ABI_ALL=1 is for the launch check only: the release build type, built for the emulator's own ABI,
-      // so the thing tested is the release variant rather than a debug build that behaves differently.
-      if (System.getenv("ABI_ALL") != "1") ndk { abiFilters += listOf("arm64-v8a") }
+      // Two ABIs, not one: a 64-bit-only APK refuses to install on a 32-bit phone, and the failure
+      // reads as "the package appears to be invalid" rather than as a compatibility message.
+      // ABI_ALL=1 is for the launch check only: the release build type with no filters, built for the
+      // emulator's own ABI, so the thing tested is the release variant rather than a debug build.
+      if (System.getenv("ABI_ALL") != "1") ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
   }
   compileOptions {
