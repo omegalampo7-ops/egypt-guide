@@ -64,6 +64,15 @@ object I18n {
     return s.map { if (it in '0'..'9') "٠١٢٣٤٥٦٧٨٩"[it - '0'] else it }.joinToString("")
   }
 
+  // Typed digits follow the language on screen while the value underneath stays plain ASCII, so a
+  // number field never shows 1 in the middle of an Arabic sentence and never breaks its own parsing.
+  val digits = androidx.compose.ui.text.input.VisualTransformation { text ->
+    if (lang != "ar") androidx.compose.ui.text.input.TransformedText(text, androidx.compose.ui.text.input.OffsetMapping.Identity)
+    else androidx.compose.ui.text.input.TransformedText(
+      androidx.compose.ui.text.AnnotatedString(num(text.text)),
+      androidx.compose.ui.text.input.OffsetMapping.Identity)
+  }
+
   // A price in the language's own words: ٥٠٠ جنيه in Arabic, EGP 500 in English.
   fun money(x: Any?): String = if (lang == "ar") num(x) + " جنيه" else "EGP " + num(x)
 

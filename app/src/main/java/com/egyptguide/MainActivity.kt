@@ -316,11 +316,15 @@ fun OpenRequestForm(prefs: Prefs) {
   Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Text(t("Leave a trip request", "سيب طلب رحلة"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
     OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t("Your name", "اسمك")) }, singleLine = true)
-    OutlinedTextField(contact, { contact = it }, Modifier.fillMaxWidth(), label = { Text(t("WhatsApp or phone (shown only to the guide who accepts your request)", "واتساب أو تليفون (بيظهر بس للمرشد اللي يقبل طلبك)")) })
-    OutlinedButton(onClick = { showPicker = true }, Modifier.fillMaxWidth()) { Text(if (date.isBlank()) t("Pick start date", "اختار تاريخ البداية") else date) }
+    // A short label and a helper line under the field. A long label inside the field wraps at large
+    // system font sizes and crosses the field's own edge, which is unreadable.
+    OutlinedTextField(contact, { contact = it }, Modifier.fillMaxWidth(),
+      label = { Text(t("WhatsApp or phone", "واتساب أو تليفون")) },
+      supportingText = { Text(t("Shown only to the guide who accepts your request.", "بيظهر بس للمرشد اللي يقبل طلبك."), fontSize = 12.sp) })
+    OutlinedButton(onClick = { showPicker = true }, Modifier.fillMaxWidth()) { Text(if (date.isBlank()) t("Pick start date", "اختار تاريخ البداية") else I18n.date(date)) }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      OutlinedTextField(days, { days = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("Days", "الأيام")) }, singleLine = true)
-      OutlinedTextField(people, { people = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("People", "الأشخاص")) }, singleLine = true)
+      OutlinedTextField(days, { days = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("Days", "الأيام")) }, singleLine = true, visualTransformation = I18n.digits)
+      OutlinedTextField(people, { people = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("People", "الأشخاص")) }, singleLine = true, visualTransformation = I18n.digits)
     }
     Text(t("City", "المدينة"), fontSize = 14.sp, color = Color.DarkGray)
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -475,11 +479,13 @@ fun GuideDetail(g: Guide, prefs: Prefs, onBack: () -> Unit, onSent: () -> Unit) 
     HorizontalDivider()
     Text(t("Request this guide", "اطلب المرشد ده"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
     OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t("Your name", "اسمك")) }, singleLine = true)
-    OutlinedTextField(contact, { contact = it }, Modifier.fillMaxWidth(), label = { Text(t("WhatsApp or phone (the guide you choose sees it when you send)", "واتساب أو تليفون (المرشد اللي بتختاره بيشوفه أول ما تبعت)")) })
-    OutlinedButton(onClick = { showPicker = true }, Modifier.fillMaxWidth()) { Text(if (date.isBlank()) t("Pick start date", "اختار تاريخ البداية") else date) }
+    OutlinedTextField(contact, { contact = it }, Modifier.fillMaxWidth(),
+      label = { Text(t("WhatsApp or phone", "واتساب أو تليفون")) },
+      supportingText = { Text(t("The guide you choose sees it when you send.", "المرشد اللي بتختاره بيشوفه أول ما تبعت."), fontSize = 12.sp) })
+    OutlinedButton(onClick = { showPicker = true }, Modifier.fillMaxWidth()) { Text(if (date.isBlank()) t("Pick start date", "اختار تاريخ البداية") else I18n.date(date)) }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      OutlinedTextField(days, { days = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("Days", "الأيام")) }, singleLine = true)
-      OutlinedTextField(people, { people = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("People", "الأشخاص")) }, singleLine = true)
+      OutlinedTextField(days, { days = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("Days", "الأيام")) }, singleLine = true, visualTransformation = I18n.digits)
+      OutlinedTextField(people, { people = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("People", "الأشخاص")) }, singleLine = true, visualTransformation = I18n.digits)
     }
     OutlinedTextField(notes, { notes = it }, Modifier.fillMaxWidth(), label = { Text(t("Where do you want to go? Any notes", "عايز تروح فين؟ أي ملاحظات")) }, minLines = 2)
     Text(t("Estimated total: ", "الإجمالي التقريبي: ") + I18n.money(g.price * d) + t("  (cash, paid to the guide directly)", "  (كاش للمرشد مباشرة)"), fontWeight = FontWeight.Bold, color = GoldDark)
@@ -624,9 +630,11 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
       horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) { items(CITIES) { c -> FilterChip(selected = city == c, onClick = { city = c }, label = { Text(cityName(c)) }) } }
     OutlinedTextField(langs, { langs = it }, Modifier.fillMaxWidth(), label = { Text(t("Languages (e.g. English, German)", "اللغات (مثلاً عربي، انجليزي)")) }, singleLine = true)
-    OutlinedTextField(price, { price = it.filter { c -> c.isDigit() }.take(6) }, Modifier.fillMaxWidth(), label = { Text(t("Price per day (EGP)", "السعر في اليوم (جنيه)")) }, singleLine = true)
+    OutlinedTextField(price, { price = it.filter { c -> c.isDigit() }.take(6) }, Modifier.fillMaxWidth(), label = { Text(t("Price per day (EGP)", "السعر في اليوم (جنيه)")) }, singleLine = true, visualTransformation = I18n.digits)
     OutlinedTextField(license, { license = it }, Modifier.fillMaxWidth(), label = { Text(t("Tourist guide license number", "رقم رخصة المرشد السياحي")) }, singleLine = true)
-    OutlinedTextField(phone, { phone = it }, Modifier.fillMaxWidth(), label = { Text(t("WhatsApp / phone (shown only to tourists you accept)", "واتساب / تليفون (بيظهر بس للسياح اللي بتقبلهم)")) }, singleLine = true)
+    OutlinedTextField(phone, { phone = it }, Modifier.fillMaxWidth(),
+      label = { Text(t("WhatsApp / phone", "واتساب / تليفون")) },
+      supportingText = { Text(t("Shown only to tourists you accept.", "بيظهر بس للسياح اللي بتقبلهم."), fontSize = 12.sp) }, singleLine = true)
     OutlinedTextField(bio, { bio = it }, Modifier.fillMaxWidth(), label = { Text(t("About you and the places you cover", "نبذة عنك والأماكن اللي بتغطيها")) }, minLines = 3)
     err?.let { Text(it, color = Color.Red) }
     Button(
@@ -776,7 +784,7 @@ fun OpenRequestsSection(gid: String, gkey: String, onAccepted: () -> Unit) {
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text(t("Set the total price in EGP. Once you accept, you get the tourist's contact and the request is yours.", "حدد السعر الإجمالي بالجنيه. أول ما تقبل، بيانات السائح هتظهرلك والطلب يبقى بتاعك."), fontSize = 14.sp)
-          OutlinedTextField(price, { price = it.filter { c -> c.isDigit() }.take(6) }, Modifier.fillMaxWidth(), label = { Text(t("Total price (EGP)", "السعر الإجمالي (جنيه)")) }, singleLine = true)
+          OutlinedTextField(price, { price = it.filter { c -> c.isDigit() }.take(6) }, Modifier.fillMaxWidth(), label = { Text(t("Total price (EGP)", "السعر الإجمالي (جنيه)")) }, singleLine = true, visualTransformation = I18n.digits)
         }
       })
   }
