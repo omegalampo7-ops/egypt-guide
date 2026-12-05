@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.omega.huntbot/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.omega.huntbot/.MainActivity
+TotalTime: 3427
+WaitTime: 3454
+Complete

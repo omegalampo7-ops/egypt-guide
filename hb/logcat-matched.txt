@@ -1,0 +1,60 @@
+12-05 16:41:47.826  1634  2324 W ModernMediaScanner: Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=null, duration=1000, is_ringtone=0, album_artist=null, resolution=null, orientation=null, artist=pdx, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1720722121, writer=null, composer=null, _modifier=3, is_recording=0, datetaken=null, mime_type=audio/ogg, is_notification=1, bitrate=80000, cd_track_number=2dB214a, xmp=[], year=null, _data=/product/media/audio/notifications/arcturus.ogg, _size=7908, album=notifications, genre=null, is_alarm=0, title=Arcturus, track=null, width=null, is_music=0, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
+12-05 16:41:47.826  1634  2324 W ModernMediaScanner: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-05 16:41:47.884  1634  1878 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android
+12-05 16:41:47.891  1634  1878 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media
+12-05 16:41:49.033  1406  3412 W AsyncOperation: OperationException[Status{statusCode=unknown status code: 29503, resolution=null}]
+12-05 16:41:49.053  1406  3412 W AsyncOperation: OperationException[Status{statusCode=Stale snapshot for com.google.apps.dynamite.device#com.google.android.gm(change count changed - expected 1  but was 0), resolution=null}]
+12-05 16:41:49.058  1406  3412 W AsyncOperation: OperationException[Status{statusCode=Stale snapshot for com.google.android.libraries.communications.conference.device#com.google.android.gm(change count changed - expected 1  but was 0), resolution=null}]
+12-05 16:41:49.365  1740  2061 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-05 16:41:50.186  1740  2123 E cr_CronetUrlRequestContext: Exception in upload method
+12-05 16:41:53.340  1406  3412 W AsyncOperation: OperationException[Status{statusCode=Stale snapshot for com.google.android.googlequicksearchbox(change count changed - expected 2  but was 1), resolution=null}]
+12-05 16:41:53.371  1406  3412 W AsyncOperation: OperationException[Status{statusCode=Configuration snapshot too large. See go/ph-configuration-snapshot-too-large. Config package: com.google.android.apps.messaging#com.google.android.apps.messaging, resolution=null}]
+12-05 16:41:53.469  1740  2078 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-05 16:41:53.933  4243  4736 W RcsClientLib: java.lang.IllegalStateException: JibeService Not Initialized
+12-05 16:41:53.933  4243  4736 W RcsClientLib: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3065)
+12-05 16:41:53.933  4243  4736 W RcsClientLib: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-05 16:41:53.933  4243  4736 W RcsClientLib: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-05 16:41:53.933  4243  4736 W RcsClientLib: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-05 16:41:53.933  4243  4736 W RcsClientLib: 	at com.google.android.aidl.BaseProxy.transactAndReadExceptionReturnVoid(PG:3)
+12-05 16:41:53.963  1740  2078 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-05 16:41:54.447  4703  4703 E BugleRcsEngine: [2] JibeService.onDestroy: JibeService: onDestroy() unregister factory exception: java.lang.IllegalArgumentException: Receiver not registered: com.google.android.ims.receiver.sip.DebugOptionsReceiver@b3914cb
+12-05 16:41:54.818  1406  3412 W AsyncOperation: OperationException[Status{statusCode=Stale snapshot for com.google.android.libraries.consentverifier#com.google.android.googlequicksearchbox(change count changed - expected 3  but was 2), resolution=null}]
+12-05 16:41:54.847  1406  3412 W AsyncOperation: OperationException[Status{statusCode=Stale snapshot for com.google.android.apps.messaging#com.google.android.apps.messaging(change count changed - expected 2  but was 1), resolution=null}]
+12-05 16:41:55.003  1740  2076 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-05 16:41:55.093  4243  4380 W RcsClientLib: java.lang.IllegalStateException: JibeService Not Initialized
+12-05 16:41:55.093  4243  4380 W RcsClientLib: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3065)
+12-05 16:41:55.093  4243  4380 W RcsClientLib: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-05 16:41:55.093  4243  4380 W RcsClientLib: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-05 16:41:55.093  4243  4380 W RcsClientLib: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-05 16:41:55.093  4243  4380 W RcsClientLib: 	at com.google.android.aidl.BaseProxy.transactAndReadExceptionReturnVoid(PG:3)
+12-05 16:41:56.343   522  1400 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10189 but it is not
+12-05 16:41:56.345   522  1400 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10189 but it is not
+12-05 16:41:56.346   522  1400 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10189 but it is not
+12-05 16:41:56.346   522  1400 E AppOps  : java.lang.SecurityException: Specified package "android" under uid 10189 but it is not
+12-05 16:41:57.209  1740  2076 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-05 16:41:57.699  1740  2076 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-05 16:42:00.219  1740  2076 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-05 16:42:00.780  1047  1072 E HardwareInfoFeatureProviderImpl: java.lang.NumberFormatException: For input string: "E"
+12-05 16:42:00.852  1047  1082 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-05 16:42:00.899  1047  1082 E HardwareInfoFeatureProviderImpl: java.lang.NumberFormatException: For input string: "E"
+12-05 16:42:01.413  1740  2067 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-05 16:42:01.442  1046  1046 E PhoneInterfaceManager: isVoNrEnabled: CommandException: com.android.internal.telephony.CommandException: REQUEST_NOT_SUPPORTED
+12-05 16:42:01.442  1046  1046 E PhoneInterfaceManager: isVoNrEnabled: CommandException: com.android.internal.telephony.CommandException: REQUEST_NOT_SUPPORTED
+12-05 16:42:01.969  1047  1082 E JavaBinder: *** Uncaught remote exception! Exceptions are not yet supported across processes. Client PID 4014 UID 10118.
+12-05 16:42:01.969  1047  1082 E JavaBinder: android.database.StaleDataException: Attempted to access a cursor after it has been closed.
+12-05 16:42:02.097   522   536 W WifiService: Permission violation - getConfiguredNetworks not allowed for uid=10118, packageName=com.google.android.settings.intelligence, reason=java.lang.SecurityException: UID 10118 has no location permission
+12-05 16:42:02.160  1665  2371 E AmbientMusicServiceMana: oxe: java.lang.reflect.InvocationTargetException
+12-05 16:42:02.160  1665  2371 E AmbientMusicServiceMana: Caused by: java.lang.reflect.InvocationTargetException
+12-05 16:42:02.160  1665  2371 E AmbientMusicServiceMana: Caused by: java.lang.IllegalStateException: No underlying SoundTriggerModule available
+12-05 16:42:02.226  1740  2067 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-05 16:42:02.892  1406  5146 W AsyncOperation: OperationException[Status{statusCode=Stale snapshot for com.google.android.libraries.performance.primes#com.google.android.marvin.talkback(change count changed - expected 3  but was 2), resolution=null}]
+12-05 16:42:03.097  1047  1081 E HardwareInfoFeatureProviderImpl: java.lang.NumberFormatException: For input string: "E"
+12-05 16:42:03.110  1740  2067 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-05 16:42:03.120  1047  4057 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-05 16:42:03.140  1047  4057 E HardwareInfoFeatureProviderImpl: java.lang.NumberFormatException: For input string: "E"
+12-05 16:42:03.549  1740  2067 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-05 16:42:03.704  1046  1046 E PhoneInterfaceManager: isVoNrEnabled: CommandException: com.android.internal.telephony.CommandException: REQUEST_NOT_SUPPORTED
+12-05 16:42:03.707  1046  1046 E PhoneInterfaceManager: isVoNrEnabled: CommandException: com.android.internal.telephony.CommandException: REQUEST_NOT_SUPPORTED
+12-05 16:42:03.855  1740  2067 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-05 16:42:04.282  1740  2067 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-05 16:42:04.635  1740  2067 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2

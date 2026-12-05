@@ -1,0 +1,2 @@
+/sdcard/hb.mp4: 1 file pulled, 0 skipped. 62.0 MB/s (3543801 bytes in 0.055s)
+-rw-r--r-- 1 runner runner 3543801 Dec  5 16:42 /tmp/hb/hb.mp4
