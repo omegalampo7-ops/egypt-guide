@@ -1,0 +1,5 @@
+SOURCE versionName'2.8' in /home/runner/work/egypt-guide/egypt-guide/ci/huntbot28
+BUILD EXIT 0
+APK 36412709 bytes  libs: 2 opencv, 2 x86_64 entries
+INSTALL 0 Performing Streamed Install Success 
+PREFS 1 dryRun=false written
