@@ -1,3 +1,4 @@
 int drawable ic_launcher 0x0
 int string app_name 0x0
 int style Theme_EgyptGuide 0x0
+int xml update_paths 0x0

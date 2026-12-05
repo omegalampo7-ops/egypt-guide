@@ -1,0 +1,9 @@
+total 64
+-rw-rw---- 1 u0_a192 u0_a192 368 2026-12-05 15:06 AwOriginVisitLoggerPrefs.xml
+-rw-rw---- 1 u0_a192 u0_a192 127 2026-12-05 15:06 WebViewChromiumPrefs.xml
+-rw-rw---- 1 u0_a192 u0_a192 840 2026-12-05 15:06 admob.xml
+-rw-rw---- 1 u0_a192 u0_a192 957 2026-12-05 15:06 com.google.android.gms.measurement.prefs.xml
+-rw-rw---- 1 u0_a192 u0_a192 210 2026-12-05 15:06 eg.xml
+-rw-rw---- 1 u0_a192 u0_a192  65 2026-12-05 15:06 paid_storage_sp.xml
+-rw-rw---- 1 u0_a192 u0_a192 295 2026-12-05 15:06 pcvmspf.xml
+-rw-rw---- 1 u0_a192 u0_a192  65 2026-12-05 15:06 query_info_shared_prefs.xml
