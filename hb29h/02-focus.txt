@@ -1,0 +1,1 @@
+  mCurrentFocus=Window{911e55b u0 com.google.android.apps.photos/com.google.android.apps.photos.pager.HostPhotoPagerActivity}
