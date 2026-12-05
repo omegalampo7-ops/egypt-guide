@@ -102,6 +102,8 @@ PY
 timeout 120 $ADB uninstall $PKG >/dev/null 2>&1
 timeout 300 $ADB install -r "$APK2" > $OUT/install2.log 2>&1
 echo "INSTALL-OLD EXIT $?" >&3
+timeout 60 $ADB shell appops set $PKG REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1
+echo "APPOP $(timeout 30 $ADB shell appops get $PKG REQUEST_INSTALL_PACKAGES 2>/dev/null | tr -d '\r')" >&3
 timeout 60 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 12
 timeout 60 $ADB exec-out screencap -p > $OUT/00-first-launch.png
 tap "العربية" || tap "English"
@@ -109,7 +111,7 @@ sleep 3
 timeout 60 $ADB exec-out screencap -p > $OUT/00b-after-language.png
 # data written by the old version, read with root: every file the app keeps for itself
 timeout 60 $ADB shell "ls -l /data/data/$PKG/shared_prefs/" > $OUT/prefs-before.txt 2>&1
-timeout 60 $ADB shell "cat /data/data/$PKG/shared_prefs/*.xml" > $OUT/eg-before.xml 2>&1
+timeout 60 $ADB shell "cat /data/data/$PKG/shared_prefs/eg.xml" > $OUT/eg-before.xml 2>&1
 BEFORE=$(sha256sum $OUT/eg-before.xml | cut -d' ' -f1)
 echo "PREFS-BEFORE $BEFORE" >&3
 cat $OUT/prefs-before.txt >&3
@@ -120,11 +122,14 @@ timeout 60 $ADB shell am force-stop $PKG; sleep 2
 timeout 60 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 14
 timeout 60 $ADB exec-out screencap -p > $OUT/01-update-banner.png
 timeout 90 $ADB shell uiautomator dump /sdcard/u1.xml >/dev/null 2>&1; timeout 60 $ADB shell cat /sdcard/u1.xml > $OUT/banner.xml 2>&1
-echo "BANNER $(grep -c 'فيه نسخة جديدة' $OUT/banner.xml)" >&3
+echo "BANNER-TEXT $(grep -c 'نسخة جديدة' $OUT/banner.xml)" >&3
+echo "BANNER-BUTTON $(grep -c 'حدّث دلوقتي\|Update now' $OUT/banner.xml)" >&3
 
 
 tap "حدّث دلوقتي" || tap "Update now"
-sleep 25
+sleep 15
+timeout 60 $ADB exec-out screencap -p > $OUT/01b-mid-download.png
+sleep 30
 timeout 60 $ADB exec-out screencap -p > $OUT/02-after-download.png
 timeout 60 $ADB logcat -d | grep -iE "EgyptGuide|updates|sha256" | tail -30 > $OUT/logcat-update.txt
 echo "=== installer on screen?" >&3
@@ -137,7 +142,7 @@ sleep 25
 timeout 60 $ADB exec-out screencap -p > $OUT/03-after-install.png
 
 # data written by the old version must still be there, and the version code must have changed
-timeout 60 $ADB shell "cat /data/data/$PKG/shared_prefs/*.xml" > $OUT/eg-after.xml 2>&1
+timeout 60 $ADB shell "cat /data/data/$PKG/shared_prefs/eg.xml" > $OUT/eg-after.xml 2>&1
 AFTER=$(sha256sum $OUT/eg-after.xml | cut -d' ' -f1)
 echo "PREFS-AFTER $AFTER" >&3
 echo "PREFS-SAME $([ "$BEFORE" = "$AFTER" ] && echo YES || echo NO)" >&3
@@ -149,6 +154,9 @@ cat $OUT/eg-after.xml >&3
 cd $GITHUB_WORKSPACE
 git checkout -q -B $BR
 cp $OUT/*.png $OUT/*.xml $OUT/*.txt $OUT/update.log . 2>/dev/null
-git add -A && git commit -qm "update test results" && timeout 180 git push -f origin $BR > $OUT/push2.log 2>&1
+git add -A; echo "ADD2 $?" >&3
+git -c user.email=ci@local -c user.name=ci commit -qm "update test results"; echo "COMMIT2 $?" >&3
+timeout 240 git push -f origin $BR > $OUT/push2.log 2>&1
 echo "RESULTS PUSH EXIT $?" >&3
+echo "--- push2.log"; cat $OUT/push2.log >&3; echo "--- end push2.log" >&3
 echo "UPDATE TEST DONE" >&3
