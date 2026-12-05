@@ -1,0 +1,51 @@
+Egypt Guide — Privacy Policy
+
+App: Egypt Guide (دليل مصر) · Package: com.egyptguide.app · Last updated: 5 December 2026
+
+Egypt Guide connects tourists with licensed local guides in Egypt. This page explains what the app stores and why.
+
+What the app collects
+
+ • Guide profile: the name, city, short bio, languages, price per day, licence number, phone number and optional photo that a guide enters, plus an optional licence photo and intro video. A guide profile is reviewed by an administrator before it is listed.
+
+ • Trip requests: the name, contact detail, start date, number of days, number of people and any notes a tourist enters. When a request is sent to a specific guide, that guide sees the name and contact. When a request is posted for any guide to accept, guides in that city see the trip details without the tourist's contact until one of them accepts it.
+
+ • Community posts and replies: the display name, text, optional photo and city that a tourist or guide posts, and reports of posts.
+
+ • References and ratings: the name, contact and note submitted as a reference for a guide, and the stars and review text left after a booking.
+
+ • An install identifier: a random value the app creates on first launch and keeps on the device. It is used only to count how many installs the app has. It is not a hardware identifier and is not linked to an advertising ID.
+
+ • An access key: a random key stored on the device that lets the app reopen your own guide profile or your own requests. It is not a password and it is not shown to other users.
+
+Advertising
+
+The app shows ads through Google AdMob. Google may collect device information and advertising identifiers to serve and measure ads, as described in Google's own privacy policy at policies.google.com/technologies/partner-sites.
+
+Where the data is stored
+
+Profiles, requests, posts, references, ratings and install counts are stored in a Supabase-hosted PostgreSQL database. Google AdMob processes ad requests. No other third party receives your data.
+
+What is not done with it
+
+ • Data is not sold.
+
+ • Data is not used for anything other than running the app: showing guides, passing requests between tourists and guides, running the community feed, and counting installs.
+
+ • The app does not read your contacts, your location, your files or your photos library. A photo is only uploaded when you choose one.
+
+Retention and deletion
+
+Data stays while the profile, request or post exists. To have your data deleted, email omegasong9@gmail.com with the guide name, the phone number you used, or the install identifier shown in the app, and the data will be removed.
+
+Children
+
+The app is for adults. It is not intended for anyone under 18.
+
+Changes
+
+If this policy changes, the date at the top of this page changes with it.
+
+Contact
+
+omegasong9@gmail.com
