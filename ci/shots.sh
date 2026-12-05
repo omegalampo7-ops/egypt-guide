@@ -25,6 +25,11 @@ for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r'
 sleep 5
 
 # A HuntBot proof run: that APK comes from outside this repo, so this skips the Egypt Guide build.
+if [ -f ci/hb29h-only ]; then
+  bash ci/hb29h.sh
+  echo "HB29H RUN DONE" >&3
+  exit 0
+fi
 if [ -f ci/hb29g-only ]; then
   bash ci/hb29g.sh
   echo "HB29G RUN DONE" >&3
