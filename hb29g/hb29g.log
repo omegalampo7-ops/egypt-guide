@@ -11,3 +11,24 @@ FRAME 593366 bytes PNG image data, 576 x 1280, 8-bit/color RGB, non-interlaced
 MEDIAID 1000000019
 OPEN FOCUS   mCurrentFocus=Window{882da8c u0 com.google.android.apps.photos/com.google.android.apps.photos.pager.HostPhotoPagerActivity}
 SHOT 02-game-frame.png 0 bytes
+STAGE pushed
+PROBE A: screen y=1000 -> stored atY=[TAP 230 543
+TAP 539 1000
+TAP 540 1300
+no save after 540 1300: 19:39:50 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1350
+no save after 540 1350: 19:39:50 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1400
+no save after 540 1400: 19:39:50 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1450
+no save after 540 1450: 19:39:50 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1500
+no save after 540 1500: 19:39:50 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1550
+no save after 540 1550: 19:39:50 معلومة: معايرة «entry» — شاشة الفعالية: دوس على زرار «دخول»
+TAP 540 1600
+921]
+PROBE B: screen y=1800 -> stored atY=[TAP 230 543
+TAP 539 1800
+TAP 540 1300]
+MEASURED slope/intercept -> target screen y for bitmap 1591 = 1634
