@@ -23,6 +23,11 @@ import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 
+// Arabic-Indic digits: a number inside an Arabic sentence should look Arabic.
+private fun arNum(n: Int): String = n.toString().map { if (it in '0'..'9') "٠١٢٣٤٥٦٧٨٩"[it - '0'] else it }.joinToString("")
+// Arabic counts a report, two reports and three-plus reports with different words.
+private fun arReports(n: Int): String = when (n) { 1 -> "تبليغ"; 2 -> "تبليغين"; else -> "تبليغات" }
+
 data class PendingGuide(val id: String, val name: String, val city: String, val license: String, val photo: String?, val createdAt: String)
 
 // One post waiting for a decision. `reports` is the lifetime counter on the post (it includes
@@ -109,7 +114,9 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
       Row(Modifier.fillMaxWidth().background(GoldDark).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
           Text(t("Owner panel", "لوحة المالك"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-          if (authed) Text(reports.size.toString() + " " + t("reported, ", "مبلغ عنه، ") + guides.size + " " + t("guides waiting", "مرشد مستني"),
+          if (authed) Text(
+            t(reports.size.toString() + " reported, " + guides.size + " guides waiting",
+              arNum(reports.size) + " تبليغ، " + arNum(guides.size) + " مرشدين مستنيين"),
             color = Color(0xFFFFE9A8), fontSize = 13.sp)
         }
         TextButton(onClick = onClose) { Text(t("Close", "إغلاق"), color = Color.White) }
@@ -149,9 +156,13 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
                     }
                     Box(Modifier.clip(RoundedCornerShape(8.dp)).background(
                       if (p.state == "under_review") Color(0xFFFFE9A8) else Color(0xFFEDEDED)).padding(horizontal = 8.dp, vertical = 4.dp)) {
-                      Text(
-                        (if (p.state == "under_review") t("under review", "تحت المراجعة") else p.state) + " · " + p.reports + " " + t("reports", "تبليغ"),
-                        fontSize = 12.sp, color = GoldDark, fontWeight = FontWeight.Bold)
+                      val chipEn = when (p.state) {
+                        "under_review" -> "under review"; "hidden" -> "hidden"; else -> "visible"
+                      } + " · " + p.reports + (if (p.reports == 1) " report" else " reports")
+                      val chipAr = when (p.state) {
+                        "under_review" -> "قيد المراجعة"; "hidden" -> "مخفي"; else -> "ظاهر"
+                      } + " · " + arNum(p.reports) + " " + arReports(p.reports)
+                      Text(t(chipEn, chipAr), fontSize = 12.sp, color = GoldDark, fontWeight = FontWeight.Bold)
                     }
                   }
                   Text(p.body, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
@@ -212,7 +223,7 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
     val isHide = d.second == "hide"
     AlertDialog(
       onDismissRequest = { deciding = null },
-      title = { Text(if (isHide) t("Hide this post", "إخفاء البوست") else t("Keep this post", "إبقاء البوست"), fontWeight = FontWeight.Bold, color = GoldDark) },
+      title = { Text(if (isHide) t("Hide this post", "إخفاء المنشور") else t("Keep this post", "إبقاء المنشور"), fontWeight = FontWeight.Bold, color = GoldDark) },
       text = {
         Column {
           Text(if (isHide) t("It leaves the feed for everyone. The reason is saved with the decision.",

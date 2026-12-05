@@ -654,6 +654,25 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
     OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth()) {
       Text(t("Sign out of this guide profile", "اخرج من ملف المرشد"), color = Color.Gray)
     }
+    // Removing the profile is the guide's own decision, so it is here and not only in the owner panel.
+    var confirmDelete by remember { mutableStateOf(false) }
+    var delErr by remember { mutableStateOf<String?>(null) }
+    TextButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth()) {
+      Text(t("Delete my guide profile", "امسح ملف المرشد"), color = Color(0xFF8B0000), fontSize = 13.sp)
+    }
+    delErr?.let { Text(it, color = Color.Red, fontSize = 13.sp) }
+    if (confirmDelete) {
+      AlertDialog(
+        onDismissRequest = { confirmDelete = false },
+        title = { Text(t("Delete this profile?", "تمسح الملف ده؟"), fontWeight = FontWeight.Bold, color = GoldDark) },
+        text = { Text(t("It disappears from the app for tourists. Bookings already made stay with the tourists.",
+                        "هيختفي من التطبيق للسياح. الحجوزات اللي اتأكدت بتفضل مع السياح."), fontSize = 14.sp) },
+        confirmButton = { Button(colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF8B0000)),
+          onClick = { confirmDelete = false; scope.launch {
+            try { Api.deleteGuide(id, key); onLogout() } catch (e: Exception) { delErr = e.message } } }) { Text(t("Delete", "امسح")) } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(t("Cancel", "إلغاء")) } }
+      )
+    }
   }
 }
 
