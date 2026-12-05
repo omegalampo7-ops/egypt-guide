@@ -52,6 +52,14 @@ $ADB logcat -d > $OUT/logcat-launch.txt 2>&1
 $ADB logcat -d | grep -iE "FATAL EXCEPTION|AndroidRuntime" | tail -60 > $OUT/crash.txt
 echo "CRASH LINES $(grep -c . $OUT/crash.txt)" >&3
 
+# A proof-only run: the interstitial check needs the installed build and nothing else, so a run
+# with this flag skips the whole tour. The flag is deleted from the repo as soon as the proof lands.
+if [ -f ci/interstitial-only ]; then
+  bash ci/interstitial-check.sh
+  echo "INTERSTITIAL-ONLY RUN DONE" >&3
+  exit 0
+fi
+
 tap() {
   $ADB shell uiautomator dump /sdcard/s.xml >/dev/null 2>&1
   $ADB shell cat /sdcard/s.xml > /tmp/s.xml 2>&1
@@ -274,24 +282,8 @@ mk $OUT/raw-map-en.png 07-map-en.png
 mk $OUT/raw-community-en.png 08-community-en.png
 echo "STORE FILES:" >> $OUT/tour.log; ls -l $STORE >> $OUT/tour.log 2>&1
 
-# ---- interstitial after an action: post to the community and prove the ad actually opens ----
-tap "المجتمع" || tap "Community" || true
-sleep 5
-tap "شارك رحلتك" || tap "Share your trip" || true
-sleep 4
-fill "اسمك" "CI Check" || true
-fill "اكتب هنا" "Interstitial placement check, not a real post." || true
-$ADB shell uiautomator dump /sdcard/sp.xml >/dev/null 2>&1; $ADB shell cat /sdcard/sp.xml > $OUT/screen-12-before-post.xml 2>&1
-tap "انشر" || tap "Post" || true
-sleep 12
-$ADB exec-out screencap -p > $OUT/12-interstitial.png
-$ADB shell dumpsys activity activities > $OUT/activity-after-post.txt 2>&1
-$ADB shell dumpsys window | grep -E "mCurrentFocus" | head -3 > $OUT/focus-after-post.txt 2>&1
-grep -iE "AdActivity|com.google.android.gms.ads" $OUT/activity-after-post.txt | head -10 > $OUT/interstitial-proof.txt 2>&1
-echo "INTERSTITIAL PROOF LINES $(grep -c . $OUT/interstitial-proof.txt)" >&3
-cat $OUT/interstitial-proof.txt >&3
-$ADB shell input keyevent 4; sleep 3
-$ADB logcat -d | grep -iE "interstitial" | tail -20 >> $OUT/interstitial-proof.txt 2>&1
+# Interstitial placement proof: publish a post and check the ad activity comes to the front.
+bash ci/interstitial-check.sh
 
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
