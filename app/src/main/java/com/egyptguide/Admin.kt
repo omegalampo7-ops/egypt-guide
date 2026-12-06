@@ -166,7 +166,7 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
                   Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                       Text(p.author + " · " + cityName(p.city), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                      Text(p.kind + " · " + p.createdAt, fontSize = 12.sp, color = Color.Gray)
+                      Text(p.kind + " · " + I18n.date(p.createdAt), fontSize = 12.sp, color = Color.Gray)
                     }
                     Box(Modifier.clip(RoundedCornerShape(8.dp)).background(
                       if (p.state == "under_review") Color(0xFFFFE9A8) else Color(0xFFEDEDED)).padding(horizontal = 8.dp, vertical = 4.dp)) {
@@ -224,7 +224,9 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
                     Text(p.name, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     Text(cityName(p.city), fontSize = 14.sp, color = Color.DarkGray)
                     Text(t("License", "الرخصة") + ": " + p.license, fontSize = 14.sp, color = GoldDark, fontWeight = FontWeight.Bold)
-                    Text(t("Applied", "اتقدم") + " " + p.createdAt, fontSize = 12.sp, color = Color.Gray)
+                    // The date reads the way the language writes dates: ٥ ديسمبر ٢٠٢٦ in Arabic, not an ISO
+                    // string with Latin digits inside an Arabic panel.
+                    Text(t("Applied", "اتقدم") + " " + I18n.date(p.createdAt), fontSize = 12.sp, color = Color.Gray)
                   }
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
