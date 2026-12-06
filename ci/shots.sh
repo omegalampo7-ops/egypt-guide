@@ -965,13 +965,21 @@ retire_key() {
 trap 'testguide_del || true; if [ "$CLEANED" = "0" ]; then CLEANED=1; cleanup_tour || true; fi; retire_key || true' EXIT
 
 
+# A recorded walkthrough of the Arabic pass, only when ci/video-on exists, so a proof run pays nothing
+# for it: no screenrecord, no extra sleeps, identical assertions.
+pause_for_view() { [ -f ci/video-on ] && sleep 3; return 0; }
+if [ -f ci/video-on ]; then
+  $ADB shell rm -f /sdcard/tour.mp4 >/dev/null 2>&1
+  $ADB shell screenrecord --size 1080x1920 --bit-rate 6000000 --time-limit 180 /sdcard/tour.mp4 >/dev/null 2>&1 &
+  echo "VIDEO started" >> $OUT/tour.log
+fi
 # Arabic pass (the tour leaves the app in Arabic)
 tap "المرشدين" || true; sleep 4; shot $OUT/raw-guides-ar.png
 # Open the guide by name, not by a fixed y. The partner card above the list pushed the first card down
 # and a blind tap landed on that card, which leaves the app for a browser.
-tap "CITEST-EXAMPLE" || true; sleep 5; shot $OUT/raw-detail-ar.png
+tap "CITEST-EXAMPLE" || true; sleep 5; shot $OUT/raw-detail-ar.png; pause_for_view
 $ADB shell input swipe 540 1400 540 600 400; sleep 2
-tap "اطلب المرشد ده" || true; sleep 5; shot $OUT/raw-request-ar.png
+tap "اطلب المرشد ده" || true; sleep 5; shot $OUT/raw-request-ar.png; pause_for_view
 $ADB shell uiautomator dump /sdcard/srq.xml >/dev/null 2>&1; $ADB shell cat /sdcard/srq.xml > $OUT/screen-raw-request-ar.xml 2>&1
 
 # The wheels themselves: each picker open on screen, then turned one step so the value shown is a
@@ -1028,11 +1036,12 @@ echo "MAP TEXTS $($ADB shell cat /sdcard/smap.xml | grep -o 'text="[^"]*"' | hea
 shot $OUT/map-zoom-country.png
 dump_ui $OUT/screen-map-zoom-country.xml || true
 echo "MAP COUNTRY $(mapstat)" >> $OUT/tour.log
+pause_for_view
 zoom_to 9.0 REGION map-zoom-region.png
 pin_tap REGION
 zoom_to 12.5 CITY map-zoom-city.png
 pin_tap CITY
-tap "المجتمع" || true; sleep 6; shot $OUT/raw-community-ar.png
+tap "المجتمع" || true; sleep 6; shot $OUT/raw-community-ar.png; pause_for_view
 tap "منشور جديد" || true; sleep 4; shot $OUT/raw-composer-ar.png
 $ADB shell uiautomator dump /sdcard/scp.xml >/dev/null 2>&1; $ADB shell cat /sdcard/scp.xml > $OUT/screen-raw-composer-ar.xml 2>&1
 $ADB shell input keyevent 4; sleep 2
@@ -1040,6 +1049,12 @@ mk $OUT/raw-guides-ar.png 01-guides-ar.png
 mk $OUT/raw-detail-ar.png 02-guide-detail-ar.png
 mk $OUT/raw-map-ar.png 03-map-ar.png
 mk $OUT/raw-community-ar.png 04-community-ar.png
+
+if [ -f ci/video-on ]; then
+  sleep 2; $ADB shell pkill -INT screenrecord >/dev/null 2>&1; sleep 5
+  $ADB pull /sdcard/tour.mp4 $OUT/tour.mp4 >/dev/null 2>&1
+  echo "VIDEO bytes $(stat -c%s $OUT/tour.mp4 2>/dev/null || echo 0)" >> $OUT/tour.log
+fi
 
 # English pass
 tap "🌐" || true; sleep 3
@@ -1148,6 +1163,7 @@ cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
 git checkout --orphan shots-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
 cp $OUT/*.png $OUT/*.xml $OUT/*.txt $OUT/tour.log . 2>/dev/null
+cp $OUT/tour.mp4 . 2>/dev/null
 mkdir -p store-assets/apkpure && cp $STORE/*.png store-assets/apkpure/ 2>/dev/null
 git add -A; git commit -qm shots
 git push -f origin shots-out > $OUT/push.log 2>&1
