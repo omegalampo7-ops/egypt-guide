@@ -478,16 +478,80 @@ print(next((r.get('status','none') for r in a if r.get('id')=='$1'), 'none'))"
 # A run that died between registering and deleting leaves its row behind, so sweep before making a new
 # one and sweep again however this script ends.
 testguide_del
+# A full-screen interstitial can land on top of the tap that opens a guide, and then every step after it
+# reads an ad view: that is what made the request form look like it never opened. It is dismissed by its
+# own Close control, and only when the ad markers are actually on screen, so an app dialog is never
+# closed by mistake.
+dismiss_ad() {
+  local i c
+  for i in 1 2 3; do
+    $ADB shell uiautomator dump /sdcard/sad.xml >/dev/null 2>&1
+    $ADB shell cat /sdcard/sad.xml > /tmp/sad.xml 2>&1
+    c=$(python3 - <<'PYA'
+import re, xml.etree.ElementTree as ET
+try: root = ET.parse('/tmp/sad.xml').getroot()
+except Exception: print(''); raise SystemExit
+nodes = list(root.iter('node'))
+blob = " ".join(((n.get('text') or '') + (n.get('content-desc') or '')) for n in nodes).lower()
+if 'test ad' not in blob and 'gclid' not in blob:
+    print(''); raise SystemExit
+for n in nodes:
+    t = ((n.get('text') or '') + (n.get('content-desc') or '')).strip().lower()
+    if t in ('close', 'إغلاق', '×', 'x'):
+        b = [int(x) for x in re.findall(r'\d+', n.get('bounds', '[0,0][0,0]'))]
+        print((b[0] + b[2]) // 2, (b[1] + b[3]) // 2); raise SystemExit
+print('')
+PYA
+)
+    [ -z "$c" ] && return 0
+    echo "DISMISS AD -> $c" >> $OUT/tour.log
+    $ADB shell input tap $c; sleep 5
+  done
+  return 0
+}
+
+# Open a guide's detail screen by name, retried and scrolled: the request button sits below the fold on
+# some layouts, and a tap that landed on an interstitial used to fail six assertions downstream.
+open_guide_detail() {
+  local i j
+  for i in 1 2 3; do
+    tap "$1" || true; sleep 6
+    dismiss_ad
+    for j in 1 2 3; do
+      $ADB shell uiautomator dump /sdcard/sgd.xml >/dev/null 2>&1
+      $ADB shell cat /sdcard/sgd.xml > /tmp/sgd.xml 2>&1
+      if grep -q 'اطلب المرشد ده' /tmp/sgd.xml 2>/dev/null; then
+        echo "GUIDE DETAIL open for $1 (attempt $i)" >> $OUT/tour.log; return 0
+      fi
+      $ADB shell input swipe 540 1500 540 900 400; sleep 2
+    done
+    echo "GUIDE DETAIL retry $i for $1" >> $OUT/tour.log
+  done
+  return 1
+}
+
+# The registration form only appears when no guide profile is open. After the marketplace half, the guide
+# this run registered is still signed in on this install, so the guide button opens that dashboard.
+open_register_form() {
+  tap "أنا مرشد" || tap "I am a guide"; sleep 7
+  dismiss_ad
+  $ADB shell uiautomator dump /sdcard/srf.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/srf.xml > /tmp/srf.xml 2>&1
+  if grep -q 'اخرج من ملف المرشد' /tmp/srf.xml 2>/dev/null; then
+    echo "GUIDE PROFILE already open -> leaving it" >> $OUT/tour.log
+    tap "اخرج من ملف المرشد" || tap "Exit guide profile" || true; sleep 5
+    tap "أنا مرشد" || tap "I am a guide"; sleep 7
+    dismiss_ad
+  fi
+}
+
 # ---- the guide registers through the app's own form ----
 # The name has no spaces because `adb shell input text` stops at the first one, and the app stores the
 # guide key in its own preferences, which is the only way the guide side of the app can be reached.
 GUNAME="CITEST-GUIDE"
 GUPHONE="01000000000"
 GUCONTACT="CITEST-CI"
-# The marketplace half already registered a guide in this install, so this button opens that guide's
-# dashboard now. Leaving the profile is what makes the registration form appear again.
-tap "اخرج من ملف المرشد" || tap "Exit guide profile" || true; sleep 4
-tap "أنا مرشد" || tap "I am a guide"; sleep 7
+open_register_form
 # A second pending row, made before the one under test so it sits first in the owner's pending list.
 # The approve step below takes the row this run registered, by name, and leaves this one pending.
 FIXB=$(curl -s -X POST "$API/rest/v1/rpc/admin_add_test_pending" -H "apikey: $ANONKEY" \
@@ -643,7 +707,7 @@ case "$ST" in approved) echo "STEP approve ok (row $TID is approved)" >> $OUT/to
 # Back from the panel can land on any tab, and one tap that misses leaves the next three assertions
 # reading a screen that is not the list. Retried, and the app is brought forward first.
 $ADB shell input keyevent 4; sleep 3          # close the owner panel
-ensure_app; tapr "المرشدين" || tapr "Guides"; sleep 7
+ensure_app; tapr "المرشدين" || tapr "Guides"; sleep 7; dismiss_ad
 $ADB exec-out screencap -p > $OUT/22-guide-listed.png
 dump_ui $OUT/screen-22-guide-listed.xml || true
 # Exact node text, not a substring: CITEST-GUIDE is inside CITEST-GUIDE-B, so a grep for the name finds
@@ -662,7 +726,7 @@ if [ "$LISTED" = "1" ]; then
 else
   fail "the approved guide never appears in the tourist list"
 fi
-tap "$GUNAME"; sleep 6
+open_guide_detail "$GUNAME" || true
 $ADB exec-out screencap -p > $OUT/23-guide-detail.png
 dump_ui $OUT/screen-23-guide-detail.xml || true
 if tap "اطلب المرشد ده" || tap "Request this guide"; then echo "STEP request form opened" >> $OUT/tour.log; else fail "the request form did not open"; fi
@@ -703,7 +767,7 @@ fi
 # A refusal must stay on the tourist's screen with the next step, and must leave the guide's list of
 # things to act on. Both are asserted from the data as well as the screen.
 tap "المرشدين" || tap "Guides"; sleep 7
-tap "$GUNAME"; sleep 6
+open_guide_detail "$GUNAME" || true
 if tap "اطلب المرشد ده" || tap "Request this guide"; then echo "STEP second request form opened" >> $OUT/tour.log; else fail "the second request form did not open"; fi
 sleep 4
 tap_edit_n 0; $ADB shell input text "$GUCONTACT"; sleep 1
@@ -806,7 +870,7 @@ tap "المرشدين" || tap "Guides"
 sleep 5
 ensure_app; $ADB exec-out screencap -p > $OUT/11-home-ar.png
 $ADB shell uiautomator dump /sdcard/s11.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s11.xml > $OUT/screen-11-home-ar.xml 2>&1
-tap "أنا مرشد" || tap "I am a guide"
+open_register_form
 sleep 4
 ensure_app; $ADB exec-out screencap -p > $OUT/07-guide-form.png
 $ADB shell uiautomator dump /sdcard/s7.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7.xml > $OUT/screen-07-guide-form.xml 2>&1
