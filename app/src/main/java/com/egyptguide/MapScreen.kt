@@ -314,11 +314,14 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
                 if (b[2] >= 2f) { clusters++; if (b[2] > biggest) { biggest = b[2]; bx = b[0] / b[2]; by = b[1] / b[2] } } else pins++
               }
               var c0 = "none"
-              if (biggest >= 2f) {
+              if (biggest >= 2f && !bx.isNaN() && !by.isNaN()) {
                 val loc = IntArray(2)
                 try { mapView.getLocationOnScreen(loc) } catch (e: Exception) { }
-                if (bx >= 0f && by >= 0f && bx <= wF && by <= hF)
-                  c0 = (bx.toInt() + loc[0]).toString() + "," + (by.toInt() + loc[1]).toString()
+                // Clamped into the map band: a cluster whose centre falls a few pixels outside the
+                // edge is still the cluster to tap, and a point off the band would tap the wrong row.
+                val cx = bx.coerceIn(24f, wF - 24f)
+                val cy = by.coerceIn(24f, hF - 24f)
+                c0 = (cx.toInt() + loc[0]).toString() + "," + (cy.toInt() + loc[1]).toString()
               }
               var km = 0.0
               try {
