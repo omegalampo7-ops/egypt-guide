@@ -601,6 +601,49 @@ else
   fail "the tourist side does not show the accepted trip"
 fi
 
+# ---- the reject path: a second request the guide turns down ----
+# A refusal must stay on the tourist's screen with the next step, and must leave the guide's list of
+# things to act on. Both are asserted from the data as well as the screen.
+tap "المرشدين" || tap "Guides"; sleep 7
+tap "$GUNAME"; sleep 6
+if tap "اطلب المرشد ده" || tap "Request this guide"; then echo "STEP second request form opened" >> $OUT/tour.log; else fail "the second request form did not open"; fi
+sleep 4
+tap_edit_n 0; $ADB shell input text "$GUCONTACT"; sleep 1
+tap_edit_n 1; $ADB shell input text "$GUPHONE"; sleep 1
+if tap "ابعت الطلب" || tap "Send request"; then echo "STEP second request sent" >> $OUT/tour.log; else fail "the second request was not sent"; fi
+sleep 8
+tap "أنا مرشد" || tap "I am a guide"; sleep 8
+if tap "ارفض" || tap "Decline"; then echo "STEP guide declined the second request" >> $OUT/tour.log; else fail "the decline button was not found"; fi
+sleep 8
+$ADB exec-out screencap -p > $OUT/28-guide-declined.png
+dump_ui $OUT/screen-28-guide-declined.xml || true
+# The guide side: it must be in history, not among the bookings he still has to act on.
+if grep -q 'طلبات رفضتها\|Declined requests' $OUT/screen-28-guide-declined.xml 2>/dev/null; then
+  echo "STEP guide dashboard keeps the declined request in history only" >> $OUT/tour.log
+else
+  fail "the declined request is not shown as history on the guide dashboard"
+fi
+# The tourist side: the row stays, with the chip and the next step.
+tap "رحلاتي" || tap "My trips"; sleep 7
+$ADB exec-out screencap -p > $OUT/29-tourist-declined.png
+dump_ui $OUT/screen-29-tourist-declined.xml || true
+if grep -q 'مرفوض\|Declined' $OUT/screen-29-tourist-declined.xml 2>/dev/null; then
+  echo "STEP tourist trips shows the declined request" >> $OUT/tour.log
+else
+  fail "the declined request vanished from the tourist trips screen"
+fi
+if grep -q 'دوّر على مرشد تاني\|Find another guide' $OUT/screen-29-tourist-declined.xml 2>/dev/null; then
+  echo "STEP declined trip offers the next step" >> $OUT/tour.log
+else
+  fail "the declined trip leaves the tourist with no next step"
+fi
+# The data, from the owner's own key, not from the screen.
+BOOKINGS=$(curl -s -X POST "$API/rest/v1/rpc/admin_test_bookings" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" \
+  -H "Content-Type: application/json" -d "{\"p_key\":\"$ADMIN_KEY\",\"p_contact\":\"$GUCONTACT\"}")
+echo "CI BOOKINGS $BOOKINGS" >> $OUT/tour.log
+echo "$BOOKINGS" | grep -q '"status" : "declined"\|"status":"declined"' && echo "STEP data: the declined booking exists with status declined" >> $OUT/tour.log || fail "no declined booking in the data"
+echo "$BOOKINGS" | grep -q '"status" : "accepted"\|"status":"accepted"' && echo "STEP data: the accepted booking is separate from the declined one" >> $OUT/tour.log || fail "the accepted booking is missing from the data"
+
 # ---- the owner's one-screen add-a-guide form ----
 # Already on the guides tab from the approve step; tapping the tab again would log a miss.
 sleep 3

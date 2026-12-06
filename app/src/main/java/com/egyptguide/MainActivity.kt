@@ -161,7 +161,7 @@ fun App(prefs: Prefs) {
             tab == 0 -> GuidesScreen(cityFilter, { cityFilter = it }, prefs) { open = it }
             tab == 1 -> MapScreen { c -> cityFilter = c; tab = 0 }
             tab == 2 -> CommunityScreen(prefs)
-            tab == 3 -> TripsScreen(prefs)
+            tab == 3 -> TripsScreen(prefs) { tab = 0 }
             else -> GuideArea(prefs)
           }
           if (adminOpen) AdminPanel(prefs) { adminOpen = false }
@@ -627,7 +627,7 @@ fun StatusChip(status: String) {
   val (txt, col) = when (status) {
     "requested" -> t("Waiting for guide", "مستني المرشد") to Color(0xFFB26A00)
     "accepted" -> t("Accepted", "اتقبل") to Color(0xFF1B7F3B)
-    "declined" -> t("Declined", "اترفض") to Color(0xFFB00020)
+    "declined" -> t("Declined", "مرفوض") to Color(0xFFB00020)
     "completed" -> t("Completed", "خلصت") to Color(0xFF1565C0)
     else -> status to Color.Gray
   }
@@ -635,7 +635,7 @@ fun StatusChip(status: String) {
 }
 
 @Composable
-fun TripsScreen(prefs: Prefs) {
+fun TripsScreen(prefs: Prefs, onFindGuide: () -> Unit = {}) {
   var list by remember { mutableStateOf<List<Booking>>(emptyList()) }
   var loading by remember { mutableStateOf(true) }
   var err by remember { mutableStateOf<String?>(null) }
@@ -670,6 +670,13 @@ fun TripsScreen(prefs: Prefs) {
             }
             if (b.status == "requested" || b.status == "accepted") {
               TextButton(onClick = { scope.launch { try { Api.cancelBooking(b.id, prefs.touristKey); reload++ } catch (e: Exception) { err = e.message } } }) { Text(t("Cancel this trip", "إلغاء الرحلة"), color = Color(0xFFB00020)) }
+            }
+            // A refused request stays on the screen, because the tourist sent it and needs to know it
+            // happened. What it must not do is leave him with nowhere to go, so the row carries the next
+            // step: back to the guides with a different one.
+            if (b.status == "declined") {
+              Text(t("This guide could not take your trip.", "المرشد ده مقدرش ياخد رحلتك."), fontSize = 13.sp, color = Color(0xFFB00020))
+              Button(onClick = onFindGuide) { Text(t("Find another guide", "دوّر على مرشد تاني")) }
             }
             if (b.status == "completed" && b.rating == null) {
               Text(t("Rate your guide", "قيّم المرشد"), fontWeight = FontWeight.Bold)
@@ -813,10 +820,14 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
         OutlinedButton(onClick = { showTrust = true }, Modifier.fillMaxWidth()) { Text(t("Verification, intro video and references", "التوثيق وفيديو التعريف والتوصيات")) }
         if (showTrust) GuideTrustDialog(key) { showTrust = false }
         OpenRequestsSection(id, key) { reload++ }
+        // Requests he turned down are not work to do, so they leave the actionable list and sit under a
+        // history heading instead of competing with the ones still waiting for an answer.
+        val active = list.filter { it.status != "declined" }
+        val history = list.filter { it.status == "declined" }
         Text(t("Your bookings", "حجوزاتك"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-        if (list.isEmpty()) Text(t("No bookings yet.", "مفيش حجوزات لسه."), color = Color.Gray)
+        if (active.isEmpty()) Text(t("No bookings yet.", "مفيش حجوزات لسه."), color = Color.Gray)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          items(list, key = { it.id }) { b ->
+          items(active, key = { it.id }) { b ->
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
               Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { Text(b.tourist, fontWeight = FontWeight.Bold, fontSize = 17.sp); StatusChip(b.status) }
@@ -829,6 +840,17 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
                   fun act(s: String) { scope.launch { try { Api.setStatus(id, key, b.id, s); reload++ } catch (e: Exception) { err = e.message } } }
                   if (b.status == "requested") { Button(onClick = { act("accepted") }) { Text(t("Accept", "اقبل")) }; OutlinedButton(onClick = { act("declined") }) { Text(t("Decline", "ارفض")) } }
                   if (b.status == "accepted") Button(onClick = { act("completed") }) { Text(t("Trip done, cash received", "الرحلة خلصت واستلمت الكاش")) }
+                }
+              }
+            }
+          }
+          if (history.isNotEmpty()) {
+            item { Text(t("Declined requests", "طلبات رفضتها"), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.Gray, modifier = Modifier.padding(top = 10.dp)) }
+            items(history, key = { it.id }) { b ->
+              Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFF4F4F4))) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                  Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { Text(b.tourist, fontSize = 15.sp); StatusChip(b.status) }
+                  Text(I18n.date(b.start) + "  |  " + I18n.count(b.people, "person", "people", "شخص", "شخصين", "أفراد", "شخص"), fontSize = 12.sp, color = Color.Gray)
                 }
               }
             }
