@@ -46,44 +46,70 @@ $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 1
 tap "العربية" || true; sleep 8
 tap "السماح" || tap "أثناء استخدام" || tap "While using" || true; sleep 4
 
-$ADB shell screenrecord --bit-rate 8000000 --time-limit 220 /sdcard/promo.mp4 >/dev/null 2>&1 &
+$ADB shell screenrecord --bit-rate 8000000 --time-limit 180 /sdcard/promo.mp4 >/dev/null 2>&1 &
 sleep 3
 
-tap "الخريطة" || say "MISS the map tab"
-sleep 16
+# The bottom bar is tapped by its own position, not by a text lookup: after the language switch the
+# first UI dump can be a half-laid-out frame, and a tap on those bounds lands in the middle of a list.
+# Every switch is then verified by reading the screen it should have opened, and retried if it did not.
+nav() {  # x y map|reg
+  local x=$1 y=$2 want=$3 i
+  for i in 1 2 3 4; do
+    $ADB shell input tap $x $y; sleep 7
+    if [ "$want" = map ]; then
+      [ -n "$(mapstat)" ] && { say "NAV map ok try $i"; return 0; }
+    else
+      dumpf
+      grep -q 'سجل كمرشد' /tmp/v.xml && { say "NAV reg ok try $i"; return 0; }
+    fi
+    say "NAV $want retry $i"
+  done
+  say "NAV $want FAILED"
+  return 1
+}
+
+# ---- the map tab ----
+nav 757 2180 map
+sleep 10
 say "MAP start $(mapstat)"
-$ADB shell input swipe 540 1300 540 800 1200; sleep 1
-$ADB shell input swipe 540 800 540 1300 1200; sleep 3
+# 1. a slow pan with the pins on screen
+$ADB shell input swipe 540 1400 540 900 1400; sleep 1
+$ADB shell input swipe 540 900 540 1400 1400; sleep 2
 look 3 map-01-pan
-tap "آثار"; sleep 4
+# 2. one category filter
+tap "آثار"; sleep 3
 look 3 map-02-filter
 say "MAP filtered $(mapstat)"
 tap "الكل" || true; sleep 3
+# 3. zoom on a city, by pressing the cluster the map says is biggest
 for i in 1 2 3 4 5; do
   LINE=$(mapstat); Z=$(field "$LINE" zoom); C0=$(field "$LINE" c0)
   [ -z "$C0" ] && break
   awk -v z="$Z" 'BEGIN{exit !(z+0>=8)}' && break
   say "MAP tap cluster $C0 from zoom=$Z"
-  $ADB shell input tap ${C0%,*} ${C0#*,}; sleep 5
+  $ADB shell input tap ${C0%,*} ${C0#*,}; sleep 4
 done
-sleep 2
+sleep 1
 look 3 map-03-zoom
 say "MAP zoomed $(mapstat)"
+# 4. a single pin, opened and closed
 P1=$(field "$(mapstat)" p1); P1=${P1%%|*}
-if [ -n "$P1" ]; then
-  say "MAP tap place $P1"
-  $ADB shell input tap ${P1%,*} ${P1#*,}; sleep 4
-  look 3 map-04-card
-  tap "إغلاق" || true; sleep 3
-else
-  say "MAP no single place on screen for the card beat"
-fi
+case "$P1" in
+  ""|none) say "MAP no single place on screen for the card beat" ;;
+  *)
+    say "MAP tap place $P1"
+    $ADB shell input tap ${P1%,*} ${P1#*,}; sleep 4
+    look 3 map-04-card
+    tap "إغلاق" || true; sleep 2 ;;
+esac
 
-tap "أنا مرشد" || say "MISS the register tab"; sleep 8
-look 4 reg-01-form
+# ---- the register tab, same session, same app process ----
+nav 108 2180 reg
+sleep 2
+look 3 reg-01-form
 tap "المدينة"; sleep 3
 look 3 reg-02-city
-$ADB shell input swipe 540 1500 540 1100 700; sleep 3
+$ADB shell input swipe 540 1450 540 1050 700; sleep 3
 look 3 reg-02b-city-scroll
 tap "إلغاء" || true; sleep 3
 for i in 1 2 3 4; do
@@ -91,7 +117,7 @@ for i in 1 2 3 4; do
   grep -q 'رقم رخصة المرشد' /tmp/v.xml && break
   $ADB shell input swipe 540 1700 540 900 500; sleep 2
 done
-sleep 2
+sleep 1
 look 3 reg-03-licence
 sleep 2
 $ADB shell pkill -INT screenrecord >/dev/null 2>&1; sleep 6
