@@ -127,6 +127,38 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
   // osmSource is a key on purpose: the style can arrive after the asset has already loaded, and the
   // effect would then have run against a null source and never run again, leaving the map with only the
   // hand-written pins and no OSM data at all.
+  // The OSM source and its layers, in one place so they can be put back if the style drops them: the
+  // map stopped drawing every marker once the camera went past about zoom 9, which is exactly the
+  // zoom a tourist uses, and a style reload is the only thing that removes layers this way.
+  fun addOsmLayers(st: org.maplibre.android.maps.Style) {
+    val existing = st.getSource("osm") as? GeoJsonSource
+    val src = existing ?: run {
+      val opts = GeoJsonOptions().withCluster(true).withClusterRadius(48).withClusterMaxZoom(16)
+      val fresh = GeoJsonSource("osm", features(all), opts)
+      st.addSource(fresh)
+      fresh
+    }
+    osmSource = src
+    if (st.getLayer("osm-cluster") == null) {
+      st.addLayer(CircleLayer("osm-cluster", "osm").withFilter(Expression.has("point_count")).withProperties(
+        PropertyFactory.circleColor("#7A5A06"),
+        PropertyFactory.circleRadius(Expression.step(Expression.get("point_count"),
+          Expression.literal(14f),
+          Expression.stop(20, Expression.literal(18f)),
+          Expression.stop(100, Expression.literal(24f)),
+          Expression.stop(500, Expression.literal(30f)))),
+        PropertyFactory.circleStrokeColor("#FFF3CC"), PropertyFactory.circleStrokeWidth(2f)))
+      st.addLayer(SymbolLayer("osm-cluster-count", "osm").withFilter(Expression.has("point_count")).withProperties(
+        PropertyFactory.textField(Expression.get("point_count_abbreviated")),
+        PropertyFactory.textSize(12f), PropertyFactory.textColor("#FFFFFF"),
+        PropertyFactory.textAllowOverlap(true), PropertyFactory.textIgnorePlacement(true)))
+      st.addLayer(CircleLayer("osm-dot", "osm").withFilter(Expression.not(Expression.has("point_count"))).withProperties(
+        PropertyFactory.circleRadius(6f), PropertyFactory.circleColor("#B8860B"),
+        PropertyFactory.circleStrokeColor("#FFF3FA"), PropertyFactory.circleStrokeWidth(1.5f),
+        PropertyFactory.circleOpacity(0.92f)))
+    }
+  }
+
   LaunchedEffect(all, cat, osmSource) {
     val src = osmSource ?: return@LaunchedEffect
     val shown = if (cat == null) all else all.filter { it.cat == cat }
@@ -212,31 +244,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
             PropertyFactory.circleRadius(10f), PropertyFactory.circleColor("#B8860B"),
             PropertyFactory.circleStrokeColor("#5C4300"), PropertyFactory.circleStrokeWidth(2f)))
 
-          // Thousands of OSM points: clustered until the camera is close enough to mean something.
-          // The ceiling is high on purpose. With it at 9 the clusters vanished the moment anyone zoomed
-          // into a city, and a user looking at Luxor saw an empty map with the chips still counting
-          // thousands. Clusters now survive to street level, where they thin out into single pins.
-          val opts = GeoJsonOptions().withCluster(true).withClusterRadius(48).withClusterMaxZoom(16)
-          val src = GeoJsonSource("osm", features(all), opts)
-          style.addSource(src)
-          osmSource = src
-
-          style.addLayer(CircleLayer("osm-cluster", "osm").withFilter(Expression.has("point_count")).withProperties(
-            PropertyFactory.circleColor("#7A5A06"),
-            PropertyFactory.circleRadius(Expression.step(Expression.get("point_count"),
-              Expression.literal(14f),
-              Expression.stop(20, Expression.literal(18f)),
-              Expression.stop(100, Expression.literal(24f)),
-              Expression.stop(500, Expression.literal(30f)))),
-            PropertyFactory.circleStrokeColor("#FFF3CC"), PropertyFactory.circleStrokeWidth(2f)))
-          style.addLayer(SymbolLayer("osm-cluster-count", "osm").withFilter(Expression.has("point_count")).withProperties(
-            PropertyFactory.textField(Expression.get("point_count_abbreviated")),
-            PropertyFactory.textSize(12f), PropertyFactory.textColor("#FFFFFF"),
-            PropertyFactory.textAllowOverlap(true), PropertyFactory.textIgnorePlacement(true)))
-          style.addLayer(CircleLayer("osm-dot", "osm").withFilter(Expression.not(Expression.has("point_count"))).withProperties(
-            PropertyFactory.circleRadius(6f), PropertyFactory.circleColor("#B8860B"),
-            PropertyFactory.circleStrokeColor("#FFF3FA"), PropertyFactory.circleStrokeWidth(1.5f),
-            PropertyFactory.circleOpacity(0.92f)))
+          addOsmLayers(style)
 
           // The map draws its own clusters, but its feature query returns nothing on this renderer, so
           // the app groups the same points into 48-pixel cells itself: one cell with several places is a
@@ -304,6 +312,14 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               val h: Int = if (mh > 0) mh else mapView.height
               val wF: Float = w.toFloat()
               val hF: Float = h.toFloat()
+              var layersOk = 0
+              try {
+                val st = map.style
+                if (st != null) {
+                  if (st.getLayer("osm-dot") == null) { addOsmLayers(st); map.triggerRepaint() }
+                  layersOk = st.layers.size
+                }
+              } catch (e: Exception) { }
               val bs = buckets()
               var pins = 0
               var clusters = 0
@@ -334,7 +350,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               val kmS = String.format(java.util.Locale.US, "%.1f", km)
               mapView.contentDescription = "zoom=" + z + " km=" + kmS + " w=" + w + " h=" + h +
                 " pins=" + pins + " clusters=" + clusters + " biggest=" + biggest.toInt() +
-                " c0=" + c0 + " total=" + all.size
+                " c0=" + c0 + " layers=" + layersOk + " total=" + all.size
             } catch (e: Exception) { }
           }
           map.addOnCameraIdleListener { describe() }
