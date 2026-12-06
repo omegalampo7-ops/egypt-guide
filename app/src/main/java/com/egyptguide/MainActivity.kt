@@ -158,7 +158,7 @@ fun App(prefs: Prefs) {
           val g = open
           when {
             tab == 0 && g != null -> { BackHandler { open = null }; GuideDetail(g, prefs, onBack = { open = null }, onSent = { open = null; tab = 3 }) }
-            tab == 0 -> GuidesScreen(cityFilter, { cityFilter = it }, prefs) { open = it }
+            tab == 0 -> GuidesScreen(cityFilter, { cityFilter = it }, prefs, { tab = 1 }) { open = it }
             tab == 1 -> MapScreen { c -> cityFilter = c; tab = 0 }
             tab == 2 -> CommunityScreen(prefs)
             tab == 3 -> TripsScreen(prefs) { tab = 0 }
@@ -248,7 +248,7 @@ fun OurChannelCard() {
 }
 
 @Composable
-fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen: (Guide) -> Unit) {
+fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap: () -> Unit = {}, onOpen: (Guide) -> Unit) {
   var list by remember { mutableStateOf<List<Guide>>(emptyList()) }
   var loading by remember { mutableStateOf(true) }
   var err by remember { mutableStateOf<String?>(null) }
@@ -309,10 +309,12 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen
         Button(onClick = { reload++ }, Modifier.padding(top = 12.dp)) { Text(t("Try again", "حاول تاني")) }
       }
       list.isEmpty() -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(t("No approved guides here yet.", "مفيش مرشدين معتمدين هنا لسه."), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        Text(t("Licensed guides are being onboarded and appear after we review them. Leave a trip request now. Approved guides see only its city, dates and group size. The guide who accepts it gets your name, contact and notes.", "بنضيف مرشدين مرخّصين حالياً وبيظهروا بعد المراجعة. سيب طلب رحلتك دلوقتي. المرشدين المعتمدين بيشوفوا بس المدينة والتواريخ وعدد الأشخاص، والمرشد اللي يقبله بياخد اسمك ووسيلة تواصلك وملاحظاتك."),
-          Modifier.padding(top = 8.dp), color = Color.Gray)
-        Spacer(Modifier.height(16.dp))
+        Text(t("Guides are registering now", "المرشدين بيسجلوا دلوقتي"), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = GoldDark)
+        Text(t("Every guide is read by a person before they appear, so this list fills one guide at a time. Leave your trip request below and the first approved guide who takes it gets your name and number. You can look at the map while you wait.", "كل مرشد بيتراجع من شخص قبل ما يظهر، فالليستة بتكبر مرشد ورا مرشد. سيب طلب رحلتك تحت، وأول مرشد معتمد يقبله هياخد اسمك ورقمك. وتقدر تبص على الخريطة في الوقت ده."),
+          Modifier.padding(top = 8.dp), color = Color.DarkGray, fontSize = 14.sp)
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(onClick = onMap) { Text(t("See the map", "شوف الخريطة")) }
+        Spacer(Modifier.height(18.dp))
         OpenRequestForm(prefs)
       }
       else -> LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -653,7 +655,12 @@ fun TripsScreen(prefs: Prefs, onFindGuide: () -> Unit = {}) {
     }
     if (loading) Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator(color = Gold) }
     else if (err != null) Text(err!!, color = Color.Red)
-    else if (list.isEmpty()) Text(t("No trips yet. Pick a guide and send a request.", "مفيش رحلات لسه. اختار مرشد وابعت طلب."), color = Color.Gray, modifier = Modifier.padding(top = 16.dp))
+    else if (list.isEmpty()) Column(Modifier.fillMaxWidth().padding(top = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+      Text(t("No trips yet", "مفيش رحلات لسه"), fontSize = 17.sp, fontWeight = FontWeight.Bold)
+      Text(t("Pick a guide and send a request, or send a request to the city and let an approved guide take it.", "اختار مرشد وابعت طلب، أو ابعت طلب للمدينة وخلّي مرشد معتمد ياخده."),
+        Modifier.padding(top = 6.dp, bottom = 12.dp), color = Color.Gray, fontSize = 14.sp)
+      Button(onClick = onFindGuide) { Text(t("Find a guide", "دوّر على مرشد")) }
+    }
     else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
       items(list, key = { it.id }) { b ->
         var stars by remember { mutableStateOf(0) }

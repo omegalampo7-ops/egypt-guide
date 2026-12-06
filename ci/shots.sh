@@ -127,8 +127,8 @@ $ADB logcat -d | grep -iE "FATAL EXCEPTION|AndroidRuntime" | tail -60 > $OUT/cra
 echo "CRASH LINES $(grep -c . $OUT/crash.txt)" >&3
 
 # Promo footage: no tour, no rows, no keys. See ci/video.sh.
-if [ -f ci/video-only ]; then
-  bash ci/video.sh
+if [ -f ci/video-only ] || [ -f ci/map-promo ]; then
+  if [ -f ci/map-promo ]; then bash ci/map-promo.sh; else bash ci/video.sh; fi
   if [ ! -s $OUT/tour.mp4 ]; then
     echo "VIDEO-ONLY RUN FAILED: no mp4 was recorded, see the log" >&3
     exit 1
@@ -816,7 +816,7 @@ if [ "${REG_FIELDS:-0}" -ge 3 ]; then
   # position put all three values into the name field and the form never became sendable.
   regfill() { tap "$1" || return 1; $ADB shell input text "$2"; sleep 1; $ADB shell input keyevent 4; sleep 2; }
   regfill "الاسم بالكامل" "$GUNAME"
-  regfill "رقم رخصة المرشد" "TEST1"
+  regfill "رقم رخصة المرشد" "99999"
   regfill "واتساب" "$GUPHONE"
   # The price has to be at least 100 or the send button stays disabled. The picker's manual mode is the
   # only way in without scrolling a list, so: open it, switch to يدوي, type, تمام.
