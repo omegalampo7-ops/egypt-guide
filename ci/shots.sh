@@ -196,7 +196,8 @@ mapstat() {
 mapzoom() { echo "$1" | sed -n 's/.*zoom=\([0-9.]*\).*/\1/p'; }
 mapc0()   { echo "$1" | sed -n 's/.*c0=\([0-9]*,[0-9]*\).*/\1/p'; }
 zoom_to() {  # target-zoom label shot-name
-  local target=$1 label=$2 name=$3 i line z pt
+  local target=$1 label=$2 name=$3 i line z pt z0 zend
+  z0=$(mapzoom "$(mapstat)")
   for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
     line=$(mapstat); z=$(mapzoom "$line")
     [ -z "$z" ] && { echo "MAP $label NO READING" >> $OUT/tour.log; break; }
@@ -209,7 +210,18 @@ zoom_to() {  # target-zoom label shot-name
   sleep 2
   shot $OUT/$name
   dump_ui $OUT/screen-$name.xml || true
+  zend=$(mapzoom "$(mapstat)")
   echo "MAP $label $(mapstat)" >> $OUT/tour.log
+  echo "ZOOM $label start=${z0:-none} end=${zend:-none} target=$target" >> $OUT/tour.log
+  # The assertion, from the same reading the taps used: the camera has to have moved, and it has to have
+  # reached the level the shot claims to show.
+  if [ -z "$zend" ] || [ -z "$z0" ]; then
+    fail "zoom $label: no zoom reading"
+  elif awk -v a="$zend" -v b="$z0" 'BEGIN{exit !(a+0 > b+0)}'; then
+    awk -v a="$zend" -v t="$target" 'BEGIN{exit !(a+0 >= t+0)}' || fail "zoom $label: reached only $zend of $target"
+  else
+    fail "zoom $label: cluster taps did not move the camera (stayed at $z0)"
+  fi
 }
 
 # The markers are drawn by Compose now, so "it draws" and "it still taps right" are two separate
@@ -273,6 +285,11 @@ for n in root.iter('node'):
 print(last or 'not-found')
 PYF
 }
+
+# A step that failed on its own evidence goes here, and the run ends red. A screenshot nobody looks at is
+# not an assertion: twelve cluster taps that all left the zoom at 5.20 have to fail the run by themselves.
+FAILS="$OUT/failures.txt"
+fail() { echo "$1" >> "$FAILS"; echo "STEP FAILED: $1" >> $OUT/tour.log; }
 
 # A tap that retries: after a cold start the app can take seconds to draw the control, and a single
 # missed tap used to skip the whole admin path and still print a clean-looking log.
@@ -806,3 +823,10 @@ mkdir -p store-assets/apkpure && cp $STORE/*.png store-assets/apkpure/ 2>/dev/nu
 git add -A; git commit -qm shots
 git push -f origin shots-out > $OUT/push.log 2>&1
 echo "PUSH EXIT $?" >&3; cat $OUT/push.log >&3
+
+# Screenshots are pushed either way, so a red run still leaves its evidence behind. Then the run itself
+# fails, which is the only thing that makes anyone look.
+if [ -s "$FAILS" ]; then
+  echo "FAILED STEPS:" >&3; cat "$FAILS" >&3
+  exit 1
+fi
