@@ -357,6 +357,56 @@ mk() {
   echo "STORE $2 bytes=$(stat -c%s "$STORE/$2" 2>/dev/null)" >> $OUT/tour.log
 }
 
+# ---- the tour deletes what it created ----
+# Every run registers a demo guide and publishes a demo post. Left behind, they accumulate in the live
+# app and a tourist sees them. Both are removed here through the app's own buttons, so the cleanup uses
+# exactly the permission a real owner would: the profile's own key, and the post's author.
+# tap_bottom matches the text exactly and takes the lowest match on screen, because a dialog's confirm
+# button sits below its title ("Delete this profile?" would otherwise swallow a tap meant for "Delete").
+tap_bottom() {
+  $ADB shell uiautomator dump /sdcard/c.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/c.xml > /tmp/c.xml 2>&1
+  local c
+  c=$(python3 - "$1" "$2" <<'PYB'
+import sys, re, xml.etree.ElementTree as ET
+needles = [n.strip().lower() for n in sys.argv[1:]]
+try: root = ET.parse('/tmp/c.xml').getroot()
+except Exception: print(''); raise SystemExit
+best = None
+for n in root.iter('node'):
+    for a in ('text', 'content-desc'):
+        v = (n.get(a) or '').strip().lower()
+        if v and v in needles:
+            b = [int(x) for x in re.findall(r'\d+', n.get('bounds', '[0,0][0,0]'))]
+            cy = (b[1] + b[3]) // 2
+            if best is None or cy > best[1]: best = ((b[0] + b[2]) // 2, cy)
+print(('%d %d' % best) if best else '')
+PYB
+)
+  [ -z "$c" ] && { echo "MISS-BOTTOM $1" >> $OUT/tour.log; return 1; }
+  echo "BOTTOM $1 -> $c" >> $OUT/tour.log
+  $ADB shell input tap $c; sleep 4
+}
+cleanup_tour() {
+  $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 8
+  # the post this run published: the delete button only appears on your own posts
+  tap "المجتمع" || tap "Community"; sleep 4
+  tap_bottom "امسح" "Delete"
+  echo "CLEANUP: post delete tapped" >> $OUT/tour.log
+  # the demo guide profile; its posts go with it
+  tap "أنا مرشد" || tap "I am a guide"; sleep 5
+  for i in 1 2 3; do $ADB shell input swipe 540 1500 540 600 400; sleep 2; done
+  tap "امسح ملف المرشد" || tap "Delete my guide profile"; sleep 3
+  tap_bottom "امسح" "Delete"
+  sleep 3
+  $ADB exec-out screencap -p > $OUT/15-cleanup.png
+  $ADB shell uiautomator dump /sdcard/s15.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s15.xml > $OUT/screen-15-cleanup.xml 2>&1
+}
+
+CLEANED=0
+trap 'if [ "$CLEANED" = "0" ]; then CLEANED=1; cleanup_tour || true; fi' EXIT
+
+
 # Arabic pass (the tour leaves the app in Arabic)
 tap "المرشدين" || true; sleep 4; shot $OUT/raw-guides-ar.png
 # Open the guide by name, not by a fixed y. The partner card above the list pushed the first card down
@@ -447,52 +497,8 @@ echo "STORE FILES:" >> $OUT/tour.log; ls -l $STORE >> $OUT/tour.log 2>&1
 # Interstitial placement proof: publish a post and check the ad activity comes to the front.
 bash ci/interstitial-check.sh
 
-# ---- the tour deletes what it created ----
-# Every run registers a demo guide and publishes a demo post. Left behind, they accumulate in the live
-# app and a tourist sees them. Both are removed here through the app's own buttons, so the cleanup uses
-# exactly the permission a real owner would: the profile's own key, and the post's author.
-# tap_bottom matches the text exactly and takes the lowest match on screen, because a dialog's confirm
-# button sits below its title ("Delete this profile?" would otherwise swallow a tap meant for "Delete").
-tap_bottom() {
-  $ADB shell uiautomator dump /sdcard/c.xml >/dev/null 2>&1
-  $ADB shell cat /sdcard/c.xml > /tmp/c.xml 2>&1
-  local c
-  c=$(python3 - "$1" "$2" <<'PYB'
-import sys, re, xml.etree.ElementTree as ET
-needles = [n.strip().lower() for n in sys.argv[1:]]
-try: root = ET.parse('/tmp/c.xml').getroot()
-except Exception: print(''); raise SystemExit
-best = None
-for n in root.iter('node'):
-    for a in ('text', 'content-desc'):
-        v = (n.get(a) or '').strip().lower()
-        if v and v in needles:
-            b = [int(x) for x in re.findall(r'\d+', n.get('bounds', '[0,0][0,0]'))]
-            cy = (b[1] + b[3]) // 2
-            if best is None or cy > best[1]: best = ((b[0] + b[2]) // 2, cy)
-print(('%d %d' % best) if best else '')
-PYB
-)
-  [ -z "$c" ] && { echo "MISS-BOTTOM $1" >> $OUT/tour.log; return 1; }
-  echo "BOTTOM $1 -> $c" >> $OUT/tour.log
-  $ADB shell input tap $c; sleep 4
-}
-cleanup_tour() {
-  $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 8
-  # the post this run published: the delete button only appears on your own posts
-  tap "المجتمع" || tap "Community"; sleep 4
-  tap_bottom "امسح" "Delete"
-  echo "CLEANUP: post delete tapped" >> $OUT/tour.log
-  # the demo guide profile; its posts go with it
-  tap "أنا مرشد" || tap "I am a guide"; sleep 5
-  for i in 1 2 3; do $ADB shell input swipe 540 1500 540 600 400; sleep 2; done
-  tap "امسح ملف المرشد" || tap "Delete my guide profile"; sleep 3
-  tap_bottom "امسح" "Delete"
-  sleep 3
-  $ADB exec-out screencap -p > $OUT/15-cleanup.png
-  $ADB shell uiautomator dump /sdcard/s15.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s15.xml > $OUT/screen-15-cleanup.xml 2>&1
-}
 cleanup_tour
+CLEANED=1
 
 # ---- Release APK check: the exact bytes a store or an in-app update would receive ----
 # The file is downloaded from the public Pages site and its hash is compared with version.json, so a
