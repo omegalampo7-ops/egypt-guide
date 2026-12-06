@@ -150,12 +150,24 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
         PropertyFactory.circleStrokeColor("#FFF3CC"), PropertyFactory.circleStrokeWidth(2f)))
       st.addLayer(SymbolLayer("osm-cluster-count", "osm").withFilter(Expression.has("point_count")).withProperties(
         PropertyFactory.textField(Expression.get("point_count_abbreviated")),
+        // A symbol layer with no font asks the renderer for an empty font stack and draws no text at
+        // all, which is why the bubbles had no numbers in them.
+        PropertyFactory.textFont(arrayOf("Noto Sans Regular")),
         PropertyFactory.textSize(12f), PropertyFactory.textColor("#FFFFFF"),
         PropertyFactory.textAllowOverlap(true), PropertyFactory.textIgnorePlacement(true)))
       st.addLayer(CircleLayer("osm-dot", "osm").withFilter(Expression.not(Expression.has("point_count"))).withProperties(
         PropertyFactory.circleRadius(6f), PropertyFactory.circleColor("#B8860B"),
         PropertyFactory.circleStrokeColor("#FFF3FA"), PropertyFactory.circleStrokeWidth(1.5f),
         PropertyFactory.circleOpacity(0.92f)))
+    }
+    // Debug builds only. The same places in a second source with no clustering at all: if these magenta
+    // dots are missing at a zoom where the map says it is drawing clusters, the grouping is fine and the
+    // renderer is dropping the layer, which is a different bug with a different fix.
+    if (com.egyptguide.BuildConfig.DEBUG && st.getSource("osmprobe") == null) {
+      st.addSource(GeoJsonSource("osmprobe", features(all)))
+      st.addLayer(CircleLayer("osm-probe", "osmprobe").withProperties(
+        PropertyFactory.circleRadius(5f), PropertyFactory.circleColor("#FF00AA"),
+        PropertyFactory.circleOpacity(0.85f)))
     }
   }
 
@@ -350,7 +362,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               val kmS = String.format(java.util.Locale.US, "%.1f", km)
               mapView.contentDescription = "zoom=" + z + " km=" + kmS + " w=" + w + " h=" + h +
                 " pins=" + pins + " clusters=" + clusters + " biggest=" + biggest.toInt() +
-                " c0=" + c0 + " layers=" + layersOk + " total=" + all.size
+                " c0=" + c0 + " layers=" + layersOk + " probe=" + (if (map.style?.getLayer("osm-probe") != null) 1 else 0) + " total=" + all.size
             } catch (e: Exception) { }
           }
           map.addOnCameraIdleListener { describe() }
