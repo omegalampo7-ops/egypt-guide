@@ -131,9 +131,9 @@ if [ -f ci/video-only ]; then
   bash ci/video.sh
   cd $GITHUB_WORKSPACE
   git config user.name "ci"; git config user.email "ci@example.com"
-  git checkout --orphan shots-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+  git checkout --orphan video-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
   cp $OUT/tour.mp4 $OUT/video.log $OUT/v-*.png . 2>/dev/null
-  git add -A; git commit -qm video; git push -f origin shots-out > $OUT/push.log 2>&1
+  git add -A; git commit -qm video; git push -f origin video-out > $OUT/push.log 2>&1
   echo "VIDEO-ONLY RUN DONE" >&3
   exit 0
 fi
