@@ -13,6 +13,19 @@ android {
     versionCode = 1
     versionName = "1"
   }
+  // The debug build is signed with the repo's own debug key, so `adb install` never has to rely on a
+  // keystore the runner would have to generate.
+  signingConfigs {
+    create("ci") {
+      storeFile = file("${rootDir}/debug.keystore")
+      storePassword = "android"
+      keyAlias = "androiddebugkey"
+      keyPassword = "android"
+    }
+  }
+  buildTypes {
+    getByName("debug") { signingConfig = signingConfigs.getByName("ci") }
+  }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17

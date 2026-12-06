@@ -73,9 +73,16 @@ DEFAULT_IME=$($ADB shell settings get secure default_input_method | tr -d '\r')
 say "DEFAULT IME $DEFAULT_IME"
 ./gradlew :ciime:assembleDebug --console=plain > $OUT/ime-build.log 2>&1
 say "IME BUILD EXIT $?"
-$ADB install -r ciime/build/outputs/apk/debug/ciime-debug.apk >> $V 2>&1
-$ADB shell ime enable com.ci.ime/.CiIme >> $V 2>&1
+IMEAPK=$(ls ciime/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)
+say "IME APK ${IMEAPK:-none}"
+$ADB install -r "$IMEAPK" > $OUT/ime-install.log 2>&1; rc=$?
+say "IME INSTALL EXIT $rc $(tr '\n' ' ' < $OUT/ime-install.log)"
+$ADB shell ime enable com.ci.ime/.CiIme > $OUT/ime-enable.log 2>&1; rc=$?
+say "IME ENABLE EXIT $rc $(tr '\n' ' ' < $OUT/ime-enable.log)"
+$ADB shell ime set com.ci.ime/.CiIme > $OUT/ime-set.log 2>&1; rc=$?
+say "IME SET EXIT $rc $(tr '\n' ' ' < $OUT/ime-set.log)"
 say "IMES $($ADB shell ime list -s 2>/dev/null | tr '\n' ' ')"
+say "CURRENT IME $($ADB shell settings get secure default_input_method 2>/dev/null | tr -d '\r')"
 $ADB shell rm -f /sdcard/tour.mp4
 # Preflight, with the recorder off: prove the Arabic name really lands in the field. If it cannot, stop
 # here rather than record a promo whose register frame carries the wrong text.
