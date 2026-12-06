@@ -225,6 +225,7 @@ $ADB exec-out screencap -p > $OUT/06-admin-approved.png
 $ADB shell uiautomator dump /sdcard/s6.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6.xml > $OUT/screen-06-admin-approved.xml 2>&1
 
 # ---- the owner's one-screen add-a-guide form ----
+tap "المرشدين" || tap "Guides"; sleep 4   # the panel opens on Reports; the form lives on Guides
 tap "أضف مرشد" || tap "Add a guide"
 sleep 5
 $ADB exec-out screencap -p > $OUT/07-owner-add-guide.png
@@ -467,11 +468,11 @@ echo "MAP TEXTS $($ADB shell cat /sdcard/smap.xml | grep -o 'text="[^"]*"' | hea
 # three zoom levels, for the map review: the whole country, a region, and a city. A double-tap keeps
 # the tapped point under the finger, so repeating it on the Luxor cluster walks the camera down onto
 # Luxor instead of wherever a blind tap happened to land.
-$ADB shell input tap 789 1577; sleep 0.15; $ADB shell input tap 789 1577; sleep 6; shot $OUT/map-zoom-region.png
+$ADB shell input tap 789 1577; sleep 5; shot $OUT/map-zoom-region.png
 $ADB shell uiautomator dump /sdcard/smr.xml >/dev/null 2>&1; $ADB shell cat /sdcard/smr.xml > $OUT/screen-map-zoom-region.xml 2>&1
 echo "MAP REGION $($ADB shell cat /sdcard/smr.xml | grep -o 'zoom=[0-9.]* pins=[0-9]* clusters=[0-9]*' | head -1)" >> $OUT/tour.log
-$ADB shell input tap 789 1577; sleep 0.15; $ADB shell input tap 789 1577; sleep 5
-$ADB shell input tap 789 1577; sleep 0.15; $ADB shell input tap 789 1577; sleep 7; shot $OUT/map-zoom-city.png
+$ADB shell input tap 789 1577; sleep 5
+$ADB shell input tap 789 1577; sleep 6; shot $OUT/map-zoom-city.png
 $ADB shell uiautomator dump /sdcard/sm.xml >/dev/null 2>&1; $ADB shell cat /sdcard/sm.xml > $OUT/screen-map-zoom.xml 2>&1
 echo "MAP CITY $($ADB shell cat /sdcard/sm.xml | grep -o 'zoom=[0-9.]* pins=[0-9]* clusters=[0-9]*' | head -1)" >> $OUT/tour.log
 tap "المجتمع" || true; sleep 6; shot $OUT/raw-community-ar.png

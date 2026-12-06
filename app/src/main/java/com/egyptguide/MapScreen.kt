@@ -218,7 +218,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
           fun describe() {
             try {
               val z = String.format(java.util.Locale.US, "%.2f", map.cameraPosition.zoom)
-              val box = android.graphics.RectF(0f, 0f, mapView.width.toFloat(), mapView.height.toFloat())
+              val box = android.graphics.RectF(0f, 0f, map.width.toFloat(), map.height.toFloat())
               val dots = map.queryRenderedFeatures(box, "osm-dot").size
               val clusters = map.queryRenderedFeatures(box, "osm-cluster").size
               mapView.contentDescription = "zoom=" + z + " pins=" + dots + " clusters=" + clusters
