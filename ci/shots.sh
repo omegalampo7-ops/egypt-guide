@@ -331,13 +331,15 @@ TESTKEY="citest-$GITHUB_RUN_ID"
 testguide_del() {
   curl -s -o /dev/null -X POST "$API/rest/v1/rpc/admin_delete_guide" -H "apikey: $ANONKEY" \
     -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" \
-    -d "{\"p_key\":\"$ADMIN_KEY\",\"p_name\":\"$TESTNAME\"}"
+    -d "{\"p_key\":\"$ADMIN_KEY\"}"
 }
 testguide_status() {
   curl -s -X POST "$API/rest/v1/rpc/admin_guide_status" -H "apikey: $ANONKEY" \
     -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" \
     -d "{\"p_key\":\"$ADMIN_KEY\",\"p_guide\":\"$1\"}"
 }
+# The delete function has the test name pinned inside its own body, so the key alone can only ever remove
+# a row named exactly $TESTNAME - never a real guide, whatever name it is handed.
 # A run that died between registering and deleting leaves its row behind, so sweep before making a new
 # one and sweep again however this script ends.
 testguide_del
