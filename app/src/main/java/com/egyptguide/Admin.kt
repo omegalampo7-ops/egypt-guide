@@ -415,7 +415,9 @@ fun OwnerAddGuide(adminKey: String, onClose: () -> Unit, onAdded: (String) -> Un
             busy = false
           }
         }) { Text(if (busy) "..." else t("Save and publish", "احفظ وانشر"), fontSize = 17.sp) }
-      Spacer(Modifier.height(20.dp))
+      // The bottom bar floats over this screen, so the last field and the save button need room to
+      // scroll clear of it. Without this the bio field sits under the bar and cannot be reached.
+      Spacer(Modifier.height(120.dp))
     }
   }
 }

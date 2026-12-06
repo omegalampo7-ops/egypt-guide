@@ -92,6 +92,7 @@ private fun loadMapPlaces(ctx: android.content.Context): List<MapPlace> {
   return out
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MapScreen(onFindGuides: (String) -> Unit) {
   val ctx = LocalContext.current
@@ -159,6 +160,15 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
             val f = org.maplibre.geojson.Feature.fromGeometry(org.maplibre.geojson.Point.fromLngLat(it.lon, it.lat))
             f.addStringProperty("name", it.name); f
           })
+          // Attribution gets its own clear line above the bottom bar: unreadable attribution is a
+          // legal problem and a credibility one, and it used to sit under the bar and the logo.
+          try {
+            val ui = map.uiSettings
+            val bar = (96 * ctx.resources.displayMetrics.density).toInt()
+            ui.setAttributionMargins((16 * ctx.resources.displayMetrics.density).toInt(), 0,
+              (16 * ctx.resources.displayMetrics.density).toInt(), bar)
+            ui.setAttributionGravity(android.view.Gravity.BOTTOM or android.view.Gravity.START)
+          } catch (e: Exception) { }
           style.addSource(GeoJsonSource("curated", curated))
           style.addLayer(CircleLayer("curated-halo", "curated").withProperties(
             PropertyFactory.circleRadius(14f), PropertyFactory.circleColor("#FFFFFF")))
@@ -271,8 +281,10 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     Column(Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
       Text(t("Tap a pin to see the place. Tap a cluster to zoom in.", "اضغط على علامة لتشوف المكان. اضغط على مجموعة تكبّر."),
         Modifier.fillMaxWidth().background(Color(0xCCFFFBF2)).padding(8.dp), fontSize = 12.sp, color = GoldDark)
-      Row(Modifier.fillMaxWidth().background(Color(0xE6FFFBF2)).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+      // Wrapped, not scrolled: a chip is never cut mid-word at the screen edge, which is the one
+      // thing he has complained about more than any other. Eleven categories take two lines here.
+      FlowRow(Modifier.fillMaxWidth().background(Color(0xE6FFFBF2)).padding(horizontal = 8.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FilterChip(selected = cat == null, onClick = { cat = null },
           label = { Text(t("All ", "الكل ") + I18n.num(all.size), fontSize = 12.sp) })
         MAP_CATS.forEach { c ->

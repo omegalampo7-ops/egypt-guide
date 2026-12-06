@@ -271,6 +271,14 @@ sleep 5
 $ADB exec-out screencap -p > $OUT/07-owner-add-guide.png
 $ADB shell uiautomator dump /sdcard/s7b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7b.xml > $OUT/screen-07-owner-add-guide.xml 2>&1
 echo "OWNER FORM FIELDS $(grep -c 'android.widget.EditText' $OUT/screen-07-owner-add-guide.xml 2>/dev/null)" >> $OUT/tour.log
+# The bottom of the form: scrolled to its end, so the bio field and the save button are photographed
+# clear of the bottom bar rather than under it.
+for i in 1 2 3 4; do $ADB shell input swipe 540 1700 540 700 400; sleep 2; done
+shot $OUT/07b-owner-form-bottom.png
+dump_ui $OUT/screen-07b-owner-form-bottom.xml || true
+SAVE=$(grep -o '<node[^>]*text="احفظ وانشر"[^>]*>' $OUT/screen-07b-owner-form-bottom.xml 2>/dev/null | head -1 | grep -o 'bounds="[^"]*"')
+echo "OWNER FORM BOTTOM save_button=$([ -n "$SAVE" ] && echo "$SAVE" || echo MISSING)" >> $OUT/tour.log
+for i in 1 2 3 4; do $ADB shell input swipe 540 700 540 1700 400; sleep 1; done
 tap "إلغاء" || tap "Cancel"
 sleep 3
 
