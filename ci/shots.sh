@@ -260,17 +260,20 @@ if grep -q 'android.widget.EditText' $OUT/screen-04-admin-gate.xml 2>/dev/null; 
 else
   echo "NO ADMIN FIELD, key not typed" >> $OUT/tour.log
 fi
-tapr "فتح" || tapr "Open"
+# Every step says whether it happened, from the same evidence the step itself uses, so a MISS can never
+# sit next to a clean-looking report.
+if tapr "فتح" || tapr "Open"; then echo "STEP admin_panel open_ok" >> $OUT/tour.log; else echo "STEP admin_panel FAILED" >> $OUT/tour.log; fi
 sleep 8
 $ADB exec-out screencap -p > $OUT/05-admin-pending.png
 $ADB shell uiautomator dump /sdcard/s5.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s5.xml > $OUT/screen-05-admin-pending.xml 2>&1
-tapr "اعتماد" || tapr "Approve"
+if tapr "اعتماد" || tapr "Approve"; then echo "STEP approve ok" >> $OUT/tour.log; else echo "STEP approve FAILED" >> $OUT/tour.log; fi
 sleep 8
 $ADB exec-out screencap -p > $OUT/06-admin-approved.png
 $ADB shell uiautomator dump /sdcard/s6.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6.xml > $OUT/screen-06-admin-approved.xml 2>&1
 
 # ---- the owner's one-screen add-a-guide form ----
-tapr "المرشدين" || tapr "Guides"; sleep 5    # the panel opens on Reports; the guides tab is where the form lives
+if tapr "المرشدين" || tapr "Guides"; then echo "STEP guides_tab ok" >> $OUT/tour.log; else echo "STEP guides_tab FAILED" >> $OUT/tour.log; fi
+sleep 5    # the panel opens on Reports; the guides tab is where the form lives
 $ADB exec-out screencap -p > $OUT/07-owner-guides-tab.png
 $ADB shell uiautomator dump /sdcard/s7.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7.xml > $OUT/screen-07-owner-guides-tab.xml 2>&1
 echo "GUIDES TAB FIELDS $(grep -c 'android.widget.EditText' $OUT/screen-07-owner-guides-tab.xml 2>/dev/null) BUTTON $(grep -c 'أضف مرشد' $OUT/screen-07-owner-guides-tab.xml 2>/dev/null)" >> $OUT/tour.log
@@ -278,7 +281,9 @@ tapr "أضف مرشد" || tapr "Add a guide"
 sleep 5
 $ADB exec-out screencap -p > $OUT/07-owner-add-guide.png
 $ADB shell uiautomator dump /sdcard/s7b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7b.xml > $OUT/screen-07-owner-add-guide.xml 2>&1
-echo "OWNER FORM FIELDS $(grep -c 'android.widget.EditText' $OUT/screen-07-owner-add-guide.xml 2>/dev/null)" >> $OUT/tour.log
+OWNER_FIELDS=$(grep -c 'android.widget.EditText' $OUT/screen-07-owner-add-guide.xml 2>/dev/null)
+echo "OWNER FORM FIELDS $OWNER_FIELDS" >> $OUT/tour.log
+[ "${OWNER_FIELDS:-0}" -gt 0 ] && echo "STEP owner_form ok fields=$OWNER_FIELDS" >> $OUT/tour.log || echo "STEP owner_form FAILED fields=0" >> $OUT/tour.log
 # The bottom of the form: scrolled to its end, so the bio field and the save button are photographed
 # clear of the bottom bar rather than under it.
 for i in 1 2 3 4; do $ADB shell input swipe 540 1700 540 700 400; sleep 2; done

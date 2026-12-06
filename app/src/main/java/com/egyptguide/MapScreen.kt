@@ -160,7 +160,10 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     Text(t("Tap a pin to see the place. Tap a cluster to zoom in.", "اضغط على علامة لتشوف المكان. اضغط على مجموعة تكبّر."),
       Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(8.dp), fontSize = 12.sp, color = GoldDark)
     // One row that scrolls sideways, «الكل» first and selected, like every map app people already use.
-    Row(Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).horizontalScroll(rememberScrollState())
+    // A short fade at each end, so a chip at the edge reads as "there is more this way" instead of
+    // "this chip is broken". The fade draws nothing that takes a tap: it has no pointer input.
+    Box(Modifier.fillMaxWidth().background(Color(0xFFFFFBF2))) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
           .padding(horizontal = 8.dp, vertical = 4.dp),
       horizontalArrangement = Arrangement.spacedBy(6.dp)) {
       FilterChip(selected = cat == null, onClick = { cat = null },
@@ -170,6 +173,9 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
         if (n > 0) FilterChip(selected = cat == c, onClick = { cat = c },
           label = { Text(mapCatLabel(c), fontSize = 11.sp) })
       }
+    }
+    Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.horizontalGradient(
+      0f to Color(0xFFFFFBF2), 0.05f to Color(0x00FFFBF2), 0.95f to Color(0x00FFFBF2), 1f to Color(0xFFFFFBF2))))
     }
     val catCount = MAP_CATS.count { c -> all.any { it.cat == c } }
     val shown = if (cat == null) all.size else all.count { it.cat == cat }
