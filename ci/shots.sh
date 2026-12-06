@@ -403,7 +403,13 @@ SAPK=$(ls app/build/outputs/apk/release/*.apk | head -1)
 $ADB install -r "$SAPK" >> $OUT/store-rebuild.log 2>&1
 echo "STORE BUILD EXIT $? ($SAPK)" >> $OUT/tour.log
 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 8
-shot() { ensure_app; $ADB exec-out screencap -p > "$1"; }
+shot() {  # a screenshot that came back empty is retried once: a 14-byte file is a failure, not a shot
+  ensure_app; $ADB exec-out screencap -p > "$1"
+  if [ "$(stat -c%s "$1" 2>/dev/null || echo 0)" -lt 1000 ]; then
+    echo "SHOT RETRY $1" >> $OUT/tour.log; sleep 2
+    $ADB exec-out screencap -p > "$1"
+  fi
+}
 mk() {
   [ -s "$1" ] || { echo "STORE MISSING $1" >> $OUT/tour.log; return 0; }
   convert "$1" -resize 1080x -gravity north -crop 1080x1920+0+0 +repage -alpha off -depth 8 -strip "PNG24:$STORE/$2" 2>>$OUT/tour.log \
