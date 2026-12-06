@@ -496,9 +496,13 @@ dump_ui $OUT/screen-20-guide-register.xml || true
 REG_FIELDS=$(grep -o 'android.widget.EditText' $OUT/screen-20-guide-register.xml 2>/dev/null | wc -l)
 echo "GUIDE REGISTER fields=${REG_FIELDS:-0}" >> $OUT/tour.log
 if [ "${REG_FIELDS:-0}" -ge 3 ]; then
-  tap_edit_n 0; $ADB shell input text "$GUNAME"; sleep 1
-  tap_edit_n 1; $ADB shell input text "TEST1"; sleep 1
-  tap_edit_n 2; $ADB shell input text "$GUPHONE"; sleep 1
+  # Typed by label, one field at a time, with the keyboard dismissed after each. With the keyboard up the
+  # form re-lays out and only the focused field is left in the dump, so indexing the text fields by
+  # position put all three values into the name field and the form never became sendable.
+  regfill() { tap "$1" || return 1; $ADB shell input text "$2"; sleep 1; $ADB shell input keyevent 4; sleep 2; }
+  regfill "الاسم بالكامل" "$GUNAME"
+  regfill "رقم رخصة المرشد" "TEST1"
+  regfill "واتساب" "$GUPHONE"
   # The price has to be at least 100 or the send button stays disabled. The picker's manual mode is the
   # only way in without scrolling a list, so: open it, switch to يدوي, type, تمام.
   tap "السعر في اليوم" || tap "Price per day"; sleep 3
@@ -631,7 +635,18 @@ $ADB shell input keyevent 4; sleep 3          # close the owner panel
 tap "المرشدين" || tap "Guides"; sleep 7
 $ADB exec-out screencap -p > $OUT/22-guide-listed.png
 dump_ui $OUT/screen-22-guide-listed.xml || true
-if grep -qF "$GUNAME" $OUT/screen-22-guide-listed.xml 2>/dev/null; then
+# Exact node text, not a substring: CITEST-GUIDE is inside CITEST-GUIDE-B, so a grep for the name finds
+# the other fixture and reports a list that never showed the guide.
+LISTED=$(python3 - "$OUT/screen-22-guide-listed.xml" "$GUNAME" <<'PYL'
+import sys, xml.etree.ElementTree as ET
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception: print(0); raise SystemExit
+want = sys.argv[2]
+print(1 if any((n.get('text') or '').strip() == want for n in root.iter('node')) else 0)
+PYL
+)
+echo "TOURIST LIST exact match for $GUNAME: $LISTED" >> $OUT/tour.log
+if [ "$LISTED" = "1" ]; then
   echo "STEP approved guide is in the tourist list" >> $OUT/tour.log
 else
   fail "the approved guide never appears in the tourist list"
