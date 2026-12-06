@@ -146,6 +146,14 @@ object Api {
     call("POST", "/rest/v1/rpc/admin_review_guide", JSONObject().put("p_key", key).put("p_guide", guide)
       .put("p_status", status).put("p_kind", kind ?: JSONObject.NULL).put("p_ref", ref ?: JSONObject.NULL).toString())
 
+  // Owner adds a guide and it is live in one step: the same evidence rule applies, so the approval is
+  // recorded with what was checked, and the database refuses it without that.
+  suspend fun adminAddGuide(key: String, name: String, city: String, bio: String, languages: String, price: Int,
+                            license: String, phone: String, photo: String?, kind: String, ref: String): String =
+    call("POST", "/rest/v1/rpc/admin_add_guide", JSONObject().put("p_key", key).put("p_name", name).put("p_city", city)
+      .put("p_bio", bio).put("p_languages", languages).put("p_price", price).put("p_license", license)
+      .put("p_phone", phone).put("p_photo", photo ?: JSONObject.NULL).put("p_kind", kind).put("p_ref", ref).toString())
+
   suspend fun adminSetGuideStatus(key: String, guide: String, status: String): String =
     call("POST", "/rest/v1/rpc/admin_set_guide_status", JSONObject().put("p_key", key).put("p_guide", guide).put("p_status", status).toString())
 

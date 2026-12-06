@@ -1,6 +1,11 @@
 package com.egyptguide
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -59,6 +65,8 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
   var deciding by remember { mutableStateOf<Pair<ReportItem, String>?>(null) }
   // Approving a guide asks for the evidence first; the database refuses an approval without it.
   var reviewing by remember { mutableStateOf<PendingGuide?>(null) }
+  // The owner's own form: type a real guide in, and it is live when the form is saved.
+  var adding by remember { mutableStateOf(false) }
   var evKind by remember { mutableStateOf<String?>(null) }
   var evRef by remember { mutableStateOf("") }
   var reason by remember { mutableStateOf("") }
@@ -194,8 +202,17 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
           }
         }
       } else if (guides.isEmpty()) {
-        Box(Modifier.fillMaxSize(), Alignment.Center) { Text(t("Nothing waiting. Every guide has been reviewed.", "مفيش حد مستني. كل المرشدين اتراجعوا."), color = Color.Gray) }
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+          Text(t("Nothing waiting. Every guide has been reviewed.", "مفيش حد مستني. كل المرشدين اتراجعوا."), color = Color.Gray)
+          Button(onClick = { adding = true }, modifier = Modifier.padding(top = 16.dp).height(48.dp)) {
+            Text(t("Add a guide", "أضف مرشد"))
+          }
+        }
       } else {
+        Column(Modifier.fillMaxSize()) {
+        Button(onClick = { adding = true }, modifier = Modifier.fillMaxWidth().padding(12.dp, 10.dp, 12.dp, 0.dp).height(46.dp)) {
+          Text(t("Add a guide", "أضف مرشد"))
+        }
         LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
           items(guides, key = { it.id }) { p ->
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
@@ -219,8 +236,13 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
             }
           }
         }
+        }
       }
     }
+  }
+
+  if (adding) {
+    OwnerAddGuide(key, onClose = { adding = false }) { msg = okApproved + it; adding = false; scope.launch { reload() } }
   }
 
   // The decision sheet. The reason is required by the server too, so an empty one cannot slip through.
@@ -304,5 +326,96 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
       },
       dismissButton = { TextButton(onClick = { reviewing = null }) { Text(t("Cancel", "إلغاء")) } }
     )
+  }
+}
+
+// The owner's one-screen path from a real guide to a live card: every field a tourist sees, plus the
+// evidence the approval is recorded against. Nothing here is invented by the app; the owner types the
+// guide's own name, licence and phone, and the row goes live as approved with that evidence attached.
+@Composable
+fun OwnerAddGuide(adminKey: String, onClose: () -> Unit, onAdded: (String) -> Unit) {
+  val ctx = LocalContext.current
+  var name by remember { mutableStateOf("") }
+  var city by remember { mutableStateOf(CITIES[0]) }
+  var langs by remember { mutableStateOf("") }
+  var price by remember { mutableStateOf("") }
+  var license by remember { mutableStateOf("") }
+  var phone by remember { mutableStateOf("") }
+  var bio by remember { mutableStateOf("") }
+  var photo by remember { mutableStateOf<String?>(null) }
+  var showCity by remember { mutableStateOf(false) }
+  var showLangs by remember { mutableStateOf(false) }
+  var showPrice by remember { mutableStateOf(false) }
+  var evKind by remember { mutableStateOf<String?>(null) }
+  var evRef by remember { mutableStateOf("") }
+  var busy by remember { mutableStateOf(false) }
+  var err by remember { mutableStateOf<String?>(null) }
+  val scope = rememberCoroutineScope()
+  val keyLabel = t("guide key: ", "مفتاح المرشد: ")
+  val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+    if (uri != null) try { ctx.contentResolver.openInputStream(uri)?.use { photo = encodePhoto(it.readBytes()) } } catch (e: Exception) { err = e.message }
+  }
+  Surface(Modifier.fillMaxSize(), color = Sand) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(t("Add a guide", "أضف مرشد"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = GoldDark, modifier = Modifier.weight(1f))
+        TextButton(onClick = onClose) { Text(t("Cancel", "إلغاء")) }
+      }
+      Text(t("Fill in the guide's own details. Saving puts the card live as approved, with the evidence below recorded against it.",
+             "اكتب بيانات المرشد نفسه. الحفظ بينشر الكارت معتمد، والدليل اللي تحت بيتسجل مع الاعتماد."), fontSize = 13.sp, color = Color.DarkGray)
+      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Avatar(photo, name.ifBlank { "?" }, 72)
+        OutlinedButton(onClick = { pick.launch("image/*") }) { Text(if (photo == null) t("Add photo", "ضيف صورة") else t("Change photo", "غيّر الصورة")) }
+      }
+      OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t("Full name", "الاسم بالكامل")) }, singleLine = true)
+      OutlinedTextField(phone, { phone = it }, Modifier.fillMaxWidth(), label = { Text(t("WhatsApp / phone", "واتساب / تليفون")) }, singleLine = true)
+      OutlinedTextField(license, { license = it }, Modifier.fillMaxWidth(), label = { Text(t("Tourist guide license number", "رقم رخصة المرشد السياحي")) }, singleLine = true)
+      PickerField(t("City", "المدينة"), cityName(city), { showCity = true })
+      PickerField(t("Languages", "اللغات"), langs.ifBlank { t("Tap to choose", "دوس تختار") }, { showLangs = true })
+      PickerField(t("Price per day (EGP)", "السعر في اليوم (جنيه)"), I18n.num(price.ifBlank { "0" }), { showPrice = true })
+      if (showCity) PickerDialog(t("City", "المدينة"), CITIES.map { cityName(it) }, CITIES.indexOf(city).coerceAtLeast(0),
+        t("Type the city name", "اكتب اسم المدينة"),
+        onPick = { city = CITIES[it]; showCity = false },
+        onManual = { city = it.ifBlank { CITIES[0] }; showCity = false },
+        onDismiss = { showCity = false })
+      if (showLangs) MultiPickerDialog(t("Languages", "اللغات"), SPOKEN_LANGS.map { it.first },
+        langs.split(",").map { it.trim() }.filter { it.isNotBlank() },
+        t("Type a language", "اكتب لغة"),
+        onDone = { picked -> langs = picked.joinToString(", "); showLangs = false },
+        onDismiss = { showLangs = false })
+      if (showPrice) PickerDialog(t("Price per day (EGP)", "السعر في اليوم (جنيه)"), numberOptions(100, 3000, 50),
+        ((price.toIntOrNull() ?: 100) - 100) / 50,
+        t("Type the price", "اكتب السعر"),
+        onPick = { price = (100 + it * 50).toString(); showPrice = false },
+        onManual = { price = digitsOnly(it).ifBlank { "100" }; showPrice = false },
+        onDismiss = { showPrice = false })
+      OutlinedTextField(bio, { bio = it }, Modifier.fillMaxWidth(), label = { Text(t("About the guide and the places they cover", "نبذة عن المرشد والأماكن اللي بيغطيها")) }, minLines = 3)
+      Text(t("What you checked", "أنت راجعت إيه"), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GoldDark, modifier = Modifier.padding(top = 6.dp))
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf("registry" to t("Registry", "السجل"), "licence_photo" to t("Licence photo", "صورة الرخصة")).forEach { (k, label) ->
+          FilterChip(selected = evKind == k, onClick = { evKind = k }, label = { Text(label, fontSize = 13.sp) })
+        }
+      }
+      OutlinedTextField(evRef, { evRef = it }, Modifier.fillMaxWidth(), minLines = 2,
+        label = { Text(t("What did you see, and where", "شوفت إيه، وفين")) })
+      err?.let { Text(it, color = Color.Red) }
+      Button(
+        enabled = !busy && name.trim().length >= 2 && phone.trim().length >= 7 && license.trim().length >= 3 &&
+          (price.toIntOrNull() ?: 0) >= 100 && evKind != null && evRef.trim().length >= 3,
+        modifier = Modifier.fillMaxWidth().height(52.dp),
+        onClick = {
+          busy = true; err = null
+          scope.launch {
+            try {
+              val r = Api.adminAddGuide(adminKey, name.trim(), city, bio.trim(), langs.trim(), price.toInt(), license.trim(), phone.trim(), photo, evKind!!, evRef.trim())
+              val o = JSONObject(r)
+              val gk = o.optString("guide_key")
+              onAdded(name.trim() + (if (gk.isBlank()) "" else " · " + keyLabel + gk))
+            } catch (e: Exception) { err = e.message ?: "error" }
+            busy = false
+          }
+        }) { Text(if (busy) "..." else t("Save and publish", "احفظ وانشر"), fontSize = 17.sp) }
+      Spacer(Modifier.height(20.dp))
+    }
   }
 }
