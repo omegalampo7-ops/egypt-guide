@@ -220,6 +220,32 @@ tapr() {
   return 1
 }
 
+# A dialog's confirm button repeats the label of the card button underneath it, and the dialog is
+# later in the tree, so the last match is the one on top.
+tap_last() {
+  $ADB shell uiautomator dump /sdcard/st.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/st.xml > /tmp/st.xml 2>&1
+  local c
+  c=$(python3 - "$1" <<'PYT'
+import sys, re, xml.etree.ElementTree as ET
+needle = sys.argv[1].lower()
+try: root = ET.parse('/tmp/st.xml').getroot()
+except Exception: print(''); raise SystemExit
+last = None
+for n in root.iter('node'):
+    for a in ('text','content-desc'):
+        if needle in (n.get(a) or '').lower():
+            b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+            last = ((b[0]+b[2])//2, (b[1]+b[3])//2)
+if last: print(last[0], last[1])
+else: print('')
+PYT
+)
+  [ -z "$c" ] && { echo "MISS-LAST $1" >> $OUT/tour.log; return 1; }
+  echo "TAP-LAST $1 -> $c" >> $OUT/tour.log
+  $ADB shell input tap $c; sleep 4
+}
+
 # The tour once drifted into the Google search app and typed the admin key there. Check which app
 # has focus before anything is typed or captured, and bring Egypt Guide back if it is not on top.
 ensure_app() {
@@ -295,22 +321,64 @@ if tapr "فتح" || tapr "Open"; then echo "STEP admin_panel open_ok" >> $OUT/to
 sleep 8
 $ADB exec-out screencap -p > $OUT/05-admin-pending.png
 $ADB shell uiautomator dump /sdcard/s5.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s5.xml > $OUT/screen-05-admin-pending.xml 2>&1
-# The panel opens on Reports, so this tap used to miss: the pending guides are on the guides tab. It is
-# also not pressed now. The only pending row in the database is a leftover test guide from an earlier
-# run of this tour, and approving it would publish a test guide to real users. The step switches to the
-# tab the control lives on and proves the control is there, at known bounds, unpressed.
-if tapr "المرشدين" || tapr "Guides"; then echo "STEP guides_tab ok (before approve)" >> $OUT/tour.log; else echo "STEP guides_tab FAILED (before approve)" >> $OUT/tour.log; fi
-sleep 5
+# ---- the approve path, on a row this run creates and deletes ----
+# The panel opens on Reports; the pending guides live on the guides tab, which is why this tap always
+# missed. The row it approves belongs to this run: registered through the same endpoint a guide signs up
+# with, approved through the real button and its evidence sheet, then deleted. Nothing the tour makes
+# can reach a real user, and the assertion reads the row's own status rather than the screen.
+TESTNAME="CI TEST - DELETE ME"
+TESTKEY="citest-$GITHUB_RUN_ID"
+testguide_del() {
+  curl -s -o /dev/null -X POST "$API/rest/v1/rpc/admin_delete_guide" -H "apikey: $ANONKEY" \
+    -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" \
+    -d "{\"p_key\":\"$ADMIN_KEY\",\"p_name\":\"$TESTNAME\"}"
+}
+testguide_status() {
+  curl -s -X POST "$API/rest/v1/rpc/admin_guide_status" -H "apikey: $ANONKEY" \
+    -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" \
+    -d "{\"p_key\":\"$ADMIN_KEY\",\"p_guide\":\"$1\"}"
+}
+# A run that died between registering and deleting leaves its row behind, so sweep before making a new
+# one and sweep again however this script ends.
+testguide_del
+trap 'testguide_del' EXIT
+TID=$(curl -s -X POST "$API/rest/v1/rpc/register_guide" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" \
+  -H "Content-Type: application/json" \
+  -d "{\"p_name\":\"$TESTNAME\",\"p_city\":\"Cairo\",\"p_bio\":\"tour test row\",\"p_languages\":\"Arabic, English\",\"p_price\":100,\"p_license\":\"TEST-1\",\"p_phone\":\"01000000000\",\"p_photo\":\"\",\"p_key\":\"$TESTKEY\"}" | tr -d '"')
+echo "TEST GUIDE registered id=$TID" >> $OUT/tour.log
+if tapr "المرشدين" || tapr "Guides"; then echo "STEP guides_tab ok" >> $OUT/tour.log; else echo "STEP guides_tab FAILED" >> $OUT/tour.log; fi
+sleep 8
+$ADB exec-out screencap -p > $OUT/05b-guides-tab.png
 $ADB shell uiautomator dump /sdcard/s5b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s5b.xml > $OUT/screen-05b-guides-tab.xml 2>&1
-AB=$(findb "اعتماد"); [ -z "$AB" ] && AB=$(findb "Approve")
-if [ -n "$AB" ]; then echo "STEP approve present at $AB, NOT PRESSED (would publish a leftover test guide)" >> $OUT/tour.log; else echo "STEP approve NOT PRESENT on guides tab" >> $OUT/tour.log; fi
+echo "PENDING LIST shows test row: $(grep -c "$TESTNAME" $OUT/screen-05b-guides-tab.xml 2>/dev/null)" >> $OUT/tour.log
+if tapr "اعتماد" || tapr "Approve"; then echo "STEP approve button tapped" >> $OUT/tour.log; else echo "STEP approve FAILED (button not found on guides tab)" >> $OUT/tour.log; fi
+sleep 5
+$ADB exec-out screencap -p > $OUT/06a-approve-sheet.png
+$ADB shell uiautomator dump /sdcard/s6a.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6a.xml > $OUT/screen-06a-approve-sheet.xml 2>&1
+# The evidence sheet: the server refuses an approval without a kind and a line saying what was seen.
+tap "السجل" || tap "Registry"
 sleep 2
+tap "شوفت إيه" || tap "What did you see"
+sleep 2
+$ADB shell input text "CI TEST row - no real check was made"
+sleep 2
+$ADB shell input keyevent 111; sleep 2
+$ADB shell uiautomator dump /sdcard/s6b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6b.xml > $OUT/screen-06b-approve-filled.xml 2>&1
+if tap_last "اعتماد" || tap_last "Approve"; then echo "STEP approve confirmed" >> $OUT/tour.log; else echo "STEP approve confirm button not found" >> $OUT/tour.log; fi
+sleep 8
 $ADB exec-out screencap -p > $OUT/06-admin-approved.png
 $ADB shell uiautomator dump /sdcard/s6.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6.xml > $OUT/screen-06-admin-approved.xml 2>&1
+ST=$(testguide_status "$TID")
+echo "TEST GUIDE status after approve: $ST" >> $OUT/tour.log
+case "$ST" in *'"approved"'*) echo "STEP approve ok (row $TID is approved)" >> $OUT/tour.log ;; *) echo "STEP approve FAILED (row $TID: $ST)" >> $OUT/tour.log ;; esac
+testguide_del
+ST2=$(testguide_status "$TID")
+echo "TEST GUIDE after delete: $ST2" >> $OUT/tour.log
+case "$ST2" in *'"none"'*) echo "STEP test row deleted (row $TID gone)" >> $OUT/tour.log ;; *) echo "STEP test row STILL PRESENT: $ST2" >> $OUT/tour.log ;; esac
 
 # ---- the owner's one-screen add-a-guide form ----
-if tapr "المرشدين" || tapr "Guides"; then echo "STEP guides_tab ok" >> $OUT/tour.log; else echo "STEP guides_tab FAILED" >> $OUT/tour.log; fi
-sleep 5    # the panel opens on Reports; the guides tab is where the form lives
+# Already on the guides tab from the approve step; tapping the tab again would log a miss.
+sleep 3
 $ADB exec-out screencap -p > $OUT/07-owner-guides-tab.png
 $ADB shell uiautomator dump /sdcard/s7.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7.xml > $OUT/screen-07-owner-guides-tab.xml 2>&1
 echo "GUIDES TAB FIELDS $(grep -c 'android.widget.EditText' $OUT/screen-07-owner-guides-tab.xml 2>/dev/null) BUTTON $(grep -c 'أضف مرشد' $OUT/screen-07-owner-guides-tab.xml 2>/dev/null)" >> $OUT/tour.log
