@@ -123,7 +123,10 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     return org.maplibre.geojson.FeatureCollection.fromFeatures(fs)
   }
 
-  LaunchedEffect(all, cat) {
+  // osmSource is a key on purpose: the style can arrive after the asset has already loaded, and the
+  // effect would then have run against a null source and never run again, leaving the map with only the
+  // hand-written pins and no OSM data at all.
+  LaunchedEffect(all, cat, osmSource) {
     val src = osmSource ?: return@LaunchedEffect
     val shown = if (cat == null) all else all.filter { it.cat == cat }
     src.setGeoJson(features(shown))
@@ -221,7 +224,19 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               val box = android.graphics.RectF(0f, 0f, map.width.toFloat(), map.height.toFloat())
               val dots = map.queryRenderedFeatures(box, "osm-dot").size
               val clusters = map.queryRenderedFeatures(box, "osm-cluster").size
-              mapView.contentDescription = "zoom=" + z + " pins=" + dots + " clusters=" + clusters
+              // How wide the view is on the ground, so a zoom number cannot be argued about:
+              // the distance between the left and right edge of the map, in kilometres.
+              var km = 0.0
+              try {
+                val a = map.projection.fromScreenLocation(android.graphics.PointF(0f, map.height / 2f))
+                val b = map.projection.fromScreenLocation(android.graphics.PointF(map.width.toFloat(), map.height / 2f))
+                val res = FloatArray(1)
+                android.location.Location.distanceBetween(a.latitude, a.longitude, b.latitude, b.longitude, res)
+                km = res[0] / 1000.0
+              } catch (e: Exception) { }
+              val kmS = String.format(java.util.Locale.US, "%.1f", km)
+              mapView.contentDescription = "zoom=" + z + " km=" + kmS + " pins=" + dots +
+                " clusters=" + clusters + " total=" + all.size
             } catch (e: Exception) { }
           }
           map.addOnCameraIdleListener { describe() }

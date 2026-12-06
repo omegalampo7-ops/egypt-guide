@@ -146,6 +146,34 @@ PY
   $ADB shell input tap $c; sleep 4
 }
 
+# The map states its own numbers in its content description: zoom, how many kilometres wide the view
+# is, and how many pins and clusters it is actually drawing. The tour reads that line instead of
+# guessing from a screenshot, and drives the camera to a stated level rather than whatever it lands on.
+mapstat() {
+  $ADB shell uiautomator dump /sdcard/smz.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/smz.xml 2>/dev/null | grep -o 'zoom=[0-9.]* km=[0-9.]* pins=[0-9]* clusters=[0-9]* total=[0-9]*' | head -1
+}
+mapzoom() { echo "$1" | sed -n 's/.*zoom=\([0-9.]*\).*/\1/p'; }
+# Taps the map until it reports at least the target zoom. Each tap on a cluster is the app's own
+# zoom-in gesture, so this is the same path a person takes, only repeated until the level is reached.
+zoom_to() {
+  local target=$1 label=$2 name=$3 i z pt
+  local pts="540 1250 540 1000 800 1400 280 1400 540 1750 900 1100"
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    z=$(mapzoom "$(mapstat)")
+    [ -z "$z" ] && break
+    awk -v z="$z" -v t="$target" 'BEGIN{exit !(z+0 >= t+0)}' && break
+    set -- $pts
+    eval "pt=\${$(( (i % 6) * 2 + 1 ))} \${$(( (i % 6) * 2 + 2 ))}"
+    $ADB shell input tap $pt; sleep 4
+  done
+  sleep 2
+  shot $OUT/$name
+  $ADB shell uiautomator dump /sdcard/smz.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/smz.xml > $OUT/screen-$name.xml 2>&1
+  echo "MAP $label $(mapstat)" >> $OUT/tour.log
+}
+
 # The tour once drifted into the Google search app and typed the admin key there. Check which app
 # has focus before anything is typed or captured, and bring Egypt Guide back if it is not on top.
 ensure_app() {
@@ -225,11 +253,14 @@ $ADB exec-out screencap -p > $OUT/06-admin-approved.png
 $ADB shell uiautomator dump /sdcard/s6.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6.xml > $OUT/screen-06-admin-approved.xml 2>&1
 
 # ---- the owner's one-screen add-a-guide form ----
-tap "المرشدين" || tap "Guides"; sleep 4   # the panel opens on Reports; the form lives on Guides
+tap "المرشدين" || tap "Guides"; sleep 5    # the panel opens on Reports; the guides tab is where the form lives
+$ADB exec-out screencap -p > $OUT/07-owner-guides-tab.png
+$ADB shell uiautomator dump /sdcard/s7.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7.xml > $OUT/screen-07-owner-guides-tab.xml 2>&1
+echo "GUIDES TAB FIELDS $(grep -c 'android.widget.EditText' $OUT/screen-07-owner-guides-tab.xml 2>/dev/null) BUTTON $(grep -c 'أضف مرشد' $OUT/screen-07-owner-guides-tab.xml 2>/dev/null)" >> $OUT/tour.log
 tap "أضف مرشد" || tap "Add a guide"
 sleep 5
 $ADB exec-out screencap -p > $OUT/07-owner-add-guide.png
-$ADB shell uiautomator dump /sdcard/s7.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7.xml > $OUT/screen-07-owner-add-guide.xml 2>&1
+$ADB shell uiautomator dump /sdcard/s7b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7b.xml > $OUT/screen-07-owner-add-guide.xml 2>&1
 echo "OWNER FORM FIELDS $(grep -c 'android.widget.EditText' $OUT/screen-07-owner-add-guide.xml 2>/dev/null)" >> $OUT/tour.log
 tap "إلغاء" || tap "Cancel"
 sleep 3
@@ -468,13 +499,10 @@ echo "MAP TEXTS $($ADB shell cat /sdcard/smap.xml | grep -o 'text="[^"]*"' | hea
 # three zoom levels, for the map review: the whole country, a region, and a city. A double-tap keeps
 # the tapped point under the finger, so repeating it on the Luxor cluster walks the camera down onto
 # Luxor instead of wherever a blind tap happened to land.
-$ADB shell input tap 789 1577; sleep 5; shot $OUT/map-zoom-region.png
-$ADB shell uiautomator dump /sdcard/smr.xml >/dev/null 2>&1; $ADB shell cat /sdcard/smr.xml > $OUT/screen-map-zoom-region.xml 2>&1
-echo "MAP REGION $($ADB shell cat /sdcard/smr.xml | grep -o 'zoom=[0-9.]* pins=[0-9]* clusters=[0-9]*' | head -1)" >> $OUT/tour.log
-$ADB shell input tap 789 1577; sleep 5
-$ADB shell input tap 789 1577; sleep 6; shot $OUT/map-zoom-city.png
-$ADB shell uiautomator dump /sdcard/sm.xml >/dev/null 2>&1; $ADB shell cat /sdcard/sm.xml > $OUT/screen-map-zoom.xml 2>&1
-echo "MAP CITY $($ADB shell cat /sdcard/sm.xml | grep -o 'zoom=[0-9.]* pins=[0-9]* clusters=[0-9]*' | head -1)" >> $OUT/tour.log
+echo "MAP COUNTRY $(mapstat)" >> $OUT/tour.log
+$ADB shell uiautomator dump /sdcard/smc.xml >/dev/null 2>&1; $ADB shell cat /sdcard/smc.xml > $OUT/screen-map-zoom-country.xml 2>&1
+zoom_to 9.0 REGION map-zoom-region.png
+zoom_to 12.5 CITY map-zoom-city.png
 tap "المجتمع" || true; sleep 6; shot $OUT/raw-community-ar.png
 tap "منشور جديد" || true; sleep 4; shot $OUT/raw-composer-ar.png
 $ADB shell uiautomator dump /sdcard/scp.xml >/dev/null 2>&1; $ADB shell cat /sdcard/scp.xml > $OUT/screen-raw-composer-ar.xml 2>&1

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -116,17 +117,35 @@ fun App(prefs: Prefs) {
           )
         },
         bottomBar = {
-          NavigationBar(containerColor = Color.White) {
-            // One line each, never broken mid-word: at the largest text size the bar shortens the label
-            // with an ellipsis instead of stacking «المرشدين» as «المرشدين ن».
-            val navLabel: @Composable (String) -> Unit = { s ->
-              Text(s, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontSize = 11.sp)
+          // A label is never cut mid-word. At the largest text size the five items need more room than the
+          // screen has, so the bar scrolls sideways and every word stays whole. At normal text size each
+          // item is exactly one fifth of the width, which is the same shape the bar had before.
+          Surface(color = Color.White, shadowElevation = 8.dp) {
+            BoxWithConstraints {
+              val oneFifth = maxWidth / 5
+              val state = rememberScrollState()
+              Row(Modifier.fillMaxWidth().horizontalScroll(state).navigationBarsPadding(),
+                verticalAlignment = Alignment.CenterVertically) {
+                val items = listOf(
+                  Triple(Icons.Filled.Home, t("Guides", "المرشدين"), 0),
+                  Triple(Icons.Filled.Place, t("Map", "الخريطة"), 1),
+                  Triple(Icons.Filled.MailOutline, t("Community", "المجتمع"), 2),
+                  Triple(Icons.Filled.Check, t("My trips", "رحلاتي"), 3),
+                  Triple(Icons.Filled.Person, t("I am a guide", "أنا مرشد"), 4))
+                items.forEach { (icon, label, idx) ->
+                  val on = tab == idx
+                  Column(Modifier.widthIn(min = oneFifth).clickable { tab = idx; open = null }
+                      .padding(vertical = 10.dp, horizontal = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(icon, null, tint = if (on) GoldDark else Color(0xFF8A8A8A), modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.height(4.dp))
+                    Text(label, maxLines = 1, softWrap = false, fontSize = 11.sp,
+                      fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                      color = if (on) GoldDark else Color(0xFF5A5A5A))
+                  }
+                }
+              }
             }
-            NavigationBarItem(selected = tab == 0, onClick = { tab = 0; open = null }, icon = { Icon(Icons.Filled.Home, null) }, label = { navLabel(t("Guides", "المرشدين")) })
-            NavigationBarItem(selected = tab == 1, onClick = { tab = 1; open = null }, icon = { Icon(Icons.Filled.Place, null) }, label = { navLabel(t("Map", "الخريطة")) })
-            NavigationBarItem(selected = tab == 2, onClick = { tab = 2; open = null }, icon = { Icon(Icons.Filled.MailOutline, null) }, label = { navLabel(t("Community", "المجتمع")) })
-            NavigationBarItem(selected = tab == 3, onClick = { tab = 3; open = null }, icon = { Icon(Icons.Filled.Check, null) }, label = { navLabel(t("My trips", "رحلاتي")) })
-            NavigationBarItem(selected = tab == 4, onClick = { tab = 4; open = null }, icon = { Icon(Icons.Filled.Person, null) }, label = { navLabel(t("I am a guide", "أنا مرشد")) })
           }
         }
       ) { pad ->
