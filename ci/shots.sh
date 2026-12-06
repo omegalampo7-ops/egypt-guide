@@ -169,6 +169,126 @@ PY
   $ADB shell input tap $c; sleep 4
 }
 
+# ---- proofs after a press -----------------------------------------------------------------------
+# A tap that lands and a tap that does nothing read the same in a log, so the step that actually broke
+# gets reported three screens later. These helpers check the screen after every press that a later
+# assertion depends on, and stop the tour at the real fault instead of letting the failures cascade.
+
+# Exact node text, for a label that is also a substring of other labels.
+tapx() {
+  $ADB shell uiautomator dump /sdcard/sx.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/sx.xml > /tmp/sx.xml 2>&1
+  local c
+  c=$(python3 - "$1" <<'PYX'
+import sys, re, xml.etree.ElementTree as ET
+want = sys.argv[1].strip().lower()
+try: root = ET.parse('/tmp/sx.xml').getroot()
+except Exception: print(''); raise SystemExit
+for n in root.iter('node'):
+    for a in ('text','content-desc'):
+        if (n.get(a) or '').strip().lower() == want:
+            b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+            print((b[0]+b[2])//2,(b[1]+b[3])//2); raise SystemExit
+print('')
+PYX
+)
+  [ -z "$c" ] && { echo "MISS exact $1" >> $OUT/tour.log; return 1; }
+  echo "TAP exact $1 -> $c" >> $OUT/tour.log
+  $ADB shell input tap $c; sleep 4
+}
+
+# The keyboard covers the lower half of the form. A tap on a control that sits under it lands on the
+# keyboard, which is what happened to the date button: the picker never opened, and every step after it
+# failed on screens that had nothing to do with the real fault. This puts the keyboard away and proves
+# it is gone before the next tap.
+ime_down() {
+  local i p
+  for i in 1 2 3; do
+    $ADB shell uiautomator dump /sdcard/im.xml >/dev/null 2>&1
+    $ADB shell cat /sdcard/im.xml > /tmp/im.xml 2>&1
+    p=$(grep -c 'inputmethod' /tmp/im.xml 2>/dev/null || true)
+    [ "${p:-0}" = "0" ] && { echo "IME down" >> $OUT/tour.log; return 0; }
+    $ADB shell input keyevent 4; sleep 2
+  done
+  echo "IME STILL UP after three BACKs" >> $OUT/tour.log
+  return 1
+}
+
+# A fingerprint of what the screen is showing.
+screen_sig() {
+  $ADB shell uiautomator dump /sdcard/sg.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/sg.xml > /tmp/sg.xml 2>&1
+  python3 - <<'PYS'
+import xml.etree.ElementTree as ET, hashlib
+try: root = ET.parse('/tmp/sg.xml').getroot()
+except Exception: print('nosig'); raise SystemExit
+s = '|'.join(sorted((n.get('text') or '') + '~' + (n.get('content-desc') or '') for n in root.iter('node')))
+print(hashlib.md5(s.encode()).hexdigest()[:12])
+PYS
+}
+
+# tap, then prove the screen changed. A control can be found in the dump and still not be pressable,
+# because it is disabled or under the keyboard.
+tapv() {  # label
+  local before after i
+  ime_down || true
+  before=$(screen_sig)
+  for i in 1 2 3; do
+    if tap "$1"; then
+      sleep 2; after=$(screen_sig)
+      if [ -n "$after" ] && [ "$after" != "nosig" ] && [ "$after" != "$before" ]; then
+        echo "TAPV $1 changed the screen" >> $OUT/tour.log; return 0
+      fi
+      echo "TAPV $1 landed but the screen did not change" >> $OUT/tour.log
+      before=$after
+    fi
+    $ADB shell input swipe 540 1600 540 900 400; sleep 2
+  done
+  echo "TAPV MISS $1" >> $OUT/tour.log
+  return 1
+}
+
+# A named assertion run before a press that matters. It stops the tour with the real reason instead of
+# letting a dozen failures follow on screens that only broke because this one did. The EXIT trap still
+# deletes the test guide and retires the key, so stopping early cannot leave a row behind.
+precheck() {  # label command...
+  local label=$1; shift
+  if "$@"; then
+    echo "PRECHECK ok: $label" >> $OUT/tour.log
+  else
+    fail "precheck failed: $label"
+    echo "TOUR STOPPED AT THIS STEP" >> $OUT/tour.log
+    exit 1
+  fi
+}
+
+# The form shows a date: the button no longer says "pick a start date" and a date is printed in its
+# place. This is exactly the state the send button's enabled rule depends on.
+date_shown() {
+  $ADB shell uiautomator dump /sdcard/ds.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/ds.xml > /tmp/ds.xml 2>&1
+  local r rc
+  r=$(python3 - <<'PYD'
+import re, xml.etree.ElementTree as ET
+tr = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
+try: root = ET.parse('/tmp/ds.xml').getroot()
+except Exception: print('no dump'); raise SystemExit(1)
+texts = [((n.get('text') or '') + ' ' + (n.get('content-desc') or '')).translate(tr) for n in root.iter('node')]
+for t in texts:
+    if 'اختار تاريخ البداية' in t or 'Pick start date' in t:
+        print('the date button still says pick a start date'); raise SystemExit(1)
+for t in texts:
+    m = re.search(r'\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}', t)
+    if m:
+        print('date on the form: ' + m.group(0)); raise SystemExit(0)
+print('no date printed on the form'); raise SystemExit(1)
+PYD
+)
+  rc=$?
+  echo "DATE $r" >> $OUT/tour.log
+  return $rc
+}
+
 # Same lookup as tap, but it only reports where the control sits. Used where pressing it would change
 # the owner's real data.
 findb() {
@@ -558,28 +678,74 @@ open_register_form() {
 }
 
 pick_date() {
-  tap "اختار تاريخ البداية" || return 1
-  sleep 2
-  $ADB shell uiautomator dump /sdcard/spd.xml >/dev/null 2>&1; $ADB shell cat /sdcard/spd.xml > /tmp/spd.xml 2>&1
-  local c
-  c=$(python3 - <<'PYD'
-import re, xml.etree.ElementTree as ET
-try: root = ET.parse('/tmp/spd.xml').getroot()
-except Exception: print(''); raise SystemExit
+  ime_down || true
+  tap "اختار تاريخ البداية" || tap "Pick start date" || { echo "PICKER the date button was not found" >> $OUT/tour.log; return 1; }
+  sleep 3
+  $ADB shell uiautomator dump /sdcard/spd.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/spd.xml > $OUT/screen-date-dialog.xml 2>&1
+  # Is the dialog really up? The confirm button is the app's own literal "OK" (MainActivity).
+  if ! grep -q 'text="OK"' $OUT/screen-date-dialog.xml 2>/dev/null; then
+    echo "PICKER the dialog did not open: no OK button on screen" >> $OUT/tour.log
+    picker_texts
+    return 1
+  fi
+  echo "PICKER dialog open" >> $OUT/tour.log
+  local pick cx cy day
+  pick=$(python3 - "$OUT/screen-date-dialog.xml" <<'PYG'
+import re, sys, xml.etree.ElementTree as ET
 tr = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception: print(''); raise SystemExit
+cells = []
 for n in root.iter('node'):
     t = (n.get('text') or '').strip().translate(tr)
-    if t.isdigit() and 15 <= int(t) <= 27:
-        b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
-        print((b[0]+b[2])//2, (b[1]+b[3])//2); raise SystemExit
-print('')
-PYD
+    if not (t.isdigit() and 1 <= int(t) <= 31): continue
+    b = [int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+    if len(b) < 4 or b[2] <= b[0] or b[3] <= b[1]: continue
+    cells.append((int(t), (b[0]+b[2])//2, (b[1]+b[3])//2))
+if not cells: print(''); raise SystemExit
+# The calendar is the only place where several numbers line up in rows of seven. The form behind the
+# dialog carries a few single numbers and none of them share a row, so they fall out here.
+rows = {}
+for c in cells: rows.setdefault(c[2] // 12, []).append(c)
+grid = [c for r in rows.values() if len(r) >= 5 for c in r]
+if len(grid) >= 14: cells = grid
+want = [c for c in cells if c[0] == 20] or cells[len(cells)//2:len(cells)//2+1]
+print('%d %d %d %d' % (want[0][1], want[0][2], want[0][0], len(cells)))
+PYG
 )
-  [ -z "$c" ] && { echo "MISS day cell" >> $OUT/tour.log; return 1; }
-  echo "TAP day -> $c" >> $OUT/tour.log
-  $ADB shell input tap $c; sleep 2
-  tap "OK" || tap "موافق" || return 1
-  sleep 2
+  if [ -z "$pick" ]; then
+    echo "PICKER no day cell found in the dialog" >> $OUT/tour.log
+    picker_texts
+    return 1
+  fi
+  set -- $pick; cx=$1; cy=$2; day=$3
+  echo "PICKER tapping day $day at $cx,$cy (cells on screen: $4)" >> $OUT/tour.log
+  $ADB shell input tap $cx $cy; sleep 2
+  $ADB shell uiautomator dump /sdcard/spd2.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/spd2.xml > $OUT/screen-date-picked.xml 2>&1
+  if grep -q 'selected="true"' $OUT/screen-date-picked.xml 2>/dev/null; then
+    echo "PICKER day $day shows as selected" >> $OUT/tour.log
+  else
+    echo "PICKER day $day is not marked selected in the dump" >> $OUT/tour.log
+  fi
+  tapx "OK" || tap "OK" || { echo "PICKER the OK button was not found" >> $OUT/tour.log; return 1; }
+  sleep 3
+  date_shown
+}
+
+# What the dialog was actually showing, so a miss is diagnosable from the log alone.
+picker_texts() {
+  python3 - "$OUT/screen-date-dialog.xml" >> $OUT/tour.log <<'PYT'
+import sys, xml.etree.ElementTree as ET
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception: print('PICKER dump unreadable'); raise SystemExit
+seen = []
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if t and t not in seen: seen.append(t)
+print('PICKER visible texts: ' + ' | '.join(seen[:40]))
+PYT
 }
 
 # ---- the guide registers through the app's own form ----
@@ -770,12 +936,13 @@ if tap "اطلب المرشد ده" || tap "Request this guide"; then echo "STEP
 sleep 4
 # By label with the keyboard dismissed after each: with the keyboard up the dump holds only the focused
 # field, so indexing fields by position put both values in the first one.
-reqfill() { tap "$1" || return 1; $ADB shell input text "$2"; sleep 1; $ADB shell input keyevent 4; sleep 2; }
+reqfill() { ime_down || true; tap "$1" || return 1; $ADB shell input text "$2"; sleep 1; $ADB shell input keyevent 4; sleep 2; }
 reqfill "اسمك" "$GUCONTACT" || fail "the request name field was not found"
 reqfill "واتساب أو تليفون" "$GUPHONE" || fail "the request phone field was not found"
 # The send button stays disabled until a start date is chosen (MainActivity: date.isNotBlank()), so the
 # date picker is part of the flow. A day in the middle of the month is picked and OK confirms it.
 pick_date || fail "the start date could not be picked, so the send button stays disabled"
+precheck "the start date is set on the form" date_shown
 # The send button sits below the notes field, off screen at this size. Scroll until it is in the dump.
 for i in 1 2 3 4; do
   $ADB shell uiautomator dump /sdcard/s23b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s23b.xml > $OUT/screen-23b-request-filled.xml 2>&1
@@ -784,7 +951,7 @@ for i in 1 2 3 4; do
 done
 $ADB shell uiautomator dump /sdcard/s23b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s23b.xml > $OUT/screen-23b-request-filled.xml 2>&1
 echo "REQUEST FORM send present: $(grep -c 'ابعت الطلب' $OUT/screen-23b-request-filled.xml 2>/dev/null)" >> $OUT/tour.log
-if tap "ابعت الطلب" || tap "Send request"; then echo "STEP tourist request sent" >> $OUT/tour.log; else fail "the request was not sent"; fi
+if tapv "ابعت الطلب" || tapv "Send request"; then echo "STEP tourist request sent" >> $OUT/tour.log; else fail "the request was not sent"; fi
 sleep 8
 $ADB exec-out screencap -p > $OUT/24-request-sent.png
 dump_ui $OUT/screen-24-request-sent.xml || true
@@ -793,7 +960,7 @@ tap "أنا مرشد" || tap "I am a guide"; sleep 8
 $ADB exec-out screencap -p > $OUT/25-guide-dashboard.png
 dump_ui $OUT/screen-25-guide-dashboard.xml || true
 echo "GUIDE DASHBOARD sees the request: $(grep -cF "$GUCONTACT" $OUT/screen-25-guide-dashboard.xml 2>/dev/null)" >> $OUT/tour.log
-if tap "اقبل" || tap "Accept"; then echo "STEP guide accepted the request" >> $OUT/tour.log; else fail "the accept button was not found on the guide dashboard"; fi
+if tapv "اقبل" || tapv "Accept"; then echo "STEP guide accepted the request" >> $OUT/tour.log; else fail "the accept button was not found on the guide dashboard"; fi
 sleep 8
 $ADB exec-out screencap -p > $OUT/26-guide-accepted.png
 dump_ui $OUT/screen-26-guide-accepted.xml || true
@@ -816,27 +983,28 @@ fi
 # A refusal must stay on the tourist's screen with the next step, and must leave the guide's list of
 # things to act on. Both are asserted from the data as well as the screen.
 tap "المرشدين" || tap "Guides"; sleep 7
-open_guide_detail "$GUNAME" || true
-if tap "اطلب المرشد ده" || tap "Request this guide"; then echo "STEP second request form opened" >> $OUT/tour.log; else fail "the second request form did not open"; fi
+open_guide_detail "$GUNAME" || { fail "precheck failed: the guide detail did not open for the second request"; echo "TOUR STOPPED AT THIS STEP" >> $OUT/tour.log; exit 1; }
+if tapv "اطلب المرشد ده" || tapv "Request this guide"; then echo "STEP second request form opened" >> $OUT/tour.log; else fail "the second request form did not open"; fi
 sleep 4
 # By label with the keyboard dismissed after each: with the keyboard up the dump holds only the focused
 # field, so indexing fields by position put both values in the first one.
-reqfill() { tap "$1" || return 1; $ADB shell input text "$2"; sleep 1; $ADB shell input keyevent 4; sleep 2; }
+reqfill() { ime_down || true; tap "$1" || return 1; $ADB shell input text "$2"; sleep 1; $ADB shell input keyevent 4; sleep 2; }
 reqfill "اسمك" "$GUCONTACT" || fail "the request name field was not found"
 reqfill "واتساب أو تليفون" "$GUPHONE" || fail "the request phone field was not found"
 # The send button stays disabled until a start date is chosen (MainActivity: date.isNotBlank()), so the
 # date picker is part of the flow. A day in the middle of the month is picked and OK confirms it.
 pick_date || fail "the start date could not be picked, so the send button stays disabled"
+precheck "the start date is set on the form" date_shown
 # The send button sits below the notes field, off screen at this size. Scroll until it is in the dump.
 for i in 1 2 3 4; do
   $ADB shell uiautomator dump /sdcard/s23b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s23b.xml > $OUT/screen-23b-request-filled.xml 2>&1
   grep -q 'ابعت الطلب' $OUT/screen-23b-request-filled.xml && break
   $ADB shell input swipe 540 1700 540 700 400; sleep 2
 done
-if tap "ابعت الطلب" || tap "Send request"; then echo "STEP second request sent" >> $OUT/tour.log; else fail "the second request was not sent"; fi
+if tapv "ابعت الطلب" || tapv "Send request"; then echo "STEP second request sent" >> $OUT/tour.log; else fail "the second request was not sent"; fi
 sleep 8
 tap "أنا مرشد" || tap "I am a guide"; sleep 8
-if tap "ارفض" || tap "Decline"; then echo "STEP guide declined the second request" >> $OUT/tour.log; else fail "the decline button was not found"; fi
+if tapv "ارفض" || tapv "Decline"; then echo "STEP guide declined the second request" >> $OUT/tour.log; else fail "the decline button was not found"; fi
 sleep 8
 $ADB exec-out screencap -p > $OUT/28-guide-declined.png
 dump_ui $OUT/screen-28-guide-declined.xml || true
