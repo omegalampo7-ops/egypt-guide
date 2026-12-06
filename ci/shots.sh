@@ -557,6 +557,31 @@ open_register_form() {
   fi
 }
 
+pick_date() {
+  tap "اختار تاريخ البداية" || return 1
+  sleep 2
+  $ADB shell uiautomator dump /sdcard/spd.xml >/dev/null 2>&1; $ADB shell cat /sdcard/spd.xml > /tmp/spd.xml 2>&1
+  local c
+  c=$(python3 - <<'PYD'
+import re, xml.etree.ElementTree as ET
+try: root = ET.parse('/tmp/spd.xml').getroot()
+except Exception: print(''); raise SystemExit
+tr = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip().translate(tr)
+    if t.isdigit() and 15 <= int(t) <= 27:
+        b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+        print((b[0]+b[2])//2, (b[1]+b[3])//2); raise SystemExit
+print('')
+PYD
+)
+  [ -z "$c" ] && { echo "MISS day cell" >> $OUT/tour.log; return 1; }
+  echo "TAP day -> $c" >> $OUT/tour.log
+  $ADB shell input tap $c; sleep 2
+  tap "OK" || tap "موافق" || return 1
+  sleep 2
+}
+
 # ---- the guide registers through the app's own form ----
 # The name has no spaces because `adb shell input text` stops at the first one, and the app stores the
 # guide key in its own preferences, which is the only way the guide side of the app can be reached.
@@ -748,6 +773,9 @@ sleep 4
 reqfill() { tap "$1" || return 1; $ADB shell input text "$2"; sleep 1; $ADB shell input keyevent 4; sleep 2; }
 reqfill "اسمك" "$GUCONTACT" || fail "the request name field was not found"
 reqfill "واتساب أو تليفون" "$GUPHONE" || fail "the request phone field was not found"
+# The send button stays disabled until a start date is chosen (MainActivity: date.isNotBlank()), so the
+# date picker is part of the flow. A day in the middle of the month is picked and OK confirms it.
+pick_date || fail "the start date could not be picked, so the send button stays disabled"
 # The send button sits below the notes field, off screen at this size. Scroll until it is in the dump.
 for i in 1 2 3 4; do
   $ADB shell uiautomator dump /sdcard/s23b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s23b.xml > $OUT/screen-23b-request-filled.xml 2>&1
@@ -796,6 +824,9 @@ sleep 4
 reqfill() { tap "$1" || return 1; $ADB shell input text "$2"; sleep 1; $ADB shell input keyevent 4; sleep 2; }
 reqfill "اسمك" "$GUCONTACT" || fail "the request name field was not found"
 reqfill "واتساب أو تليفون" "$GUPHONE" || fail "the request phone field was not found"
+# The send button stays disabled until a start date is chosen (MainActivity: date.isNotBlank()), so the
+# date picker is part of the flow. A day in the middle of the month is picked and OK confirms it.
+pick_date || fail "the start date could not be picked, so the send button stays disabled"
 # The send button sits below the notes field, off screen at this size. Scroll until it is in the dump.
 for i in 1 2 3 4; do
   $ADB shell uiautomator dump /sdcard/s23b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s23b.xml > $OUT/screen-23b-request-filled.xml 2>&1
