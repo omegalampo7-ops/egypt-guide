@@ -229,32 +229,63 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
             PropertyFactory.circleStrokeColor("#FFF3FA"), PropertyFactory.circleStrokeWidth(1.5f),
             PropertyFactory.circleOpacity(0.92f)))
 
+          // The map draws its own clusters, but its feature query returns nothing on this renderer, so
+          // the app groups the same points into 48-pixel cells itself: one cell with several places is a
+          // cluster, a cell with one place is a pin. The same grouping decides what a tap hits, so the
+          // numbers, the drawing and the tap all agree.
+          fun buckets(): List<FloatArray> {
+            val w: Int = if (map.width.toInt() > 0) map.width.toInt() else mapView.width
+            val h: Int = if (map.height.toInt() > 0) map.height.toInt() else mapView.height
+            val acc = HashMap<Long, FloatArray>()
+            for (p in all) {
+              val pt = try { map.projection.toScreenLocation(LatLng(p.lat, p.lon)) } catch (e: Exception) { null } ?: continue
+              if (pt.x < -48f || pt.y < -48f || pt.x > w + 48f || pt.y > h + 48f) continue
+              val k = ((pt.x / 48f).toInt().toLong() shl 32) xor ((pt.y / 48f).toInt().toLong() and 0xffffffffL)
+              val a = acc.getOrPut(k) { floatArrayOf(0f, 0f, 0f) }
+              a[0] += pt.x; a[1] += pt.y; a[2] += 1f
+            }
+            return acc.values.toList()
+          }
+
           map.addOnMapClickListener { ll ->
-            val pt = map.projection.toScreenLocation(ll)
-            val r = android.graphics.RectF(pt.x - 44f, pt.y - 44f, pt.x + 44f, pt.y + 44f)
-            val curatedHit = map.queryRenderedFeatures(r, "curated-dot").firstOrNull()?.getStringProperty("name")
-            if (curatedHit != null) {
-              sel = PLACES.firstOrNull { it.name == curatedHit }; selOsm = null; return@addOnMapClickListener true
+            val tap = map.projection.toScreenLocation(ll)
+            // The hand-written places first: they carry a guide button, so they win a tie.
+            val curatedHit = PLACES.minByOrNull { p ->
+              val pt = map.projection.toScreenLocation(LatLng(p.lat, p.lon))
+              Math.hypot((pt.x - tap.x).toDouble(), (pt.y - tap.y).toDouble())
+            }?.let { p ->
+              val pt = map.projection.toScreenLocation(LatLng(p.lat, p.lon))
+              if (Math.hypot((pt.x - tap.x).toDouble(), (pt.y - tap.y).toDouble()) <= 44.0) p else null
             }
-            val cluster = map.queryRenderedFeatures(r, "osm-cluster").firstOrNull()
-            if (cluster != null) {
-              val g = cluster.geometry()
-              if (g is org.maplibre.geojson.Point) {
-                map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(g.latitude(), g.longitude()), map.cameraPosition.zoom + 2.0))
+            if (curatedHit != null) { sel = curatedHit; selOsm = null; return@addOnMapClickListener true }
+            // Then the grouped places: several in one cell means a cluster, so tapping it zooms in on
+            // that cell, which is what the hint line promises.
+            var best: FloatArray? = null
+            var bestD = 1e9
+            for (b in buckets()) {
+              val cx = b[0] / b[2]
+              val cy = b[1] / b[2]
+              val d = Math.hypot((cx - tap.x).toDouble(), (cy - tap.y).toDouble())
+              if (d < bestD) { bestD = d; best = b }
+            }
+            val b = best
+            if (b != null && bestD <= 56.0) {
+              val cx = b[0] / b[2]
+              val cy = b[1] / b[2]
+              if (b[2] >= 2f) {
+                val target = map.projection.fromScreenLocation(android.graphics.PointF(cx, cy))
+                map.animateCamera(CameraUpdateFactory.newLatLngZoom(target, map.cameraPosition.zoom + 2.0))
+                return@addOnMapClickListener true
               }
-              return@addOnMapClickListener true
-            }
-            val dot = map.queryRenderedFeatures(r, "osm-dot").firstOrNull()
-            val nm = dot?.getStringProperty("name")
-            if (nm != null) {
-              selOsm = MapPlace(0.0, 0.0, nm, dot.getStringProperty("nameAr") ?: "", dot.getStringProperty("cat") ?: "")
-              sel = null; return@addOnMapClickListener true
+              // A single place: find it and show its card.
+              val one = all.minByOrNull { p ->
+                val pt = map.projection.toScreenLocation(LatLng(p.lat, p.lon))
+                Math.hypot((pt.x - cx).toDouble(), (pt.y - cy).toDouble())
+              }
+              if (one != null) { selOsm = one; sel = null; return@addOnMapClickListener true }
             }
             false
           }
-          // The map says out loud what it is showing: the camera zoom and how many pins and clusters are
-          // actually drawn in the viewport. It rides on the view's content description, so it is invisible
-          // to a tourist and readable in a UI dump, which is how a screenshot stops being a guess.
           fun describe() {
             try {
               val z = String.format(java.util.Locale.US, "%.2f", map.cameraPosition.zoom)
@@ -264,36 +295,22 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               val h: Int = if (mh > 0) mh else mapView.height
               val wF: Float = w.toFloat()
               val hF: Float = h.toFloat()
-              // Counts come from the map's own projection over the app's own data, not from a GL
-              // feature query: the query returns nothing on this renderer, and a number that is
-              // always zero teaches a test nothing. Places in view and the densest cell are real.
-              var vis = 0
+              val bs = buckets()
+              var pins = 0
+              var clusters = 0
+              var biggest = 0f
+              var bx = 0f
+              var by = 0f
+              for (b in bs) {
+                if (b[2] >= 2f) { clusters++; if (b[2] > biggest) { biggest = b[2]; bx = b[0] / b[2]; by = b[1] / b[2] } } else pins++
+              }
               var c0 = "none"
-              var cellCount = 0
-              try {
-                val bounds = map.projection.visibleRegion.latLngBounds
-                val cells = HashMap<Long, IntArray>()
-                for (p in all) {
-                  if (!bounds.contains(LatLng(p.lat, p.lon))) continue
-                  vis++
-                  val i = Math.floor(p.lat * 5.0).toInt()
-                  val j = Math.floor(p.lon * 5.0).toInt()
-                  val k = (i.toLong() shl 32) xor (j.toLong() and 0xffffffffL)
-                  val c = cells.getOrPut(k) { intArrayOf(0, i, j) }
-                  c[0]++
-                }
-                val best = cells.values.maxByOrNull { it[0] }
-                if (best != null && best[0] >= 2) {
-                  cellCount = best[0]
-                  val pt = map.projection.toScreenLocation(LatLng(best[1] / 5.0 + 0.1, best[2] / 5.0 + 0.1))
-                  // Absolute screen coordinates, because the map no longer fills the screen and a
-                  // test that taps a map-local point would tap the wrong row.
-                  val loc = IntArray(2)
-                  try { mapView.getLocationOnScreen(loc) } catch (e: Exception) { }
-                  if (pt.x >= 0 && pt.y >= 0 && pt.x <= wF && pt.y <= hF)
-                    c0 = (pt.x.toInt() + loc[0]).toString() + "," + (pt.y.toInt() + loc[1]).toString()
-                }
-              } catch (e: Exception) { }
+              if (biggest >= 2f) {
+                val loc = IntArray(2)
+                try { mapView.getLocationOnScreen(loc) } catch (e: Exception) { }
+                if (bx >= 0f && by >= 0f && bx <= wF && by <= hF)
+                  c0 = (bx.toInt() + loc[0]).toString() + "," + (by.toInt() + loc[1]).toString()
+              }
               var km = 0.0
               try {
                 val a = map.projection.fromScreenLocation(android.graphics.PointF(0f, hF / 2f))
@@ -304,7 +321,8 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               } catch (e: Exception) { }
               val kmS = String.format(java.util.Locale.US, "%.1f", km)
               mapView.contentDescription = "zoom=" + z + " km=" + kmS + " w=" + w + " h=" + h +
-                " vis=" + vis + " cell=" + cellCount + " c0=" + c0 + " total=" + all.size
+                " pins=" + pins + " clusters=" + clusters + " biggest=" + biggest.toInt() +
+                " c0=" + c0 + " total=" + all.size
             } catch (e: Exception) { }
           }
           map.addOnCameraIdleListener { describe() }

@@ -183,6 +183,14 @@ zoom_to() {  # target-zoom label shot-name
   echo "MAP $label $(mapstat)" >> $OUT/tour.log
 }
 
+# A tap that retries: after a cold start the app can take seconds to draw the control, and a single
+# missed tap used to skip the whole admin path and still print a clean-looking log.
+tapr() {
+  local i
+  for i in 1 2 3 4 5; do tap "$@" && return 0; sleep 3; done
+  return 1
+}
+
 # The tour once drifted into the Google search app and typed the admin key there. Check which app
 # has focus before anything is typed or captured, and bring Egypt Guide back if it is not on top.
 ensure_app() {
@@ -195,7 +203,7 @@ ensure_app() {
   $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 6
 }
 
-tap "العربية" || tap "English"
+ensure_app; sleep 5; tapr "العربية" || tapr "English"
 sleep 5
 $ADB exec-out screencap -p > $OUT/02-after-language.png
 $ADB shell uiautomator dump /sdcard/s2.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s2.xml > $OUT/screen-02-after-language.xml 2>&1
@@ -252,21 +260,21 @@ if grep -q 'android.widget.EditText' $OUT/screen-04-admin-gate.xml 2>/dev/null; 
 else
   echo "NO ADMIN FIELD, key not typed" >> $OUT/tour.log
 fi
-tap "فتح" || tap "Open"
+tapr "فتح" || tapr "Open"
 sleep 8
 $ADB exec-out screencap -p > $OUT/05-admin-pending.png
 $ADB shell uiautomator dump /sdcard/s5.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s5.xml > $OUT/screen-05-admin-pending.xml 2>&1
-tap "اعتماد" || tap "Approve"
+tapr "اعتماد" || tapr "Approve"
 sleep 8
 $ADB exec-out screencap -p > $OUT/06-admin-approved.png
 $ADB shell uiautomator dump /sdcard/s6.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6.xml > $OUT/screen-06-admin-approved.xml 2>&1
 
 # ---- the owner's one-screen add-a-guide form ----
-tap "المرشدين" || tap "Guides"; sleep 5    # the panel opens on Reports; the guides tab is where the form lives
+tapr "المرشدين" || tapr "Guides"; sleep 5    # the panel opens on Reports; the guides tab is where the form lives
 $ADB exec-out screencap -p > $OUT/07-owner-guides-tab.png
 $ADB shell uiautomator dump /sdcard/s7.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7.xml > $OUT/screen-07-owner-guides-tab.xml 2>&1
 echo "GUIDES TAB FIELDS $(grep -c 'android.widget.EditText' $OUT/screen-07-owner-guides-tab.xml 2>/dev/null) BUTTON $(grep -c 'أضف مرشد' $OUT/screen-07-owner-guides-tab.xml 2>/dev/null)" >> $OUT/tour.log
-tap "أضف مرشد" || tap "Add a guide"
+tapr "أضف مرشد" || tapr "Add a guide"
 sleep 5
 $ADB exec-out screencap -p > $OUT/07-owner-add-guide.png
 $ADB shell uiautomator dump /sdcard/s7b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7b.xml > $OUT/screen-07-owner-add-guide.xml 2>&1
