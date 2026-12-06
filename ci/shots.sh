@@ -274,9 +274,21 @@ fill() {
   echo "FILLED $1" >> $OUT/tour.log
 }
 fill "الاسم بالكامل" "Example"
-fill "اللغات" "ar,en"
+# languages: a scrolling list, two picked, then done
+tap "اللغات" || true; sleep 3; shot $OUT/raw-picker-langs.png
+$ADB shell uiautomator dump /sdcard/pl.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pl.xml > $OUT/screen-picker-langs.xml 2>&1
+tap "عربي" || true; sleep 1
+tap "انجليزي" || true; sleep 1; shot $OUT/raw-picker-langs-picked.png
+tap "تمام" || true; sleep 2
 scrollf
-fill "السعر في اليوم" "500"
+# price: a wheel of amounts, turned to ٥٠٠
+tap "السعر في اليوم" || true; sleep 3; shot $OUT/raw-picker-price.png
+$ADB shell uiautomator dump /sdcard/pp.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pp.xml > $OUT/screen-picker-price.xml 2>&1
+$ADB shell input swipe 540 1250 540 900 250; sleep 1; $ADB shell input swipe 540 1250 540 900 250; sleep 2
+shot $OUT/raw-picker-price-turned.png
+tap "تمام" || true; sleep 2
+PRICE_SHOWN=$($ADB shell uiautomator dump /sdcard/pr.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pr.xml | grep -o 'text="[^"]*"' | head -20 | tr '\n' ' ')
+echo "PRICE AFTER PICK: $PRICE_SHOWN" >> $OUT/tour.log
 fill "رقم رخصة المرشد" "DEMO-0000"
 fill "واتساب" "01000000000"
 scrollf
@@ -338,16 +350,53 @@ mk() {
 
 # Arabic pass (the tour leaves the app in Arabic)
 tap "المرشدين" || true; sleep 4; shot $OUT/raw-guides-ar.png
-$ADB shell input tap 540 1000; sleep 5; shot $OUT/raw-detail-ar.png
+# Open the guide by name, not by a fixed y. The partner card above the list pushed the first card down
+# and a blind tap landed on that card, which leaves the app for a browser.
+tap "Example" || true; sleep 5; shot $OUT/raw-detail-ar.png
 $ADB shell input swipe 540 1400 540 600 400; sleep 2
 tap "اطلب المرشد ده" || true; sleep 5; shot $OUT/raw-request-ar.png
 $ADB shell uiautomator dump /sdcard/srq.xml >/dev/null 2>&1; $ADB shell cat /sdcard/srq.xml > $OUT/screen-raw-request-ar.xml 2>&1
+
+# The wheels themselves: each picker open on screen, then turned one step so the value shown is a
+# chosen one and not the default.
+tap "الأيام" || true; sleep 3; shot $OUT/raw-picker-days.png
+$ADB shell uiautomator dump /sdcard/pd.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pd.xml > $OUT/screen-picker-days.xml 2>&1
+$ADB shell input swipe 540 1250 540 1120 250; sleep 2; shot $OUT/raw-picker-days-turned.png
+tap "تمام" || true; sleep 2
+tap "الأشخاص" || true; sleep 3; shot $OUT/raw-picker-people.png
+tap "تمام" || true; sleep 2
+tap "المدينة" || true; sleep 3; shot $OUT/raw-picker-city.png
+$ADB shell uiautomator dump /sdcard/pc.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pc.xml > $OUT/screen-picker-city.xml 2>&1
+tap "يدوي" || true; sleep 2; shot $OUT/raw-picker-city-manual.png
+tap "إلغاء" || true; sleep 2
 $ADB shell input keyevent 4; sleep 2
 $ADB shell input keyevent 4; sleep 3
-tap "الخريطة" || true; sleep 8; shot $OUT/raw-map-ar.png
+
+# The request form again at a large system font size. A label that wraps inside the field crosses the
+# field's own outline and draws over the next line, so the proof is the same screen at 1.3 and 2.0.
+for FS in 1.3 2.0; do
+  $ADB shell settings put system font_scale $FS; sleep 2
+  $ADB shell am force-stop $PKG; sleep 1
+  $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 8
+  tap "المرشدين" || true; sleep 4
+  $ADB shell input tap 540 1000; sleep 5
+  $ADB shell input swipe 540 1400 540 600 400; sleep 2
+  tap "اطلب المرشد ده" || true; sleep 5; shot $OUT/raw-request-font-$FS.png
+  $ADB shell uiautomator dump /sdcard/sf.xml >/dev/null 2>&1; $ADB shell cat /sdcard/sf.xml > $OUT/screen-request-font-$FS.xml 2>&1
+  echo "FONT $FS shot=$(stat -c%s $OUT/raw-request-font-$FS.png 2>/dev/null)" >> $OUT/tour.log
+  $ADB shell input keyevent 4; sleep 2
+  $ADB shell input keyevent 4; sleep 3
+done
+$ADB shell settings put system font_scale 1.0; sleep 2
+$ADB shell am force-stop $PKG; sleep 1
+$ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 8
+
+tap "الخريطة" || tap "Map" || true; sleep 14; shot $OUT/raw-map-ar.png
+$ADB shell uiautomator dump /sdcard/smap.xml >/dev/null 2>&1; $ADB shell cat /sdcard/smap.xml > $OUT/screen-map-ar.xml 2>&1
+echo "MAP TEXTS $($ADB shell cat /sdcard/smap.xml | grep -o 'text="[^"]*"' | head -12 | tr '\n' ' ')" >> $OUT/tour.log
 # three zoom levels, for the map review: the whole country, a region, and a city
-$ADB shell input tap 540 1400; sleep 0.25; $ADB shell input tap 540 1400; sleep 4; shot $OUT/map-zoom-region.png
-$ADB shell input tap 540 1400; sleep 0.25; $ADB shell input tap 540 1400; sleep 5; shot $OUT/map-zoom-city.png
+$ADB shell input tap 540 1200; sleep 0.2; $ADB shell input tap 540 1200; sleep 6; shot $OUT/map-zoom-region.png
+$ADB shell input tap 540 1200; sleep 0.2; $ADB shell input tap 540 1200; sleep 7; shot $OUT/map-zoom-city.png
 $ADB shell uiautomator dump /sdcard/sm.xml >/dev/null 2>&1; $ADB shell cat /sdcard/sm.xml > $OUT/screen-map-zoom.xml 2>&1
 tap "المجتمع" || true; sleep 6; shot $OUT/raw-community-ar.png
 tap "منشور جديد" || true; sleep 4; shot $OUT/raw-composer-ar.png

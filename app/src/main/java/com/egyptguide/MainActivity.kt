@@ -193,6 +193,30 @@ fun PartnerOfferCard() {
   }
 }
 
+// His own channel in the slot above the guide list. It is written here, by hand, and it never changes
+// with a network's inventory: no ad code runs behind it, so nothing can put a trading ad on a screen
+// that has to look official. The partner card stays in the file and stays hidden while its URL is the
+// placeholder, so the ad code path is still here the day a network with real category control opens.
+// Verified: this handle resolves to the channel whose id is UCy_z3vKMnY2cr0rd94JVSKw.
+val OUR_CHANNEL_URL = "https://www.youtube.com/@omegasong3079"
+
+@Composable
+fun OurChannelCard() {
+  val ctx = LocalContext.current
+  Card(Modifier.fillMaxWidth().padding(12.dp, 6.dp),
+    colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
+    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+      Column(Modifier.weight(1f)) {
+        Text(t("My YouTube channel", "قناتي على يوتيوب"), fontWeight = FontWeight.Bold, fontSize = 16.sp, color = GoldDark)
+        Text(t("Short videos about space and the sea.", "فيديوهات قصيرة عن الفضاء والمحيط."), fontSize = 13.sp, color = Color.DarkGray, modifier = Modifier.padding(top = 2.dp))
+      }
+      TextButton(onClick = {
+        try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(OUR_CHANNEL_URL))) } catch (e: Exception) { }
+      }) { Text(t("Open", "افتح"), fontWeight = FontWeight.Bold, color = GoldDark) }
+    }
+  }
+}
+
 @Composable
 fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen: (Guide) -> Unit) {
   var list by remember { mutableStateOf<List<Guide>>(emptyList()) }
@@ -225,6 +249,7 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen
         }
       }
     }
+    OurChannelCard()
     PartnerOfferCard()
     LazyRow(contentPadding = PaddingValues(12.dp, 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       item { FilterChip(selected = city == null, onClick = { setCity(null) }, label = { Text(t("All", "الكل")) }) }
@@ -304,6 +329,9 @@ fun OpenRequestForm(prefs: Prefs) {
   var err by remember { mutableStateOf<String?>(null) }
   var sent by remember { mutableStateOf(false) }
   var city by remember { mutableStateOf(CITIES[0]) }
+  var showDays by remember { mutableStateOf(false) }
+  var showPeople by remember { mutableStateOf(false) }
+  var showCity by remember { mutableStateOf(false) }
   val scope = rememberCoroutineScope()
   val d = days.toIntOrNull() ?: 0
   if (sent) {
@@ -323,13 +351,25 @@ fun OpenRequestForm(prefs: Prefs) {
       supportingText = { Text(t("Shown only to the guide who accepts your request.", "بيظهر بس للمرشد اللي يقبل طلبك."), fontSize = 12.sp) })
     OutlinedButton(onClick = { showPicker = true }, Modifier.fillMaxWidth()) { Text(if (date.isBlank()) t("Pick start date", "اختار تاريخ البداية") else I18n.date(date)) }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      OutlinedTextField(days, { days = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("Days", "الأيام")) }, singleLine = true, visualTransformation = I18n.digits)
-      OutlinedTextField(people, { people = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("People", "الأشخاص")) }, singleLine = true, visualTransformation = I18n.digits)
+      PickerField(t("Days", "الأيام"), I18n.num(days), { showDays = true }, Modifier.weight(1f))
+      PickerField(t("People", "الأشخاص"), I18n.num(people), { showPeople = true }, Modifier.weight(1f))
     }
-    Text(t("City", "المدينة"), fontSize = 14.sp, color = Color.DarkGray)
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      items(CITIES) { c -> FilterChip(selected = city == c, onClick = { city = c }, label = { Text(cityName(c)) }) }
-    }
+    PickerField(t("City", "المدينة"), cityName(city), { showCity = true })
+    if (showDays) PickerDialog(t("Days", "الأيام"), numberOptions(1, 30), (days.toIntOrNull() ?: 1) - 1,
+      t("Type the number of days", "اكتب عدد الأيام"),
+      onPick = { days = (it + 1).toString(); showDays = false },
+      onManual = { days = digitsOnly(it).ifBlank { "1" }; showDays = false },
+      onDismiss = { showDays = false })
+    if (showPeople) PickerDialog(t("People", "الأشخاص"), numberOptions(1, 20), (people.toIntOrNull() ?: 1) - 1,
+      t("Type how many people", "اكتب عدد الأشخاص"),
+      onPick = { people = (it + 1).toString(); showPeople = false },
+      onManual = { people = digitsOnly(it).ifBlank { "1" }; showPeople = false },
+      onDismiss = { showPeople = false })
+    if (showCity) PickerDialog(t("City", "المدينة"), CITIES.map { cityName(it) }, CITIES.indexOf(city).coerceAtLeast(0),
+      t("Type the city name", "اكتب اسم المدينة"),
+      onPick = { city = CITIES[it]; showCity = false },
+      onManual = { city = it.ifBlank { CITIES[0] }; showCity = false },
+      onDismiss = { showCity = false })
     OutlinedTextField(notes, { notes = it }, Modifier.fillMaxWidth(), label = { Text(t("Where do you want to go? Any notes", "عايز تروح فين؟ أي ملاحظات")) }, minLines = 2)
     Text(t("You agree the price with the guide directly, in cash.", "هتتفق على السعر مع المرشد مباشرة، كاش."), fontSize = 13.sp, color = Color.DarkGray)
     err?.let { Text(it, color = Color.Red) }
@@ -458,6 +498,8 @@ fun GuideDetail(g: Guide, prefs: Prefs, onBack: () -> Unit, onSent: () -> Unit) 
   var people by remember { mutableStateOf("1") }
   var notes by remember { mutableStateOf("") }
   var showPicker by remember { mutableStateOf(false) }
+  var showDays by remember { mutableStateOf(false) }
+  var showPeople by remember { mutableStateOf(false) }
   var busy by remember { mutableStateOf(false) }
   var err by remember { mutableStateOf<String?>(null) }
   val scope = rememberCoroutineScope()
@@ -484,9 +526,19 @@ fun GuideDetail(g: Guide, prefs: Prefs, onBack: () -> Unit, onSent: () -> Unit) 
       supportingText = { Text(t("The guide you choose sees it when you send.", "المرشد اللي بتختاره بيشوفه أول ما تبعت."), fontSize = 12.sp) })
     OutlinedButton(onClick = { showPicker = true }, Modifier.fillMaxWidth()) { Text(if (date.isBlank()) t("Pick start date", "اختار تاريخ البداية") else I18n.date(date)) }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      OutlinedTextField(days, { days = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("Days", "الأيام")) }, singleLine = true, visualTransformation = I18n.digits)
-      OutlinedTextField(people, { people = it.filter { c -> c.isDigit() }.take(2) }, Modifier.weight(1f), label = { Text(t("People", "الأشخاص")) }, singleLine = true, visualTransformation = I18n.digits)
+      PickerField(t("Days", "الأيام"), I18n.num(days), { showDays = true }, Modifier.weight(1f))
+      PickerField(t("People", "الأشخاص"), I18n.num(people), { showPeople = true }, Modifier.weight(1f))
     }
+    if (showDays) PickerDialog(t("Days", "الأيام"), numberOptions(1, 30), (days.toIntOrNull() ?: 1) - 1,
+      t("Type the number of days", "اكتب عدد الأيام"),
+      onPick = { days = (it + 1).toString(); showDays = false },
+      onManual = { days = digitsOnly(it).ifBlank { "1" }; showDays = false },
+      onDismiss = { showDays = false })
+    if (showPeople) PickerDialog(t("People", "الأشخاص"), numberOptions(1, 20), (people.toIntOrNull() ?: 1) - 1,
+      t("Type how many people", "اكتب عدد الأشخاص"),
+      onPick = { people = (it + 1).toString(); showPeople = false },
+      onManual = { people = digitsOnly(it).ifBlank { "1" }; showPeople = false },
+      onDismiss = { showPeople = false })
     OutlinedTextField(notes, { notes = it }, Modifier.fillMaxWidth(), label = { Text(t("Where do you want to go? Any notes", "عايز تروح فين؟ أي ملاحظات")) }, minLines = 2)
     Text(t("Estimated total: ", "الإجمالي التقريبي: ") + I18n.money(g.price * d) + t("  (cash, paid to the guide directly)", "  (كاش للمرشد مباشرة)"), fontWeight = FontWeight.Bold, color = GoldDark)
     Text(t("Pay your guide in cash. The app records the trip and the rating.", "ادفع للمرشد كاش. التطبيق بيسجل الرحلة والتقييم."), fontSize = 13.sp, color = Color.DarkGray)
@@ -602,6 +654,9 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
   var city by remember { mutableStateOf(CITIES[0]) }
   var langs by remember { mutableStateOf("") }
   var price by remember { mutableStateOf("") }
+  var showCity by remember { mutableStateOf(false) }
+  var showLangs by remember { mutableStateOf(false) }
+  var showPrice by remember { mutableStateOf(false) }
   var license by remember { mutableStateOf("") }
   var phone by remember { mutableStateOf("") }
   var bio by remember { mutableStateOf("") }
@@ -623,14 +678,25 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
       OutlinedButton(onClick = { pick.launch("image/*") }) { Text(if (photo == null) t("Add your photo", "ضيف صورتك") else t("Change photo", "غيّر الصورة")) }
     }
     OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t("Full name", "الاسم بالكامل")) }, singleLine = true)
-    Text(t("City", "المدينة"), fontWeight = FontWeight.Bold)
-    // Padded at both ends so the first and last chip are never cut by the screen edge.
-    LazyRow(
-      contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 2.dp),
-      horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) { items(CITIES) { c -> FilterChip(selected = city == c, onClick = { city = c }, label = { Text(cityName(c)) }) } }
-    OutlinedTextField(langs, { langs = it }, Modifier.fillMaxWidth(), label = { Text(t("Languages (e.g. English, German)", "اللغات (مثلاً عربي، انجليزي)")) }, singleLine = true)
-    OutlinedTextField(price, { price = it.filter { c -> c.isDigit() }.take(6) }, Modifier.fillMaxWidth(), label = { Text(t("Price per day (EGP)", "السعر في اليوم (جنيه)")) }, singleLine = true, visualTransformation = I18n.digits)
+    PickerField(t("City", "المدينة"), cityName(city), { showCity = true })
+    PickerField(t("Languages", "اللغات"), langs.ifBlank { t("Tap to choose", "دوس تختار") }, { showLangs = true })
+    PickerField(t("Price per day (EGP)", "السعر في اليوم (جنيه)"), I18n.num(price.ifBlank { "0" }), { showPrice = true })
+    if (showCity) PickerDialog(t("City", "المدينة"), CITIES.map { cityName(it) }, CITIES.indexOf(city).coerceAtLeast(0),
+      t("Type the city name", "اكتب اسم المدينة"),
+      onPick = { city = CITIES[it]; showCity = false },
+      onManual = { city = it.ifBlank { CITIES[0] }; showCity = false },
+      onDismiss = { showCity = false })
+    if (showLangs) MultiPickerDialog(t("Languages", "اللغات"), SPOKEN_LANGS.map { it.first },
+      langs.split(",").map { it.trim() }.filter { it.isNotBlank() },
+      t("Type a language", "اكتب لغة"),
+      onDone = { picked -> langs = picked.joinToString(", "); showLangs = false },
+      onDismiss = { showLangs = false })
+    if (showPrice) PickerDialog(t("Price per day (EGP)", "السعر في اليوم (جنيه)"), numberOptions(100, 3000, 50),
+      ((price.toIntOrNull() ?: 100) - 100) / 50,
+      t("Type the price", "اكتب السعر"),
+      onPick = { price = (100 + it * 50).toString(); showPrice = false },
+      onManual = { price = digitsOnly(it).ifBlank { "100" }; showPrice = false },
+      onDismiss = { showPrice = false })
     OutlinedTextField(license, { license = it }, Modifier.fillMaxWidth(), label = { Text(t("Tourist guide license number", "رقم رخصة المرشد السياحي")) }, singleLine = true)
     OutlinedTextField(phone, { phone = it }, Modifier.fillMaxWidth(),
       label = { Text(t("WhatsApp / phone", "واتساب / تليفون")) },
@@ -770,6 +836,7 @@ fun OpenRequestsSection(gid: String, gkey: String, onAccepted: () -> Unit) {
   val acc = accepting
   if (acc != null) {
     var price by remember { mutableStateOf("") }
+    var showPrice by remember { mutableStateOf(false) }
     AlertDialog(onDismissRequest = { accepting = null },
       confirmButton = { Button(onClick = {
         scope.launch {
@@ -784,7 +851,13 @@ fun OpenRequestsSection(gid: String, gkey: String, onAccepted: () -> Unit) {
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text(t("Set the total price in EGP. Once you accept, you get the tourist's contact and the request is yours.", "حدد السعر الإجمالي بالجنيه. أول ما تقبل، بيانات السائح هتظهرلك والطلب يبقى بتاعك."), fontSize = 14.sp)
-          OutlinedTextField(price, { price = it.filter { c -> c.isDigit() }.take(6) }, Modifier.fillMaxWidth(), label = { Text(t("Total price (EGP)", "السعر الإجمالي (جنيه)")) }, singleLine = true, visualTransformation = I18n.digits)
+          PickerField(t("Total price (EGP)", "السعر الإجمالي (جنيه)"), I18n.num(price.ifBlank { "0" }), { showPrice = true })
+          if (showPrice) PickerDialog(t("Total price (EGP)", "السعر الإجمالي (جنيه)"), numberOptions(100, 5000, 50),
+            ((price.toIntOrNull() ?: 100) - 100) / 50,
+            t("Type the total", "اكتب الإجمالي"),
+            onPick = { price = (100 + it * 50).toString(); showPrice = false },
+            onManual = { price = digitsOnly(it).ifBlank { "100" }; showPrice = false },
+            onDismiss = { showPrice = false })
         }
       })
   }

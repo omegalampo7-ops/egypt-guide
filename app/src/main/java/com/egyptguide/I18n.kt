@@ -58,6 +58,9 @@ object I18n {
 
   // Digits follow the language: Arabic reads ٥٠٠ where English reads 500. Anything that puts a number
   // on screen goes through here, so one screen never mixes the two systems.
+  // Plain digits back out of an Arabic-Indic keyboard, so a typed number still parses.
+  fun toAscii(s: String): String = s.map { if (it in '\u0660'..'\u0669') ('0' + (it - '\u0660')) else it }.joinToString("")
+
   fun num(x: Any?): String {
     val s = x?.toString() ?: ""
     if (lang != "ar") return s

@@ -79,6 +79,7 @@ fun WritePostDialog(title: String, prefs: Prefs, onClose: () -> Unit, onSend: (S
   val ctx = LocalContext.current
   var name by remember { mutableStateOf(prefs.touristName) }
   var city by remember { mutableStateOf("") }
+  var showCity by remember { mutableStateOf(false) }
   var body by remember { mutableStateOf("") }
   var photo by remember { mutableStateOf<String?>(null) }
   val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -91,7 +92,13 @@ fun WritePostDialog(title: String, prefs: Prefs, onClose: () -> Unit, onSend: (S
     title = { Text(title) }, text = {
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t("Your name", "اسمك")) }, singleLine = true)
-        OutlinedTextField(city, { city = it }, Modifier.fillMaxWidth(), label = { Text(t("City (optional)", "المدينة (اختياري)")) }, singleLine = true)
+        PickerField(t("City (optional)", "المدينة (اختياري)"), if (city.isBlank()) t("None", "بدون") else cityName(city), { showCity = true })
+        if (showCity) PickerDialog(t("City", "المدينة"), listOf(t("None", "بدون")) + CITIES.map { cityName(it) },
+          (CITIES.indexOf(city) + 1).coerceAtLeast(0),
+          t("Type the city name", "اكتب اسم المدينة"),
+          onPick = { city = if (it == 0) "" else CITIES[it - 1]; showCity = false },
+          onManual = { city = it; showCity = false },
+          onDismiss = { showCity = false })
         OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth(), label = { Text(t("Write here", "اكتب هنا")) }, minLines = 3)
         OutlinedButton(onClick = { pick.launch("image/*") }, Modifier.fillMaxWidth()) {
           Text(if (photo == null) t("Add a photo (optional)", "ضيف صورة (اختياري)") else t("Photo added", "الصورة اتضافت"))
