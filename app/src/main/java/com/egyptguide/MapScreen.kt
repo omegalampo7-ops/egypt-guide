@@ -319,6 +319,16 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               val bs = buckets()
               // Hand the same list to Compose, so the markers on screen are the list that was counted.
               marks = bs.map { floatArrayOf(it[0] / it[2], it[1] / it[2], it[2]) }
+              // How many of the places on screen carry an Arabic name. The tour prints this at each zoom
+              // level, so "most of what a tourist sees is Arabic" is a number from the run, not a claim.
+              var visPlaces = 0
+              var visArabic = 0
+              for (pl in visible()) {
+                val pt = try { map.projection.toScreenLocation(LatLng(pl.lat, pl.lon)) } catch (e: Exception) { null } ?: continue
+                if (pt.x < -48f || pt.y < -48f || pt.x > wF + 48f || pt.y > hF + 48f) continue
+                visPlaces++
+                if (pl.nameAr.isNotBlank()) visArabic++
+              }
               var pins = 0
               var clusters = 0
               var biggest = 0f
@@ -380,7 +390,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               val kmS = String.format(java.util.Locale.US, "%.1f", km)
               mapView.contentDescription = "zoom=" + z + " km=" + kmS + " w=" + w + " h=" + h +
                 " pins=" + pins + " clusters=" + clusters + " biggest=" + biggest.toInt() +
-                " c0=" + c0 + " drawn=" + bs.size + " total=" + all.size + " p1=" + p1
+                " c0=" + c0 + " drawn=" + bs.size + " ar=" + visArabic + "/" + visPlaces + " total=" + all.size + " p1=" + p1
             } catch (e: Exception) { }
           }
           refreshMarks.value = { describe() }
