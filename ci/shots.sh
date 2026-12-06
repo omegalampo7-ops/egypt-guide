@@ -129,6 +129,10 @@ echo "CRASH LINES $(grep -c . $OUT/crash.txt)" >&3
 # Promo footage: no tour, no rows, no keys. See ci/video.sh.
 if [ -f ci/video-only ]; then
   bash ci/video.sh
+  if [ ! -s $OUT/tour.mp4 ]; then
+    echo "VIDEO-ONLY RUN FAILED: no mp4 was recorded, see the log" >&3
+    exit 1
+  fi
   cd $GITHUB_WORKSPACE
   git config user.name "ci"; git config user.email "ci@example.com"
   git checkout --orphan video-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1

@@ -28,6 +28,35 @@ PY
   echo "TAP $1 -> $c" >> $V; $ADB shell input tap $c; sleep 2
 }
 fill() { tap "$1" || return 1; for ch in $(echo "$2" | sed 's/./& /g'); do $ADB shell input text "$ch"; sleep 0.25; done; sleep 1; $ADB shell input keyevent 4; sleep 2; }
+# The form is filled the way a guide would fill it. Arabic cannot go through `adb shell input text`:
+# it sends key events from the keyboard's own character map and silently drops every character that is
+# not on it, which is how a Latin placeholder ended up in a promo frame. A preflight types the name and
+# reads it back before the recorder starts, so a recording never carries a name that came out wrong.
+GNAME="أحمد سيد"
+GLIC="48219"
+
+field_clear() {
+  $ADB shell input keyevent 123 >/dev/null 2>&1
+  local i; for i in $(seq 1 40); do $ADB shell input keyevent 67 >/dev/null 2>&1; done
+  sleep 1
+}
+field_has() { dumpf; grep -qF "$1" /tmp/v.xml; }
+type_ar() {  # text
+  local t=$1 enc
+  enc=$(printf '%s' "$t" | sed 's/ /%s/g')
+  $ADB shell input text "$enc" >/dev/null 2>&1; sleep 1
+  field_has "$t" && { say "TYPED by input text"; return 0; }
+  field_clear
+  $ADB shell cmd clipboard set-text "$t" >/dev/null 2>&1; sleep 1
+  $ADB shell input keyevent 279 >/dev/null 2>&1; sleep 2
+  field_has "$t" && { say "TYPED by cmd clipboard paste"; return 0; }
+  field_clear
+  $ADB shell service call clipboard 2 i32 1 i32 0 s16 "$t" >/dev/null 2>&1; sleep 1
+  $ADB shell input keyevent 279 >/dev/null 2>&1; sleep 2
+  field_has "$t" && { say "TYPED by service call clipboard paste"; return 0; }
+  say "ARABIC TYPING FAILED"
+  return 1
+}
 look() { sleep ${1:-5}; dumpf; if grep -q 'CITEST\|Test Ad' /tmp/v.xml; then echo "FRAME CHECK $2: TEST ROW OR AD PRESENT" >> $V; else echo "FRAME CHECK $2: clean" >> $V; fi; $ADB exec-out screencap -p > $OUT/v-$2.png; }
 
 # no-ads build, same signing as the other CI builds
@@ -41,6 +70,28 @@ $ADB install -r $APK >> $V 2>&1
 $ADB shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1
 $ADB shell settings put system show_touches 0
 $ADB shell rm -f /sdcard/tour.mp4
+# Preflight, with the recorder off: prove the Arabic name really lands in the field. If it cannot, stop
+# here rather than record a promo whose register frame carries the wrong text.
+$ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 12
+tap "العربية" || true; sleep 6
+tap "السماح" || tap "أثناء استخدام" || tap "While using" || true; sleep 3
+tap "أنا مرشد" || true; sleep 8
+if tap "الاسم بالكامل"; then
+  sleep 2
+  if type_ar "$GNAME"; then
+    say "PREFLIGHT arabic name ok"
+  else
+    say "PREFLIGHT STOP: this emulator cannot type Arabic, no video recorded"
+    $ADB shell am force-stop $PKG >/dev/null 2>&1
+    exit 3
+  fi
+else
+  say "PREFLIGHT STOP: the register form did not open, no video recorded"
+  $ADB shell am force-stop $PKG >/dev/null 2>&1
+  exit 3
+fi
+$ADB shell am force-stop $PKG >/dev/null 2>&1; sleep 4
+
 $ADB shell screenrecord --bit-rate 8000000 --time-limit 180 /sdcard/tour.mp4 >/dev/null 2>&1 &
 sleep 3
 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 10
@@ -61,9 +112,14 @@ $ADB shell input swipe 540 1700 540 900 900; sleep 5
 $ADB shell input swipe 540 900 540 1700 900; sleep 4
 tap "رحلاتي"; look 6 05-trips
 tap "أنا مرشد"; look 6 06-register
-fill "الاسم بالكامل" "Mohamed Ali" 
-fill "رقم رخصة المرشد" "12345"
+if tap "الاسم بالكامل"; then sleep 2; type_ar "$GNAME" || true; $ADB shell input keyevent 4; sleep 2; fi
+tap "السعر في اليوم (جنيه)" && { sleep 3; tap "٣٠٠" || tap "300" || true; sleep 2; }
+fill "رقم رخصة المرشد" "$GLIC"
+fill "واتساب / تليفون" "01012345678"
 look 4 07-register-filled
+dumpf
+if grep -qF "$GNAME" /tmp/v.xml; then say "REGISTER frame carries the arabic name"; else say "FRAME CHECK 07-register-filled: NAME NOT SHOWN"; fi
+if grep -qF "$GLIC" /tmp/v.xml; then say "REGISTER frame carries the licence $GLIC"; else say "FRAME CHECK 07-register-filled: LICENCE NOT SHOWN"; fi
 sleep 4
 $ADB shell am force-stop $PKG >/dev/null 2>&1   # nothing is sent: the form is abandoned
 sleep 3
