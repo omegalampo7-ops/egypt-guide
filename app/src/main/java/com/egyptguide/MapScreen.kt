@@ -221,22 +221,42 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
           fun describe() {
             try {
               val z = String.format(java.util.Locale.US, "%.2f", map.cameraPosition.zoom)
-              val box = android.graphics.RectF(0f, 0f, map.width.toFloat(), map.height.toFloat())
+              // The map view's own size, with the map's report only as a first try: the map can say 0
+              // before its first layout, and a zero-height box asks for features in no area at all.
+              val mw: Int = map.width.toInt()
+              val mh: Int = map.height.toInt()
+              val w: Int = if (mw > 0) mw else mapView.width
+              val h: Int = if (mh > 0) mh else mapView.height
+              val wF: Float = w.toFloat()
+              val hF: Float = h.toFloat()
+              val box = android.graphics.RectF(0f, 0f, wF, hF)
               val dots = map.queryRenderedFeatures(box, "osm-dot").size
               val clusters = map.queryRenderedFeatures(box, "osm-cluster").size
-              // How wide the view is on the ground, so a zoom number cannot be argued about:
-              // the distance between the left and right edge of the map, in kilometres.
+              val drawn = map.queryRenderedFeatures(box).size
+              // Where the biggest cluster sits on screen, so a test can tap the thing the map says is
+              // there instead of guessing at a coordinate and hoping a marker is under it.
+              var c0 = "none"
+              try {
+                val cf = map.queryRenderedFeatures(box, "osm-cluster")
+                val best = cf.maxByOrNull { ((it.getNumberProperty("point_count") ?: 0)).toDouble() }
+                val g = best?.geometry()
+                if (g is org.maplibre.geojson.Point) {
+                  val pt = map.projection.toScreenLocation(LatLng(g.latitude(), g.longitude()))
+                  c0 = pt.x.toInt().toString() + "," + pt.y.toInt().toString()
+                }
+              } catch (e: Exception) { }
               var km = 0.0
               try {
-                val a = map.projection.fromScreenLocation(android.graphics.PointF(0f, map.height / 2f))
-                val b = map.projection.fromScreenLocation(android.graphics.PointF(map.width.toFloat(), map.height / 2f))
+                val a = map.projection.fromScreenLocation(android.graphics.PointF(0f, hF / 2f))
+                val b = map.projection.fromScreenLocation(android.graphics.PointF(wF, hF / 2f))
                 val res = FloatArray(1)
                 android.location.Location.distanceBetween(a.latitude, a.longitude, b.latitude, b.longitude, res)
                 km = res[0] / 1000.0
               } catch (e: Exception) { }
               val kmS = String.format(java.util.Locale.US, "%.1f", km)
-              mapView.contentDescription = "zoom=" + z + " km=" + kmS + " pins=" + dots +
-                " clusters=" + clusters + " total=" + all.size
+              mapView.contentDescription = "zoom=" + z + " km=" + kmS + " w=" + w + " h=" + h +
+                " pins=" + dots + " clusters=" + clusters + " drawn=" + drawn +
+                " c0=" + c0 + " total=" + all.size
             } catch (e: Exception) { }
           }
           map.addOnCameraIdleListener { describe() }

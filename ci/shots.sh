@@ -147,30 +147,39 @@ PY
 }
 
 # The map states its own numbers in its content description: zoom, how many kilometres wide the view
-# is, and how many pins and clusters it is actually drawing. The tour reads that line instead of
-# guessing from a screenshot, and drives the camera to a stated level rather than whatever it lands on.
+# is, the size of the box it searched, how many pins and clusters it is drawing, where its biggest
+# cluster sits on screen, and how many places it holds. The tour reads that line instead of guessing
+# from a screenshot, and taps the cluster the map says is there instead of a fixed coordinate.
+dump_ui() {  # $1 = local file; retried, because a dump fails while the map is still moving
+  local f=$1 i
+  for i in 1 2 3 4; do
+    $ADB shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    $ADB shell cat /sdcard/ui.xml > "$f" 2>/dev/null
+    [ "$(stat -c%s "$f" 2>/dev/null || echo 0)" -gt 500 ] && return 0
+    sleep 2
+  done
+  return 1
+}
 mapstat() {
-  $ADB shell uiautomator dump /sdcard/smz.xml >/dev/null 2>&1
-  $ADB shell cat /sdcard/smz.xml 2>/dev/null | grep -o 'zoom=[0-9.]* km=[0-9.]* pins=[0-9]* clusters=[0-9]* total=[0-9]*' | head -1
+  dump_ui /tmp/map_ui.xml || true
+  grep -o 'zoom=[^"]*' /tmp/map_ui.xml 2>/dev/null | head -1
 }
 mapzoom() { echo "$1" | sed -n 's/.*zoom=\([0-9.]*\).*/\1/p'; }
-# Taps the map until it reports at least the target zoom. Each tap on a cluster is the app's own
-# zoom-in gesture, so this is the same path a person takes, only repeated until the level is reached.
-zoom_to() {
-  local target=$1 label=$2 name=$3 i z pt
-  local pts="540 1250 540 1000 800 1400 280 1400 540 1750 900 1100"
-  for i in 1 2 3 4 5 6 7 8 9 10; do
-    z=$(mapzoom "$(mapstat)")
-    [ -z "$z" ] && break
+mapc0()   { echo "$1" | sed -n 's/.*c0=\([0-9]*,[0-9]*\).*/\1/p'; }
+zoom_to() {  # target-zoom label shot-name
+  local target=$1 label=$2 name=$3 i line z pt
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    line=$(mapstat); z=$(mapzoom "$line")
+    [ -z "$z" ] && { echo "MAP $label NO READING" >> $OUT/tour.log; break; }
     awk -v z="$z" -v t="$target" 'BEGIN{exit !(z+0 >= t+0)}' && break
-    set -- $pts
-    eval "pt=\${$(( (i % 6) * 2 + 1 ))} \${$(( (i % 6) * 2 + 2 ))}"
-    $ADB shell input tap $pt; sleep 4
+    pt=$(mapc0 "$line")
+    [ -z "$pt" ] && { echo "MAP $label STOPPED at zoom=$z, no cluster on screen" >> $OUT/tour.log; break; }
+    echo "MAP $label TAP CLUSTER $pt from zoom=$z" >> $OUT/tour.log
+    $ADB shell input tap ${pt%,*} ${pt#*,}; sleep 5
   done
   sleep 2
   shot $OUT/$name
-  $ADB shell uiautomator dump /sdcard/smz.xml >/dev/null 2>&1
-  $ADB shell cat /sdcard/smz.xml > $OUT/screen-$name.xml 2>&1
+  dump_ui $OUT/screen-$name.xml || true
   echo "MAP $label $(mapstat)" >> $OUT/tour.log
 }
 
@@ -515,8 +524,9 @@ echo "MAP TEXTS $($ADB shell cat /sdcard/smap.xml | grep -o 'text="[^"]*"' | hea
 # three zoom levels, for the map review: the whole country, a region, and a city. A double-tap keeps
 # the tapped point under the finger, so repeating it on the Luxor cluster walks the camera down onto
 # Luxor instead of wherever a blind tap happened to land.
+shot $OUT/map-zoom-country.png
+dump_ui $OUT/screen-map-zoom-country.xml || true
 echo "MAP COUNTRY $(mapstat)" >> $OUT/tour.log
-$ADB shell uiautomator dump /sdcard/smc.xml >/dev/null 2>&1; $ADB shell cat /sdcard/smc.xml > $OUT/screen-map-zoom-country.xml 2>&1
 zoom_to 9.0 REGION map-zoom-region.png
 zoom_to 12.5 CITY map-zoom-city.png
 tap "المجتمع" || true; sleep 6; shot $OUT/raw-community-ar.png
