@@ -280,6 +280,11 @@ $ADB exec-out screencap -p > $OUT/14-admin-keep-reason.png
 tap "إلغاء" || tap "Cancel"
 sleep 2
 
+# The admin work is over: retire the run's key now rather than waiting for the exit trap, so the
+# window in which it exists is minutes, not the whole run. The trap still covers a failure above.
+retire_key || true
+echo "KEY RETIRED AFTER ADMIN SECTION" >> $OUT/tour.log
+
 # ---- clean screens for the social package: no test names, no phone numbers on screen ----
 # leave the owner panel first: the hidden admin screen must never appear behind a social asset
 tap "إغلاق" || tap "Close" || true
