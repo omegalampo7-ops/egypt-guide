@@ -39,6 +39,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.dp
@@ -116,11 +117,16 @@ fun App(prefs: Prefs) {
         },
         bottomBar = {
           NavigationBar(containerColor = Color.White) {
-            NavigationBarItem(selected = tab == 0, onClick = { tab = 0; open = null }, icon = { Icon(Icons.Filled.Home, null) }, label = { Text(t("Guides", "المرشدين")) })
-            NavigationBarItem(selected = tab == 1, onClick = { tab = 1; open = null }, icon = { Icon(Icons.Filled.Place, null) }, label = { Text(t("Map", "الخريطة")) })
-            NavigationBarItem(selected = tab == 2, onClick = { tab = 2; open = null }, icon = { Icon(Icons.Filled.MailOutline, null) }, label = { Text(t("Community", "المجتمع")) })
-            NavigationBarItem(selected = tab == 3, onClick = { tab = 3; open = null }, icon = { Icon(Icons.Filled.Check, null) }, label = { Text(t("My trips", "رحلاتي")) })
-            NavigationBarItem(selected = tab == 4, onClick = { tab = 4; open = null }, icon = { Icon(Icons.Filled.Person, null) }, label = { Text(t("I am a guide", "أنا مرشد")) })
+            // One line each, never broken mid-word: at the largest text size the bar shortens the label
+            // with an ellipsis instead of stacking «المرشدين» as «المرشدين ن».
+            val navLabel: @Composable (String) -> Unit = { s ->
+              Text(s, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontSize = 11.sp)
+            }
+            NavigationBarItem(selected = tab == 0, onClick = { tab = 0; open = null }, icon = { Icon(Icons.Filled.Home, null) }, label = { navLabel(t("Guides", "المرشدين")) })
+            NavigationBarItem(selected = tab == 1, onClick = { tab = 1; open = null }, icon = { Icon(Icons.Filled.Place, null) }, label = { navLabel(t("Map", "الخريطة")) })
+            NavigationBarItem(selected = tab == 2, onClick = { tab = 2; open = null }, icon = { Icon(Icons.Filled.MailOutline, null) }, label = { navLabel(t("Community", "المجتمع")) })
+            NavigationBarItem(selected = tab == 3, onClick = { tab = 3; open = null }, icon = { Icon(Icons.Filled.Check, null) }, label = { navLabel(t("My trips", "رحلاتي")) })
+            NavigationBarItem(selected = tab == 4, onClick = { tab = 4; open = null }, icon = { Icon(Icons.Filled.Person, null) }, label = { navLabel(t("I am a guide", "أنا مرشد")) })
           }
         }
       ) { pad ->
@@ -175,7 +181,9 @@ fun PartnerOfferCard() {
   if (!url.startsWith("http")) return
   Card(Modifier.fillMaxWidth().padding(12.dp, 6.dp),
     colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4D6)), elevation = CardDefaults.cardElevation(0.dp)) {
-    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Top-aligned and free to grow: at the largest text size the description wraps onto more lines
+    // instead of being cut, and the button sits beside the first line, not the middle of a tall card.
+    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
       Column(Modifier.weight(1f)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
           Text(t("Ad", "إعلان"), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White,
