@@ -463,9 +463,15 @@ testguide_del() {
     -d "{\"p_key\":\"$ADMIN_KEY\"}"
 }
 testguide_status() {
-  curl -s -X POST "$API/rest/v1/rpc/admin_guide_status" -H "apikey: $ANONKEY" \
+  # Read the CI rows and pick this one by id. admin_guide_status pins the old fixture name inside its
+  # body, so it answered "none" for a row named CITEST-GUIDE that really was approved.
+  curl -s -X POST "$API/rest/v1/rpc/admin_test_guides" -H "apikey: $ANONKEY" \
     -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" \
-    -d "{\"p_key\":\"$ADMIN_KEY\",\"p_guide\":\"$1\"}"
+    -d "{\"p_key\":\"$ADMIN_KEY\"}" \
+  | python3 -c "import sys,json
+try: a=json.load(sys.stdin)
+except Exception: a=[]
+print(next((r.get('status','none') for r in a if r.get('id')=='$1'), 'none'))"
 }
 # The delete function has the test name pinned inside its own body, so the key alone can only ever remove
 # a row named exactly $TESTNAME - never a real guide, whatever name it is handed.
@@ -478,6 +484,9 @@ testguide_del
 GUNAME="CITEST-GUIDE"
 GUPHONE="01000000000"
 GUCONTACT="CITEST-CI"
+# The marketplace half already registered a guide in this install, so this button opens that guide's
+# dashboard now. Leaving the profile is what makes the registration form appear again.
+tap "اخرج من ملف المرشد" || tap "Exit guide profile" || true; sleep 4
 tap "أنا مرشد" || tap "I am a guide"; sleep 7
 # A second pending row, made before the one under test so it sits first in the owner's pending list.
 # The approve step below takes the row this run registered, by name, and leaves this one pending.
@@ -624,15 +633,17 @@ $ADB exec-out screencap -p > $OUT/06-admin-approved.png
 $ADB shell uiautomator dump /sdcard/s6.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6.xml > $OUT/screen-06-admin-approved.xml 2>&1
 ST=$(testguide_status "$TID")
 echo "TEST GUIDE status after approve: $ST" >> $OUT/tour.log
-case "$ST" in *'"approved"'*) echo "STEP approve ok (row $TID is approved)" >> $OUT/tour.log ;; *) echo "STEP approve FAILED (row $TID: $ST)" >> $OUT/tour.log ;; esac
+case "$ST" in approved) echo "STEP approve ok (row $TID is approved)" >> $OUT/tour.log ;; *) fail "the approved row $TID reads as $ST in the table" ;; esac
 # The delete waits for the end of the run on purpose. admin_delete_test_data removes every row it can
 # name, CITEST-GUIDE included, and the guide this run just approved is the one the tourist requests two
 # steps below. Deleting here removed the guide the marketplace loop needs and the loop then failed on a
 # screen that was correct. The sweep and its proof live at the end of the tour instead.
 
 # ---- the marketplace loop: tourist requests the guide, the guide accepts, both sides show it ----
+# Back from the panel can land on any tab, and one tap that misses leaves the next three assertions
+# reading a screen that is not the list. Retried, and the app is brought forward first.
 $ADB shell input keyevent 4; sleep 3          # close the owner panel
-tap "المرشدين" || tap "Guides"; sleep 7
+ensure_app; tapr "المرشدين" || tapr "Guides"; sleep 7
 $ADB exec-out screencap -p > $OUT/22-guide-listed.png
 dump_ui $OUT/screen-22-guide-listed.xml || true
 # Exact node text, not a substring: CITEST-GUIDE is inside CITEST-GUIDE-B, so a grep for the name finds
