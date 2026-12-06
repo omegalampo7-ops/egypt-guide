@@ -157,6 +157,24 @@ PY
   $ADB shell input tap $c; sleep 4
 }
 
+# Same lookup as tap, but it only reports where the control sits. Used where pressing it would change
+# the owner's real data.
+findb() {
+  $ADB shell uiautomator dump /sdcard/sb.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/sb.xml > /tmp/sb.xml 2>&1
+  python3 - "$1" <<'PYB'
+import sys, re, xml.etree.ElementTree as ET
+needle = sys.argv[1].lower()
+try: root = ET.parse('/tmp/sb.xml').getroot()
+except Exception: print(''); raise SystemExit
+for n in root.iter('node'):
+    for a in ('text','content-desc'):
+        if needle in (n.get(a) or '').lower():
+            print(n.get('bounds','')); raise SystemExit
+print('')
+PYB
+}
+
 # The map states its own numbers in its content description: zoom, how many kilometres wide the view
 # is, the size of the box it searched, how many pins and clusters it is drawing, where its biggest
 # cluster sits on screen, and how many places it holds. The tour reads that line instead of guessing
@@ -277,8 +295,16 @@ if tapr "فتح" || tapr "Open"; then echo "STEP admin_panel open_ok" >> $OUT/to
 sleep 8
 $ADB exec-out screencap -p > $OUT/05-admin-pending.png
 $ADB shell uiautomator dump /sdcard/s5.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s5.xml > $OUT/screen-05-admin-pending.xml 2>&1
-if tapr "اعتماد" || tapr "Approve"; then echo "STEP approve ok" >> $OUT/tour.log; else echo "STEP approve FAILED" >> $OUT/tour.log; fi
-sleep 8
+# The panel opens on Reports, so this tap used to miss: the pending guides are on the guides tab. It is
+# also not pressed now. The only pending row in the database is a leftover test guide from an earlier
+# run of this tour, and approving it would publish a test guide to real users. The step switches to the
+# tab the control lives on and proves the control is there, at known bounds, unpressed.
+if tapr "المرشدين" || tapr "Guides"; then echo "STEP guides_tab ok (before approve)" >> $OUT/tour.log; else echo "STEP guides_tab FAILED (before approve)" >> $OUT/tour.log; fi
+sleep 5
+$ADB shell uiautomator dump /sdcard/s5b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s5b.xml > $OUT/screen-05b-guides-tab.xml 2>&1
+AB=$(findb "اعتماد"); [ -z "$AB" ] && AB=$(findb "Approve")
+if [ -n "$AB" ]; then echo "STEP approve present at $AB, NOT PRESSED (would publish a leftover test guide)" >> $OUT/tour.log; else echo "STEP approve NOT PRESENT on guides tab" >> $OUT/tour.log; fi
+sleep 2
 $ADB exec-out screencap -p > $OUT/06-admin-approved.png
 $ADB shell uiautomator dump /sdcard/s6.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6.xml > $OUT/screen-06-admin-approved.xml 2>&1
 
