@@ -446,6 +446,9 @@ tap_edit
 # "CI" and the confirm stayed grey while the log claimed it was pressable.
 $ADB shell input text "CITEST-nocheck-made"
 sleep 2
+# Re-read the screen after typing. The first version of this line read the dump taken before the text
+# was typed, so it printed an empty field while the approval actually worked.
+$ADB shell uiautomator dump /sdcard/se2.xml >/dev/null 2>&1; $ADB shell cat /sdcard/se2.xml > /tmp/se.xml 2>&1
 echo "APPROVE SHEET field now: $(python3 - <<'PYE'
 import xml.etree.ElementTree as ET
 try: root = ET.parse('/tmp/se.xml').getroot()

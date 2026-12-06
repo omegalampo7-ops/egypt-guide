@@ -347,11 +347,17 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
                 val curatedPts = PLACES.mapNotNull { pl ->
                   try { map.projection.toScreenLocation(LatLng(pl.lat, pl.lon)) } catch (e: Exception) { null }
                 }
+                // A single pin only counts as tappable if nothing drawn on top of it would win the tap:
+                // the hit test checks cluster bubbles first (40 px), then curated places (44 px). In the
+                // necropolis the bubbles sit about 30 px apart, so the nearest single pin is usually
+                // under a bubble and pressing it zooms, which is correct behaviour and a useless test.
+                val bubblePts = bs.filter { it[2] >= 2f }.map { it[0] / it[2] to it[1] / it[2] }
                 var best = 1e18
                 for (b in bs) {
                   if (b[2] != 1f) continue
                   val cx = b[0]; val cy = b[1]
                   if (curatedPts.any { Math.hypot((it.x - cx).toDouble(), (it.y - cy).toDouble()) <= 60.0 }) continue
+                  if (bubblePts.any { Math.hypot((it.first - cx).toDouble(), (it.second - cy).toDouble()) <= 40.0 }) continue
                   val d = Math.hypot((cx - wF / 2f).toDouble(), (cy - hF / 2f).toDouble())
                   if (d < best) {
                     best = d
