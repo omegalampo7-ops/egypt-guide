@@ -112,8 +112,10 @@ tap "المدينة" && {
   sleep 3
   tapl "القاهرة" || true
   sleep 2
+  tap "تمام" || tap "OK" || true   # the city list needs its confirm: picking a row only highlights it
+  sleep 3
   dumpf
-  if grep -q 'اكتب اسم المدينة' /tmp/v.xml; then
+  if grep -q 'يدوي' /tmp/v.xml; then
     $ADB shell input keyevent 4; sleep 2   # an open dialog takes the back press, not the screen
   fi
 }
