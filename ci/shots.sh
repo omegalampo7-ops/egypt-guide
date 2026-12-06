@@ -549,10 +549,10 @@ $ADB shell uiautomator dump /sdcard/s6.xml >/dev/null 2>&1; $ADB shell cat /sdca
 ST=$(testguide_status "$TID")
 echo "TEST GUIDE status after approve: $ST" >> $OUT/tour.log
 case "$ST" in *'"approved"'*) echo "STEP approve ok (row $TID is approved)" >> $OUT/tour.log ;; *) echo "STEP approve FAILED (row $TID: $ST)" >> $OUT/tour.log ;; esac
-testguide_del
-ST2=$(testguide_status "$TID")
-echo "TEST GUIDE after delete: $ST2" >> $OUT/tour.log
-case "$ST2" in *'"none"'*) echo "STEP test row deleted (row $TID gone)" >> $OUT/tour.log ;; *) echo "STEP test row STILL PRESENT: $ST2" >> $OUT/tour.log ;; esac
+# The delete waits for the end of the run on purpose. admin_delete_test_data removes every row it can
+# name, CITEST-GUIDE included, and the guide this run just approved is the one the tourist requests two
+# steps below. Deleting here removed the guide the marketplace loop needs and the loop then failed on a
+# screen that was correct. The sweep and its proof live at the end of the tour instead.
 
 # ---- the marketplace loop: tourist requests the guide, the guide accepts, both sides show it ----
 $ADB shell input keyevent 4; sleep 3          # close the owner panel
@@ -993,6 +993,19 @@ $ADB shell uiautomator dump /sdcard/s17.xml >/dev/null 2>&1; $ADB shell cat /sdc
 tap "Open" || tap "افتح"; sleep 8
 $ADB shell dumpsys window | grep -E "mCurrentFocus" | head -1 > $OUT/smartlink-tap-focus.txt
 $ADB exec-out screencap -p > $OUT/18-smartlink-opened.png
+
+# ---- the rows this run made are gone before it reports ----
+# Deleting through the app's own admin function, not a direct delete: it can only name CITEST-GUIDE,
+# CI TEST - DELETE ME and bookings whose contact is CITEST-CI. The assertion after it reads the row's
+# own status, so a delete that quietly matched nothing fails the run instead of looking clean.
+testguide_del
+ST2=$(testguide_status "$TID")
+echo "TEST GUIDE after delete: $ST2" >> $OUT/tour.log
+case "$ST2" in *'"none"'*) echo "STEP test row deleted (row $TID gone)" >> $OUT/tour.log ;; *) fail "the test guide row $TID survived the delete: $ST2" ;; esac
+LEFT=$(curl -s -X POST "$API/rest/v1/rpc/admin_test_bookings" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" \
+  -H "Content-Type: application/json" -d "{\"p_key\":\"$ADMIN_KEY\",\"p_contact\":\"$GUCONTACT\"}")
+echo "CI BOOKINGS after delete: $LEFT" >> $OUT/tour.log
+case "$LEFT" in *'"status"'*) fail "a CI booking survived the delete: $LEFT" ;; *) echo "STEP test bookings gone (contact $GUCONTACT has no row)" >> $OUT/tour.log ;; esac
 
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
