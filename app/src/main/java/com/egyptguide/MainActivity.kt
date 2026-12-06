@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -116,17 +117,35 @@ fun App(prefs: Prefs) {
           )
         },
         bottomBar = {
-          NavigationBar(containerColor = Color.White) {
-            // One line each, never broken mid-word: at the largest text size the bar shortens the label
-            // with an ellipsis instead of stacking «المرشدين» as «المرشدين ن».
-            val navLabel: @Composable (String) -> Unit = { s ->
-              Text(s, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontSize = 11.sp)
+          // A label is never cut mid-word. At the largest text size the five items need more room than the
+          // screen has, so the bar scrolls sideways and every word stays whole. At normal text size each
+          // item is exactly one fifth of the width, which is the same shape the bar had before.
+          Surface(color = Color.White, shadowElevation = 8.dp) {
+            BoxWithConstraints {
+              val oneFifth = maxWidth / 5
+              val state = rememberScrollState()
+              Row(Modifier.fillMaxWidth().horizontalScroll(state).navigationBarsPadding(),
+                verticalAlignment = Alignment.CenterVertically) {
+                val items = listOf(
+                  Triple(Icons.Filled.Home, t("Guides", "المرشدين"), 0),
+                  Triple(Icons.Filled.Place, t("Map", "الخريطة"), 1),
+                  Triple(Icons.Filled.MailOutline, t("Community", "المجتمع"), 2),
+                  Triple(Icons.Filled.Check, t("My trips", "رحلاتي"), 3),
+                  Triple(Icons.Filled.Person, t("I am a guide", "أنا مرشد"), 4))
+                items.forEach { (icon, label, idx) ->
+                  val on = tab == idx
+                  Column(Modifier.widthIn(min = oneFifth).clickable { tab = idx; open = null }
+                      .padding(vertical = 10.dp, horizontal = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(icon, null, tint = if (on) GoldDark else Color(0xFF8A8A8A), modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.height(4.dp))
+                    Text(label, maxLines = 1, softWrap = false, fontSize = 11.sp,
+                      fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                      color = if (on) GoldDark else Color(0xFF5A5A5A))
+                  }
+                }
+              }
             }
-            NavigationBarItem(selected = tab == 0, onClick = { tab = 0; open = null }, icon = { Icon(Icons.Filled.Home, null) }, label = { navLabel(t("Guides", "المرشدين")) })
-            NavigationBarItem(selected = tab == 1, onClick = { tab = 1; open = null }, icon = { Icon(Icons.Filled.Place, null) }, label = { navLabel(t("Map", "الخريطة")) })
-            NavigationBarItem(selected = tab == 2, onClick = { tab = 2; open = null }, icon = { Icon(Icons.Filled.MailOutline, null) }, label = { navLabel(t("Community", "المجتمع")) })
-            NavigationBarItem(selected = tab == 3, onClick = { tab = 3; open = null }, icon = { Icon(Icons.Filled.Check, null) }, label = { navLabel(t("My trips", "رحلاتي")) })
-            NavigationBarItem(selected = tab == 4, onClick = { tab = 4; open = null }, icon = { Icon(Icons.Filled.Person, null) }, label = { navLabel(t("I am a guide", "أنا مرشد")) })
           }
         }
       ) { pad ->
@@ -178,7 +197,10 @@ fun RatingText(g: Guide) {
 fun PartnerOfferCard() {
   val ctx = LocalContext.current
   val url = BuildConfig.SMARTLINK_URL
-  if (!url.startsWith("http")) return
+  // Hidden while the URL is the placeholder, and back on its own the moment a real one is set:
+  // a card that says «إعلان عروض سفر» and opens example.com is worse than no card at all.
+  val placeholder = !url.startsWith("http") || url.contains("example.com") || url.contains("adsterra-smartlink")
+  if (placeholder) return
   Card(Modifier.fillMaxWidth().padding(12.dp, 6.dp),
     colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4D6)), elevation = CardDefaults.cardElevation(0.dp)) {
     // Top-aligned and free to grow: at the largest text size the description wraps onto more lines
@@ -241,18 +263,35 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onOpen
       Text(t("Welcome to Egypt", "أهلاً بك في مصر"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = GoldDark)
       Text(t("Pick a licensed guide who stays with you for the whole trip. No scams, ratings from real tourists.", "اختار مرشد مرخّص يفضل معاك طول رحلتك. من غير نصب، وتقييمات من سياح حقيقيين."), fontSize = 14.sp, color = Color.DarkGray)
       Spacer(Modifier.height(8.dp))
-      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(
-          "1" to t("Pick a guide", "اختار مرشد"),
-          "2" to t("Send a request", "ابعت طلب"),
-          "3" to t("Meet and pay cash", "اتقابلوا وادفع كاش")
-        ).forEach { (n, txt) ->
-          val step = I18n.num(n)
-          Row(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0x99FFFFFF)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(step, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-              modifier = Modifier.clip(CircleShape).background(Gold).padding(7.dp, 1.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(txt, fontSize = 11.sp, color = GoldDark, fontWeight = FontWeight.Bold)
+      val steps = listOf(
+        "1" to t("Pick a guide", "اختار مرشد"),
+        "2" to t("Send a request", "ابعت طلب"),
+        "3" to t("Meet and pay cash", "اتقابلوا وادفع كاش")
+      )
+      // Three cards side by side stop working once the system text size grows: the sentences wrap into
+      // ragged columns and the badges jam against the words. At that size the three steps stack, one
+      // sentence per line with its badge inline, so nothing is squeezed.
+      if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+          steps.forEach { (n, txt) ->
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0x99FFFFFF)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+              Text(I18n.num(n), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                modifier = Modifier.clip(CircleShape).background(Gold).padding(7.dp, 1.dp))
+              Spacer(Modifier.width(8.dp))
+              Text(txt, fontSize = 13.sp, color = GoldDark, fontWeight = FontWeight.Bold)
+            }
+          }
+        }
+      } else {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          steps.forEach { (n, txt) ->
+            val step = I18n.num(n)
+            Row(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0x99FFFFFF)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+              Text(step, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                modifier = Modifier.clip(CircleShape).background(Gold).padding(7.dp, 1.dp))
+              Spacer(Modifier.width(6.dp))
+              Text(txt, fontSize = 11.sp, color = GoldDark, fontWeight = FontWeight.Bold)
+            }
           }
         }
       }
@@ -763,7 +802,14 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
       "approved" -> {
         var showTrust by remember { mutableStateOf(false) }
         val rc = state!!.optInt("rating_count"); val rs = state!!.optInt("rating_sum")
-        Text(t("Approved. Trips: ", "معتمد. الرحلات: ") + state!!.optInt("trips_count") + "  |  " + (if (rc > 0) String.format(Locale.US, "%.1f", rs.toDouble() / rc) + " / 5 (" + rc + ")" else t("no ratings yet", "لسه مفيش تقييمات")), color = GoldDark, fontWeight = FontWeight.Bold)
+        // Every digit on this line follows the language on screen. It used to print a Latin 0 for trips
+        // and a Latin "4.5 / 5 (2)" for the rating, on the same Arabic screen that writes ٢٤ and ٤٦٨ in
+        // Arabic-Indic digits, which reads as a half-translated app.
+        val tripsLine = I18n.count(state!!.optInt("trips_count"), "trip", "trips", "رحلة", "رحلتين", "رحلات", "رحلة")
+        val ratingLine = if (rc > 0)
+          I18n.num(String.format(Locale.US, "%.1f", rs.toDouble() / rc)) + " / " + I18n.num(5) + " (" + I18n.num(rc) + ")"
+        else t("no ratings yet", "لسه مفيش تقييمات")
+        Text(t("Approved. ", "معتمد. ") + tripsLine + "  |  " + ratingLine, color = GoldDark, fontWeight = FontWeight.Bold)
         OutlinedButton(onClick = { showTrust = true }, Modifier.fillMaxWidth()) { Text(t("Verification, intro video and references", "التوثيق وفيديو التعريف والتوصيات")) }
         if (showTrust) GuideTrustDialog(key) { showTrust = false }
         OpenRequestsSection(id, key) { reload++ }

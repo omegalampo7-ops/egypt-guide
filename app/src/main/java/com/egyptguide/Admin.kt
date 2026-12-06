@@ -166,7 +166,7 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
                   Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                       Text(p.author + " · " + cityName(p.city), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                      Text(p.kind + " · " + p.createdAt, fontSize = 12.sp, color = Color.Gray)
+                      Text(p.kind + " · " + I18n.date(p.createdAt), fontSize = 12.sp, color = Color.Gray)
                     }
                     Box(Modifier.clip(RoundedCornerShape(8.dp)).background(
                       if (p.state == "under_review") Color(0xFFFFE9A8) else Color(0xFFEDEDED)).padding(horizontal = 8.dp, vertical = 4.dp)) {
@@ -180,7 +180,8 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
                     }
                   }
                   Text(p.body, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
-                  if (p.reporters > 0) Text(p.reporters.toString() + " " + t("different people reported it", "أشخاص مختلفين بلغوا عنه"),
+                  if (p.reporters > 0) Text(I18n.count(p.reporters, "different person reported it", "different people reported it",
+                    "شخص بلّغ عنه", "شخصين بلّغوا عنه", "أشخاص بلّغوا عنه", "شخص بلّغوا عنه"),
                     fontSize = 12.sp, color = Color.DarkGray, modifier = Modifier.padding(top = 4.dp))
                   else Text(t("Reported before the reason field existed, so there are no reasons on file.",
                       "اتبليغ عنه قبل ما يكون فيه خانة سبب، فمفيش أسباب مسجلة."), fontSize = 12.sp, color = Color.Gray, modifier = Modifier.padding(top = 4.dp))
@@ -223,7 +224,9 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
                     Text(p.name, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     Text(cityName(p.city), fontSize = 14.sp, color = Color.DarkGray)
                     Text(t("License", "الرخصة") + ": " + p.license, fontSize = 14.sp, color = GoldDark, fontWeight = FontWeight.Bold)
-                    Text(t("Applied", "اتقدم") + " " + p.createdAt, fontSize = 12.sp, color = Color.Gray)
+                    // The date reads the way the language writes dates: ٥ ديسمبر ٢٠٢٦ in Arabic, not an ISO
+                    // string with Latin digits inside an Arabic panel.
+                    Text(t("Applied", "اتقدم") + " " + I18n.date(p.createdAt), fontSize = 12.sp, color = Color.Gray)
                   }
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -415,7 +418,9 @@ fun OwnerAddGuide(adminKey: String, onClose: () -> Unit, onAdded: (String) -> Un
             busy = false
           }
         }) { Text(if (busy) "..." else t("Save and publish", "احفظ وانشر"), fontSize = 17.sp) }
-      Spacer(Modifier.height(20.dp))
+      // The bottom bar floats over this screen, so the last field and the save button need room to
+      // scroll clear of it. Without this the bio field sits under the bar and cannot be reached.
+      Spacer(Modifier.height(120.dp))
     }
   }
 }

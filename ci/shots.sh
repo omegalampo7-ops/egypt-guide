@@ -20,6 +20,17 @@ timeout 600 $SDKM/sdkmanager "emulator" "platform-tools" "system-images;android-
 echo no | $SDKM/avdmanager create avd -n t -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
 nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -gpu swiftshader_indirect -no-snapshot -no-boot-anim > $OUT/emu.log 2>&1 &
 ADB=$ANDROID_HOME/platform-tools/adb
+# Defined here, before anything uses it: a function defined further down the file is not there yet when
+# the tour needs it, and the call fails silently in the middle of a run.
+shot() {  # a screenshot that came back empty is retried: a 14-byte file is a failure, not a shot
+  ensure_app; $ADB exec-out screencap -p > "$1"
+  if [ "$(stat -c%s "$1" 2>/dev/null || echo 0)" -lt 1000 ]; then
+    echo "SHOT RETRY $1" >> $OUT/tour.log; sleep 3
+    $ADB shell screencap -p /sdcard/shot.png >/dev/null 2>&1
+    $ADB pull /sdcard/shot.png "$1" >/dev/null 2>&1
+    echo "SHOT RETRY BYTES $(stat -c%s "$1" 2>/dev/null || echo 0)" >> $OUT/tour.log
+  fi
+}
 timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
@@ -146,6 +157,176 @@ PY
   $ADB shell input tap $c; sleep 4
 }
 
+# Same lookup as tap, but it only reports where the control sits. Used where pressing it would change
+# the owner's real data.
+findb() {
+  $ADB shell uiautomator dump /sdcard/sb.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/sb.xml > /tmp/sb.xml 2>&1
+  python3 - "$1" <<'PYB'
+import sys, re, xml.etree.ElementTree as ET
+needle = sys.argv[1].lower()
+try: root = ET.parse('/tmp/sb.xml').getroot()
+except Exception: print(''); raise SystemExit
+for n in root.iter('node'):
+    for a in ('text','content-desc'):
+        if needle in (n.get(a) or '').lower():
+            print(n.get('bounds','')); raise SystemExit
+print('')
+PYB
+}
+
+# The map states its own numbers in its content description: zoom, how many kilometres wide the view
+# is, the size of the box it searched, how many pins and clusters it is drawing, where its biggest
+# cluster sits on screen, and how many places it holds. The tour reads that line instead of guessing
+# from a screenshot, and taps the cluster the map says is there instead of a fixed coordinate.
+dump_ui() {  # $1 = local file; retried, because a dump fails while the map is still moving
+  local f=$1 i
+  for i in 1 2 3 4; do
+    $ADB shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    $ADB shell cat /sdcard/ui.xml > "$f" 2>/dev/null
+    [ "$(stat -c%s "$f" 2>/dev/null || echo 0)" -gt 500 ] && return 0
+    sleep 2
+  done
+  return 1
+}
+mapstat() {
+  dump_ui /tmp/map_ui.xml || true
+  grep -o 'zoom=[^"]*' /tmp/map_ui.xml 2>/dev/null | head -1
+}
+mapzoom() { echo "$1" | sed -n 's/.*zoom=\([0-9.]*\).*/\1/p'; }
+mapc0()   { echo "$1" | sed -n 's/.*c0=\([0-9]*,[0-9]*\).*/\1/p'; }
+zoom_to() {  # target-zoom label shot-name
+  local target=$1 label=$2 name=$3 i line z pt z0 zend
+  z0=$(mapzoom "$(mapstat)")
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    line=$(mapstat); z=$(mapzoom "$line")
+    [ -z "$z" ] && { echo "MAP $label NO READING" >> $OUT/tour.log; break; }
+    awk -v z="$z" -v t="$target" 'BEGIN{exit !(z+0 >= t+0)}' && break
+    pt=$(mapc0 "$line")
+    [ -z "$pt" ] && { echo "MAP $label STOPPED at zoom=$z, no cluster on screen" >> $OUT/tour.log; break; }
+    echo "MAP $label TAP CLUSTER $pt from zoom=$z" >> $OUT/tour.log
+    $ADB shell input tap ${pt%,*} ${pt#*,}; sleep 5
+  done
+  sleep 2
+  shot $OUT/$name
+  dump_ui $OUT/screen-$name.xml || true
+  zend=$(mapzoom "$(mapstat)")
+  echo "MAP $label $(mapstat)" >> $OUT/tour.log
+  echo "ZOOM $label start=${z0:-none} end=${zend:-none} target=$target" >> $OUT/tour.log
+  # The assertion, from the same reading the taps used: the camera has to have moved, and it has to have
+  # reached the level the shot claims to show.
+  if [ -z "$zend" ] || [ -z "$z0" ]; then
+    fail "zoom $label: no zoom reading"
+  elif awk -v a="$zend" -v b="$z0" 'BEGIN{exit !(a+0 > b+0)}'; then
+    awk -v a="$zend" -v t="$target" 'BEGIN{exit !(a+0 >= t+0)}' || fail "zoom $label: reached only $zend of $target"
+  else
+    fail "zoom $label: cluster taps did not move the camera (stayed at $z0)"
+  fi
+}
+
+# The markers are drawn by Compose now, so "it draws" and "it still taps right" are two separate
+# claims. The map names one single marker near its middle; this taps exactly that point and checks that
+# the card which opens carries the same name. A sheet appearing is not evidence; the name is.
+pin_tap() {  # label
+  local label=$1 line p xy name
+  line=$(mapstat)
+  p=$(printf '%s' "$line" | sed -n 's/.*p1=//p')
+  case "$p" in
+    ""|none) echo "PIN $label NONE (map named no single marker)" >> $OUT/tour.log; return 1 ;;
+  esac
+  xy=${p%%|*}; name=${p#*|}
+  echo "PIN $label tap $xy for '$name'" >> $OUT/tour.log
+  $ADB shell input tap ${xy%,*} ${xy#*,}; sleep 5
+  # dump_ui retries: a single uiautomator dump fails while the map is still moving, and a failed dump
+  # used to be reported as "the card does not show that name", which is a false failure.
+  dump_ui /tmp/pin_ui.xml || true
+  if grep -qF "$name" /tmp/pin_ui.xml 2>/dev/null; then
+    echo "STEP pin tap $label ok (card shows '$name')" >> $OUT/tour.log
+  else
+    echo "STEP pin tap $label FAILED (tapped '$name', card does not show that name)" >> $OUT/tour.log
+  fi
+  shot $OUT/pin-$label.png
+  tap "إغلاق" || tap "Close" || true
+  sleep 3
+}
+
+# The evidence sheet's text field: tapping its label does not always focus it, so the typed text went
+# nowhere and the confirm button stayed grey. This taps the field itself, by its own bounds.
+tap_edit() {
+  $ADB shell uiautomator dump /sdcard/se.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/se.xml > /tmp/se.xml 2>&1
+  local c
+  c=$(python3 - <<'PYE'
+import re, xml.etree.ElementTree as ET
+try: root = ET.parse('/tmp/se.xml').getroot()
+except Exception: print(''); raise SystemExit
+for n in root.iter('node'):
+    if n.get('class','').endswith('EditText'):
+        b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+        print((b[0]+b[2])//2,(b[1]+b[3])//2); raise SystemExit
+print('')
+PYE
+)
+  [ -z "$c" ] && { echo "MISS-EDIT" >> $OUT/tour.log; return 1; }
+  echo "TAP-EDIT -> $c" >> $OUT/tour.log
+  $ADB shell input tap $c; sleep 2
+}
+
+# Whether the sheet's confirm button is actually pressable, read from the node the tap would land on.
+confirm_enabled() {
+  $ADB shell uiautomator dump /sdcard/sf.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/sf.xml > /tmp/sf.xml 2>&1
+  python3 - <<'PYF'
+import xml.etree.ElementTree as ET
+try: root = ET.parse('/tmp/sf.xml').getroot()
+except Exception: print('unknown'); raise SystemExit
+last=None
+for n in root.iter('node'):
+    t=(n.get('text') or '')+(n.get('content-desc') or '')
+    if 'اعتماد' in t or 'Approve' in t: last=n.get('enabled')
+print(last or 'not-found')
+PYF
+}
+
+# A step that failed on its own evidence goes here, and the run ends red. A screenshot nobody looks at is
+# not an assertion: twelve cluster taps that all left the zoom at 5.20 have to fail the run by themselves.
+FAILS="$OUT/failures.txt"
+fail() { echo "$1" >> "$FAILS"; echo "STEP FAILED: $1" >> $OUT/tour.log; }
+
+# A tap that retries: after a cold start the app can take seconds to draw the control, and a single
+# missed tap used to skip the whole admin path and still print a clean-looking log.
+tapr() {
+  local i
+  for i in 1 2 3 4 5; do tap "$@" && return 0; sleep 3; done
+  return 1
+}
+
+# A dialog's confirm button repeats the label of the card button underneath it, and the dialog is
+# later in the tree, so the last match is the one on top.
+tap_last() {
+  $ADB shell uiautomator dump /sdcard/st.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/st.xml > /tmp/st.xml 2>&1
+  local c
+  c=$(python3 - "$1" <<'PYT'
+import sys, re, xml.etree.ElementTree as ET
+needle = sys.argv[1].lower()
+try: root = ET.parse('/tmp/st.xml').getroot()
+except Exception: print(''); raise SystemExit
+last = None
+for n in root.iter('node'):
+    for a in ('text','content-desc'):
+        if needle in (n.get(a) or '').lower():
+            b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+            last = ((b[0]+b[2])//2, (b[1]+b[3])//2)
+if last: print(last[0], last[1])
+else: print('')
+PYT
+)
+  [ -z "$c" ] && { echo "MISS-LAST $1" >> $OUT/tour.log; return 1; }
+  echo "TAP-LAST $1 -> $c" >> $OUT/tour.log
+  $ADB shell input tap $c; sleep 4
+}
+
 # The tour once drifted into the Google search app and typed the admin key there. Check which app
 # has focus before anything is typed or captured, and bring Egypt Guide back if it is not on top.
 ensure_app() {
@@ -158,7 +339,7 @@ ensure_app() {
   $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 6
 }
 
-tap "العربية" || tap "English"
+ensure_app; sleep 5; tapr "العربية" || tapr "English"
 sleep 5
 $ADB exec-out screencap -p > $OUT/02-after-language.png
 $ADB shell uiautomator dump /sdcard/s2.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s2.xml > $OUT/screen-02-after-language.xml 2>&1
@@ -206,6 +387,33 @@ PYS
   $ADB shell input swipe $1 $2 $1 $2 900; sleep 5
 }
 
+# ---- the approve path, on a row this run creates and deletes ----
+# The panel opens on Reports; the pending guides live on the guides tab, which is why this tap always
+# missed. The row it approves belongs to this run: registered through the same endpoint a guide signs up
+# with, approved through the real button and its evidence sheet, then deleted. Nothing the tour makes
+# can reach a real user, and the assertion reads the row's own status rather than the screen.
+TESTNAME="CI TEST - DELETE ME"
+TESTKEY="citest-$GITHUB_RUN_ID"
+testguide_del() {
+  curl -s -o /dev/null -X POST "$API/rest/v1/rpc/admin_delete_guide" -H "apikey: $ANONKEY" \
+    -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" \
+    -d "{\"p_key\":\"$ADMIN_KEY\"}"
+}
+testguide_status() {
+  curl -s -X POST "$API/rest/v1/rpc/admin_guide_status" -H "apikey: $ANONKEY" \
+    -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" \
+    -d "{\"p_key\":\"$ADMIN_KEY\",\"p_guide\":\"$1\"}"
+}
+# The delete function has the test name pinned inside its own body, so the key alone can only ever remove
+# a row named exactly $TESTNAME - never a real guide, whatever name it is handed.
+# A run that died between registering and deleting leaves its row behind, so sweep before making a new
+# one and sweep again however this script ends.
+testguide_del
+TID=$(curl -s -X POST "$API/rest/v1/rpc/register_guide" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" \
+  -H "Content-Type: application/json" \
+  -d "{\"p_name\":\"$TESTNAME\",\"p_city\":\"Cairo\",\"p_bio\":\"tour test row\",\"p_languages\":\"Arabic, English\",\"p_price\":100,\"p_license\":\"TEST-1\",\"p_phone\":\"01000000000\",\"p_photo\":\"\",\"p_key\":\"$TESTKEY\"}" | tr -d '"')
+echo "TEST GUIDE registered id=$TID" >> $OUT/tour.log
+
 longpress "مرشد مصر" || longpress "Egypt Guide"
 $ADB exec-out screencap -p > $OUT/04-admin-gate.png
 $ADB shell uiautomator dump /sdcard/s4.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s4.xml > $OUT/screen-04-admin-gate.xml 2>&1
@@ -215,21 +423,85 @@ if grep -q 'android.widget.EditText' $OUT/screen-04-admin-gate.xml 2>/dev/null; 
 else
   echo "NO ADMIN FIELD, key not typed" >> $OUT/tour.log
 fi
-tap "فتح" || tap "Open"
+# Every step says whether it happened, from the same evidence the step itself uses, so a MISS can never
+# sit next to a clean-looking report.
+if tapr "فتح" || tapr "Open"; then echo "STEP admin_panel open_ok" >> $OUT/tour.log; else echo "STEP admin_panel FAILED" >> $OUT/tour.log; fi
 sleep 8
 $ADB exec-out screencap -p > $OUT/05-admin-pending.png
 $ADB shell uiautomator dump /sdcard/s5.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s5.xml > $OUT/screen-05-admin-pending.xml 2>&1
-tap "اعتماد" || tap "Approve"
+if tapr "المرشدين" || tapr "Guides"; then echo "STEP guides_tab ok" >> $OUT/tour.log; else echo "STEP guides_tab FAILED" >> $OUT/tour.log; fi
+sleep 8
+$ADB exec-out screencap -p > $OUT/05b-guides-tab.png
+$ADB shell uiautomator dump /sdcard/s5b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s5b.xml > $OUT/screen-05b-guides-tab.xml 2>&1
+echo "PENDING LIST shows test row: $(grep -c "$TESTNAME" $OUT/screen-05b-guides-tab.xml 2>/dev/null)" >> $OUT/tour.log
+if tapr "اعتماد" || tapr "Approve"; then echo "STEP approve button tapped" >> $OUT/tour.log; else echo "STEP approve FAILED (button not found on guides tab)" >> $OUT/tour.log; fi
+sleep 5
+$ADB exec-out screencap -p > $OUT/06a-approve-sheet.png
+$ADB shell uiautomator dump /sdcard/s6a.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6a.xml > $OUT/screen-06a-approve-sheet.xml 2>&1
+# The evidence sheet: the server refuses an approval without a kind and a line saying what was seen.
+# Both are filled before the confirm is pressed, and the button's own enabled state is logged, because a
+# greyed-out confirm looks exactly like a tap that missed.
+tap_edit
+# No spaces: `adb shell input text` stops at the first one, which is why the field only ever received
+# "CI" and the confirm stayed grey while the log claimed it was pressable.
+$ADB shell input text "CITEST-nocheck-made"
+sleep 2
+# Re-read the screen after typing. The first version of this line read the dump taken before the text
+# was typed, so it printed an empty field while the approval actually worked.
+$ADB shell uiautomator dump /sdcard/se2.xml >/dev/null 2>&1; $ADB shell cat /sdcard/se2.xml > /tmp/se.xml 2>&1
+echo "APPROVE SHEET field now: $(python3 - <<'PYE'
+import xml.etree.ElementTree as ET
+try: root = ET.parse('/tmp/se.xml').getroot()
+except Exception: print('unreadable'); raise SystemExit
+for n in root.iter('node'):
+    if n.get('class','').endswith('EditText'): print(repr(n.get('text') or '')); raise SystemExit
+print('no-field')
+PYE
+)" >> $OUT/tour.log
+tap "السجل" || tap "Registry"
+sleep 2
+echo "APPROVE SHEET confirm enabled before press: $(confirm_enabled)" >> $OUT/tour.log
+# Close the keyboard by tapping the dialog's own title. The escape key used to be sent here, which on
+# some builds dismisses the whole dialog and then the confirm button is gone for a reason that has
+# nothing to do with the approval.
+tap "اعتماد المرشد" || true
+sleep 2
+$ADB shell uiautomator dump /sdcard/s6b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6b.xml > $OUT/screen-06b-approve-filled.xml 2>&1
+CF=$(findb "اعتماد")
+echo "APPROVE SHEET confirm button at ${CF:-MISSING}" >> $OUT/tour.log
+if tap_last "اعتماد" || tap_last "Approve"; then echo "STEP approve confirmed" >> $OUT/tour.log; else echo "STEP approve confirm button not found" >> $OUT/tour.log; fi
 sleep 8
 $ADB exec-out screencap -p > $OUT/06-admin-approved.png
 $ADB shell uiautomator dump /sdcard/s6.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6.xml > $OUT/screen-06-admin-approved.xml 2>&1
+ST=$(testguide_status "$TID")
+echo "TEST GUIDE status after approve: $ST" >> $OUT/tour.log
+case "$ST" in *'"approved"'*) echo "STEP approve ok (row $TID is approved)" >> $OUT/tour.log ;; *) echo "STEP approve FAILED (row $TID: $ST)" >> $OUT/tour.log ;; esac
+testguide_del
+ST2=$(testguide_status "$TID")
+echo "TEST GUIDE after delete: $ST2" >> $OUT/tour.log
+case "$ST2" in *'"none"'*) echo "STEP test row deleted (row $TID gone)" >> $OUT/tour.log ;; *) echo "STEP test row STILL PRESENT: $ST2" >> $OUT/tour.log ;; esac
 
 # ---- the owner's one-screen add-a-guide form ----
-tap "أضف مرشد" || tap "Add a guide"
+# Already on the guides tab from the approve step; tapping the tab again would log a miss.
+sleep 3
+$ADB exec-out screencap -p > $OUT/07-owner-guides-tab.png
+$ADB shell uiautomator dump /sdcard/s7.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7.xml > $OUT/screen-07-owner-guides-tab.xml 2>&1
+echo "GUIDES TAB FIELDS $(grep -c 'android.widget.EditText' $OUT/screen-07-owner-guides-tab.xml 2>/dev/null) BUTTON $(grep -c 'أضف مرشد' $OUT/screen-07-owner-guides-tab.xml 2>/dev/null)" >> $OUT/tour.log
+tapr "أضف مرشد" || tapr "Add a guide"
 sleep 5
 $ADB exec-out screencap -p > $OUT/07-owner-add-guide.png
-$ADB shell uiautomator dump /sdcard/s7.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7.xml > $OUT/screen-07-owner-add-guide.xml 2>&1
-echo "OWNER FORM FIELDS $(grep -c 'android.widget.EditText' $OUT/screen-07-owner-add-guide.xml 2>/dev/null)" >> $OUT/tour.log
+$ADB shell uiautomator dump /sdcard/s7b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7b.xml > $OUT/screen-07-owner-add-guide.xml 2>&1
+OWNER_FIELDS=$(grep -c 'android.widget.EditText' $OUT/screen-07-owner-add-guide.xml 2>/dev/null)
+echo "OWNER FORM FIELDS $OWNER_FIELDS" >> $OUT/tour.log
+[ "${OWNER_FIELDS:-0}" -gt 0 ] && echo "STEP owner_form ok fields=$OWNER_FIELDS" >> $OUT/tour.log || echo "STEP owner_form FAILED fields=0" >> $OUT/tour.log
+# The bottom of the form: scrolled to its end, so the bio field and the save button are photographed
+# clear of the bottom bar rather than under it.
+for i in 1 2 3 4; do $ADB shell input swipe 540 1700 540 700 400; sleep 2; done
+shot $OUT/07b-owner-form-bottom.png
+dump_ui $OUT/screen-07b-owner-form-bottom.xml || true
+SAVE=$(grep -o '<node[^>]*text="احفظ وانشر"[^>]*>' $OUT/screen-07b-owner-form-bottom.xml 2>/dev/null | head -1 | grep -o 'bounds="[^"]*"')
+echo "OWNER FORM BOTTOM save_button=$([ -n "$SAVE" ] && echo "$SAVE" || echo MISSING)" >> $OUT/tour.log
+for i in 1 2 3 4; do $ADB shell input swipe 540 700 540 1700 400; sleep 1; done
 tap "إلغاء" || tap "Cancel"
 sleep 3
 
@@ -247,6 +519,11 @@ sleep 4
 $ADB exec-out screencap -p > $OUT/14-admin-keep-reason.png
 tap "إلغاء" || tap "Cancel"
 sleep 2
+
+# The admin work is over: retire the run's key now rather than waiting for the exit trap, so the
+# window in which it exists is minutes, not the whole run. The trap still covers a failure above.
+retire_key || true
+echo "KEY RETIRED AFTER ADMIN SECTION" >> $OUT/tour.log
 
 # ---- clean screens for the social package: no test names, no phone numbers on screen ----
 # leave the owner panel first: the hidden admin screen must never appear behind a social asset
@@ -349,7 +626,6 @@ SAPK=$(ls app/build/outputs/apk/release/*.apk | head -1)
 $ADB install -r "$SAPK" >> $OUT/store-rebuild.log 2>&1
 echo "STORE BUILD EXIT $? ($SAPK)" >> $OUT/tour.log
 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 8
-shot() { ensure_app; $ADB exec-out screencap -p > "$1"; }
 mk() {
   [ -s "$1" ] || { echo "STORE MISSING $1" >> $OUT/tour.log; return 0; }
   convert "$1" -resize 1080x -gravity north -crop 1080x1920+0+0 +repage -alpha off -depth 8 -strip "PNG24:$STORE/$2" 2>>$OUT/tour.log \
@@ -404,7 +680,18 @@ cleanup_tour() {
 }
 
 CLEANED=0
-trap 'if [ "$CLEANED" = "0" ]; then CLEANED=1; cleanup_tour || true; fi' EXIT
+# A per-run admin key must not outlive its run, whatever happened in it: this sits on the same EXIT
+# trap as the UI cleanup, so a crash, a timeout or a failed step still retires it.
+retire_key() {
+  [ -z "$ADMIN_KEY" ] && return 0
+  [ -z "$API" ] && return 0
+  local code
+  code=$(curl -s -o /tmp/retire.json -w '%{http_code}' -X POST "$API/rest/v1/rpc/admin_key_retire" \
+    -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" \
+    -d "{\"p_key\":\"$ADMIN_KEY\"}")
+  echo "KEY RETIRE $code $(cat /tmp/retire.json 2>/dev/null)" >> $OUT/tour.log
+}
+trap 'testguide_del || true; if [ "$CLEANED" = "0" ]; then CLEANED=1; cleanup_tour || true; fi; retire_key || true' EXIT
 
 
 # Arabic pass (the tour leaves the app in Arabic)
@@ -467,10 +754,13 @@ echo "MAP TEXTS $($ADB shell cat /sdcard/smap.xml | grep -o 'text="[^"]*"' | hea
 # three zoom levels, for the map review: the whole country, a region, and a city. A double-tap keeps
 # the tapped point under the finger, so repeating it on the Luxor cluster walks the camera down onto
 # Luxor instead of wherever a blind tap happened to land.
-$ADB shell input tap 789 1577; sleep 0.15; $ADB shell input tap 789 1577; sleep 6; shot $OUT/map-zoom-region.png
-$ADB shell input tap 789 1577; sleep 0.15; $ADB shell input tap 789 1577; sleep 5
-$ADB shell input tap 789 1577; sleep 0.15; $ADB shell input tap 789 1577; sleep 7; shot $OUT/map-zoom-city.png
-$ADB shell uiautomator dump /sdcard/sm.xml >/dev/null 2>&1; $ADB shell cat /sdcard/sm.xml > $OUT/screen-map-zoom.xml 2>&1
+shot $OUT/map-zoom-country.png
+dump_ui $OUT/screen-map-zoom-country.xml || true
+echo "MAP COUNTRY $(mapstat)" >> $OUT/tour.log
+zoom_to 9.0 REGION map-zoom-region.png
+pin_tap REGION
+zoom_to 12.5 CITY map-zoom-city.png
+pin_tap CITY
 tap "المجتمع" || true; sleep 6; shot $OUT/raw-community-ar.png
 tap "منشور جديد" || true; sleep 4; shot $OUT/raw-composer-ar.png
 $ADB shell uiautomator dump /sdcard/scp.xml >/dev/null 2>&1; $ADB shell cat /sdcard/scp.xml > $OUT/screen-raw-composer-ar.xml 2>&1
@@ -549,3 +839,10 @@ mkdir -p store-assets/apkpure && cp $STORE/*.png store-assets/apkpure/ 2>/dev/nu
 git add -A; git commit -qm shots
 git push -f origin shots-out > $OUT/push.log 2>&1
 echo "PUSH EXIT $?" >&3; cat $OUT/push.log >&3
+
+# Screenshots are pushed either way, so a red run still leaves its evidence behind. Then the run itself
+# fails, which is the only thing that makes anyone look.
+if [ -s "$FAILS" ]; then
+  echo "FAILED STEPS:" >&3; cat "$FAILS" >&3
+  exit 1
+fi
