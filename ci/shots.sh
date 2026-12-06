@@ -330,21 +330,6 @@ PYS
   $ADB shell input swipe $1 $2 $1 $2 900; sleep 5
 }
 
-longpress "مرشد مصر" || longpress "Egypt Guide"
-$ADB exec-out screencap -p > $OUT/04-admin-gate.png
-$ADB shell uiautomator dump /sdcard/s4.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s4.xml > $OUT/screen-04-admin-gate.xml 2>&1
-ensure_app
-if grep -q 'android.widget.EditText' $OUT/screen-04-admin-gate.xml 2>/dev/null; then
-  $ADB shell input text "$ADMIN_KEY"; sleep 2
-else
-  echo "NO ADMIN FIELD, key not typed" >> $OUT/tour.log
-fi
-# Every step says whether it happened, from the same evidence the step itself uses, so a MISS can never
-# sit next to a clean-looking report.
-if tapr "فتح" || tapr "Open"; then echo "STEP admin_panel open_ok" >> $OUT/tour.log; else echo "STEP admin_panel FAILED" >> $OUT/tour.log; fi
-sleep 8
-$ADB exec-out screencap -p > $OUT/05-admin-pending.png
-$ADB shell uiautomator dump /sdcard/s5.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s5.xml > $OUT/screen-05-admin-pending.xml 2>&1
 # ---- the approve path, on a row this run creates and deletes ----
 # The panel opens on Reports; the pending guides live on the guides tab, which is why this tap always
 # missed. The row it approves belongs to this run: registered through the same endpoint a guide signs up
@@ -367,11 +352,26 @@ testguide_status() {
 # A run that died between registering and deleting leaves its row behind, so sweep before making a new
 # one and sweep again however this script ends.
 testguide_del
-trap 'testguide_del' EXIT
 TID=$(curl -s -X POST "$API/rest/v1/rpc/register_guide" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" \
   -H "Content-Type: application/json" \
   -d "{\"p_name\":\"$TESTNAME\",\"p_city\":\"Cairo\",\"p_bio\":\"tour test row\",\"p_languages\":\"Arabic, English\",\"p_price\":100,\"p_license\":\"TEST-1\",\"p_phone\":\"01000000000\",\"p_photo\":\"\",\"p_key\":\"$TESTKEY\"}" | tr -d '"')
 echo "TEST GUIDE registered id=$TID" >> $OUT/tour.log
+
+longpress "مرشد مصر" || longpress "Egypt Guide"
+$ADB exec-out screencap -p > $OUT/04-admin-gate.png
+$ADB shell uiautomator dump /sdcard/s4.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s4.xml > $OUT/screen-04-admin-gate.xml 2>&1
+ensure_app
+if grep -q 'android.widget.EditText' $OUT/screen-04-admin-gate.xml 2>/dev/null; then
+  $ADB shell input text "$ADMIN_KEY"; sleep 2
+else
+  echo "NO ADMIN FIELD, key not typed" >> $OUT/tour.log
+fi
+# Every step says whether it happened, from the same evidence the step itself uses, so a MISS can never
+# sit next to a clean-looking report.
+if tapr "فتح" || tapr "Open"; then echo "STEP admin_panel open_ok" >> $OUT/tour.log; else echo "STEP admin_panel FAILED" >> $OUT/tour.log; fi
+sleep 8
+$ADB exec-out screencap -p > $OUT/05-admin-pending.png
+$ADB shell uiautomator dump /sdcard/s5.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s5.xml > $OUT/screen-05-admin-pending.xml 2>&1
 if tapr "المرشدين" || tapr "Guides"; then echo "STEP guides_tab ok" >> $OUT/tour.log; else echo "STEP guides_tab FAILED" >> $OUT/tour.log; fi
 sleep 8
 $ADB exec-out screencap -p > $OUT/05b-guides-tab.png
@@ -388,8 +388,14 @@ tap "شوفت إيه" || tap "What did you see"
 sleep 2
 $ADB shell input text "CI TEST row - no real check was made"
 sleep 2
-$ADB shell input keyevent 111; sleep 2
+# Close the keyboard by tapping the dialog's own title. The escape key used to be sent here, which on
+# some builds dismisses the whole dialog and then the confirm button is gone for a reason that has
+# nothing to do with the approval.
+tap "اعتماد المرشد" || true
+sleep 2
 $ADB shell uiautomator dump /sdcard/s6b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6b.xml > $OUT/screen-06b-approve-filled.xml 2>&1
+CF=$(findb "اعتماد")
+echo "APPROVE SHEET confirm button at ${CF:-MISSING}" >> $OUT/tour.log
 if tap_last "اعتماد" || tap_last "Approve"; then echo "STEP approve confirmed" >> $OUT/tour.log; else echo "STEP approve confirm button not found" >> $OUT/tour.log; fi
 sleep 8
 $ADB exec-out screencap -p > $OUT/06-admin-approved.png
@@ -612,7 +618,7 @@ retire_key() {
     -d "{\"p_key\":\"$ADMIN_KEY\"}")
   echo "KEY RETIRE $code $(cat /tmp/retire.json 2>/dev/null)" >> $OUT/tour.log
 }
-trap 'if [ "$CLEANED" = "0" ]; then CLEANED=1; cleanup_tour || true; fi; retire_key || true' EXIT
+trap 'testguide_del || true; if [ "$CLEANED" = "0" ]; then CLEANED=1; cleanup_tour || true; fi; retire_key || true' EXIT
 
 
 # Arabic pass (the tour leaves the app in Arabic)

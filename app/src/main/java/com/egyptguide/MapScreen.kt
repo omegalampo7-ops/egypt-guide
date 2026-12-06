@@ -88,9 +88,18 @@ private fun loadMapPlaces(ctx: android.content.Context): List<MapPlace> {
   try {
     val txt = ctx.assets.open("places.json").bufferedReader().use { it.readText() }
     val arr = JSONObject(txt).getJSONArray("places")
+    // The extract is trimmed to Egypt: places.json used to carry 5575 rows, and 3193 of them were in
+    // Israel, Jordan, Sudan and Libya, 1742 of those with Hebrew-only names. On an Egypt guide that is
+    // wrong data, and it also pulled "tap a cluster to zoom in" straight out of the country, because
+    // the densest cluster was in Jerusalem. The asset is filtered against Egypt's border; this drops any
+    // Hebrew-only name that comes back if the asset is ever regenerated from the raw extract.
+    val hebrew = Regex("[\\u0590-\\u05FF]")
     for (i in 0 until arr.length()) {
       val r = arr.getJSONArray(i)
-      out.add(MapPlace(r.getDouble(0), r.getDouble(1), r.getString(2), r.optString(3, ""), r.getString(4)))
+      val nm = r.getString(2)
+      val ar = r.optString(3, "")
+      if (hebrew.containsMatchIn(nm) && ar.isBlank()) continue
+      out.add(MapPlace(r.getDouble(0), r.getDouble(1), nm, ar, r.getString(4)))
     }
   } catch (e: Exception) { }
   return out
