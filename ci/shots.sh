@@ -237,6 +237,8 @@ pin_tap() {  # label
   xy=${p%%|*}; name=${p#*|}
   echo "PIN $label tap $xy for '$name'" >> $OUT/tour.log
   $ADB shell input tap ${xy%,*} ${xy#*,}; sleep 5
+  # dump_ui retries: a single uiautomator dump fails while the map is still moving, and a failed dump
+  # used to be reported as "the card does not show that name", which is a false failure.
   dump_ui /tmp/pin_ui.xml || true
   if grep -qF "$name" /tmp/pin_ui.xml 2>/dev/null; then
     echo "STEP pin tap $label ok (card shows '$name')" >> $OUT/tour.log
@@ -440,8 +442,19 @@ $ADB shell uiautomator dump /sdcard/s6a.xml >/dev/null 2>&1; $ADB shell cat /sdc
 # Both are filled before the confirm is pressed, and the button's own enabled state is logged, because a
 # greyed-out confirm looks exactly like a tap that missed.
 tap_edit
-$ADB shell input text "CI TEST row - no real check was made"
+# No spaces: `adb shell input text` stops at the first one, which is why the field only ever received
+# "CI" and the confirm stayed grey while the log claimed it was pressable.
+$ADB shell input text "CITEST-nocheck-made"
 sleep 2
+echo "APPROVE SHEET field now: $(python3 - <<'PYE'
+import xml.etree.ElementTree as ET
+try: root = ET.parse('/tmp/se.xml').getroot()
+except Exception: print('unreadable'); raise SystemExit
+for n in root.iter('node'):
+    if n.get('class','').endswith('EditText'): print(repr(n.get('text') or '')); raise SystemExit
+print('no-field')
+PYE
+)" >> $OUT/tour.log
 tap "السجل" || tap "Registry"
 sleep 2
 echo "APPROVE SHEET confirm enabled before press: $(confirm_enabled)" >> $OUT/tour.log
