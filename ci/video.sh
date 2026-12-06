@@ -41,19 +41,23 @@ field_clear() {
   sleep 1
 }
 field_has() { dumpf; grep -qF "$1" /tmp/v.xml; }
-type_ar() {  # label text
-  local label=$1 t=$2
-  $ADB shell ime set com.ci.ime/.CiIme >/dev/null 2>&1; sleep 3
-  tap "$label" || true; sleep 2
-  $ADB shell am broadcast -n com.ci.ime/.SetReceiver -a com.ci.ime.TEXT --es text "$t" >/dev/null 2>&1; sleep 3
-  field_has "$t" && { say "TYPED by the capture IME"; $ADB shell ime set "$DEFAULT_IME" >/dev/null 2>&1; sleep 2; return 0; }
-  # The field can lose focus when the input method changes; tapping it again rebinds the connection.
-  tap "$label" || true; sleep 2
-  $ADB shell am broadcast -n com.ci.ime/.SetReceiver -a com.ci.ime.TEXT --es text "$t" >/dev/null 2>&1; sleep 3
-  field_has "$t" && { say "TYPED by the capture IME, second try"; $ADB shell ime set "$DEFAULT_IME" >/dev/null 2>&1; sleep 2; return 0; }
-  say "ARABIC TYPING FAILED; input methods on this emulator: $($ADB shell ime list -s 2>/dev/null | tr '\n' ' ')"
-  $ADB shell ime set "$DEFAULT_IME" >/dev/null 2>&1; sleep 2
-  return 1
+tapl() {  # the last node with this text: a dialog repeats the text of the field under it
+  dumpf
+  local c; c=$(python3 - "$1" <<'PY'
+import sys, re, xml.etree.ElementTree as ET
+needle=sys.argv[1].lower(); hit=''
+try: root=ET.parse('/tmp/v.xml').getroot()
+except Exception: print(''); raise SystemExit
+for n in root.iter('node'):
+    for a in ('text','content-desc'):
+        if needle in (n.get(a) or '').lower():
+            b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+            hit='%d %d' % ((b[0]+b[2])//2, (b[1]+b[3])//2)
+print(hit)
+PY
+)
+  [ -z "$c" ] && { echo "MISS last $1" >> $V; return 1; }
+  echo "TAP last $1 -> $c" >> $V; $ADB shell input tap $c; sleep 2
 }
 look() { sleep ${1:-5}; dumpf; if grep -q 'CITEST\|Test Ad' /tmp/v.xml; then echo "FRAME CHECK $2: TEST ROW OR AD PRESENT" >> $V; else echo "FRAME CHECK $2: clean" >> $V; fi; $ADB exec-out screencap -p > $OUT/v-$2.png; }
 
@@ -67,38 +71,15 @@ $ADB uninstall $PKG >/dev/null 2>&1
 $ADB install -r $APK >> $V 2>&1
 $ADB shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1
 $ADB shell settings put system show_touches 0
-# adb cannot type Arabic at all: `input text` drops every character the keyboard map does not have, and
-# both clipboard routes are refused on this image. A capture-only input method commits the text instead.
-DEFAULT_IME=$($ADB shell settings get secure default_input_method | tr -d '\r')
-say "DEFAULT IME $DEFAULT_IME"
-./gradlew :ciime:assembleDebug --console=plain > $OUT/ime-build.log 2>&1
-say "IME BUILD EXIT $?"
-IMEAPK=$(ls ciime/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)
-say "IME APK ${IMEAPK:-none}"
-$ADB install -r "$IMEAPK" > $OUT/ime-install.log 2>&1; rc=$?
-say "IME INSTALL EXIT $rc $(tr '\n' ' ' < $OUT/ime-install.log)"
-$ADB shell ime enable com.ci.ime/.CiIme > $OUT/ime-enable.log 2>&1; rc=$?
-say "IME ENABLE EXIT $rc $(tr '\n' ' ' < $OUT/ime-enable.log)"
-$ADB shell ime set com.ci.ime/.CiIme > $OUT/ime-set.log 2>&1; rc=$?
-say "IME SET EXIT $rc $(tr '\n' ' ' < $OUT/ime-set.log)"
-say "IMES $($ADB shell ime list -s 2>/dev/null | tr '\n' ' ')"
-say "CURRENT IME $($ADB shell settings get secure default_input_method 2>/dev/null | tr -d '\r')"
 $ADB shell rm -f /sdcard/tour.mp4
-# Preflight, with the recorder off: prove the Arabic name really lands in the field. If it cannot, stop
-# here rather than record a promo whose register frame carries the wrong text.
+# Preflight, with the recorder off: prove the register screen opens. Nothing is typed: the beat shows
+# the form as a new guide really finds it, so there is no name to get wrong.
 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 12
 tap "العربية" || true; sleep 6
 tap "السماح" || tap "أثناء استخدام" || tap "While using" || true; sleep 3
 tap "أنا مرشد" || true; sleep 8
 if tap "الاسم بالكامل"; then
-  sleep 2
-  if type_ar "الاسم بالكامل" "$GNAME"; then
-    say "PREFLIGHT arabic name ok"
-  else
-    say "PREFLIGHT STOP: this emulator cannot type Arabic, no video recorded"
-    $ADB shell am force-stop $PKG >/dev/null 2>&1
-    exit 3
-  fi
+  say "PREFLIGHT register form ok"
 else
   say "PREFLIGHT STOP: the register form did not open, no video recorded"
   $ADB shell am force-stop $PKG >/dev/null 2>&1
@@ -126,15 +107,19 @@ $ADB shell input swipe 540 1700 540 900 900; sleep 5
 $ADB shell input swipe 540 900 540 1700 900; sleep 4
 tap "رحلاتي"; look 6 05-trips
 tap "أنا مرشد"; look 6 06-register
-type_ar "الاسم بالكامل" "$GNAME" || true
-$ADB shell input keyevent 4; sleep 2
-tap "السعر في اليوم (جنيه)" && { sleep 3; tap "٣٠٠" || tap "300" || true; sleep 2; }
-fill "رقم رخصة المرشد" "$GLIC"
-fill "واتساب / تليفون" "01012345678"
-look 4 07-register-filled
+# The form as a new guide finds it: city chosen, fields empty, nothing sent.
+tap "المدينة" && {
+  sleep 3
+  tapl "القاهرة" || true
+  sleep 2
+  dumpf
+  if grep -q 'اكتب اسم المدينة' /tmp/v.xml; then
+    $ADB shell input keyevent 4; sleep 2   # an open dialog takes the back press, not the screen
+  fi
+}
+look 5 07-register
 dumpf
-if grep -qF "$GNAME" /tmp/v.xml; then say "REGISTER frame carries the arabic name"; else say "FRAME CHECK 07-register-filled: NAME NOT SHOWN"; fi
-if grep -qF "$GLIC" /tmp/v.xml; then say "REGISTER frame carries the licence $GLIC"; else say "FRAME CHECK 07-register-filled: LICENCE NOT SHOWN"; fi
+if grep -q 'اخرج من ملف المرشد' /tmp/v.xml; then say "FRAME CHECK 07-register: an existing guide profile is open"; fi
 sleep 4
 $ADB shell am force-stop $PKG >/dev/null 2>&1   # nothing is sent: the form is abandoned
 sleep 3
