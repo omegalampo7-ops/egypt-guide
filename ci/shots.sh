@@ -413,6 +413,41 @@ PYS
   $ADB shell input swipe $1 $2 $1 $2 900; sleep 5
 }
 
+# The approve button that belongs to one named card, not the first one on screen. The owner's pending
+# list is ordered oldest first, so a second fixture made before the row under test sits above it, and a
+# positional tap approves the wrong guide. That is the one thing this tour must make impossible.
+tap_approve_in_card() {
+  $ADB shell uiautomator dump /sdcard/sc.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/sc.xml > /tmp/sc.xml 2>&1
+  local c
+  c=$(python3 - "$1" <<'PYC'
+import sys, re, xml.etree.ElementTree as ET
+name = sys.argv[1]
+try: root = ET.parse('/tmp/sc.xml').getroot()
+except Exception: print(''); raise SystemExit
+def box(n):
+    return [int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+namey = None
+for n in root.iter('node'):
+    if (n.get('text') or '').strip() == name:
+        namey = box(n)[1]; break
+if namey is None: print(''); raise SystemExit
+best = None
+for n in root.iter('node'):
+    t = (n.get('text') or '') + (n.get('content-desc') or '')
+    if '\u0627\u0639\u062a\u0645\u0627\u062f' in t or 'Approve' in t:
+        b = box(n); cy = (b[1] + b[3]) // 2
+        if cy > namey and (best is None or cy < best[0]):
+            best = (cy, (b[0] + b[2]) // 2)
+if best: print(best[1], best[0])
+else: print('')
+PYC
+)
+  [ -z "$c" ] && { echo "MISS-APPROVE-IN-CARD $1" >> $OUT/tour.log; return 1; }
+  echo "APPROVE-IN-CARD $1 -> $c" >> $OUT/tour.log
+  $ADB shell input tap $c; sleep 5
+}
+
 # ---- the approve path, on a row this run creates and deletes ----
 # The panel opens on Reports; the pending guides live on the guides tab, which is why this tap always
 # missed. The row it approves belongs to this run: registered through the same endpoint a guide signs up
@@ -444,6 +479,16 @@ GUNAME="CITEST-GUIDE"
 GUPHONE="01000000000"
 GUCONTACT="CITEST-CI"
 tap "أنا مرشد" || tap "I am a guide"; sleep 7
+# A second pending row, made before the one under test so it sits first in the owner's pending list.
+# The approve step below takes the row this run registered, by name, and leaves this one pending.
+FIXB=$(curl -s -X POST "$API/rest/v1/rpc/admin_add_test_pending" -H "apikey: $ANONKEY" \
+  -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" \
+  -d "{\"p_key\":\"$ADMIN_KEY\",\"p_name\":\"CITEST-GUIDE-B\"}" | python3 -c "import sys,json
+try: print(json.load(sys.stdin).get('id',''))
+except Exception: print('')")
+echo "FIXTURE B id=${FIXB:-none}" >> $OUT/tour.log
+[ -z "$FIXB" ] && fail "the second pending fixture was not created, so the wrong-row proof cannot run"
+
 $ADB exec-out screencap -p > $OUT/20-guide-register.png
 dump_ui $OUT/screen-20-guide-register.xml || true
 # Occurrences, not lines: uiautomator writes the whole tree on one line, so `grep -c` answered 1 for a
@@ -520,10 +565,24 @@ sleep 8
 $ADB exec-out screencap -p > $OUT/05b-guides-tab.png
 $ADB shell uiautomator dump /sdcard/s5b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s5b.xml > $OUT/screen-05b-guides-tab.xml 2>&1
 echo "PENDING LIST shows test row: $(grep -c "$TESTNAME" $OUT/screen-05b-guides-tab.xml 2>/dev/null)" >> $OUT/tour.log
-if tapr "اعتماد" || tapr "Approve"; then echo "STEP approve button tapped" >> $OUT/tour.log; else echo "STEP approve FAILED (button not found on guides tab)" >> $OUT/tour.log; fi
+APPROVED_BTN=0
+for i in 1 2 3 4 5; do tap_approve_in_card "$GUNAME" && { APPROVED_BTN=1; break; }; sleep 3; done
+if [ "$APPROVED_BTN" = "1" ]; then echo "STEP approve button on the $GUNAME card tapped, not the first button on the tab" >> $OUT/tour.log; else fail "no approve button was found on the $GUNAME card"; fi
 sleep 5
 $ADB exec-out screencap -p > $OUT/06a-approve-sheet.png
 $ADB shell uiautomator dump /sdcard/s6a.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6a.xml > $OUT/screen-06a-approve-sheet.xml 2>&1
+# The sheet names the guide it will approve, read from the sheet itself: an approve that opened on the
+# other fixture fails here, before anything reaches the server.
+python3 - "$OUT/screen-06a-approve-sheet.xml" <<'PYN' >> $OUT/tour.log
+import sys, xml.etree.ElementTree as ET
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception: print("APPROVE SHEET unreadable"); raise SystemExit
+txt = " ".join((n.get('text') or '') for n in root.iter('node'))
+if 'CITEST-GUIDE' in txt and 'CITEST-GUIDE-B' not in txt: print("STEP approve sheet names the row under test")
+else: print("STEP approve sheet names the WRONG ROW")
+PYN
+grep -q "STEP approve sheet names the WRONG ROW" $OUT/tour.log && fail "the approve sheet opened on a row that was not under test"
+
 # The evidence sheet: the server refuses an approval without a kind and a line saying what was seen.
 # Both are filled before the confirm is pressed, and the button's own enabled state is logged, because a
 # greyed-out confirm looks exactly like a tap that missed.
@@ -738,7 +797,7 @@ fill() {
   $ADB shell cat /sdcard/sf.xml >> $OUT/form-steps.xml 2>&1
   echo "FILLED $1" >> $OUT/tour.log
 }
-fill "الاسم بالكامل" "Example"
+fill "الاسم بالكامل" "CITEST-EXAMPLE"
 # languages: a scrolling list, two picked, then done
 tap "اللغات" || true; sleep 3; shot $OUT/raw-picker-langs.png
 $ADB shell uiautomator dump /sdcard/pl.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pl.xml > $OUT/screen-picker-langs.xml 2>&1
@@ -754,7 +813,7 @@ shot $OUT/raw-picker-price-turned.png
 tap "تمام" || true; sleep 2
 PRICE_SHOWN=$($ADB shell uiautomator dump /sdcard/pr.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pr.xml | grep -o 'text="[^"]*"' | head -20 | tr '\n' ' ')
 echo "PRICE AFTER PICK: $PRICE_SHOWN" >> $OUT/tour.log
-fill "رقم رخصة المرشد" "DEMO-0000"
+fill "رقم رخصة المرشد" "CITEST-LIC"
 fill "واتساب" "01000000000"
 scrollf
 fill "نبذة" "Placeholder"
@@ -766,14 +825,21 @@ $ADB exec-out screencap -p > $OUT/08-guide-dashboard-pending.png
 
 # approve the demo guide from inside the run with the same derived admin key, so the
 # open-requests section (approved guides only) renders
-GID_DEMO=$(curl -s -X POST "$API/rest/v1/rpc/admin_pending_guides" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" -d "{\"p_key\":\"$ADMIN_KEY\"}" | python3 -c "import sys,json
-try:
-  a=json.load(sys.stdin)
-  print(a[-1]['id'] if a else '')
-except Exception: print('')")
-echo "DEMO GUIDE $GID_DEMO" >> $OUT/tour.log
+# The fixture this section registers is approved by its own id, read back by its name. The old code took
+# the last row of the pending list, which approves whatever a real applicant happens to be waiting there.
+GID_DEMO=$(curl -s -X POST "$API/rest/v1/rpc/admin_test_guides" -H "apikey: $ANONKEY" \
+  -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" -d "{\"p_key\":\"$ADMIN_KEY\"}" \
+  | python3 -c "import sys,json
+try: a=json.load(sys.stdin)
+except Exception: a=[]
+print(next((r.get('id','') for r in a if r.get('name')=='CITEST-EXAMPLE'), ''))")
+echo "DEMO GUIDE id=${GID_DEMO:-none}" >> $OUT/tour.log
 if [ -n "$GID_DEMO" ]; then
-  curl -s -o /dev/null -X POST "$API/rest/v1/rpc/admin_set_guide_status" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" -d "{\"p_key\":\"$ADMIN_KEY\",\"p_guide\":\"$GID_DEMO\",\"p_status\":\"approved\"}"
+  curl -s -o /dev/null -X POST "$API/rest/v1/rpc/admin_set_guide_status" -H "apikey: $ANONKEY" \
+    -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" \
+    -d "{\"p_key\":\"$ADMIN_KEY\",\"p_guide\":\"$GID_DEMO\",\"p_status\":\"approved\"}"
+else
+  fail "the owner-form fixture was not registered, so nothing could be approved by id"
 fi
 tap "تحديث" || tap "Refresh"
 sleep 8
@@ -877,7 +943,7 @@ trap 'testguide_del || true; if [ "$CLEANED" = "0" ]; then CLEANED=1; cleanup_to
 tap "المرشدين" || true; sleep 4; shot $OUT/raw-guides-ar.png
 # Open the guide by name, not by a fixed y. The partner card above the list pushed the first card down
 # and a blind tap landed on that card, which leaves the app for a browser.
-tap "Example" || true; sleep 5; shot $OUT/raw-detail-ar.png
+tap "CITEST-EXAMPLE" || true; sleep 5; shot $OUT/raw-detail-ar.png
 $ADB shell input swipe 540 1400 540 600 400; sleep 2
 tap "اطلب المرشد ده" || true; sleep 5; shot $OUT/raw-request-ar.png
 $ADB shell uiautomator dump /sdcard/srq.xml >/dev/null 2>&1; $ADB shell cat /sdcard/srq.xml > $OUT/screen-raw-request-ar.xml 2>&1
@@ -1010,14 +1076,43 @@ tap "Open" || tap "افتح"; sleep 8
 $ADB shell dumpsys window | grep -E "mCurrentFocus" | head -1 > $OUT/smartlink-tap-focus.txt
 $ADB exec-out screencap -p > $OUT/18-smartlink-opened.png
 
+# The row that was not under test is still pending, read from the table and not from the screen.
+STB=$(curl -s -X POST "$API/rest/v1/rpc/admin_test_guides" -H "apikey: $ANONKEY" \
+  -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" -d "{\"p_key\":\"$ADMIN_KEY\"}" \
+  | python3 -c "import sys,json
+try: a=json.load(sys.stdin)
+except Exception: a=[]
+print(next((r.get('status','') for r in a if r.get('name')=='CITEST-GUIDE-B'), 'missing'))")
+echo "FIXTURE B status after approving the other row: $STB" >> $OUT/tour.log
+case "$STB" in
+  pending) echo "STEP the row that was not under test is untouched (CITEST-GUIDE-B still pending)" >> $OUT/tour.log ;;
+  missing) fail "the second fixture vanished, so the isolation proof is not a proof" ;;
+  *) fail "approving one row changed the other: CITEST-GUIDE-B is $STB" ;;
+esac
+
 # ---- the rows this run made are gone before it reports ----
-# Deleting through the app's own admin function, not a direct delete: it can only name CITEST-GUIDE,
-# CI TEST - DELETE ME and bookings whose contact is CITEST-CI. The assertion after it reads the row's
-# own status, so a delete that quietly matched nothing fails the run instead of looking clean.
-testguide_del
-ST2=$(testguide_status "$TID")
-echo "TEST GUIDE after delete: $ST2" >> $OUT/tour.log
-case "$ST2" in *'"none"'*) echo "STEP test row deleted (row $TID gone)" >> $OUT/tour.log ;; *) fail "the test guide row $TID survived the delete: $ST2" ;; esac
+# Deleting by the ids the run itself reads back, not by name and not by position. The function also keeps
+# a name pin inside its body, so even a wrong id list can only ever remove a CITEST- row.
+CLEAN_IDS=$(curl -s -X POST "$API/rest/v1/rpc/admin_test_guides" -H "apikey: $ANONKEY" \
+  -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" -d "{\"p_key\":\"$ADMIN_KEY\"}" \
+  | python3 -c "import sys,json
+try: a=json.load(sys.stdin)
+except Exception: a=[]
+print(json.dumps([r['id'] for r in a]))")
+echo "CLEAN IDS $CLEAN_IDS" >> $OUT/tour.log
+DEL=$(curl -s -X POST "$API/rest/v1/rpc/admin_delete_test_ids" -H "apikey: $ANONKEY" \
+  -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" \
+  -d "{\"p_key\":\"$ADMIN_KEY\",\"p_ids\":$CLEAN_IDS}")
+echo "DELETE BY ID $DEL" >> $OUT/tour.log
+case "$DEL" in *'"ok" : true'*|*'"ok":true'*) echo "STEP test rows deleted by id ($DEL)" >> $OUT/tour.log ;; *) fail "the delete by id failed: $DEL" ;; esac
+LEFTG=$(curl -s -X POST "$API/rest/v1/rpc/admin_test_guides" -H "apikey: $ANONKEY" \
+  -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" -d "{\"p_key\":\"$ADMIN_KEY\"}" \
+  | python3 -c "import sys,json
+try: a=json.load(sys.stdin)
+except Exception: a=[]
+print(len(a) if isinstance(a,list) else 'error')")
+echo "CITEST ROWS LEFT $LEFTG" >> $OUT/tour.log
+case "$LEFTG" in 0) echo "STEP no CITEST- guide row is left in the table" >> $OUT/tour.log ;; *) fail "$LEFTG CITEST- guide rows survived the delete" ;; esac
 LEFT=$(curl -s -X POST "$API/rest/v1/rpc/admin_test_bookings" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" \
   -H "Content-Type: application/json" -d "{\"p_key\":\"$ADMIN_KEY\",\"p_contact\":\"$GUCONTACT\"}")
 echo "CI BOOKINGS after delete: $LEFT" >> $OUT/tour.log
