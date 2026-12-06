@@ -150,7 +150,37 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     onDispose { owner.lifecycle.removeObserver(obs); mapView.onPause(); mapView.onStop(); mapView.onDestroy() }
   }
 
-  Box(Modifier.fillMaxSize()) {
+  // Bands, not overlays: the hint, the chips and the count sit above the map, the credit sits below
+  // it, and nothing is drawn over the map at all. Markers used to cover the hint and the count text
+  // because the map's surface draws over Compose content; giving each band its own row ends that.
+  // Bands, not overlays: hint, chips and count above the map, credit below it, and nothing drawn
+  // over the map at all. Markers used to cover the hint and the count because the map's surface draws
+  // over Compose content; giving each band its own row ends that.
+  Column(Modifier.fillMaxSize()) {
+    Text(t("Tap a pin to see the place. Tap a cluster to zoom in.", "اضغط على علامة لتشوف المكان. اضغط على مجموعة تكبّر."),
+      Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(8.dp), fontSize = 12.sp, color = GoldDark)
+    // One row that scrolls sideways, «الكل» first and selected, like every map app people already use.
+    Row(Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).horizontalScroll(rememberScrollState())
+          .padding(horizontal = 8.dp, vertical = 4.dp),
+      horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+      FilterChip(selected = cat == null, onClick = { cat = null },
+        label = { Text(t("All", "الكل"), fontSize = 11.sp) })
+      MAP_CATS.forEach { c ->
+        val n = all.count { it.cat == c }
+        if (n > 0) FilterChip(selected = cat == c, onClick = { cat = c },
+          label = { Text(mapCatLabel(c), fontSize = 11.sp) })
+      }
+    }
+    val catCount = MAP_CATS.count { c -> all.any { it.cat == c } }
+    val shown = if (cat == null) all.size else all.count { it.cat == cat }
+    val shownLabel = if (cat == null) "" else " · " + mapCatLabel(cat!!)
+    Text(t(I18n.num(shown) + " places" + shownLabel + " · " + I18n.num(catCount) + " categories",
+           I18n.num(shown) + " مكان" + shownLabel + " · " + I18n.num(catCount) + " فئة"),
+      Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp),
+      fontSize = 10.sp, color = Color.Gray)
+
+    // The map's own band: nothing is drawn over it, so no marker can cover a word.
+    Box(Modifier.weight(1f).fillMaxWidth()) {
     AndroidView(factory = {
       mapView.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
       mapView.getMapAsync { map: MapLibreMap ->
@@ -256,7 +286,12 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
                 if (best != null && best[0] >= 2) {
                   cellCount = best[0]
                   val pt = map.projection.toScreenLocation(LatLng(best[1] / 5.0 + 0.1, best[2] / 5.0 + 0.1))
-                  if (pt.x >= 0 && pt.y >= 0 && pt.x <= wF && pt.y <= hF) c0 = pt.x.toInt().toString() + "," + pt.y.toInt().toString()
+                  // Absolute screen coordinates, because the map no longer fills the screen and a
+                  // test that taps a map-local point would tap the wrong row.
+                  val loc = IntArray(2)
+                  try { mapView.getLocationOnScreen(loc) } catch (e: Exception) { }
+                  if (pt.x >= 0 && pt.y >= 0 && pt.x <= wF && pt.y <= hF)
+                    c0 = (pt.x.toInt() + loc[0]).toString() + "," + (pt.y.toInt() + loc[1]).toString()
                 }
               } catch (e: Exception) { }
               var km = 0.0
@@ -280,45 +315,6 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
       mapView
     }, modifier = Modifier.fillMaxSize())
 
-    // Filters first, then the count, then the credit, all over the map but not over each other.
-    Column(Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
-      Text(t("Tap a pin to see the place. Tap a cluster to zoom in.", "اضغط على علامة لتشوف المكان. اضغط على مجموعة تكبّر."),
-        Modifier.fillMaxWidth().background(Color(0xCCFFFBF2)).padding(8.dp), fontSize = 12.sp, color = GoldDark)
-      // Wrapped, not scrolled: a chip is never cut mid-word at the screen edge, which is the one
-      // thing he has complained about more than any other. Eleven categories take two lines here.
-      FlowRow(Modifier.fillMaxWidth().background(Color(0xE6FFFBF2)).padding(horizontal = 8.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        // Names only, no counts: with a count on every chip eleven categories needed three lines and
-        // covered a fifth of the map. The count for whatever is selected is on the line below.
-        FilterChip(selected = cat == null, onClick = { cat = null },
-          label = { Text(t("All", "الكل"), fontSize = 11.sp) })
-        MAP_CATS.forEach { c ->
-          val n = all.count { it.cat == c }
-          if (n > 0) FilterChip(selected = cat == c, onClick = { cat = c },
-            label = { Text(mapCatLabel(c), fontSize = 11.sp) })
-        }
-      }
-      // The chips scroll sideways, so only some of the categories are on screen at once. This line says
-      // so in numbers: the total and how many categories it is split into. Without it the five visible
-      // chips looked like they were meant to add up to the total and did not.
-      val catCount = MAP_CATS.count { c -> all.any { it.cat == c } }
-      val shown = if (cat == null) all.size else all.count { it.cat == cat }
-      val shownLabel = if (cat == null) t("All", "الكل") else mapCatLabel(cat!!)
-      Text(t(I18n.num(shown) + " places · " + shownLabel + " · " + I18n.num(catCount) + " categories",
-             I18n.num(shown) + " مكان · " + shownLabel + " · " + I18n.num(catCount) + " فئة"),
-        Modifier.fillMaxWidth().background(Color(0x99FFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 10.sp, color = Color.Gray)
-      if (openMs > 0) Text(t("Loaded in ", "اتحمّل في ") + I18n.num(openMs) + t(" ms", " مللي ثانية"),
-        Modifier.fillMaxWidth().background(Color(0x99FFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 10.sp, color = Color.Gray)
-    }
-
-    // ODbL and the tile licence: the credit has to be readable on the screen, not buried. This is the
-    // whole attribution the style's own metadata asks for, on its own line above the bottom bar.
-    Text(t("© OpenFreeMap · © OpenMapTiles · Data from OpenStreetMap",
-           "© OpenFreeMap · © OpenMapTiles · بيانات من OpenStreetMap"),
-      Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 6.dp)
-        .background(Color(0xCCFFFFFF)).padding(horizontal = 6.dp, vertical = 3.dp),
-      fontSize = 10.sp, color = Color.DarkGray)
-
     val p = sel
     val q = selOsm
     if (p != null) Card(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(6.dp)) {
@@ -337,5 +333,13 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
         TextButton(onClick = { selOsm = null }) { Text(t("Close", "إغلاق")) }
       }
     }
+    }
+
+    // The whole credit the style asks for, on one line below the map and above the bottom bar, with no
+    // second wordmark anywhere near it.
+    Text(t("© OpenFreeMap · © OpenMapTiles · Data from OpenStreetMap",
+           "© OpenFreeMap · © OpenMapTiles · بيانات من OpenStreetMap"),
+      Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 3.dp),
+      fontSize = 10.sp, color = Color.DarkGray)
   }
 }
