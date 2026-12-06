@@ -212,6 +212,30 @@ zoom_to() {  # target-zoom label shot-name
   echo "MAP $label $(mapstat)" >> $OUT/tour.log
 }
 
+# The markers are drawn by Compose now, so "it draws" and "it still taps right" are two separate
+# claims. The map names one single marker near its middle; this taps exactly that point and checks that
+# the card which opens carries the same name. A sheet appearing is not evidence; the name is.
+pin_tap() {  # label
+  local label=$1 line p xy name
+  line=$(mapstat)
+  p=$(printf '%s' "$line" | sed -n 's/.*p1=//p')
+  case "$p" in
+    ""|none) echo "PIN $label NONE (map named no single marker)" >> $OUT/tour.log; return 1 ;;
+  esac
+  xy=${p%%|*}; name=${p#*|}
+  echo "PIN $label tap $xy for '$name'" >> $OUT/tour.log
+  $ADB shell input tap ${xy%,*} ${xy#*,}; sleep 5
+  dump_ui /tmp/pin_ui.xml || true
+  if grep -qF "$name" /tmp/pin_ui.xml 2>/dev/null; then
+    echo "STEP pin tap $label ok (card shows '$name')" >> $OUT/tour.log
+  else
+    echo "STEP pin tap $label FAILED (tapped '$name', card does not show that name)" >> $OUT/tour.log
+  fi
+  shot $OUT/pin-$label.png
+  tap "إغلاق" || tap "Close" || true
+  sleep 3
+}
+
 # A tap that retries: after a cold start the app can take seconds to draw the control, and a single
 # missed tap used to skip the whole admin path and still print a clean-looking log.
 tapr() {
@@ -655,7 +679,9 @@ shot $OUT/map-zoom-country.png
 dump_ui $OUT/screen-map-zoom-country.xml || true
 echo "MAP COUNTRY $(mapstat)" >> $OUT/tour.log
 zoom_to 9.0 REGION map-zoom-region.png
+pin_tap REGION
 zoom_to 12.5 CITY map-zoom-city.png
+pin_tap CITY
 tap "المجتمع" || true; sleep 6; shot $OUT/raw-community-ar.png
 tap "منشور جديد" || true; sleep 4; shot $OUT/raw-composer-ar.png
 $ADB shell uiautomator dump /sdcard/scp.xml >/dev/null 2>&1; $ADB shell cat /sdcard/scp.xml > $OUT/screen-raw-composer-ar.xml 2>&1

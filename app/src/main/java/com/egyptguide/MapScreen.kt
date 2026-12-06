@@ -1,6 +1,7 @@
 package com.egyptguide
 
 import android.view.ViewGroup
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -9,7 +10,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -25,6 +28,7 @@ import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
@@ -101,9 +105,19 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
   var all by remember { mutableStateOf<List<MapPlace>>(emptyList()) }
   var cat by remember { mutableStateOf<String?>(null) }
   var openMs by remember { mutableStateOf(0L) }
-  var osmSource by remember { mutableStateOf<GeoJsonSource?>(null) }
+  // What the map is actually drawing, in screen pixels: x, y, and how many places are in that spot.
+  var marks by remember { mutableStateOf<List<FloatArray>>(emptyList()) }
+  // Recomputes the markers when the chip filter changes; set once the map exists.
+  val refreshMarks = remember { mutableStateOf<(() -> Unit)?>(null) }
   val owner = LocalLifecycleOwner.current
-  val mapView = remember { MapLibre.getInstance(ctx); MapView(ctx) }
+  // Texture mode, not the default surface mode: the map then draws into a TextureView inside our own
+  // view hierarchy, so Compose content placed after it in the same Box is drawn on top of the map.
+  // In surface mode the map owns a separate window layer and covers everything drawn over it, which is
+  // why the markers could never simply be drawn above it.
+  val mapView = remember {
+    MapLibre.getInstance(ctx)
+    MapView(ctx, MapLibreMapOptions.createFromAttributes(ctx).textureMode(true))
+  }
   val started = remember { System.currentTimeMillis() }
 
   LaunchedEffect(Unit) {
@@ -122,59 +136,6 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
       }
     }
     return org.maplibre.geojson.FeatureCollection.fromFeatures(fs)
-  }
-
-  // osmSource is a key on purpose: the style can arrive after the asset has already loaded, and the
-  // effect would then have run against a null source and never run again, leaving the map with only the
-  // hand-written pins and no OSM data at all.
-  // The OSM source and its layers, in one place so they can be put back if the style drops them: the
-  // map stopped drawing every marker once the camera went past about zoom 9, which is exactly the
-  // zoom a tourist uses, and a style reload is the only thing that removes layers this way.
-  fun addOsmLayers(st: org.maplibre.android.maps.Style) {
-    val existing = st.getSource("osm") as? GeoJsonSource
-    val src = existing ?: run {
-      val opts = GeoJsonOptions().withCluster(true).withClusterRadius(48).withClusterMaxZoom(16)
-      val fresh = GeoJsonSource("osm", features(all), opts)
-      st.addSource(fresh)
-      fresh
-    }
-    osmSource = src
-    if (st.getLayer("osm-cluster") == null) {
-      st.addLayer(CircleLayer("osm-cluster", "osm").withFilter(Expression.has("point_count")).withProperties(
-        PropertyFactory.circleColor("#7A5A06"),
-        PropertyFactory.circleRadius(Expression.step(Expression.get("point_count"),
-          Expression.literal(14f),
-          Expression.stop(20, Expression.literal(18f)),
-          Expression.stop(100, Expression.literal(24f)),
-          Expression.stop(500, Expression.literal(30f)))),
-        PropertyFactory.circleStrokeColor("#FFF3CC"), PropertyFactory.circleStrokeWidth(2f)))
-      st.addLayer(SymbolLayer("osm-cluster-count", "osm").withFilter(Expression.has("point_count")).withProperties(
-        PropertyFactory.textField(Expression.get("point_count_abbreviated")),
-        // A symbol layer with no font asks the renderer for an empty font stack and draws no text at
-        // all, which is why the bubbles had no numbers in them.
-        PropertyFactory.textFont(arrayOf("Noto Sans Regular")),
-        PropertyFactory.textSize(12f), PropertyFactory.textColor("#FFFFFF"),
-        PropertyFactory.textAllowOverlap(true), PropertyFactory.textIgnorePlacement(true)))
-      st.addLayer(CircleLayer("osm-dot", "osm").withFilter(Expression.not(Expression.has("point_count"))).withProperties(
-        PropertyFactory.circleRadius(6f), PropertyFactory.circleColor("#B8860B"),
-        PropertyFactory.circleStrokeColor("#FFF3FA"), PropertyFactory.circleStrokeWidth(1.5f),
-        PropertyFactory.circleOpacity(0.92f)))
-    }
-    // Debug builds only. The same places in a second source with no clustering at all: if these magenta
-    // dots are missing at a zoom where the map says it is drawing clusters, the grouping is fine and the
-    // renderer is dropping the layer, which is a different bug with a different fix.
-    if (com.egyptguide.BuildConfig.DEBUG && st.getSource("osmprobe") == null) {
-      st.addSource(GeoJsonSource("osmprobe", features(all)))
-      st.addLayer(CircleLayer("osm-probe", "osmprobe").withProperties(
-        PropertyFactory.circleRadius(5f), PropertyFactory.circleColor("#FF00AA"),
-        PropertyFactory.circleOpacity(0.85f)))
-    }
-  }
-
-  LaunchedEffect(all, cat, osmSource) {
-    val src = osmSource ?: return@LaunchedEffect
-    val shown = if (cat == null) all else all.filter { it.cat == cat }
-    src.setGeoJson(features(shown))
   }
 
   DisposableEffect(owner) {
@@ -200,6 +161,9 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
   // Bands, not overlays: hint, chips and count above the map, credit below it, and nothing drawn
   // over the map at all. Markers used to cover the hint and the count because the map's surface draws
   // over Compose content; giving each band its own row ends that.
+  // A chip changes which places are shown, and the markers have to follow it.
+  LaunchedEffect(cat) { refreshMarks.value?.invoke() }
+
   Column(Modifier.fillMaxSize()) {
     Text(t("Tap a pin to see the place. Tap a cluster to zoom in.", "اضغط على علامة لتشوف المكان. اضغط على مجموعة تكبّر."),
       Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(8.dp), fontSize = 12.sp, color = GoldDark)
@@ -256,21 +220,26 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
             PropertyFactory.circleRadius(10f), PropertyFactory.circleColor("#B8860B"),
             PropertyFactory.circleStrokeColor("#5C4300"), PropertyFactory.circleStrokeWidth(2f)))
 
-          addOsmLayers(style)
+          // The markers are not map layers any more: the renderer stopped drawing them above country
+          // zoom while still drawing its own basemap tiles, and the counts it was given were correct.
+          // They are drawn by Compose from the same grouping the counts and the taps use.
 
           // The map draws its own clusters, but its feature query returns nothing on this renderer, so
           // the app groups the same points into 48-pixel cells itself: one cell with several places is a
           // cluster, a cell with one place is a pin. The same grouping decides what a tap hits, so the
           // numbers, the drawing and the tap all agree.
+          fun visible(): List<MapPlace> = if (cat == null) all else all.filter { it.cat == cat }
           fun buckets(): List<FloatArray> {
             val w: Int = if (map.width.toInt() > 0) map.width.toInt() else mapView.width
             val h: Int = if (map.height.toInt() > 0) map.height.toInt() else mapView.height
             val acc = HashMap<Long, FloatArray>()
-            for (p in all) {
+            val pts = visible()
+            for (idx in pts.indices) {
+              val p = pts[idx]
               val pt = try { map.projection.toScreenLocation(LatLng(p.lat, p.lon)) } catch (e: Exception) { null } ?: continue
               if (pt.x < -48f || pt.y < -48f || pt.x > w + 48f || pt.y > h + 48f) continue
               val k = ((pt.x / 48f).toInt().toLong() shl 32) xor ((pt.y / 48f).toInt().toLong() and 0xffffffffL)
-              val a = acc.getOrPut(k) { floatArrayOf(0f, 0f, 0f) }
+              val a = acc.getOrPut(k) { floatArrayOf(0f, 0f, 0f, idx.toFloat()) }
               a[0] += pt.x; a[1] += pt.y; a[2] += 1f
             }
             return acc.values.toList()
@@ -307,7 +276,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
                 return@addOnMapClickListener true
               }
               // A single place: find it and show its card.
-              val one = all.minByOrNull { p ->
+              val one = visible().minByOrNull { p ->
                 val pt = map.projection.toScreenLocation(LatLng(p.lat, p.lon))
                 Math.hypot((pt.x - cx).toDouble(), (pt.y - cy).toDouble())
               }
@@ -324,15 +293,9 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               val h: Int = if (mh > 0) mh else mapView.height
               val wF: Float = w.toFloat()
               val hF: Float = h.toFloat()
-              var layersOk = 0
-              try {
-                val st = map.style
-                if (st != null) {
-                  if (st.getLayer("osm-dot") == null) { addOsmLayers(st); map.triggerRepaint() }
-                  layersOk = st.layers.size
-                }
-              } catch (e: Exception) { }
               val bs = buckets()
+              // Hand the same list to Compose, so the markers on screen are the list that was counted.
+              marks = bs.map { floatArrayOf(it[0] / it[2], it[1] / it[2], it[2]) }
               var pins = 0
               var clusters = 0
               var biggest = 0f
@@ -341,15 +304,41 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               for (b in bs) {
                 if (b[2] >= 2f) { clusters++; if (b[2] > biggest) { biggest = b[2]; bx = b[0] / b[2]; by = b[1] / b[2] } } else pins++
               }
+              val loc = IntArray(2)
+              try { mapView.getLocationOnScreen(loc) } catch (e: Exception) { }
               var c0 = "none"
               if (biggest >= 2f && !bx.isNaN() && !by.isNaN()) {
-                val loc = IntArray(2)
-                try { mapView.getLocationOnScreen(loc) } catch (e: Exception) { }
                 // Clamped into the map band: a cluster whose centre falls a few pixels outside the
                 // edge is still the cluster to tap, and a point off the band would tap the wrong row.
                 val cx = bx.coerceIn(24f, wF - 24f)
                 val cy = by.coerceIn(24f, hF - 24f)
                 c0 = (cx.toInt() + loc[0]).toString() + "," + (cy.toInt() + loc[1]).toString()
+              }
+              // A single marker near the middle of the map, named. The tour taps it and then checks that
+              // the card which opens carries this same name, so "it draws" and "it taps right" are two
+              // separate assertions instead of one hopeful one. Curated places win a tap within 44px, so
+              // a pin that close to one is skipped rather than testing the wrong code path.
+              var p1 = "none"
+              run {
+                val pts = visible()
+                val curatedPts = PLACES.mapNotNull { pl ->
+                  try { map.projection.toScreenLocation(LatLng(pl.lat, pl.lon)) } catch (e: Exception) { null }
+                }
+                var best = 1e18
+                for (b in bs) {
+                  if (b[2] != 1f) continue
+                  val cx = b[0]; val cy = b[1]
+                  if (curatedPts.any { Math.hypot((it.x - cx).toDouble(), (it.y - cy).toDouble()) <= 60.0 }) continue
+                  val d = Math.hypot((cx - wF / 2f).toDouble(), (cy - hF / 2f).toDouble())
+                  if (d < best) {
+                    best = d
+                    val pl = pts.getOrNull(b[3].toInt())
+                    if (pl != null) {
+                      val nm = if (pl.nameAr.isNotBlank()) pl.nameAr else pl.name
+                      p1 = (cx.toInt() + loc[0]).toString() + "," + (cy.toInt() + loc[1]).toString() + "|" + nm
+                    }
+                  }
+                }
               }
               var km = 0.0
               try {
@@ -362,9 +351,10 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               val kmS = String.format(java.util.Locale.US, "%.1f", km)
               mapView.contentDescription = "zoom=" + z + " km=" + kmS + " w=" + w + " h=" + h +
                 " pins=" + pins + " clusters=" + clusters + " biggest=" + biggest.toInt() +
-                " c0=" + c0 + " layers=" + layersOk + " probe=" + (if (map.style?.getLayer("osm-probe") != null) 1 else 0) + " total=" + all.size
+                " c0=" + c0 + " drawn=" + bs.size + " total=" + all.size + " p1=" + p1
             } catch (e: Exception) { }
           }
+          refreshMarks.value = { describe() }
           map.addOnCameraIdleListener { describe() }
           map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(27.0, 31.0), 5.2))
           describe()
@@ -372,6 +362,36 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
       }
       mapView
     }, modifier = Modifier.fillMaxSize())
+
+    // The markers, drawn by Compose from the list the map just counted. Same numbers as the count line,
+    // same positions the tap handler uses, at every zoom level, with no dependence on the tile pipeline.
+    // A Canvas takes no pointer input, so every tap still reaches the map underneath.
+    val mk = marks
+    val bubbleText = remember {
+      android.graphics.Paint().apply {
+        isAntiAlias = true
+        textAlign = android.graphics.Paint.Align.CENTER
+        typeface = android.graphics.Typeface.DEFAULT_BOLD
+        color = android.graphics.Color.WHITE
+      }
+    }
+    Canvas(Modifier.matchParentSize()) {
+      for (m in mk) {
+        val cx = m[0]; val cy = m[1]; val n = m[2]
+        if (n >= 2f) {
+          // A cluster: the size carries how many places are in it, and the number is written inside.
+          val r = when { n >= 500f -> 34f; n >= 100f -> 28f; n >= 20f -> 22f; else -> 18f }
+          drawCircle(Color(0xFFFFF3CC), radius = r + 3f, center = Offset(cx, cy))
+          drawCircle(Color(0xFF7A5A06), radius = r, center = Offset(cx, cy))
+          bubbleText.textSize = r * 0.95f
+          drawContext.canvas.nativeCanvas.drawText(I18n.num(n.toInt()), cx, cy + r * 0.34f, bubbleText)
+        } else {
+          // A single place.
+          drawCircle(Color(0xFFFFF3FA), radius = 8f, center = Offset(cx, cy))
+          drawCircle(Color(0xFFB8860B), radius = 7f, center = Offset(cx, cy))
+        }
+      }
+    }
 
     val p = sel
     val q = selOsm
