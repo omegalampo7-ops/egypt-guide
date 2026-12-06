@@ -1,0 +1,17 @@
+the send button was not found on the registration form
+the registration produced no guide row, so the marketplace steps cannot run
+no approve button was found on the CITEST-GUIDE card
+the approve sheet opened on a row that was not under test
+the request form did not open
+the request was not sent
+the accept button was not found on the guide dashboard
+the guide dashboard does not show the accepted state
+the tourist side does not show the accepted trip
+the second request form did not open
+the second request was not sent
+the decline button was not found
+the declined request is not shown as history on the guide dashboard
+the declined request vanished from the tourist trips screen
+the declined trip leaves the tourist with no next step
+no declined booking in the data
+the accepted booking is missing from the data

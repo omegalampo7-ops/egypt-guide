@@ -1,0 +1,11 @@
+RELEASE bytes=59942178
+f519b5481da039f8b7dac290e40fb1a34acb8bcfdd3c592ed7f87f618588ad23  /tmp/shots/release.apk
+version.json versionCode 9 versionName 0.2.7
+sha256 f519b5481da039f8b7dac290e40fb1a34acb8bcfdd3c592ed7f87f618588ad23
+sha matches version.json: True
+Performing Streamed Install
+Success
+INSTALL EXIT 0
+Starting: Intent { cmp=com.egyptguide.app/com.egyptguide.MainActivity }
+    versionCode=9 minSdk=24 targetSdk=36
+    versionName=0.2.7

@@ -1,0 +1,5 @@
+  *APP* UID 10192 ProcessRecord{23cd398 5837:com.egyptguide.app/u0a192}
+    dir=/data/app/~~RavZk44q6h-f56sDy_tyOA==/com.egyptguide.app-9lufGly9I8zDXXAt6N7OHw==/base.apk publicDir=/data/app/~~RavZk44q6h-f56sDy_tyOA==/com.egyptguide.app-9lufGly9I8zDXXAt6N7OHw==/base.apk data=/data/user/0/com.egyptguide.app
+    packageList={com.egyptguide.app}
+      - ConnectionRecord{c2842c9 u0 CR WPRI com.egyptguide.app/org.chromium.content.app.SandboxedProcessService0:0:@ee982d0 flags=0x80000021}
+      - ConnectionRecord{f60ba02 u0 CR IMP com.egyptguide.app/org.chromium.content.app.SandboxedProcessService0:0:@fd2df4d flags=0x80000041}

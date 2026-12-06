@@ -1,0 +1,218 @@
+TAP العربية -> 540 718
+MISS While using
+MISS أثناء استخدام
+MISS Allow
+MISS السماح
+ADMIN KEY LEN 64
+admin key check 1 -> 200
+TAP أنا مرشد -> 108 2279
+FIXTURE B id=8203031a-8f52-44a5-93a8-0ee5354fb00b
+GUIDE REGISTER fields=4
+TAP-EDIT-0 -> 540 915
+MISS-EDIT-1
+MISS-EDIT-2
+MISS السعر في اليوم
+MISS Price per day
+MISS يدوي
+MISS Manual
+TAP-EDIT -> 540 915
+MISS تمام
+MISS Done
+GUIDE REGISTER send present: 0
+MISS ابعت للمراجعة
+MISS Send for review
+STEP FAILED: the send button was not found on the registration form
+TEST GUIDE registered id=none
+STEP FAILED: the registration produced no guide row, so the marketplace steps cannot run
+TAP المرشدين -> 972 1459
+STEP pending-not-listed NOT ASSERTED (no guide row was registered)
+LONG مرشد مصر -> 922 212
+TAP فتح -> 540 1113
+STEP admin_panel open_ok
+TAP المرشدين -> 270 559
+STEP guides_tab ok
+PENDING LIST shows test row: 0
+MISS-APPROVE-IN-CARD CITEST-GUIDE
+MISS-APPROVE-IN-CARD CITEST-GUIDE
+MISS-APPROVE-IN-CARD CITEST-GUIDE
+MISS-APPROVE-IN-CARD CITEST-GUIDE
+MISS-APPROVE-IN-CARD CITEST-GUIDE
+STEP FAILED: no approve button was found on the CITEST-GUIDE card
+STEP approve sheet names the WRONG ROW
+STEP FAILED: the approve sheet opened on a row that was not under test
+MISS-EDIT
+APPROVE SHEET field now: no-field
+MISS السجل
+MISS Registry
+APPROVE SHEET confirm enabled before press: true
+MISS اعتماد المرشد
+APPROVE SHEET confirm button at [744,1149][824,1202]
+TAP-LAST اعتماد -> 784 1175
+STEP approve confirmed
+TEST GUIDE status after approve: {"ok" : true, "id" : "", "status" : "none"}
+STEP approve FAILED (row : {"ok" : true, "id" : "", "status" : "none"})
+TAP المرشدين -> 270 559
+STEP approved guide is in the tourist list
+TAP CITEST-GUIDE -> 662 865
+MISS اطلب المرشد ده
+MISS Request this guide
+STEP FAILED: the request form did not open
+MISS-EDIT-0
+MISS-EDIT-1
+REQUEST FORM send present: 0
+MISS ابعت الطلب
+MISS Send request
+STEP FAILED: the request was not sent
+TAP أنا مرشد -> 108 2279
+GUIDE DASHBOARD sees the request: 0
+MISS اقبل
+MISS Accept
+STEP FAILED: the accept button was not found on the guide dashboard
+STEP FAILED: the guide dashboard does not show the accepted state
+TAP رحلاتي -> 324 2279
+STEP FAILED: the tourist side does not show the accepted trip
+TAP المرشدين -> 270 559
+TAP CITEST-GUIDE -> 662 865
+MISS اطلب المرشد ده
+MISS Request this guide
+STEP FAILED: the second request form did not open
+MISS-EDIT-0
+MISS-EDIT-1
+MISS ابعت الطلب
+MISS Send request
+STEP FAILED: the second request was not sent
+TAP أنا مرشد -> 108 2279
+MISS ارفض
+MISS Decline
+STEP FAILED: the decline button was not found
+STEP FAILED: the declined request is not shown as history on the guide dashboard
+TAP رحلاتي -> 324 2279
+STEP FAILED: the declined request vanished from the tourist trips screen
+STEP FAILED: the declined trip leaves the tourist with no next step
+CI BOOKINGS []
+STEP FAILED: no declined booking in the data
+STEP FAILED: the accepted booking is missing from the data
+GUIDES TAB FIELDS 0 BUTTON 1
+TAP أضف مرشد -> 540 710
+OWNER FORM FIELDS 4
+STEP owner_form ok fields=4
+OWNER FORM BOTTOM save_button=bounds="[445,1666][636,1727]"
+TAP إلغاء -> 118 401
+MISS إخفاء
+MISS Hide
+MISS إلغاء
+MISS Cancel
+MISS إبقاء
+MISS Keep
+MISS إلغاء
+MISS Cancel
+KEY RETIRED AFTER ADMIN SECTION
+TAP إغلاق -> 113 397
+TAP المرشدين -> 972 2279
+TAP 🌐 -> 95 212
+TAP العربية -> 540 718
+MISS إغلاق
+MISS Close
+TAP المرشدين -> 540 1356
+TAP أنا مرشد -> 108 2279
+TAP الاسم بالكامل -> 895 925
+FILLED الاسم بالكامل
+TAP اللغات -> 967 1286
+TAP عربي -> 822 777
+TAP انجليزي -> 803 886
+TAP تمام -> 259 1805
+TAP السعر في اليوم -> 872 972
+TAP تمام -> 259 1629
+PRICE AFTER PICK: text="" text="" text="" text="" text="" text="" text="" text="CITEST-EXAMPLE" text="الاسم بالكامل" text="" text="" text="المدينة" text="القاهرة" text="▾" text="" text="اللغات" text="Arabic, English" text="▾" text="" text="السعر في اليوم (جنيه)" 
+TAP رقم رخصة المرشد -> 788 1213
+FILLED رقم رخصة المرشد
+TAP واتساب -> 869 1407
+FILLED واتساب
+TAP نبذة -> 762 1654
+FILLED نبذة
+TAP ابعت للمراجعة -> 540 1948
+DEMO GUIDE id=7fe7a8fb-68a1-44be-9976-260a146433f2
+TAP تحديث -> 110 391
+STORE BUILD EXIT 0 (app/build/outputs/apk/release/app-release.apk)
+TAP المرشدين -> 972 2279
+TAP CITEST-EXAMPLE -> 606 1177
+TAP اطلب المرشد ده -> 897 521
+TAP الأيام -> 972 1229
+WHEEL BEFORE text="" text="" text="" text="" text="" text="" text="" text="" text="الأيام" text="" text="١" text="٢" text="٣" text="" text="يدوي" text="" text="" text="إلغاء" text="" text="" text="تمام" text="" 
+WHEEL AFTER text="" text="" text="" text="" text="" text="" text="" text="" text="الأيام" text="" text="١" text="٢" text="٣" text="٤" text="٥" text="" text="يدوي" text="" text="" text="إلغاء" text="" text="" text="تمام" text="" 
+TAP يدوي -> 563 1629
+MANUAL FIELDS 1
+MISS إلغاء
+MISS تمام
+TAP الأشخاص -> 436 1229
+TAP تمام -> 259 1629
+MISS المدينة
+TAP المرشدين -> 972 2270
+MISS اطلب المرشد ده
+FONT 1.3 shot=272226
+TAP المرشدين -> 965 2248
+MISS اطلب المرشد ده
+FONT 2.0 shot=268930
+TAP الخريطة -> 756 2279
+MAP TEXTS text="" text="" text="" text="" text="" text="" text="اضغط على علامة لتشوف المكان. اضغط على مجموعة تكبّر." text="" text="" text="الكل" text="" text="" 
+MAP COUNTRY zoom=5.20 km=781.0 w=1080 h=1447 pins=50 clusters=139 biggest=378 c0=760,1542 drawn=189 ar=1479/2391 total=2434 p1=492,1107|تل البهنسا
+MAP REGION TAP CLUSTER 760,1542 from zoom=5.20
+MAP REGION TAP CLUSTER 542,1337 from zoom=7.20
+MAP REGION zoom=9.20 km=49.4 w=1080 h=1447 pins=23 clusters=20 biggest=113 c0=541,1333 drawn=43 ar=206/451 total=2434 p1=475,1351|Wadi al Gharbi
+ZOOM REGION start=5.20 end=9.20 target=9.0
+PIN REGION tap 475,1351 for 'Wadi al Gharbi'
+STEP pin tap REGION ok (card shows 'Wadi al Gharbi')
+TAP إغلاق -> 935 1937
+MAP CITY TAP CLUSTER 541,1333 from zoom=9.20
+MAP CITY TAP CLUSTER 463,1463 from zoom=11.20
+MAP CITY zoom=13.20 km=3.1 w=1080 h=1447 pins=39 clusters=34 biggest=33 c0=545,1355 drawn=73 ar=89/277 total=2434 p1=559,1230|Valley of the Rope
+ZOOM CITY start=9.20 end=13.20 target=12.5
+PIN CITY tap 559,1230 for 'Valley of the Rope'
+STEP pin tap CITY ok (card shows 'Valley of the Rope')
+TAP إغلاق -> 935 1937
+TAP المجتمع -> 540 2279
+MISS منشور جديد
+STORE 01-guides-ar.png bytes=159472
+STORE 02-guide-detail-ar.png bytes=124753
+STORE 03-map-ar.png bytes=736286
+STORE 04-community-ar.png bytes=628943
+MISS 🌐
+MISS English
+MISS Guides
+FOCUS LOST (  mCurrentFocus=Window{9cb2a8a u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}) -> relaunch
+MISS Map
+FOCUS LOST (  mCurrentFocus=Window{9cb2a8a u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}) -> relaunch
+MISS Community
+STORE 05-guides-en.png bytes=158941
+STORE 06-guide-detail-en.png bytes=195752
+STORE 07-map-en.png bytes=159428
+STORE 08-community-en.png bytes=159428
+STORE FILES:
+total 2276
+-rw-r--r-- 1 runner runner 159472 Dec  6 16:34 01-guides-ar.png
+-rw-r--r-- 1 runner runner 124753 Dec  6 16:34 02-guide-detail-ar.png
+-rw-r--r-- 1 runner runner 736286 Dec  6 16:34 03-map-ar.png
+-rw-r--r-- 1 runner runner 628943 Dec  6 16:34 04-community-ar.png
+-rw-r--r-- 1 runner runner 158941 Dec  6 16:35 05-guides-en.png
+-rw-r--r-- 1 runner runner 195752 Dec  6 16:35 06-guide-detail-en.png
+-rw-r--r-- 1 runner runner 159428 Dec  6 16:35 07-map-en.png
+-rw-r--r-- 1 runner runner 159428 Dec  6 16:35 08-community-en.png
+TAP المجتمع -> 974 363
+BOTTOM امسح -> 614 982
+CLEANUP: post delete tapped
+TAP أنا مرشد -> 108 2279
+TAP امسح ملف المرشد -> 540 1294
+BOTTOM امسح -> 283 1380
+TAP English -> 540 823
+MISS Allow
+MISS أثناء استخدام
+TAP Open -> 935 861
+FIXTURE B status after approving the other row: pending
+STEP the row that was not under test is untouched (CITEST-GUIDE-B still pending)
+CLEAN IDS ["8203031a-8f52-44a5-93a8-0ee5354fb00b"]
+DELETE BY ID {"ok" : true, "bookings" : 0, "guides" : 1, "posts" : 0}
+STEP test rows deleted by id ({"ok" : true, "bookings" : 0, "guides" : 1, "posts" : 0})
+CITEST ROWS LEFT 0
+STEP no CITEST- guide row is left in the table
+CI BOOKINGS after delete: []
+STEP test bookings gone (contact CITEST-CI has no row)

@@ -1,0 +1,1 @@
+  mCurrentFocus=Window{849a3c9 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity}
