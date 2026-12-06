@@ -690,45 +690,80 @@ pick_date() {
     return 1
   fi
   echo "PICKER dialog open" >> $OUT/tour.log
-  local pick cx cy day
-  pick=$(python3 - "$OUT/screen-date-dialog.xml" <<'PYG'
+  # Candidate days, most likely first. A day cell is usually a node whose text is the day number; when
+  # Compose exposes the calendar as unlabelled buttons instead, the cells are the largest group of
+  # same-sized pressable boxes, and any of them sets a date the app accepts.
+  local cands
+  cands=$(python3 - "$OUT/screen-date-dialog.xml" <<'PYG'
 import re, sys, xml.etree.ElementTree as ET
 tr = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 try: root = ET.parse(sys.argv[1]).getroot()
-except Exception: print(''); raise SystemExit
+except Exception: raise SystemExit
+def box(n):
+    b = [int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+    if len(b) < 4 or b[2] <= b[0] or b[3] <= b[1]: return None
+    return b
 cells = []
 for n in root.iter('node'):
-    t = (n.get('text') or '').strip().translate(tr)
-    if not (t.isdigit() and 1 <= int(t) <= 31): continue
-    b = [int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
-    if len(b) < 4 or b[2] <= b[0] or b[3] <= b[1]: continue
-    cells.append((int(t), (b[0]+b[2])//2, (b[1]+b[3])//2))
-if not cells: print(''); raise SystemExit
-# The calendar is the only place where several numbers line up in rows of seven. The form behind the
-# dialog carries a few single numbers and none of them share a row, so they fall out here.
+    b = box(n)
+    if not b: continue
+    for a in ('text','content-desc'):
+        v = (n.get(a) or '').strip().translate(tr)
+        m = re.match(r'^(\d{1,2})$', v) or re.search(r'(\d{1,2})\s*(?:/|-|\s)', v)
+        if m and 1 <= int(m.group(1)) <= 31:
+            cells.append((int(m.group(1)), (b[0]+b[2])//2, (b[1]+b[3])//2, 'label'))
+            break
 rows = {}
 for c in cells: rows.setdefault(c[2] // 12, []).append(c)
 grid = [c for r in rows.values() if len(r) >= 5 for c in r]
-if len(grid) >= 14: cells = grid
-want = [c for c in cells if c[0] == 20] or cells[len(cells)//2:len(cells)//2+1]
-print('%d %d %d %d' % (want[0][1], want[0][2], want[0][0], len(cells)))
+if len(grid) >= 14:
+    cells = grid
+method = 'label'
+if not cells:
+    groups = {}
+    for n in root.iter('node'):
+        if n.get('clickable') != 'true': continue
+        b = box(n)
+        if not b: continue
+        groups.setdefault((b[2]-b[0], b[3]-b[1]), []).append(((b[0]+b[2])//2, (b[1]+b[3])//2))
+    if groups:
+        size, pts = max(groups.items(), key=lambda kv: len(kv[1]))
+        if len(pts) >= 20:
+            pts.sort(key=lambda p: (p[1] // 40, p[0]))
+            cells = [(0, p[0], p[1], 'grid') for p in pts]
+            method = 'grid'
+if not cells: raise SystemExit
+print('CELLS %d method=%s' % (len(cells), method))
+prefer = [c for c in cells if c[0] == 20]
+rest = [c for c in cells if c[0] != 20]
+mid = rest[len(rest)//2:len(rest)//2+1]
+out = prefer + mid + rest[:6]
+for c in out[:4]:
+    print('%d %d %s' % (c[1], c[2], c[0] if c[0] else 'unlabelled'))
 PYG
 )
-  if [ -z "$pick" ]; then
+  if [ -z "$cands" ]; then
     echo "PICKER no day cell found in the dialog" >> $OUT/tour.log
     picker_texts
     return 1
   fi
-  set -- $pick; cx=$1; cy=$2; day=$3
-  echo "PICKER tapping day $day at $cx,$cy (cells on screen: $4)" >> $OUT/tour.log
-  $ADB shell input tap $cx $cy; sleep 2
+  echo "PICKER $cands" >> $OUT/tour.log
+  local before after line cx cy label ok
+  before=$(screen_sig)
+  ok=0
+  while read -r cx cy label; do
+    case "$cx" in ''|CELLS) continue ;; esac
+    echo "PICKER tapping $label at $cx,$cy" >> $OUT/tour.log
+    $ADB shell input tap $cx $cy; sleep 2
+    after=$(screen_sig)
+    if [ -n "$after" ] && [ "$after" != "nosig" ] && [ "$after" != "$before" ]; then
+      echo "PICKER the calendar answered the tap" >> $OUT/tour.log; ok=1; break
+    fi
+    echo "PICKER that cell did not take" >> $OUT/tour.log
+  done <<< "$cands"
+  [ "$ok" = "1" ] || { echo "PICKER no day cell accepted the tap" >> $OUT/tour.log; return 1; }
   $ADB shell uiautomator dump /sdcard/spd2.xml >/dev/null 2>&1
   $ADB shell cat /sdcard/spd2.xml > $OUT/screen-date-picked.xml 2>&1
-  if grep -q 'selected="true"' $OUT/screen-date-picked.xml 2>/dev/null; then
-    echo "PICKER day $day shows as selected" >> $OUT/tour.log
-  else
-    echo "PICKER day $day is not marked selected in the dump" >> $OUT/tour.log
-  fi
   tapx "OK" || tap "OK" || { echo "PICKER the OK button was not found" >> $OUT/tour.log; return 1; }
   sleep 3
   date_shown
@@ -742,7 +777,7 @@ try: root = ET.parse(sys.argv[1]).getroot()
 except Exception: print('PICKER dump unreadable'); raise SystemExit
 seen = []
 for n in root.iter('node'):
-    t = (n.get('text') or '').strip()
+    t = (n.get('text') or '').strip() or (n.get('content-desc') or '').strip()
     if t and t not in seen: seen.append(t)
 print('PICKER visible texts: ' + ' | '.join(seen[:40]))
 PYT
