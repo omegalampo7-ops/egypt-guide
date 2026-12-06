@@ -126,6 +126,18 @@ $ADB logcat -d > $OUT/logcat-launch.txt 2>&1
 $ADB logcat -d | grep -iE "FATAL EXCEPTION|AndroidRuntime" | tail -60 > $OUT/crash.txt
 echo "CRASH LINES $(grep -c . $OUT/crash.txt)" >&3
 
+# Promo footage: no tour, no rows, no keys. See ci/video.sh.
+if [ -f ci/video-only ]; then
+  bash ci/video.sh
+  cd $GITHUB_WORKSPACE
+  git config user.name "ci"; git config user.email "ci@example.com"
+  git checkout --orphan shots-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+  cp $OUT/tour.mp4 $OUT/video.log $OUT/v-*.png . 2>/dev/null
+  git add -A; git commit -qm video; git push -f origin shots-out > $OUT/push.log 2>&1
+  echo "VIDEO-ONLY RUN DONE" >&3
+  exit 0
+fi
+
 # A proof-only run: the interstitial check needs the installed build and nothing else, so a run
 # with this flag skips the whole tour. The flag is deleted from the repo as soon as the proof lands.
 if [ -f ci/interstitial-only ]; then
