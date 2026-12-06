@@ -1,54 +1,104 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Egypt Guide - Privacy Policy</title>
-<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#222}h1,h2{color:#7a5a00}</style></head><body>
-<h1>Egypt Guide - Privacy Policy</h1>
-<p>Last updated: 4 December 2026. Developer: Lampo (Egypt). Contact: omegalampo7@gmail.com</p>
-<p>Egypt Guide lets tourists post a trip request and lets local guides in Egypt answer. This page says what the app stores, who can read it, and what stays on your phone.</p>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دليل مصر — Egypt Guide</title>
+<meta name="description" content="دليل مصر بيوصلك بمرشدين محليين مرخّصين في مصر. Egypt Guide connects tourists with licensed local guides in Egypt.">
+<style>
+:root{--gold:#7a5a00;--gold-soft:#f6efdc;--ink:#1c1c1c;--muted:#5f5f5f;--line:#e6e1d5}
+*{box-sizing:border-box}
+body{margin:0;background:#fbf9f4;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header{padding:28px 0 8px;display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--gold);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+h1{font-size:1.9rem;margin:18px 0 6px;color:var(--gold)}
+.lead{font-size:1.05rem;color:#333;margin:0 0 8px}
+.hero{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;margin:18px 0}
+.btn{display:inline-block;background:var(--gold);color:#fff;text-decoration:none;font-weight:700;padding:14px 26px;border-radius:12px;margin:14px 8px 4px 0}
+.btn.alt{background:#fff;color:var(--gold);border:2px solid var(--gold)}
+.meta{color:var(--muted);font-size:.9rem;margin-top:10px}
+.note{background:var(--gold-soft);border-radius:12px;padding:14px 16px;margin:16px 0;color:#4a3b00;font-size:.98rem}
+section{margin:34px 0}
+h2{font-size:1.15rem;color:var(--gold);margin:0 0 10px}
+ul{padding-inline-start:20px;margin:8px 0}
+li{margin:6px 0}
+.en{direction:ltr;text-align:left}
+.en h2,.en .lead{direction:ltr}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 40px;color:var(--muted);font-size:.9rem}
+a{color:var(--gold)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">م</div>
+    <strong>دليل مصر</strong>
+  </header>
 
-<h2>What is stored on our server</h2>
-<p>The server is a Supabase project (a hosting provider). There is no account and no password. Each item below is stored only if you enter it.</p>
-<ul>
-<li><b>Tourist trip requests:</b> your name, a contact (WhatsApp or phone number), trip dates, group size and notes. A request sent to a specific guide is readable by that guide, including your contact, as soon as you send it. A request sent to no guide in particular (an open request) can be listed by any guide the developer has approved, but the list shows only the city, dates, number of days and group size. It does not show your name, contact or notes. The first approved guide who accepts the request, at a price the guide sets, then receives your name, contact and notes. Nobody else can read them except you and the developer.</li>
-<li><b>Guide registration:</b> name, city, bio, languages, daily price, licence number, phone number and an optional profile photo. You can also add a licence photo, an intro video and references.</li>
-<li><b>Community posts and replies:</b> the name, text and optional photo you write.</li>
-<li><b>Install count:</b> the first time the app opens it sends a random install id that it creates on your phone, so the developer can count how many installs there are. It is not linked to you, your phone number, your advertising ID or anything you enter, and no one but the developer can read it.</li>
-<li><b>A random key</b> created on your phone. It is stored with your requests, posts and guide profile so the app can tell which ones are yours. It is not linked to your phone number, your email or your advertising ID.</li>
-</ul>
+  <div class="hero">
+    <h1>دليل مصر</h1>
+    <p class="lead">دليل مصر بيوصلك بمرشدين محليين مرخّصين في مصر، بسعر يومي واضح.</p>
+    <p class="lead">تختار المدينة، تقرا المرشدين اللي فيها، وتبعت طلب رحلة. المرشد اللي يقبل طلبك بيحدد سعر إجمالي واحد قبل ما تلتزم بأي حاجة، وبتدفعله كاش لما تتقابلوا.</p>
+    <p class="lead">التطبيق مجاني، بالعربي والإنجليزي، والسواح والمرشدين بيتكلموا فيه عن أماكن مصر.</p>
 
-<h2>Who can read what</h2>
-<ul>
-<li><b>Anyone using the app can read:</b> a guide's name, city, bio, languages, price, profile photo, rating and trip count; the guide's intro video, if the guide added one; the names and notes of references the guide listed; and community posts and replies, with the name you posted under and your photo if you added one.</li>
-<li><b>A tourist can read a guide's phone number only after that guide accepts the tourist's request.</b> Before that, the server does not return it.</li>
-<li><b>Nobody but you and the developer can read:</b> a guide's licence number, licence photo and secret key. The app server refuses to give these to anyone else. The developer uses the licence number and photo to check the guide is licensed, and then marks the guide as checked. Other users see only whether a licence was checked and whether a licence photo was provided, not the photo itself.</li>
-<li><b>Not readable by anyone using the app:</b> the contact details of the tourist who is listed as a reference, and the key attached to a post.</li>
-<li>The developer can read everything stored on the server. We do not sell it or share it with advertisers.</li>
-</ul>
+    <a class="btn" href="egypt-guide-release.apk">نزّل التطبيق (APK)</a>
+    <a class="btn alt" href="terms.html">شروط الاستخدام</a>
+    <div class="meta">الإصدار <span id="ver">الحالي</span> · أندرويد ٧ وأحدث · التطبيق مش على Google Play</div>
 
-<h2>What stays on your device</h2>
-<p>Your language choice and your random key. The app asks for no permission except internet. It does not ask for your location, contacts, camera, microphone or storage. Photos and videos are read only when you pick one yourself.</p>
+    <div class="note">المرشدين بينضموا دلوقتي واحد واحد، وكل ملف بيتراجع من شخص قبل ما يظهر. قائمة المرشدين بتبدأ فاضية، وبتكبر مع كل مرشد بيتراجع.</div>
+  </div>
 
-<h2>Third-party services</h2>
-<ul>
-<li><b>Google AdMob</b> shows a banner ad. AdMob collects your advertising ID, IP address and device and app information to serve and measure ads. See policies.google.com/technologies/ads.</li>
-<li><b>Google ML Kit Translate</b> translates text on your phone. It downloads language models when you pick a language.</li>
-<li><b>OpenFreeMap and MapLibre</b> provide the map. Loading map tiles sends your IP address to the tile server.</li>
-<li><b>Supabase</b> stores the data described above.</li>
-</ul>
+  <section>
+    <h2>إيه اللي جوه التطبيق</h2>
+    <ul>
+      <li>قائمة مرشدين حسب المدينة، كل واحد بلغاته وسعره في اليوم ورقم رخصته.</li>
+      <li>طلب رحلة لمرشد معيّن، أو طلب عام أي مرشد معتمد في المدينة يقدر يقبله.</li>
+      <li>مجتمع بيكتب فيه السواح والمرشدين عن أماكن، ويسألوا، ويبلّغوا عن أي منشور بيخالف القواعد.</li>
+      <li>خريطة بالمدن اللي التطبيق بيغطيها.</li>
+      <li>عربي وإنجليزي جوه التطبيق، بتخطيط من اليمين للشمال وأرقام عربية.</li>
+    </ul>
+    <p class="meta">التطبيق مش بياخد أي دفعة ومش بياخد عمولة. الاتفاق والدفع بينك وبين المرشد.</p>
+  </section>
 
-<h2>Payments</h2>
-<p>The app does not take payments. Guides and tourists agree on cash payment between themselves. We are not a party to that agreement.</p>
+  <section class="en" dir="ltr">
+    <h2>Egypt Guide</h2>
+    <p class="lead">Egypt Guide connects you with licensed local guides in Egypt, at a clear daily price.</p>
+    <p class="lead">Pick a city, read the guides listed there, and send a trip request. The guide who accepts sets one total price before you commit to anything, and you pay them in cash when you meet.</p>
+    <p class="lead">The app is free, in Arabic and English, and tourists and guides talk about places in Egypt inside it.</p>
+    <a class="btn" href="egypt-guide-release.apk">Download the app (APK)</a>
+    <div class="note">Guides are being onboarded one at a time and every profile is reviewed by a person before it appears. The guide list starts empty and grows as profiles are reviewed.</div>
+    <p class="meta">The app takes no payment and no commission. The agreement and the cash payment are between you and the guide.</p>
+  </section>
 
-<h2>Children</h2>
-<p>The app is not meant for children under 13 and we do not knowingly collect their data.</p>
+  <section>
+    <div class="grid">
+      <div class="card">
+        <h2>الخصوصية</h2>
+        <p>الصفحة بتقول بالتفصيل إيه اللي بيتخزن على السيرفر، ومين يقدر يقراه، وإيه اللي بيفضل على تليفونك.</p>
+        <p><a href="privacy.html">سياسة الخصوصية</a></p>
+      </div>
+      <div class="card">
+        <h2>الشروط</h2>
+        <p>اتفاق الاستخدام: التطبيق للبالغين ١٨ سنة وأكبر، والمرشدين أشخاص مستقلين مش موظفين.</p>
+        <p><a href="terms.html">شروط الاستخدام</a></p>
+      </div>
+    </div>
+  </section>
 
-<h2>Deleting your data</h2>
-<p>Delete your own posts inside the app. For anything else, email omegalampo7@gmail.com with the name and contact you used and we will delete your guide profile, requests and posts from our server. Clearing the app's data removes the key from your phone.</p>
-
-<h2>Changes</h2>
-<p>If this policy changes we update this page and its date.</p>
-
-<h2 dir="rtl" lang="ar">ملخص بالعربية</h2>
-<p dir="rtl" lang="ar">التطبيق أول ما يتفتح بيبعت رقم تركيب عشوائي بيتم إنشاؤه على تليفونك، عشان المطوّر يعرف عدد مرات التركيب. الرقم ده مش مرتبط بيك ولا برقم تليفونك ولا بمعرّف الإعلانات ولا بأي حاجة بتكتبها.</p>
-<p dir="rtl" lang="ar">التطبيق بيخزّن على السيرفر بس اللي انت بتكتبه: للسائح الاسم ووسيلة التواصل وتواريخ الرحلة، وللمرشد بيانات التسجيل والرخصة. الطلب اللي بتبعته لمرشد معين بيشوفه المرشد ده بوسيلة تواصلك فور الإرسال. الطلب المفتوح (من غير ما تختار مرشد) المرشدين المعتمدين بيشوفوا منه بس المدينة والتواريخ وعدد الأشخاص، والمرشد اللي يقبله هو اللي بياخد اسمك ووسيلة تواصلك وملاحظاتك. رقم المرشد بيظهر للسائح بس بعد ما المرشد يقبل الطلب. رقم الرخصة وصورتها ومفتاح المرشد مفيش حد يقدر يشوفهم غير صاحبهم والمطوّر. التطبيق مابيطلبش الموقع ولا الكاميرا ولا جهات الاتصال. الإعلانات من Google AdMob وبتجمع معرّف الإعلانات وعنوان الـIP. الدفع كاش بين السائح والمرشد. لحذف بياناتك راسلنا على omegalampo7@gmail.com.</p>
-</body></html>
+  <footer>
+    <p>المطور: أوميجا سونج · للتواصل: <a href="mailto:omegasong9@gmail.com">omegasong9@gmail.com</a></p>
+    <p>Developer: Omega Song · Contact: <a href="mailto:omegasong9@gmail.com">omegasong9@gmail.com</a></p>
+    <p><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="https://github.com/omegalampo7-ops/egypt-guide">Source</a></p>
+  </footer>
+</div>
+<script>
+fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){
+  if(v&&v.versionName){document.getElementById('ver').textContent=v.versionName}
+}).catch(function(){});
+</script>
+</body>
+</html>
