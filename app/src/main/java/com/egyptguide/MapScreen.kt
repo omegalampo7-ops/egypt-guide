@@ -256,7 +256,27 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
 
           map.addOnMapClickListener { ll ->
             val tap = map.projection.toScreenLocation(ll)
-            // The hand-written places first: they carry a guide button, so they win a tie.
+            // What is drawn on top wins the tap. A cluster bubble is painted over the curated dots and
+            // over the single pins, so a bubble the user can see and press has to zoom even when a
+            // curated place happens to sit a few pixels away. Before this order the biggest cluster at
+            // country zoom (Cairo, over the pyramids) could not be tapped at all: every press landed on
+            // the curated pin underneath and opened its card instead of zooming.
+            var best: FloatArray? = null
+            var bestD = 1e9
+            for (b in buckets()) {
+              if (b[2] < 2f) continue
+              val cx = b[0] / b[2]
+              val cy = b[1] / b[2]
+              val d = Math.hypot((cx - tap.x).toDouble(), (cy - tap.y).toDouble())
+              if (d < bestD) { bestD = d; best = b }
+            }
+            val bubble = best
+            if (bubble != null && bestD <= 40.0) {
+              val target = map.projection.fromScreenLocation(android.graphics.PointF(bubble[0] / bubble[2], bubble[1] / bubble[2]))
+              map.animateCamera(CameraUpdateFactory.newLatLngZoom(target, map.cameraPosition.zoom + 2.0))
+              return@addOnMapClickListener true
+            }
+            // Then the hand-written places: they carry a guide button, so they win over a lone OSM pin.
             val curatedHit = PLACES.minByOrNull { p ->
               val pt = map.projection.toScreenLocation(LatLng(p.lat, p.lon))
               Math.hypot((pt.x - tap.x).toDouble(), (pt.y - tap.y).toDouble())
@@ -265,26 +285,20 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               if (Math.hypot((pt.x - tap.x).toDouble(), (pt.y - tap.y).toDouble()) <= 44.0) p else null
             }
             if (curatedHit != null) { sel = curatedHit; selOsm = null; return@addOnMapClickListener true }
-            // Then the grouped places: several in one cell means a cluster, so tapping it zooms in on
-            // that cell, which is what the hint line promises.
-            var best: FloatArray? = null
-            var bestD = 1e9
+            // A single OSM place: show its card.
+            var pin: FloatArray? = null
+            var pinD = 1e9
             for (b in buckets()) {
+              if (b[2] >= 2f) continue
               val cx = b[0] / b[2]
               val cy = b[1] / b[2]
               val d = Math.hypot((cx - tap.x).toDouble(), (cy - tap.y).toDouble())
-              if (d < bestD) { bestD = d; best = b }
+              if (d < pinD) { pinD = d; pin = b }
             }
-            val b = best
-            if (b != null && bestD <= 56.0) {
+            val b = pin
+            if (b != null && pinD <= 56.0) {
               val cx = b[0] / b[2]
               val cy = b[1] / b[2]
-              if (b[2] >= 2f) {
-                val target = map.projection.fromScreenLocation(android.graphics.PointF(cx, cy))
-                map.animateCamera(CameraUpdateFactory.newLatLngZoom(target, map.cameraPosition.zoom + 2.0))
-                return@addOnMapClickListener true
-              }
-              // A single place: find it and show its card.
               val one = visible().minByOrNull { p ->
                 val pt = map.projection.toScreenLocation(LatLng(p.lat, p.lon))
                 Math.hypot((pt.x - cx).toDouble(), (pt.y - cy).toDouble())

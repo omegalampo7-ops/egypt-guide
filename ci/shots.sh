@@ -236,6 +236,44 @@ pin_tap() {  # label
   sleep 3
 }
 
+# The evidence sheet's text field: tapping its label does not always focus it, so the typed text went
+# nowhere and the confirm button stayed grey. This taps the field itself, by its own bounds.
+tap_edit() {
+  $ADB shell uiautomator dump /sdcard/se.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/se.xml > /tmp/se.xml 2>&1
+  local c
+  c=$(python3 - <<'PYE'
+import re, xml.etree.ElementTree as ET
+try: root = ET.parse('/tmp/se.xml').getroot()
+except Exception: print(''); raise SystemExit
+for n in root.iter('node'):
+    if n.get('class','').endswith('EditText'):
+        b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+        print((b[0]+b[2])//2,(b[1]+b[3])//2); raise SystemExit
+print('')
+PYE
+)
+  [ -z "$c" ] && { echo "MISS-EDIT" >> $OUT/tour.log; return 1; }
+  echo "TAP-EDIT -> $c" >> $OUT/tour.log
+  $ADB shell input tap $c; sleep 2
+}
+
+# Whether the sheet's confirm button is actually pressable, read from the node the tap would land on.
+confirm_enabled() {
+  $ADB shell uiautomator dump /sdcard/sf.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/sf.xml > /tmp/sf.xml 2>&1
+  python3 - <<'PYF'
+import xml.etree.ElementTree as ET
+try: root = ET.parse('/tmp/sf.xml').getroot()
+except Exception: print('unknown'); raise SystemExit
+last=None
+for n in root.iter('node'):
+    t=(n.get('text') or '')+(n.get('content-desc') or '')
+    if 'اعتماد' in t or 'Approve' in t: last=n.get('enabled')
+print(last or 'not-found')
+PYF
+}
+
 # A tap that retries: after a cold start the app can take seconds to draw the control, and a single
 # missed tap used to skip the whole admin path and still print a clean-looking log.
 tapr() {
@@ -382,12 +420,14 @@ sleep 5
 $ADB exec-out screencap -p > $OUT/06a-approve-sheet.png
 $ADB shell uiautomator dump /sdcard/s6a.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6a.xml > $OUT/screen-06a-approve-sheet.xml 2>&1
 # The evidence sheet: the server refuses an approval without a kind and a line saying what was seen.
-tap "السجل" || tap "Registry"
-sleep 2
-tap "شوفت إيه" || tap "What did you see"
-sleep 2
+# Both are filled before the confirm is pressed, and the button's own enabled state is logged, because a
+# greyed-out confirm looks exactly like a tap that missed.
+tap_edit
 $ADB shell input text "CI TEST row - no real check was made"
 sleep 2
+tap "السجل" || tap "Registry"
+sleep 2
+echo "APPROVE SHEET confirm enabled before press: $(confirm_enabled)" >> $OUT/tour.log
 # Close the keyboard by tapping the dialog's own title. The escape key used to be sent here, which on
 # some builds dismisses the whole dialog and then the confirm button is gone for a reason that has
 # nothing to do with the approval.
