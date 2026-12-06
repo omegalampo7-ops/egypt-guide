@@ -436,7 +436,18 @@ cleanup_tour() {
 }
 
 CLEANED=0
-trap 'if [ "$CLEANED" = "0" ]; then CLEANED=1; cleanup_tour || true; fi' EXIT
+# A per-run admin key must not outlive its run, whatever happened in it: this sits on the same EXIT
+# trap as the UI cleanup, so a crash, a timeout or a failed step still retires it.
+retire_key() {
+  [ -z "$ADMIN_KEY" ] && return 0
+  [ -z "$API" ] && return 0
+  local code
+  code=$(curl -s -o /tmp/retire.json -w '%{http_code}' -X POST "$API/rest/v1/rpc/admin_key_retire" \
+    -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" \
+    -d "{\"p_key\":\"$ADMIN_KEY\"}")
+  echo "KEY RETIRE $code $(cat /tmp/retire.json 2>/dev/null)" >> $OUT/tour.log
+}
+trap 'if [ "$CLEANED" = "0" ]; then CLEANED=1; cleanup_tour || true; fi; retire_key || true' EXIT
 
 
 # Arabic pass (the tour leaves the app in Arabic)
