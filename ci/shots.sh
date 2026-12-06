@@ -736,6 +736,12 @@ sleep 4
 reqfill() { tap "$1" || return 1; $ADB shell input text "$2"; sleep 1; $ADB shell input keyevent 4; sleep 2; }
 reqfill "اسمك" "$GUCONTACT" || fail "the request name field was not found"
 reqfill "واتساب أو تليفون" "$GUPHONE" || fail "the request phone field was not found"
+# The send button sits below the notes field, off screen at this size. Scroll until it is in the dump.
+for i in 1 2 3 4; do
+  $ADB shell uiautomator dump /sdcard/s23b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s23b.xml > $OUT/screen-23b-request-filled.xml 2>&1
+  grep -q 'ابعت الطلب' $OUT/screen-23b-request-filled.xml && break
+  $ADB shell input swipe 540 1700 540 700 400; sleep 2
+done
 $ADB shell uiautomator dump /sdcard/s23b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s23b.xml > $OUT/screen-23b-request-filled.xml 2>&1
 echo "REQUEST FORM send present: $(grep -c 'ابعت الطلب' $OUT/screen-23b-request-filled.xml 2>/dev/null)" >> $OUT/tour.log
 if tap "ابعت الطلب" || tap "Send request"; then echo "STEP tourist request sent" >> $OUT/tour.log; else fail "the request was not sent"; fi
@@ -778,6 +784,12 @@ sleep 4
 reqfill() { tap "$1" || return 1; $ADB shell input text "$2"; sleep 1; $ADB shell input keyevent 4; sleep 2; }
 reqfill "اسمك" "$GUCONTACT" || fail "the request name field was not found"
 reqfill "واتساب أو تليفون" "$GUPHONE" || fail "the request phone field was not found"
+# The send button sits below the notes field, off screen at this size. Scroll until it is in the dump.
+for i in 1 2 3 4; do
+  $ADB shell uiautomator dump /sdcard/s23b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s23b.xml > $OUT/screen-23b-request-filled.xml 2>&1
+  grep -q 'ابعت الطلب' $OUT/screen-23b-request-filled.xml && break
+  $ADB shell input swipe 540 1700 540 700 400; sleep 2
+done
 if tap "ابعت الطلب" || tap "Send request"; then echo "STEP second request sent" >> $OUT/tour.log; else fail "the second request was not sent"; fi
 sleep 8
 tap "أنا مرشد" || tap "I am a guide"; sleep 8
