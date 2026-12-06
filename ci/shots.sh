@@ -272,6 +272,32 @@ PYE
   $ADB shell input tap $c; sleep 2
 }
 
+# The nth text field on screen, in top-to-bottom order. The register form has four, and `input text`
+# goes to whatever has focus, so the field has to be tapped by name rather than assumed.
+tap_edit_n() {
+  $ADB shell uiautomator dump /sdcard/sen.xml >/dev/null 2>&1
+  $ADB shell cat /sdcard/sen.xml > /tmp/sen.xml 2>&1
+  local c
+  c=$(python3 - "$1" <<'PYN'
+import sys, re, xml.etree.ElementTree as ET
+want = int(sys.argv[1])
+try: root = ET.parse('/tmp/sen.xml').getroot()
+except Exception: print(''); raise SystemExit
+fields = []
+for n in root.iter('node'):
+    if n.get('class','').endswith('EditText'):
+        b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+        fields.append(((b[1], b[0]), ((b[0]+b[2])//2, (b[1]+b[3])//2)))
+fields.sort()
+if want < len(fields): print(fields[want][1][0], fields[want][1][1])
+else: print('')
+PYN
+)
+  [ -z "$c" ] && { echo "MISS-EDIT-$1" >> $OUT/tour.log; return 1; }
+  echo "TAP-EDIT-$1 -> $c" >> $OUT/tour.log
+  $ADB shell input tap $c; sleep 2
+}
+
 # Whether the sheet's confirm button is actually pressable, read from the node the tap would land on.
 confirm_enabled() {
   $ADB shell uiautomator dump /sdcard/sf.xml >/dev/null 2>&1
@@ -395,7 +421,9 @@ PYS
 TESTNAME="CI TEST - DELETE ME"
 TESTKEY="citest-$GITHUB_RUN_ID"
 testguide_del() {
-  curl -s -o /dev/null -X POST "$API/rest/v1/rpc/admin_delete_guide" -H "apikey: $ANONKEY" \
+  # One function, pinned names inside its own body: it can only remove a row named CI TEST - DELETE ME
+  # or CITEST-GUIDE, plus bookings whose contact is exactly CITEST-CI.
+  curl -s -o /dev/null -X POST "$API/rest/v1/rpc/admin_delete_test_data" -H "apikey: $ANONKEY" \
     -H "Authorization: Bearer $ANONKEY" -H "Content-Type: application/json" \
     -d "{\"p_key\":\"$ADMIN_KEY\"}"
 }
@@ -409,10 +437,55 @@ testguide_status() {
 # A run that died between registering and deleting leaves its row behind, so sweep before making a new
 # one and sweep again however this script ends.
 testguide_del
-TID=$(curl -s -X POST "$API/rest/v1/rpc/register_guide" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" \
-  -H "Content-Type: application/json" \
-  -d "{\"p_name\":\"$TESTNAME\",\"p_city\":\"Cairo\",\"p_bio\":\"tour test row\",\"p_languages\":\"Arabic, English\",\"p_price\":100,\"p_license\":\"TEST-1\",\"p_phone\":\"01000000000\",\"p_photo\":\"\",\"p_key\":\"$TESTKEY\"}" | tr -d '"')
-echo "TEST GUIDE registered id=$TID" >> $OUT/tour.log
+# ---- the guide registers through the app's own form ----
+# The name has no spaces because `adb shell input text` stops at the first one, and the app stores the
+# guide key in its own preferences, which is the only way the guide side of the app can be reached.
+GUNAME="CITEST-GUIDE"
+GUPHONE="01000000000"
+GUCONTACT="CITEST-CI"
+tap "أنا مرشد" || tap "I am a guide"; sleep 7
+$ADB exec-out screencap -p > $OUT/20-guide-register.png
+dump_ui $OUT/screen-20-guide-register.xml || true
+REG_FIELDS=$(grep -c 'android.widget.EditText' $OUT/screen-20-guide-register.xml 2>/dev/null)
+echo "GUIDE REGISTER fields=${REG_FIELDS:-0}" >> $OUT/tour.log
+if [ "${REG_FIELDS:-0}" -ge 3 ]; then
+  tap_edit_n 0; $ADB shell input text "$GUNAME"; sleep 1
+  tap_edit_n 1; $ADB shell input text "TEST1"; sleep 1
+  tap_edit_n 2; $ADB shell input text "$GUPHONE"; sleep 1
+  # The price has to be at least 100 or the send button stays disabled. The picker's manual mode is the
+  # only way in without scrolling a list, so: open it, switch to يدوي, type, تمام.
+  tap "السعر في اليوم" || tap "Price per day"; sleep 3
+  tap "يدوي" || tap "Manual"; sleep 2
+  tap_edit; $ADB shell input text "100"; sleep 1
+  tap "تمام" || tap "Done"; sleep 3
+  $ADB shell uiautomator dump /sdcard/s20b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s20b.xml > $OUT/screen-20b-guide-filled.xml 2>&1
+  echo "GUIDE REGISTER send enabled: $(grep -c 'ابعت للمراجعة' $OUT/screen-20b-guide-filled.xml 2>/dev/null)" >> $OUT/tour.log
+  if tap "ابعت للمراجعة" || tap "Send for review"; then echo "STEP guide registered through the form" >> $OUT/tour.log; else echo "STEP guide register FAILED (send button not found)" >> $OUT/tour.log; fi
+  sleep 10
+else
+  echo "STEP guide register FAILED (form did not open)" >> $OUT/tour.log
+fi
+$ADB exec-out screencap -p > $OUT/20b-guide-registered.png
+# The id comes from the owner's own pending list, so the assertion later names the row the app created.
+TID=$(curl -s -X POST "$API/rest/v1/rpc/admin_pending_guides" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" \
+  -H "Content-Type: application/json" -d "{\"p_key\":\"$ADMIN_KEY\"}" \
+  | python3 -c "import sys,json
+try: rows=json.load(sys.stdin)
+except Exception: rows=[]
+for r in rows:
+    if r.get('name')=='CITEST-GUIDE': print(r.get('id','')); break")
+echo "TEST GUIDE registered id=${TID:-none}" >> $OUT/tour.log
+
+# A guide nobody has approved must not be bookable, so the strongest form of that is: it is not in the
+# tourist's list at all. Asserted from the list itself, before the approval below.
+tap "المرشدين" || tap "Guides"; sleep 6
+$ADB exec-out screencap -p > $OUT/21-pending-not-listed.png
+dump_ui $OUT/screen-21-pending-not-listed.xml || true
+if grep -qF "$GUNAME" $OUT/screen-21-pending-not-listed.xml 2>/dev/null; then
+  fail "a pending guide appears in the tourist list and can be requested"
+else
+  echo "STEP pending guide is not in the tourist list" >> $OUT/tour.log
+fi
 
 longpress "مرشد مصر" || longpress "Egypt Guide"
 $ADB exec-out screencap -p > $OUT/04-admin-gate.png
@@ -480,6 +553,53 @@ testguide_del
 ST2=$(testguide_status "$TID")
 echo "TEST GUIDE after delete: $ST2" >> $OUT/tour.log
 case "$ST2" in *'"none"'*) echo "STEP test row deleted (row $TID gone)" >> $OUT/tour.log ;; *) echo "STEP test row STILL PRESENT: $ST2" >> $OUT/tour.log ;; esac
+
+# ---- the marketplace loop: tourist requests the guide, the guide accepts, both sides show it ----
+$ADB shell input keyevent 4; sleep 3          # close the owner panel
+tap "المرشدين" || tap "Guides"; sleep 7
+$ADB exec-out screencap -p > $OUT/22-guide-listed.png
+dump_ui $OUT/screen-22-guide-listed.xml || true
+if grep -qF "$GUNAME" $OUT/screen-22-guide-listed.xml 2>/dev/null; then
+  echo "STEP approved guide is in the tourist list" >> $OUT/tour.log
+else
+  fail "the approved guide never appears in the tourist list"
+fi
+tap "$GUNAME"; sleep 6
+$ADB exec-out screencap -p > $OUT/23-guide-detail.png
+dump_ui $OUT/screen-23-guide-detail.xml || true
+if tap "اطلب المرشد ده" || tap "Request this guide"; then echo "STEP request form opened" >> $OUT/tour.log; else fail "the request form did not open"; fi
+sleep 4
+tap_edit_n 0; $ADB shell input text "$GUCONTACT"; sleep 1
+tap_edit_n 1; $ADB shell input text "$GUPHONE"; sleep 1
+$ADB shell uiautomator dump /sdcard/s23b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s23b.xml > $OUT/screen-23b-request-filled.xml 2>&1
+echo "REQUEST FORM send present: $(grep -c 'ابعت الطلب' $OUT/screen-23b-request-filled.xml 2>/dev/null)" >> $OUT/tour.log
+if tap "ابعت الطلب" || tap "Send request"; then echo "STEP tourist request sent" >> $OUT/tour.log; else fail "the request was not sent"; fi
+sleep 8
+$ADB exec-out screencap -p > $OUT/24-request-sent.png
+dump_ui $OUT/screen-24-request-sent.xml || true
+# The guide side: same app, the profile the form created.
+tap "أنا مرشد" || tap "I am a guide"; sleep 8
+$ADB exec-out screencap -p > $OUT/25-guide-dashboard.png
+dump_ui $OUT/screen-25-guide-dashboard.xml || true
+echo "GUIDE DASHBOARD sees the request: $(grep -cF "$GUCONTACT" $OUT/screen-25-guide-dashboard.xml 2>/dev/null)" >> $OUT/tour.log
+if tap "اقبل" || tap "Accept"; then echo "STEP guide accepted the request" >> $OUT/tour.log; else fail "the accept button was not found on the guide dashboard"; fi
+sleep 8
+$ADB exec-out screencap -p > $OUT/26-guide-accepted.png
+dump_ui $OUT/screen-26-guide-accepted.xml || true
+if grep -q 'اتقبل\|Accepted' $OUT/screen-26-guide-accepted.xml 2>/dev/null; then
+  echo "STEP guide dashboard shows the trip as accepted" >> $OUT/tour.log
+else
+  fail "the guide dashboard does not show the accepted state"
+fi
+# The tourist side: the same trip, now accepted, with the guide's contact.
+tap "رحلاتي" || tap "My trips"; sleep 7
+$ADB exec-out screencap -p > $OUT/27-tourist-trips.png
+dump_ui $OUT/screen-27-tourist-trips.xml || true
+if grep -q 'اتقبل\|Accepted' $OUT/screen-27-tourist-trips.xml 2>/dev/null; then
+  echo "STEP tourist trips shows the trip as accepted" >> $OUT/tour.log
+else
+  fail "the tourist side does not show the accepted trip"
+fi
 
 # ---- the owner's one-screen add-a-guide form ----
 # Already on the guides tab from the approve step; tapping the tab again would log a miss.
