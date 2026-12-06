@@ -802,7 +802,14 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
       "approved" -> {
         var showTrust by remember { mutableStateOf(false) }
         val rc = state!!.optInt("rating_count"); val rs = state!!.optInt("rating_sum")
-        Text(t("Approved. Trips: ", "معتمد. الرحلات: ") + state!!.optInt("trips_count") + "  |  " + (if (rc > 0) String.format(Locale.US, "%.1f", rs.toDouble() / rc) + " / 5 (" + rc + ")" else t("no ratings yet", "لسه مفيش تقييمات")), color = GoldDark, fontWeight = FontWeight.Bold)
+        // Every digit on this line follows the language on screen. It used to print a Latin 0 for trips
+        // and a Latin "4.5 / 5 (2)" for the rating, on the same Arabic screen that writes ٢٤ and ٤٦٨ in
+        // Arabic-Indic digits, which reads as a half-translated app.
+        val tripsLine = I18n.count(state!!.optInt("trips_count"), "trip", "trips", "رحلة", "رحلتين", "رحلات", "رحلة")
+        val ratingLine = if (rc > 0)
+          I18n.num(String.format(Locale.US, "%.1f", rs.toDouble() / rc)) + " / " + I18n.num(5) + " (" + I18n.num(rc) + ")"
+        else t("no ratings yet", "لسه مفيش تقييمات")
+        Text(t("Approved. ", "معتمد. ") + tripsLine + "  |  " + ratingLine, color = GoldDark, fontWeight = FontWeight.Bold)
         OutlinedButton(onClick = { showTrust = true }, Modifier.fillMaxWidth()) { Text(t("Verification, intro video and references", "التوثيق وفيديو التعريف والتوصيات")) }
         if (showTrust) GuideTrustDialog(key) { showTrust = false }
         OpenRequestsSection(id, key) { reload++ }

@@ -180,7 +180,8 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
                     }
                   }
                   Text(p.body, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
-                  if (p.reporters > 0) Text(p.reporters.toString() + " " + t("different people reported it", "أشخاص مختلفين بلغوا عنه"),
+                  if (p.reporters > 0) Text(I18n.count(p.reporters, "different person reported it", "different people reported it",
+                    "شخص بلّغ عنه", "شخصين بلّغوا عنه", "أشخاص بلّغوا عنه", "شخص بلّغوا عنه"),
                     fontSize = 12.sp, color = Color.DarkGray, modifier = Modifier.padding(top = 4.dp))
                   else Text(t("Reported before the reason field existed, so there are no reasons on file.",
                       "اتبليغ عنه قبل ما يكون فيه خانة سبب، فمفيش أسباب مسجلة."), fontSize = 12.sp, color = Color.Gray, modifier = Modifier.padding(top = 4.dp))
