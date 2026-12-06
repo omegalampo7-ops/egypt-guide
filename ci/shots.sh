@@ -224,6 +224,15 @@ sleep 8
 $ADB exec-out screencap -p > $OUT/06-admin-approved.png
 $ADB shell uiautomator dump /sdcard/s6.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6.xml > $OUT/screen-06-admin-approved.xml 2>&1
 
+# ---- the owner's one-screen add-a-guide form ----
+tap "أضف مرشد" || tap "Add a guide"
+sleep 5
+$ADB exec-out screencap -p > $OUT/07-owner-add-guide.png
+$ADB shell uiautomator dump /sdcard/s7.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7.xml > $OUT/screen-07-owner-add-guide.xml 2>&1
+echo "OWNER FORM FIELDS $(grep -c 'android.widget.EditText' $OUT/screen-07-owner-add-guide.xml 2>/dev/null)" >> $OUT/tour.log
+tap "إلغاء" || tap "Cancel"
+sleep 3
+
 # ---- moderation queue: the reports tab, the decision sheet, and the required reason ----
 $ADB exec-out screencap -p > $OUT/12-admin-reports.png
 $ADB shell uiautomator dump /sdcard/s12.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s12.xml > $OUT/screen-12-admin-reports.xml 2>&1
