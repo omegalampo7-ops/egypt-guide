@@ -731,8 +731,11 @@ $ADB exec-out screencap -p > $OUT/23-guide-detail.png
 dump_ui $OUT/screen-23-guide-detail.xml || true
 if tap "اطلب المرشد ده" || tap "Request this guide"; then echo "STEP request form opened" >> $OUT/tour.log; else fail "the request form did not open"; fi
 sleep 4
-tap_edit_n 0; $ADB shell input text "$GUCONTACT"; sleep 1
-tap_edit_n 1; $ADB shell input text "$GUPHONE"; sleep 1
+# By label with the keyboard dismissed after each: with the keyboard up the dump holds only the focused
+# field, so indexing fields by position put both values in the first one.
+reqfill() { tap "$1" || return 1; $ADB shell input text "$2"; sleep 1; $ADB shell input keyevent 4; sleep 2; }
+reqfill "اسمك" "$GUCONTACT" || fail "the request name field was not found"
+reqfill "واتساب أو تليفون" "$GUPHONE" || fail "the request phone field was not found"
 $ADB shell uiautomator dump /sdcard/s23b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s23b.xml > $OUT/screen-23b-request-filled.xml 2>&1
 echo "REQUEST FORM send present: $(grep -c 'ابعت الطلب' $OUT/screen-23b-request-filled.xml 2>/dev/null)" >> $OUT/tour.log
 if tap "ابعت الطلب" || tap "Send request"; then echo "STEP tourist request sent" >> $OUT/tour.log; else fail "the request was not sent"; fi
@@ -770,8 +773,11 @@ tap "المرشدين" || tap "Guides"; sleep 7
 open_guide_detail "$GUNAME" || true
 if tap "اطلب المرشد ده" || tap "Request this guide"; then echo "STEP second request form opened" >> $OUT/tour.log; else fail "the second request form did not open"; fi
 sleep 4
-tap_edit_n 0; $ADB shell input text "$GUCONTACT"; sleep 1
-tap_edit_n 1; $ADB shell input text "$GUPHONE"; sleep 1
+# By label with the keyboard dismissed after each: with the keyboard up the dump holds only the focused
+# field, so indexing fields by position put both values in the first one.
+reqfill() { tap "$1" || return 1; $ADB shell input text "$2"; sleep 1; $ADB shell input keyevent 4; sleep 2; }
+reqfill "اسمك" "$GUCONTACT" || fail "the request name field was not found"
+reqfill "واتساب أو تليفون" "$GUPHONE" || fail "the request phone field was not found"
 if tap "ابعت الطلب" || tap "Send request"; then echo "STEP second request sent" >> $OUT/tour.log; else fail "the second request was not sent"; fi
 sleep 8
 tap "أنا مرشد" || tap "I am a guide"; sleep 8
