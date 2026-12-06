@@ -1,0 +1,1 @@
+12-06 21:07:22.570  6492  6492 I EgyptGuide: interstitial: guide_open
