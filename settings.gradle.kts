@@ -11,3 +11,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "EgyptGuide"
 include(":app")
+include(":ciime")

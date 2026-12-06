@@ -41,26 +41,24 @@ field_clear() {
   sleep 1
 }
 field_has() { dumpf; grep -qF "$1" /tmp/v.xml; }
-type_ar() {  # text
-  local t=$1 enc
-  enc=$(printf '%s' "$t" | sed 's/ /%s/g')
-  $ADB shell input text "$enc" >/dev/null 2>&1; sleep 1
-  field_has "$t" && { say "TYPED by input text"; return 0; }
-  field_clear
-  $ADB shell cmd clipboard set-text "$t" >/dev/null 2>&1; sleep 1
-  $ADB shell input keyevent 279 >/dev/null 2>&1; sleep 2
-  field_has "$t" && { say "TYPED by cmd clipboard paste"; return 0; }
-  field_clear
-  $ADB shell service call clipboard 2 i32 1 i32 0 s16 "$t" >/dev/null 2>&1; sleep 1
-  $ADB shell input keyevent 279 >/dev/null 2>&1; sleep 2
-  field_has "$t" && { say "TYPED by service call clipboard paste"; return 0; }
-  say "ARABIC TYPING FAILED"
+type_ar() {  # label text
+  local label=$1 t=$2
+  $ADB shell ime set com.ci.ime/.CiIme >/dev/null 2>&1; sleep 3
+  tap "$label" || true; sleep 2
+  $ADB shell am broadcast -n com.ci.ime/.SetReceiver -a com.ci.ime.TEXT --es text "$t" >/dev/null 2>&1; sleep 3
+  field_has "$t" && { say "TYPED by the capture IME"; $ADB shell ime set "$DEFAULT_IME" >/dev/null 2>&1; sleep 2; return 0; }
+  # The field can lose focus when the input method changes; tapping it again rebinds the connection.
+  tap "$label" || true; sleep 2
+  $ADB shell am broadcast -n com.ci.ime/.SetReceiver -a com.ci.ime.TEXT --es text "$t" >/dev/null 2>&1; sleep 3
+  field_has "$t" && { say "TYPED by the capture IME, second try"; $ADB shell ime set "$DEFAULT_IME" >/dev/null 2>&1; sleep 2; return 0; }
+  say "ARABIC TYPING FAILED; input methods on this emulator: $($ADB shell ime list -s 2>/dev/null | tr '\n' ' ')"
+  $ADB shell ime set "$DEFAULT_IME" >/dev/null 2>&1; sleep 2
   return 1
 }
 look() { sleep ${1:-5}; dumpf; if grep -q 'CITEST\|Test Ad' /tmp/v.xml; then echo "FRAME CHECK $2: TEST ROW OR AD PRESENT" >> $V; else echo "FRAME CHECK $2: clean" >> $V; fi; $ADB exec-out screencap -p > $OUT/v-$2.png; }
 
 # no-ads build, same signing as the other CI builds
-NO_ADS=1 BANNER_UNIT=ca-app-pub-3940256099942544/6300978111 INTERSTITIAL_UNIT=ca-app-pub-3940256099942544/1033173712 REWARDED_UNIT=ca-app-pub-3940256099942544/5224354917 ABI_ALL=1 ./gradlew assembleRelease --console=plain \
+NO_ADS=1 BANNER_UNIT=ca-app-pub-3940256099942544/6300978111 INTERSTITIAL_UNIT=ca-app-pub-3940256099942544/1033173712 REWARDED_UNIT=ca-app-pub-3940256099942544/5224354917 ABI_ALL=1 ./gradlew :app:assembleRelease --console=plain \
   -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/debug.keystore -Pandroid.injected.signing.store.password=android \
   -Pandroid.injected.signing.key.alias=androiddebugkey -Pandroid.injected.signing.key.password=android > $OUT/video-build.log 2>&1
 say "VIDEO BUILD EXIT $?"
@@ -69,6 +67,15 @@ $ADB uninstall $PKG >/dev/null 2>&1
 $ADB install -r $APK >> $V 2>&1
 $ADB shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1
 $ADB shell settings put system show_touches 0
+# adb cannot type Arabic at all: `input text` drops every character the keyboard map does not have, and
+# both clipboard routes are refused on this image. A capture-only input method commits the text instead.
+DEFAULT_IME=$($ADB shell settings get secure default_input_method | tr -d '\r')
+say "DEFAULT IME $DEFAULT_IME"
+./gradlew :ciime:assembleDebug --console=plain > $OUT/ime-build.log 2>&1
+say "IME BUILD EXIT $?"
+$ADB install -r ciime/build/outputs/apk/debug/ciime-debug.apk >> $V 2>&1
+$ADB shell ime enable com.ci.ime/.CiIme >> $V 2>&1
+say "IMES $($ADB shell ime list -s 2>/dev/null | tr '\n' ' ')"
 $ADB shell rm -f /sdcard/tour.mp4
 # Preflight, with the recorder off: prove the Arabic name really lands in the field. If it cannot, stop
 # here rather than record a promo whose register frame carries the wrong text.
@@ -78,7 +85,7 @@ tap "السماح" || tap "أثناء استخدام" || tap "While using" || tr
 tap "أنا مرشد" || true; sleep 8
 if tap "الاسم بالكامل"; then
   sleep 2
-  if type_ar "$GNAME"; then
+  if type_ar "الاسم بالكامل" "$GNAME"; then
     say "PREFLIGHT arabic name ok"
   else
     say "PREFLIGHT STOP: this emulator cannot type Arabic, no video recorded"
@@ -112,7 +119,8 @@ $ADB shell input swipe 540 1700 540 900 900; sleep 5
 $ADB shell input swipe 540 900 540 1700 900; sleep 4
 tap "رحلاتي"; look 6 05-trips
 tap "أنا مرشد"; look 6 06-register
-if tap "الاسم بالكامل"; then sleep 2; type_ar "$GNAME" || true; $ADB shell input keyevent 4; sleep 2; fi
+type_ar "الاسم بالكامل" "$GNAME" || true
+$ADB shell input keyevent 4; sleep 2
 tap "السعر في اليوم (جنيه)" && { sleep 3; tap "٣٠٠" || tap "300" || true; sleep 2; }
 fill "رقم رخصة المرشد" "$GLIC"
 fill "واتساب / تليفون" "01012345678"
