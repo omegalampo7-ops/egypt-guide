@@ -162,13 +162,10 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
           })
           // Attribution gets its own clear line above the bottom bar: unreadable attribution is a
           // legal problem and a credibility one, and it used to sit under the bar and the logo.
-          try {
-            val ui = map.uiSettings
-            val bar = (96 * ctx.resources.displayMetrics.density).toInt()
-            ui.setAttributionMargins((16 * ctx.resources.displayMetrics.density).toInt(), 0,
-              (16 * ctx.resources.displayMetrics.density).toInt(), bar)
-            ui.setAttributionGravity(android.view.Gravity.BOTTOM or android.view.Gravity.START)
-          } catch (e: Exception) { }
+          // The map's own credit strip collided with its logo and with the bottom bar, so it is off and
+          // the same three credits are drawn as one readable line above the bar (see the bottom of this
+          // screen). Nothing is dropped: OpenFreeMap, OpenMapTiles and OpenStreetMap are all named.
+          try { map.uiSettings.setAttributionEnabled(false) } catch (e: Exception) { }
           style.addSource(GeoJsonSource("curated", curated))
           style.addLayer(CircleLayer("curated-halo", "curated").withProperties(
             PropertyFactory.circleRadius(14f), PropertyFactory.circleColor("#FFFFFF")))
@@ -231,28 +228,35 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
           fun describe() {
             try {
               val z = String.format(java.util.Locale.US, "%.2f", map.cameraPosition.zoom)
-              // The map view's own size, with the map's report only as a first try: the map can say 0
-              // before its first layout, and a zero-height box asks for features in no area at all.
               val mw: Int = map.width.toInt()
               val mh: Int = map.height.toInt()
               val w: Int = if (mw > 0) mw else mapView.width
               val h: Int = if (mh > 0) mh else mapView.height
               val wF: Float = w.toFloat()
               val hF: Float = h.toFloat()
-              val box = android.graphics.RectF(0f, 0f, wF, hF)
-              val dots = map.queryRenderedFeatures(box, "osm-dot").size
-              val clusters = map.queryRenderedFeatures(box, "osm-cluster").size
-              val drawn = map.queryRenderedFeatures(box).size
-              // Where the biggest cluster sits on screen, so a test can tap the thing the map says is
-              // there instead of guessing at a coordinate and hoping a marker is under it.
+              // Counts come from the map's own projection over the app's own data, not from a GL
+              // feature query: the query returns nothing on this renderer, and a number that is
+              // always zero teaches a test nothing. Places in view and the densest cell are real.
+              var vis = 0
               var c0 = "none"
+              var cellCount = 0
               try {
-                val cf = map.queryRenderedFeatures(box, "osm-cluster")
-                val best = cf.maxByOrNull { ((it.getNumberProperty("point_count") ?: 0)).toDouble() }
-                val g = best?.geometry()
-                if (g is org.maplibre.geojson.Point) {
-                  val pt = map.projection.toScreenLocation(LatLng(g.latitude(), g.longitude()))
-                  c0 = pt.x.toInt().toString() + "," + pt.y.toInt().toString()
+                val bounds = map.projection.visibleRegion.latLngBounds
+                val cells = HashMap<Long, IntArray>()
+                for (p in all) {
+                  if (!bounds.contains(LatLng(p.lat, p.lon))) continue
+                  vis++
+                  val i = Math.floor(p.lat * 5.0).toInt()
+                  val j = Math.floor(p.lon * 5.0).toInt()
+                  val k = (i.toLong() shl 32) xor (j.toLong() and 0xffffffffL)
+                  val c = cells.getOrPut(k) { intArrayOf(0, i, j) }
+                  c[0]++
+                }
+                val best = cells.values.maxByOrNull { it[0] }
+                if (best != null && best[0] >= 2) {
+                  cellCount = best[0]
+                  val pt = map.projection.toScreenLocation(LatLng(best[1] / 5.0 + 0.1, best[2] / 5.0 + 0.1))
+                  if (pt.x >= 0 && pt.y >= 0 && pt.x <= wF && pt.y <= hF) c0 = pt.x.toInt().toString() + "," + pt.y.toInt().toString()
                 }
               } catch (e: Exception) { }
               var km = 0.0
@@ -265,8 +269,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               } catch (e: Exception) { }
               val kmS = String.format(java.util.Locale.US, "%.1f", km)
               mapView.contentDescription = "zoom=" + z + " km=" + kmS + " w=" + w + " h=" + h +
-                " pins=" + dots + " clusters=" + clusters + " drawn=" + drawn +
-                " c0=" + c0 + " total=" + all.size
+                " vis=" + vis + " cell=" + cellCount + " c0=" + c0 + " total=" + all.size
             } catch (e: Exception) { }
           }
           map.addOnCameraIdleListener { describe() }
@@ -285,28 +288,35 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
       // thing he has complained about more than any other. Eleven categories take two lines here.
       FlowRow(Modifier.fillMaxWidth().background(Color(0xE6FFFBF2)).padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // Names only, no counts: with a count on every chip eleven categories needed three lines and
+        // covered a fifth of the map. The count for whatever is selected is on the line below.
         FilterChip(selected = cat == null, onClick = { cat = null },
-          label = { Text(t("All ", "الكل ") + I18n.num(all.size), fontSize = 12.sp) })
+          label = { Text(t("All", "الكل"), fontSize = 11.sp) })
         MAP_CATS.forEach { c ->
           val n = all.count { it.cat == c }
           if (n > 0) FilterChip(selected = cat == c, onClick = { cat = c },
-            label = { Text(mapCatLabel(c) + " " + I18n.num(n), fontSize = 12.sp) })
+            label = { Text(mapCatLabel(c), fontSize = 11.sp) })
         }
       }
       // The chips scroll sideways, so only some of the categories are on screen at once. This line says
       // so in numbers: the total and how many categories it is split into. Without it the five visible
       // chips looked like they were meant to add up to the total and did not.
       val catCount = MAP_CATS.count { c -> all.any { it.cat == c } }
-      Text(t(I18n.num(all.size) + " places in " + I18n.num(catCount) + " categories, swipe the chips",
-             I18n.num(all.size) + " مكان في " + I18n.num(catCount) + " فئة، اسحب الشرائط"),
+      val shown = if (cat == null) all.size else all.count { it.cat == cat }
+      val shownLabel = if (cat == null) t("All", "الكل") else mapCatLabel(cat!!)
+      Text(t(I18n.num(shown) + " places · " + shownLabel + " · " + I18n.num(catCount) + " categories",
+             I18n.num(shown) + " مكان · " + shownLabel + " · " + I18n.num(catCount) + " فئة"),
         Modifier.fillMaxWidth().background(Color(0x99FFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 10.sp, color = Color.Gray)
       if (openMs > 0) Text(t("Loaded in ", "اتحمّل في ") + I18n.num(openMs) + t(" ms", " مللي ثانية"),
         Modifier.fillMaxWidth().background(Color(0x99FFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 10.sp, color = Color.Gray)
     }
 
-    // ODbL: the credit has to be readable on the screen, not buried.
-    Text("© OpenStreetMap contributors · ODbL",
-      Modifier.align(Alignment.BottomStart).padding(8.dp).background(Color(0xCCFFFFFF)).padding(horizontal = 6.dp, vertical = 3.dp),
+    // ODbL and the tile licence: the credit has to be readable on the screen, not buried. This is the
+    // whole attribution the style's own metadata asks for, on its own line above the bottom bar.
+    Text(t("© OpenFreeMap · © OpenMapTiles · Data from OpenStreetMap",
+           "© OpenFreeMap · © OpenMapTiles · بيانات من OpenStreetMap"),
+      Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 6.dp)
+        .background(Color(0xCCFFFFFF)).padding(horizontal = 6.dp, vertical = 3.dp),
       fontSize = 10.sp, color = Color.DarkGray)
 
     val p = sel
