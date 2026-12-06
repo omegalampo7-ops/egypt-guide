@@ -196,6 +196,9 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
           // the same three credits are drawn as one readable line above the bar (see the bottom of this
           // screen). Nothing is dropped: OpenFreeMap, OpenMapTiles and OpenStreetMap are all named.
           try { map.uiSettings.setAttributionEnabled(false) } catch (e: Exception) { }
+          // Its wordmark sat right above our credit line, which reads as a second, half-legible credit.
+          // The licence does not require the mark; the credits it stands for are all in our own line.
+          try { map.uiSettings.setLogoEnabled(false) } catch (e: Exception) { }
           style.addSource(GeoJsonSource("curated", curated))
           style.addLayer(CircleLayer("curated-halo", "curated").withProperties(
             PropertyFactory.circleRadius(14f), PropertyFactory.circleColor("#FFFFFF")))
