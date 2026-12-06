@@ -468,9 +468,12 @@ echo "MAP TEXTS $($ADB shell cat /sdcard/smap.xml | grep -o 'text="[^"]*"' | hea
 # the tapped point under the finger, so repeating it on the Luxor cluster walks the camera down onto
 # Luxor instead of wherever a blind tap happened to land.
 $ADB shell input tap 789 1577; sleep 0.15; $ADB shell input tap 789 1577; sleep 6; shot $OUT/map-zoom-region.png
+$ADB shell uiautomator dump /sdcard/smr.xml >/dev/null 2>&1; $ADB shell cat /sdcard/smr.xml > $OUT/screen-map-zoom-region.xml 2>&1
+echo "MAP REGION $($ADB shell cat /sdcard/smr.xml | grep -o 'zoom=[0-9.]* pins=[0-9]* clusters=[0-9]*' | head -1)" >> $OUT/tour.log
 $ADB shell input tap 789 1577; sleep 0.15; $ADB shell input tap 789 1577; sleep 5
 $ADB shell input tap 789 1577; sleep 0.15; $ADB shell input tap 789 1577; sleep 7; shot $OUT/map-zoom-city.png
 $ADB shell uiautomator dump /sdcard/sm.xml >/dev/null 2>&1; $ADB shell cat /sdcard/sm.xml > $OUT/screen-map-zoom.xml 2>&1
+echo "MAP CITY $($ADB shell cat /sdcard/sm.xml | grep -o 'zoom=[0-9.]* pins=[0-9]* clusters=[0-9]*' | head -1)" >> $OUT/tour.log
 tap "المجتمع" || true; sleep 6; shot $OUT/raw-community-ar.png
 tap "منشور جديد" || true; sleep 4; shot $OUT/raw-composer-ar.png
 $ADB shell uiautomator dump /sdcard/scp.xml >/dev/null 2>&1; $ADB shell cat /sdcard/scp.xml > $OUT/screen-raw-composer-ar.xml 2>&1

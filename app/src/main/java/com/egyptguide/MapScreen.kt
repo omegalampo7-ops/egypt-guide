@@ -212,7 +212,21 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
             }
             false
           }
+          // The map says out loud what it is showing: the camera zoom and how many pins and clusters are
+          // actually drawn in the viewport. It rides on the view's content description, so it is invisible
+          // to a tourist and readable in a UI dump, which is how a screenshot stops being a guess.
+          fun describe() {
+            try {
+              val z = String.format(java.util.Locale.US, "%.2f", map.cameraPosition.zoom)
+              val box = android.graphics.RectF(0f, 0f, mapView.width.toFloat(), mapView.height.toFloat())
+              val dots = map.queryRenderedFeatures(box, "osm-dot").size
+              val clusters = map.queryRenderedFeatures(box, "osm-cluster").size
+              mapView.contentDescription = "zoom=" + z + " pins=" + dots + " clusters=" + clusters
+            } catch (e: Exception) { }
+          }
+          map.addOnCameraIdleListener { describe() }
           map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(27.0, 31.0), 5.2))
+          describe()
         }
       }
       mapView
