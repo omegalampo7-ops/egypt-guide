@@ -164,7 +164,10 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
             PropertyFactory.circleStrokeColor("#5C4300"), PropertyFactory.circleStrokeWidth(2f)))
 
           // Thousands of OSM points: clustered until the camera is close enough to mean something.
-          val opts = GeoJsonOptions().withCluster(true).withClusterRadius(48).withClusterMaxZoom(9)
+          // The ceiling is high on purpose. With it at 9 the clusters vanished the moment anyone zoomed
+          // into a city, and a user looking at Luxor saw an empty map with the chips still counting
+          // thousands. Clusters now survive to street level, where they thin out into single pins.
+          val opts = GeoJsonOptions().withCluster(true).withClusterRadius(48).withClusterMaxZoom(16)
           val src = GeoJsonSource("osm", features(all), opts)
           style.addSource(src)
           osmSource = src
@@ -229,6 +232,13 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
             label = { Text(mapCatLabel(c) + " " + I18n.num(n), fontSize = 12.sp) })
         }
       }
+      // The chips scroll sideways, so only some of the categories are on screen at once. This line says
+      // so in numbers: the total and how many categories it is split into. Without it the five visible
+      // chips looked like they were meant to add up to the total and did not.
+      val catCount = MAP_CATS.count { c -> all.any { it.cat == c } }
+      Text(t(I18n.num(all.size) + " places in " + I18n.num(catCount) + " categories, swipe the chips",
+             I18n.num(all.size) + " مكان في " + I18n.num(catCount) + " فئة، اسحب الشرائط"),
+        Modifier.fillMaxWidth().background(Color(0x99FFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 10.sp, color = Color.Gray)
       if (openMs > 0) Text(t("Loaded in ", "اتحمّل في ") + I18n.num(openMs) + t(" ms", " مللي ثانية"),
         Modifier.fillMaxWidth().background(Color(0x99FFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 10.sp, color = Color.Gray)
     }

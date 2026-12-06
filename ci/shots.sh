@@ -224,6 +224,15 @@ sleep 8
 $ADB exec-out screencap -p > $OUT/06-admin-approved.png
 $ADB shell uiautomator dump /sdcard/s6.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s6.xml > $OUT/screen-06-admin-approved.xml 2>&1
 
+# ---- the owner's one-screen add-a-guide form ----
+tap "أضف مرشد" || tap "Add a guide"
+sleep 5
+$ADB exec-out screencap -p > $OUT/07-owner-add-guide.png
+$ADB shell uiautomator dump /sdcard/s7.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7.xml > $OUT/screen-07-owner-add-guide.xml 2>&1
+echo "OWNER FORM FIELDS $(grep -c 'android.widget.EditText' $OUT/screen-07-owner-add-guide.xml 2>/dev/null)" >> $OUT/tour.log
+tap "إلغاء" || tap "Cancel"
+sleep 3
+
 # ---- moderation queue: the reports tab, the decision sheet, and the required reason ----
 $ADB exec-out screencap -p > $OUT/12-admin-reports.png
 $ADB shell uiautomator dump /sdcard/s12.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s12.xml > $OUT/screen-12-admin-reports.xml 2>&1
@@ -348,82 +357,6 @@ mk() {
   echo "STORE $2 bytes=$(stat -c%s "$STORE/$2" 2>/dev/null)" >> $OUT/tour.log
 }
 
-# Arabic pass (the tour leaves the app in Arabic)
-tap "المرشدين" || true; sleep 4; shot $OUT/raw-guides-ar.png
-# Open the guide by name, not by a fixed y. The partner card above the list pushed the first card down
-# and a blind tap landed on that card, which leaves the app for a browser.
-tap "Example" || true; sleep 5; shot $OUT/raw-detail-ar.png
-$ADB shell input swipe 540 1400 540 600 400; sleep 2
-tap "اطلب المرشد ده" || true; sleep 5; shot $OUT/raw-request-ar.png
-$ADB shell uiautomator dump /sdcard/srq.xml >/dev/null 2>&1; $ADB shell cat /sdcard/srq.xml > $OUT/screen-raw-request-ar.xml 2>&1
-
-# The wheels themselves: each picker open on screen, then turned one step so the value shown is a
-# chosen one and not the default.
-tap "الأيام" || true; sleep 3; shot $OUT/raw-picker-days.png
-$ADB shell uiautomator dump /sdcard/pd.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pd.xml > $OUT/screen-picker-days.xml 2>&1
-$ADB shell input swipe 540 1250 540 1120 250; sleep 2; shot $OUT/raw-picker-days-turned.png
-tap "تمام" || true; sleep 2
-tap "الأشخاص" || true; sleep 3; shot $OUT/raw-picker-people.png
-tap "تمام" || true; sleep 2
-tap "المدينة" || true; sleep 3; shot $OUT/raw-picker-city.png
-$ADB shell uiautomator dump /sdcard/pc.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pc.xml > $OUT/screen-picker-city.xml 2>&1
-tap "يدوي" || true; sleep 2; shot $OUT/raw-picker-city-manual.png
-tap "إلغاء" || true; sleep 2
-$ADB shell input keyevent 4; sleep 2
-$ADB shell input keyevent 4; sleep 3
-
-# The request form again at a large system font size. A label that wraps inside the field crosses the
-# field's own outline and draws over the next line, so the proof is the same screen at 1.3 and 2.0.
-for FS in 1.3 2.0; do
-  $ADB shell settings put system font_scale $FS; sleep 2
-  $ADB shell am force-stop $PKG; sleep 1
-  $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 8
-  tap "المرشدين" || true; sleep 4
-  $ADB shell input tap 540 1000; sleep 5
-  $ADB shell input swipe 540 1400 540 600 400; sleep 2
-  tap "اطلب المرشد ده" || true; sleep 5; shot $OUT/raw-request-font-$FS.png
-  $ADB shell uiautomator dump /sdcard/sf.xml >/dev/null 2>&1; $ADB shell cat /sdcard/sf.xml > $OUT/screen-request-font-$FS.xml 2>&1
-  echo "FONT $FS shot=$(stat -c%s $OUT/raw-request-font-$FS.png 2>/dev/null)" >> $OUT/tour.log
-  $ADB shell input keyevent 4; sleep 2
-  $ADB shell input keyevent 4; sleep 3
-done
-$ADB shell settings put system font_scale 1.0; sleep 2
-$ADB shell am force-stop $PKG; sleep 1
-$ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 8
-
-tap "الخريطة" || tap "Map" || true; sleep 14; shot $OUT/raw-map-ar.png
-$ADB shell uiautomator dump /sdcard/smap.xml >/dev/null 2>&1; $ADB shell cat /sdcard/smap.xml > $OUT/screen-map-ar.xml 2>&1
-echo "MAP TEXTS $($ADB shell cat /sdcard/smap.xml | grep -o 'text="[^"]*"' | head -12 | tr '\n' ' ')" >> $OUT/tour.log
-# three zoom levels, for the map review: the whole country, a region, and a city
-$ADB shell input tap 540 1200; sleep 0.2; $ADB shell input tap 540 1200; sleep 6; shot $OUT/map-zoom-region.png
-$ADB shell input tap 540 1200; sleep 0.2; $ADB shell input tap 540 1200; sleep 7; shot $OUT/map-zoom-city.png
-$ADB shell uiautomator dump /sdcard/sm.xml >/dev/null 2>&1; $ADB shell cat /sdcard/sm.xml > $OUT/screen-map-zoom.xml 2>&1
-tap "المجتمع" || true; sleep 6; shot $OUT/raw-community-ar.png
-tap "منشور جديد" || true; sleep 4; shot $OUT/raw-composer-ar.png
-$ADB shell uiautomator dump /sdcard/scp.xml >/dev/null 2>&1; $ADB shell cat /sdcard/scp.xml > $OUT/screen-raw-composer-ar.xml 2>&1
-$ADB shell input keyevent 4; sleep 2
-mk $OUT/raw-guides-ar.png 01-guides-ar.png
-mk $OUT/raw-detail-ar.png 02-guide-detail-ar.png
-mk $OUT/raw-map-ar.png 03-map-ar.png
-mk $OUT/raw-community-ar.png 04-community-ar.png
-
-# English pass
-tap "🌐" || true; sleep 3
-tap "English" || true; sleep 4
-tap "Guides" || true; sleep 5; shot $OUT/raw-guides-en.png
-$ADB shell input tap 540 1000; sleep 5; shot $OUT/raw-detail-en.png
-$ADB shell input keyevent 4; sleep 3
-tap "Map" || true; sleep 6; shot $OUT/raw-map-en.png
-tap "Community" || true; sleep 6; shot $OUT/raw-community-en.png
-mk $OUT/raw-guides-en.png 05-guides-en.png
-mk $OUT/raw-detail-en.png 06-guide-detail-en.png
-mk $OUT/raw-map-en.png 07-map-en.png
-mk $OUT/raw-community-en.png 08-community-en.png
-echo "STORE FILES:" >> $OUT/tour.log; ls -l $STORE >> $OUT/tour.log 2>&1
-
-# Interstitial placement proof: publish a post and check the ad activity comes to the front.
-bash ci/interstitial-check.sh
-
 # ---- the tour deletes what it created ----
 # Every run registers a demo guide and publishes a demo post. Left behind, they accumulate in the live
 # app and a tourist sees them. Both are removed here through the app's own buttons, so the cleanup uses
@@ -469,7 +402,103 @@ cleanup_tour() {
   $ADB exec-out screencap -p > $OUT/15-cleanup.png
   $ADB shell uiautomator dump /sdcard/s15.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s15.xml > $OUT/screen-15-cleanup.xml 2>&1
 }
+
+CLEANED=0
+trap 'if [ "$CLEANED" = "0" ]; then CLEANED=1; cleanup_tour || true; fi' EXIT
+
+
+# Arabic pass (the tour leaves the app in Arabic)
+tap "المرشدين" || true; sleep 4; shot $OUT/raw-guides-ar.png
+# Open the guide by name, not by a fixed y. The partner card above the list pushed the first card down
+# and a blind tap landed on that card, which leaves the app for a browser.
+tap "Example" || true; sleep 5; shot $OUT/raw-detail-ar.png
+$ADB shell input swipe 540 1400 540 600 400; sleep 2
+tap "اطلب المرشد ده" || true; sleep 5; shot $OUT/raw-request-ar.png
+$ADB shell uiautomator dump /sdcard/srq.xml >/dev/null 2>&1; $ADB shell cat /sdcard/srq.xml > $OUT/screen-raw-request-ar.xml 2>&1
+
+# The wheels themselves: each picker open on screen, then turned one step so the value shown is a
+# chosen one and not the default.
+tap "الأيام" || true; sleep 3; shot $OUT/raw-picker-days.png
+$ADB shell uiautomator dump /sdcard/pd.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pd.xml > $OUT/screen-picker-days.xml 2>&1
+# Turn the wheel: one long drag up through the highlighted row, slow enough for the pager to move.
+# The old 130px flick in 250ms left the value where it started, which is why the two shots were identical.
+$ADB shell input swipe 540 1200 540 780 500; sleep 3; shot $OUT/raw-picker-days-turned.png
+$ADB shell uiautomator dump /sdcard/pdt.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pdt.xml > $OUT/screen-picker-days-turned.xml 2>&1
+echo "WHEEL BEFORE $($ADB shell cat /sdcard/pd.xml | grep -o 'text="[^"]*"' | tr '\n' ' ')" >> $OUT/tour.log
+echo "WHEEL AFTER $($ADB shell cat /sdcard/pdt.xml | grep -o 'text="[^"]*"' | tr '\n' ' ')" >> $OUT/tour.log
+# يدوي on the same wheel: it must open a field you can type a number into.
+tap "يدوي" || true; sleep 3; shot $OUT/raw-picker-days-manual.png
+$ADB shell uiautomator dump /sdcard/pdm.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pdm.xml > $OUT/screen-picker-days-manual.xml 2>&1
+echo "MANUAL FIELDS $(grep -c 'android.widget.EditText' $OUT/screen-picker-days-manual.xml 2>/dev/null)" >> $OUT/tour.log
+$ADB shell input keyevent 4; sleep 2
+tap "إلغاء" || true; sleep 2
+tap "تمام" || true; sleep 2
+tap "الأشخاص" || true; sleep 3; shot $OUT/raw-picker-people.png
+tap "تمام" || true; sleep 2
+tap "المدينة" || true; sleep 3; shot $OUT/raw-picker-city.png
+$ADB shell uiautomator dump /sdcard/pc.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pc.xml > $OUT/screen-picker-city.xml 2>&1
+$ADB shell input keyevent 4; sleep 2
+$ADB shell input keyevent 4; sleep 3
+
+# The request form again at a large system font size. A label that wraps inside the field crosses the
+# field's own outline and draws over the next line, so the proof is the same screen at 1.3 and 2.0.
+for FS in 1.3 2.0; do
+  $ADB shell settings put system font_scale $FS; sleep 2
+  $ADB shell am force-stop $PKG; sleep 1
+  $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 8
+  tap "المرشدين" || true; sleep 4
+  $ADB shell input tap 540 1000; sleep 5
+  $ADB shell input swipe 540 1400 540 600 400; sleep 2
+  tap "اطلب المرشد ده" || true; sleep 5; shot $OUT/raw-request-font-$FS.png
+  $ADB shell uiautomator dump /sdcard/sf.xml >/dev/null 2>&1; $ADB shell cat /sdcard/sf.xml > $OUT/screen-request-font-$FS.xml 2>&1
+  # and again scrolled, so the channel card and the travel-offer card are both fully on screen
+  $ADB shell input swipe 540 1300 540 800 400; sleep 2; shot $OUT/raw-request-font-$FS-scrolled.png
+  echo "FONT $FS shot=$(stat -c%s $OUT/raw-request-font-$FS.png 2>/dev/null)" >> $OUT/tour.log
+  $ADB shell input keyevent 4; sleep 2
+  $ADB shell input keyevent 4; sleep 3
+done
+$ADB shell settings put system font_scale 1.0; sleep 2
+$ADB shell am force-stop $PKG; sleep 1
+$ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 8
+
+tap "الخريطة" || tap "Map" || true; sleep 14; shot $OUT/raw-map-ar.png
+$ADB shell uiautomator dump /sdcard/smap.xml >/dev/null 2>&1; $ADB shell cat /sdcard/smap.xml > $OUT/screen-map-ar.xml 2>&1
+echo "MAP TEXTS $($ADB shell cat /sdcard/smap.xml | grep -o 'text="[^"]*"' | head -12 | tr '\n' ' ')" >> $OUT/tour.log
+# three zoom levels, for the map review: the whole country, a region, and a city. A double-tap keeps
+# the tapped point under the finger, so repeating it on the Luxor cluster walks the camera down onto
+# Luxor instead of wherever a blind tap happened to land.
+$ADB shell input tap 789 1577; sleep 0.15; $ADB shell input tap 789 1577; sleep 6; shot $OUT/map-zoom-region.png
+$ADB shell input tap 789 1577; sleep 0.15; $ADB shell input tap 789 1577; sleep 5
+$ADB shell input tap 789 1577; sleep 0.15; $ADB shell input tap 789 1577; sleep 7; shot $OUT/map-zoom-city.png
+$ADB shell uiautomator dump /sdcard/sm.xml >/dev/null 2>&1; $ADB shell cat /sdcard/sm.xml > $OUT/screen-map-zoom.xml 2>&1
+tap "المجتمع" || true; sleep 6; shot $OUT/raw-community-ar.png
+tap "منشور جديد" || true; sleep 4; shot $OUT/raw-composer-ar.png
+$ADB shell uiautomator dump /sdcard/scp.xml >/dev/null 2>&1; $ADB shell cat /sdcard/scp.xml > $OUT/screen-raw-composer-ar.xml 2>&1
+$ADB shell input keyevent 4; sleep 2
+mk $OUT/raw-guides-ar.png 01-guides-ar.png
+mk $OUT/raw-detail-ar.png 02-guide-detail-ar.png
+mk $OUT/raw-map-ar.png 03-map-ar.png
+mk $OUT/raw-community-ar.png 04-community-ar.png
+
+# English pass
+tap "🌐" || true; sleep 3
+tap "English" || true; sleep 4
+tap "Guides" || true; sleep 5; shot $OUT/raw-guides-en.png
+$ADB shell input tap 540 1000; sleep 5; shot $OUT/raw-detail-en.png
+$ADB shell input keyevent 4; sleep 3
+tap "Map" || true; sleep 6; shot $OUT/raw-map-en.png
+tap "Community" || true; sleep 6; shot $OUT/raw-community-en.png
+mk $OUT/raw-guides-en.png 05-guides-en.png
+mk $OUT/raw-detail-en.png 06-guide-detail-en.png
+mk $OUT/raw-map-en.png 07-map-en.png
+mk $OUT/raw-community-en.png 08-community-en.png
+echo "STORE FILES:" >> $OUT/tour.log; ls -l $STORE >> $OUT/tour.log 2>&1
+
+# Interstitial placement proof: publish a post and check the ad activity comes to the front.
+bash ci/interstitial-check.sh
+
 cleanup_tour
+CLEANED=1
 
 # ---- Release APK check: the exact bytes a store or an in-app update would receive ----
 # The file is downloaded from the public Pages site and its hash is compared with version.json, so a
