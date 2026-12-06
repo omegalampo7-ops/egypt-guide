@@ -446,7 +446,9 @@ GUCONTACT="CITEST-CI"
 tap "أنا مرشد" || tap "I am a guide"; sleep 7
 $ADB exec-out screencap -p > $OUT/20-guide-register.png
 dump_ui $OUT/screen-20-guide-register.xml || true
-REG_FIELDS=$(grep -c 'android.widget.EditText' $OUT/screen-20-guide-register.xml 2>/dev/null)
+# Occurrences, not lines: uiautomator writes the whole tree on one line, so `grep -c` answered 1 for a
+# form with four fields and the tour declared a correct screen broken. Same bug in the owner form below.
+REG_FIELDS=$(grep -o 'android.widget.EditText' $OUT/screen-20-guide-register.xml 2>/dev/null | wc -l)
 echo "GUIDE REGISTER fields=${REG_FIELDS:-0}" >> $OUT/tour.log
 if [ "${REG_FIELDS:-0}" -ge 3 ]; then
   tap_edit_n 0; $ADB shell input text "$GUNAME"; sleep 1
@@ -458,12 +460,18 @@ if [ "${REG_FIELDS:-0}" -ge 3 ]; then
   tap "يدوي" || tap "Manual"; sleep 2
   tap_edit; $ADB shell input text "100"; sleep 1
   tap "تمام" || tap "Done"; sleep 3
-  $ADB shell uiautomator dump /sdcard/s20b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s20b.xml > $OUT/screen-20b-guide-filled.xml 2>&1
-  echo "GUIDE REGISTER send enabled: $(grep -c 'ابعت للمراجعة' $OUT/screen-20b-guide-filled.xml 2>/dev/null)" >> $OUT/tour.log
-  if tap "ابعت للمراجعة" || tap "Send for review"; then echo "STEP guide registered through the form" >> $OUT/tour.log; else echo "STEP guide register FAILED (send button not found)" >> $OUT/tour.log; fi
+  # The send button sits under the last field, so the form is scrolled to it before the tap. A button
+  # that was never on screen reads exactly like a broken form in the log, and the two need to differ.
+  for i in 1 2 3; do
+    $ADB shell uiautomator dump /sdcard/s20b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s20b.xml > $OUT/screen-20b-guide-filled.xml 2>&1
+    grep -q 'ابعت للمراجعة' $OUT/screen-20b-guide-filled.xml && break
+    $ADB shell input swipe 540 1700 540 900 400; sleep 2
+  done
+  echo "GUIDE REGISTER send present: $(grep -c 'ابعت للمراجعة' $OUT/screen-20b-guide-filled.xml 2>/dev/null)" >> $OUT/tour.log
+  if tap "ابعت للمراجعة" || tap "Send for review"; then echo "STEP guide registered through the form" >> $OUT/tour.log; else fail "the send button was not found on the registration form"; fi
   sleep 10
 else
-  echo "STEP guide register FAILED (form did not open)" >> $OUT/tour.log
+  fail "the guide registration form did not open (only ${REG_FIELDS:-0} text fields on screen)"
 fi
 $ADB exec-out screencap -p > $OUT/20b-guide-registered.png
 # The id comes from the owner's own pending list, so the assertion later names the row the app created.
@@ -475,6 +483,9 @@ except Exception: rows=[]
 for r in rows:
     if r.get('name')=='CITEST-GUIDE': print(r.get('id','')); break")
 echo "TEST GUIDE registered id=${TID:-none}" >> $OUT/tour.log
+# Without a row there is nothing to approve and nothing to request, and every assertion after this one
+# would be true for the wrong reason. It ends the marketplace half here, red.
+[ -z "$TID" ] && fail "the registration produced no guide row, so the marketplace steps cannot run"
 
 # A guide nobody has approved must not be bookable, so the strongest form of that is: it is not in the
 # tourist's list at all. Asserted from the list itself, before the approval below.
@@ -483,6 +494,8 @@ $ADB exec-out screencap -p > $OUT/21-pending-not-listed.png
 dump_ui $OUT/screen-21-pending-not-listed.xml || true
 if grep -qF "$GUNAME" $OUT/screen-21-pending-not-listed.xml 2>/dev/null; then
   fail "a pending guide appears in the tourist list and can be requested"
+elif [ -z "$TID" ]; then
+  echo "STEP pending-not-listed NOT ASSERTED (no guide row was registered)" >> $OUT/tour.log
 else
   echo "STEP pending guide is not in the tourist list" >> $OUT/tour.log
 fi
@@ -641,6 +654,9 @@ fi
 BOOKINGS=$(curl -s -X POST "$API/rest/v1/rpc/admin_test_bookings" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" \
   -H "Content-Type: application/json" -d "{\"p_key\":\"$ADMIN_KEY\",\"p_contact\":\"$GUCONTACT\"}")
 echo "CI BOOKINGS $BOOKINGS" >> $OUT/tour.log
+# An RPC that errors answers with a code and no rows, which is indistinguishable from an empty list if
+# only the status fields are looked for. The error is its own failure.
+case "$BOOKINGS" in *'"code"'*) fail "admin_test_bookings returned an error: $BOOKINGS" ;; esac
 echo "$BOOKINGS" | grep -q '"status" : "declined"\|"status":"declined"' && echo "STEP data: the declined booking exists with status declined" >> $OUT/tour.log || fail "no declined booking in the data"
 echo "$BOOKINGS" | grep -q '"status" : "accepted"\|"status":"accepted"' && echo "STEP data: the accepted booking is separate from the declined one" >> $OUT/tour.log || fail "the accepted booking is missing from the data"
 
@@ -649,12 +665,12 @@ echo "$BOOKINGS" | grep -q '"status" : "accepted"\|"status":"accepted"' && echo 
 sleep 3
 $ADB exec-out screencap -p > $OUT/07-owner-guides-tab.png
 $ADB shell uiautomator dump /sdcard/s7.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7.xml > $OUT/screen-07-owner-guides-tab.xml 2>&1
-echo "GUIDES TAB FIELDS $(grep -c 'android.widget.EditText' $OUT/screen-07-owner-guides-tab.xml 2>/dev/null) BUTTON $(grep -c 'أضف مرشد' $OUT/screen-07-owner-guides-tab.xml 2>/dev/null)" >> $OUT/tour.log
+echo "GUIDES TAB FIELDS $(grep -o 'android.widget.EditText' $OUT/screen-07-owner-guides-tab.xml 2>/dev/null | wc -l) BUTTON $(grep -c 'أضف مرشد' $OUT/screen-07-owner-guides-tab.xml 2>/dev/null)" >> $OUT/tour.log
 tapr "أضف مرشد" || tapr "Add a guide"
 sleep 5
 $ADB exec-out screencap -p > $OUT/07-owner-add-guide.png
 $ADB shell uiautomator dump /sdcard/s7b.xml >/dev/null 2>&1; $ADB shell cat /sdcard/s7b.xml > $OUT/screen-07-owner-add-guide.xml 2>&1
-OWNER_FIELDS=$(grep -c 'android.widget.EditText' $OUT/screen-07-owner-add-guide.xml 2>/dev/null)
+OWNER_FIELDS=$(grep -o 'android.widget.EditText' $OUT/screen-07-owner-add-guide.xml 2>/dev/null | wc -l)
 echo "OWNER FORM FIELDS $OWNER_FIELDS" >> $OUT/tour.log
 [ "${OWNER_FIELDS:-0}" -gt 0 ] && echo "STEP owner_form ok fields=$OWNER_FIELDS" >> $OUT/tour.log || echo "STEP owner_form FAILED fields=0" >> $OUT/tour.log
 # The bottom of the form: scrolled to its end, so the bio field and the save button are photographed
@@ -879,7 +895,7 @@ echo "WHEEL AFTER $($ADB shell cat /sdcard/pdt.xml | grep -o 'text="[^"]*"' | tr
 # يدوي on the same wheel: it must open a field you can type a number into.
 tap "يدوي" || true; sleep 3; shot $OUT/raw-picker-days-manual.png
 $ADB shell uiautomator dump /sdcard/pdm.xml >/dev/null 2>&1; $ADB shell cat /sdcard/pdm.xml > $OUT/screen-picker-days-manual.xml 2>&1
-echo "MANUAL FIELDS $(grep -c 'android.widget.EditText' $OUT/screen-picker-days-manual.xml 2>/dev/null)" >> $OUT/tour.log
+echo "MANUAL FIELDS $(grep -o 'android.widget.EditText' $OUT/screen-picker-days-manual.xml 2>/dev/null | wc -l)" >> $OUT/tour.log
 $ADB shell input keyevent 4; sleep 2
 tap "إلغاء" || true; sleep 2
 tap "تمام" || true; sleep 2
@@ -1005,7 +1021,7 @@ case "$ST2" in *'"none"'*) echo "STEP test row deleted (row $TID gone)" >> $OUT/
 LEFT=$(curl -s -X POST "$API/rest/v1/rpc/admin_test_bookings" -H "apikey: $ANONKEY" -H "Authorization: Bearer $ANONKEY" \
   -H "Content-Type: application/json" -d "{\"p_key\":\"$ADMIN_KEY\",\"p_contact\":\"$GUCONTACT\"}")
 echo "CI BOOKINGS after delete: $LEFT" >> $OUT/tour.log
-case "$LEFT" in *'"status"'*) fail "a CI booking survived the delete: $LEFT" ;; *) echo "STEP test bookings gone (contact $GUCONTACT has no row)" >> $OUT/tour.log ;; esac
+case "$LEFT" in *'"code"'*) fail "the post-delete booking read returned an error: $LEFT" ;; *'"status"'*) fail "a CI booking survived the delete: $LEFT" ;; *) echo "STEP test bookings gone (contact $GUCONTACT has no row)" >> $OUT/tour.log ;; esac
 
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
