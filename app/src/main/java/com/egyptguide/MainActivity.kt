@@ -197,7 +197,10 @@ fun RatingText(g: Guide) {
 fun PartnerOfferCard() {
   val ctx = LocalContext.current
   val url = BuildConfig.SMARTLINK_URL
-  if (!url.startsWith("http")) return
+  // Hidden while the URL is the placeholder, and back on its own the moment a real one is set:
+  // a card that says «إعلان عروض سفر» and opens example.com is worse than no card at all.
+  val placeholder = !url.startsWith("http") || url.contains("example.com") || url.contains("adsterra-smartlink")
+  if (placeholder) return
   Card(Modifier.fillMaxWidth().padding(12.dp, 6.dp),
     colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4D6)), elevation = CardDefaults.cardElevation(0.dp)) {
     // Top-aligned and free to grow: at the largest text size the description wraps onto more lines
