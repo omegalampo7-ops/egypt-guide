@@ -18,6 +18,14 @@ say "START $(date -u +%H:%M:%S)Z"
 
 # ---- 1. an x86_64 emulator
 export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
+# The host has to hand /dev/kvm to the runner user. Without it the emulator falls back to software
+# emulation and never reaches boot_completed, which is exactly what the last run did (BOOT 0 at 1059s).
+# The Egypt Guide tour script sets this up and boots the same image on the same runner.
+sudo apt-get install -y libpulse0 libnss3 libxkbfile1 libgl1 >/dev/null 2>&1
+echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+say "KVM $(ls -l /dev/kvm 2>&1 | tr '\n' ' ')"
+say "ACCEL $($ANDROID_HOME/emulator/emulator -accel-check 2>&1 | tr '\n' ' ')"
 yes | $SDKM/sdkmanager --licenses >/dev/null 2>&1
 timeout 900 $SDKM/sdkmanager "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" > $OUT/sdk.log 2>&1
 echo no | $SDKM/avdmanager create avd -n p -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force > $OUT/avd.log 2>&1
@@ -34,6 +42,8 @@ done
 say "BOOT $BOOTED at $(el)s"
 if [ "$BOOTED" != "1" ]; then
   say "BOOT FAILED, stopping before anything else"
+  say "EMULOG $(tail -5 $OUT/emu.log 2>/dev/null | tr '\n' ' ')"
+  say "DEVICES $($ADB devices 2>/dev/null | tr '\n' ' ')"
   pkill -f qemu-system >/dev/null 2>&1
   cp $OUT/proof.log $GITHUB_WORKSPACE/ 2>/dev/null
   cd $GITHUB_WORKSPACE; git checkout --orphan hbproof-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1; cp $OUT/proof.log .; git add -A; git -c user.name=ci -c user.email=ci@local commit -qm hbproof-bootfail >/dev/null 2>&1; git push -f origin hbproof-out >/dev/null 2>&1
