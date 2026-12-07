@@ -96,6 +96,8 @@ fun parseBookings(a: org.json.JSONArray): List<AdminBookingRow> = (0 until a.len
 @Composable
 fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
   // The key lives only in memory for this screen: nothing is written to the device.
+  // Clear any key an older build saved on this phone the first time the screen opens.
+  LaunchedEffect(Unit) { prefs.adminKey = "" }
   var key by remember { mutableStateOf("") }
   var entry by remember { mutableStateOf("") }
   var authed by remember { mutableStateOf(false) }
