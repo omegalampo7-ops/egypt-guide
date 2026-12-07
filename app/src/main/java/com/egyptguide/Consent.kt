@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -531,8 +532,9 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
 
   Column(Modifier.fillMaxSize().background(Sand).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Text("قبل ما تبدأ", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = GoldDark)
+    // Sized to the words: a box that fills the screen under four lines reads like the text failed to load.
     Box(
-      Modifier.weight(1f).fillMaxWidth()
+      Modifier.fillMaxWidth().heightIn(max = 260.dp)
         .border(1.dp, Color(0xFFD9D2C0), RoundedCornerShape(10.dp))
         .verticalScroll(rememberScrollState()).padding(12.dp)
     ) {
@@ -542,7 +544,7 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
     // is never folded into the other two.
     ConsentRow(agreeTerms, { agreeTerms = it }, "أوافق على شروط الاستخدام (نسخة 1.0).")
     ConsentRow(agreePrivacy, { agreePrivacy = it }, "أوافق على سياسة الخصوصية (نسخة 1.0).")
-    ConsentRow(agreeTransfer, { agreeTransfer = it }, "موافق على نقل بياناتي وتخزينها برّه مصر (Supabase وGoogle).")
+    ConsentRow(agreeTransfer, { agreeTransfer = it }, "موافق على نقل بياناتي وتخزينها خارج مصر (Supabase وGoogle).")
     Button(
       onClick = {
         val at = System.currentTimeMillis()
