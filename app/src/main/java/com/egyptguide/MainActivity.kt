@@ -292,8 +292,13 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
     loading = false
   }
   var helping by remember { mutableStateOf(false) }
+  var deleting by remember { mutableStateOf(false) }
   if (helping) {
     ComplaintScreen(prefs, "tourist", null, onClose = { helping = false })
+    return
+  }
+  if (deleting) {
+    DeleteDataScreen(prefs) { deleting = false }
     return
   }
   Column(Modifier.fillMaxSize()) {
@@ -335,7 +340,7 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
       }
     }
     OurChannelCard()
-    HelpCard(onComplaint = { helping = true })
+    HelpCard(onComplaint = { helping = true }, onDelete = { deleting = true })
     PartnerOfferCard()
     LazyRow(contentPadding = PaddingValues(12.dp, 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       item { FilterChip(selected = city == null, onClick = { setCity(null) }, label = { Text(t("All", "الكل")) }) }
@@ -857,8 +862,13 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
   }
   val status = state?.optString("status") ?: ""
   var complaining by remember { mutableStateOf(false) }
+  var deleting by remember { mutableStateOf(false) }
   if (complaining) {
     ComplaintScreen(Prefs(LocalContext.current), "guide", id, onClose = { complaining = false })
+    return
+  }
+  if (deleting) {
+    DeleteDataScreen(Prefs(LocalContext.current)) { deleting = false }
     return
   }
   Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -866,7 +876,7 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
       Text(t("Guide area", "منطقة المرشد"), fontSize = 20.sp, fontWeight = FontWeight.Bold)
       TextButton(onClick = { reload++ }) { Text(t("Refresh", "تحديث")) }
     }
-    HelpCard(onComplaint = { complaining = true })
+    HelpCard(onComplaint = { complaining = true }, onDelete = { deleting = true })
     if (loading) Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator(color = Gold) }
     err?.let { Text(it, color = Color.Red) }
     if (!loading && state == null && err == null) Text(t("Profile not found.", "الملف مش موجود."))

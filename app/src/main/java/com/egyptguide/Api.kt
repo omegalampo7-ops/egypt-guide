@@ -164,6 +164,17 @@ object Api {
 
 
   // Install count we can actually verify. One random id per install, no personal data.
+  suspend fun createDeletionRequest(install: String, tourist: String, note: String) {
+    call("POST", "/rest/v1/rpc/create_deletion_request",
+      org.json.JSONObject().put("p_install", install).put("p_tourist", tourist).put("p_note", note).toString())
+  }
+
+  suspend fun adminDeletionRequests(key: String): JSONArray =
+    JSONArray(call("POST", "/rest/v1/rpc/admin_deletion_requests", JSONObject().put("p_key", key).toString()))
+
+  suspend fun adminPurgeInstall(key: String, id: String): String =
+    call("POST", "/rest/v1/rpc/admin_purge_install", JSONObject().put("p_key", key).put("p_id", id).toString())
+
   suspend fun recordConsent(install: String, version: String, appVersion: String) {
     call("POST", "/rest/v1/rpc/record_consent",
       org.json.JSONObject().put("p_install", install).put("p_version", version).put("p_app_version", appVersion).toString())

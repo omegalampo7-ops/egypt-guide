@@ -24,7 +24,7 @@ const val SUPPORT_EMAIL = "omegalampo7@gmail.com"
  * the mail app with the app's own address already in it.
  */
 @Composable
-fun HelpCard(onComplaint: () -> Unit) {
+fun HelpCard(onComplaint: () -> Unit, onDelete: () -> Unit = {}) {
   val ctx = LocalContext.current
   Card(Modifier.fillMaxWidth().padding(12.dp, 0.dp),
     colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBF2)), elevation = CardDefaults.cardElevation(0.dp)) {
@@ -38,13 +38,19 @@ fun HelpCard(onComplaint: () -> Unit) {
           Text(t("Send a complaint", "ابعت شكوى"), fontSize = 14.sp)
         }
         OutlinedButton(onClick = {
+          val subject = I18n.tr("Egypt Guide support", "دعم مرشد مصر")
           try {
             val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + SUPPORT_EMAIL))
-            i.putExtra(Intent.EXTRA_SUBJECT, t("Egypt Guide support", "دعم مرشد مصر"))
+            i.putExtra(Intent.EXTRA_SUBJECT, subject)
             ctx.startActivity(i)
           } catch (e: Exception) { }
         }, modifier = Modifier.weight(1f).clip2()) {
           Text(t("Customer service", "خدمة العملاء"), fontSize = 14.sp, color = GoldDark)
+        }
+      }
+      Row(Modifier.fillMaxWidth()) {
+        TextButton(onClick = onDelete, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+          Text(t("Delete my data", "حذف بياناتي"), fontSize = 13.sp, color = Color(0xFF8B0000))
         }
       }
       Text(SUPPORT_EMAIL, fontSize = 12.sp, color = Color.Gray)

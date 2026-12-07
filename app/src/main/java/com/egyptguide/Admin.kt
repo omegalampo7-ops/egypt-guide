@@ -44,6 +44,19 @@ data class ReportItem(
   val lastReports: List<String>
 )
 
+data class DeletionRow(
+  val id: String, val installId: String, val touristKey: String, val note: String,
+  val status: String, val createdAt: String
+)
+
+fun parseDeletions(a: org.json.JSONArray): List<DeletionRow> = (0 until a.length()).map { i ->
+  val o = a.getJSONObject(i)
+  DeletionRow(
+    o.optString("id"), o.optString("install_id"), o.optString("tourist_key"), o.optString("note"),
+    o.optString("status", "new"), o.optString("created_at").take(16).replace("T", " ")
+  )
+}
+
 data class PlaceRequestRow(
   val id: String, val name: String, val kind: String, val details: String, val lat: Double, val lon: Double,
   val fromName: String, val status: String, val createdAt: String
@@ -90,6 +103,7 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
   var complaints by remember { mutableStateOf<List<ComplaintItem>>(emptyList()) }
   var bookings by remember { mutableStateOf<List<AdminBookingRow>>(emptyList()) }
   var places by remember { mutableStateOf<List<PlaceRequestRow>>(emptyList()) }
+  var deletions by remember { mutableStateOf<List<DeletionRow>>(emptyList()) }
   var msg by remember { mutableStateOf("") }
   var busy by remember { mutableStateOf(false) }
   // The post a decision is being made on, and which decision.
@@ -136,6 +150,7 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
       complaints = parseComplaints(Api.adminComplaints(k))
       bookings = parseBookings(Api.adminBookings(k))
       places = parsePlaceRequests(Api.adminPlaceRequests(k))
+      deletions = parseDeletions(Api.adminDeletionRequests(k))
       authed = true; key = k; prefs.adminKey = k
     } catch (e: Exception) {
       authed = false; prefs.adminKey = ""; msg = e.message ?: "error"
@@ -149,6 +164,7 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
       complaints = parseComplaints(Api.adminComplaints(key))
       bookings = parseBookings(Api.adminBookings(key))
       places = parsePlaceRequests(Api.adminPlaceRequests(key))
+      deletions = parseDeletions(Api.adminDeletionRequests(key))
       val g = Api.adminPendingGuides(key)
       guides = (0 until g.length()).map { i -> val o = g.getJSONObject(i)
         PendingGuide(o.optString("id"), o.optString("name"), o.optString("city"), o.optString("license_no"),
@@ -184,6 +200,9 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
           Tab(selected = tab == 4, onClick = { tab = 4 }, text = {
             Text(t("Place requests (" + places.count { it.status == "new" } + ")",
                    "طلبات أماكن (" + arNum(places.count { it.status == "new" }) + ")"), fontSize = 14.sp, fontWeight = FontWeight.Bold) })
+          Tab(selected = tab == 5, onClick = { tab = 5 }, text = {
+            Text(t("Deletion (" + deletions.count { it.status == "new" } + ")",
+                   "حذف بيانات (" + arNum(deletions.count { it.status == "new" }) + ")"), fontSize = 14.sp, fontWeight = FontWeight.Bold) })
         }
       }
       if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Gold)
@@ -280,6 +299,50 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
                       onClick = { scope.launch { busy = true; msg = try { Api.adminDecidePlace(key, r.id, "rejected"); places = parsePlaceRequests(Api.adminPlaceRequests(key)); I18n.tr("Rejected, kept on file.", "اترفض، واتسجل.") } catch (e: Exception) { e.message ?: "error" }; busy = false } },
                       modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))) { Text(t("Reject", "رفض"), color = Color(0xFF8B0000)) }
                   }
+                }
+              }
+            }
+          }
+        }
+      } else if (tab == 5) {
+        if (deletions.isEmpty()) {
+          Box(Modifier.fillMaxSize(), Alignment.Center) { Text(t("No deletion requests.", "مفيش طلبات حذف بيانات."), color = Color.Gray) }
+        } else {
+          LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item {
+              Text(t("The button really deletes: that install's bookings, complaints, place requests and consent record.",
+                     "الزرار بيمسح فعلًا: حجوزات وشكاوى وطلبات أماكن وسجل الموافقة بتاع التثبيت ده."),
+                fontSize = 12.sp, color = Color(0xFF8B0000))
+            }
+            items(deletions, key = { it.id }) { r ->
+              Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                  Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                      Text(t("Install ", "التثبيت ") + r.installId.take(12), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GoldDark)
+                      Text(I18n.date(r.createdAt), fontSize = 12.sp, color = Color.DarkGray)
+                    }
+                    Box(Modifier.clip(RoundedCornerShape(8.dp)).background(if (r.status == "done") Color(0xFFE8F5E9) else Color(0xFFFFE9A8)).padding(horizontal = 8.dp, vertical = 4.dp)) {
+                      Text(t(if (r.status == "done") "deleted" else "new", if (r.status == "done") "اتمسح" else "جديد"),
+                        fontSize = 12.sp, color = GoldDark, fontWeight = FontWeight.Bold)
+                    }
+                  }
+                  if (r.note.isNotBlank()) Text(r.note, fontSize = 14.sp)
+                  if (r.status != "done") Button(
+                    onClick = {
+                      scope.launch {
+                        busy = true
+                        msg = try {
+                          val r2 = org.json.JSONObject(Api.adminPurgeInstall(key, r.id))
+                          deletions = parseDeletions(Api.adminDeletionRequests(key))
+                          I18n.tr("Deleted. Bookings ", "اتمسح. حجوزات ") + r2.optInt("bookings") + " · " + I18n.tr("complaints ", "شكاوى ") + r2.optInt("complaints") + " · " + I18n.tr("consents ", "موافقات ") + r2.optInt("consents")
+                        } catch (e: Exception) { e.message ?: "error" }
+                        busy = false
+                      }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF8B0000)),
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                  ) { Text(t("Delete their data", "امسح بياناته")) }
                 }
               }
             }

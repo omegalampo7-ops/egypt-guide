@@ -59,6 +59,7 @@ cat > /tmp/eg.xml <<XML
     <string name="lang">ar</string>
     <boolean name="lp" value="true" />
     <string name="tkey">$TKEY</string>
+    <string name="consent">2026-12-07-draft</string>
 </map>
 XML
 $ADB push /tmp/eg.xml /data/local/tmp/eg.xml >/dev/null 2>&1
