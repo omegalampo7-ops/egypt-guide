@@ -126,6 +126,18 @@ $ADB logcat -d > $OUT/logcat-launch.txt 2>&1
 $ADB logcat -d | grep -iE "FATAL EXCEPTION|AndroidRuntime" | tail -60 > $OUT/crash.txt
 echo "CRASH LINES $(grep -c . $OUT/crash.txt)" >&3
 
+# The update bar, on a real version step.
+if [ -f ci/update-check ]; then
+  bash ci/update-check.sh
+  cd $GITHUB_WORKSPACE
+  git config user.name "ci"; git config user.email "ci@example.com"
+  git checkout --orphan update-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+  cp $OUT/update-*.png $OUT/update.log . 2>/dev/null
+  git add -A; git commit -qm update; git push -f origin update-out > $OUT/push.log 2>&1
+  echo "UPDATE CHECK DONE" >&3
+  exit 0
+fi
+
 # Two proofs, one run: a notification for a status change, and the licence field's Arabic refusal.
 if [ -f ci/final-check ]; then
   bash ci/final-check.sh
