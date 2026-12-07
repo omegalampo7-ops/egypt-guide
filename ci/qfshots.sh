@@ -72,7 +72,7 @@ for n in root.iter('node'):
 PY2
 }
 dumpui
-for k in 1 2 3; do adb_ shell input tap 642 936; sleep 1; done
+for k in 1 2; do adb_ shell input tap 642 936; sleep 1; done
 adb_ shell input tap 458 1167; sleep 2
 shot qf-11-bill.png
 dumpui
