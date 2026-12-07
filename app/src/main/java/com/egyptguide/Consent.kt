@@ -595,10 +595,10 @@ fun RefusedScreen(onBack: () -> Unit) {
     Modifier.fillMaxSize().background(Sand).padding(24.dp),
     verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
   ) {
-    Text(t("Without agreeing, the app cannot be used.", "من غير الموافقة، مش هينفع تستخدم التطبيق."),
-      fontSize = 18.sp, fontWeight = FontWeight.Bold, color = GoldDark)
-    Spacer(Modifier.height(10.dp))
-    Text("مفيش أي بيانات بتتجمع وإنت هنا.", fontSize = 14.sp, color = Color(0xFF5A5A5A))
+    // The legal document's sentence, word for word. The gate runs before a language is chosen, so this
+    // screen cannot follow the app language: it is Arabic, like the gate.
+    Text("من غير موافقة مبنقدرش نشغّل التطبيق، ومش بنجمع أي بيانات. تقدر تقرا الشروط وسياسة الخصوصية في أي وقت.",
+      fontSize = 17.sp, fontWeight = FontWeight.Bold, color = GoldDark)
     Spacer(Modifier.height(20.dp))
     Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = Gold), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))) {
       Text("اقرأ الشروط", color = Color.White)
