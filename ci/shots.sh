@@ -126,6 +126,18 @@ $ADB logcat -d > $OUT/logcat-launch.txt 2>&1
 $ADB logcat -d | grep -iE "FATAL EXCEPTION|AndroidRuntime" | tail -60 > $OUT/crash.txt
 echo "CRASH LINES $(grep -c . $OUT/crash.txt)" >&3
 
+# The map measured before and after.
+if [ -f ci/map-perf ]; then
+  bash ci/map-perf.sh
+  cd $GITHUB_WORKSPACE
+  git config user.name "ci"; git config user.email "ci@example.com"
+  git checkout --orphan map-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+  cp $OUT/map-*.png $OUT/before.mp4 $OUT/after.mp4 $OUT/map-perf.log . 2>/dev/null
+  git add -A; git commit -qm map-perf; git push -f origin map-out > $OUT/push.log 2>&1
+  echo "MAP PERF DONE" >&3
+  exit 0
+fi
+
 # The update bar, on a real version step.
 if [ -f ci/update-check ]; then
   bash ci/update-check.sh

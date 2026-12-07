@@ -130,6 +130,9 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
   val prefs = remember { Prefs(ctx) }
   // What the map is actually drawing, in screen pixels: x, y, and how many places are in that spot.
   var marks by remember { mutableStateOf<List<FloatArray>>(emptyList()) }
+  // The grouping the last camera move produced: the tap test reuses it instead of re-projecting
+  // every place three more times on the press.
+  var lastBuckets by remember { mutableStateOf<List<FloatArray>>(emptyList()) }
   // Recomputes the markers when the chip filter changes; set once the map exists.
   val refreshMarks = remember { mutableStateOf<(() -> Unit)?>(null) }
   val owner = LocalLifecycleOwner.current
@@ -272,20 +275,39 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
           // cluster, a cell with one place is a pin. The same grouping decides what a tap hits, so the
           // numbers, the drawing and the tap all agree.
           fun visible(): List<MapPlace> = if (cat == null) all else all.filter { it.cat == cat }
-          fun buckets(): List<FloatArray> {
-            val w: Int = if (map.width.toInt() > 0) map.width.toInt() else mapView.width
-            val h: Int = if (map.height.toInt() > 0) map.height.toInt() else mapView.height
-            val acc = HashMap<Long, FloatArray>()
-            val pts = visible()
+          // Screen positions of everything the current filter shows, computed once per camera move
+          // instead of once per place per pass.
+          fun screenPoints(pts: List<MapPlace>, w: Int, h: Int, margin: Float): List<FloatArray> {
+            val out = ArrayList<FloatArray>(pts.size)
             for (idx in pts.indices) {
               val p = pts[idx]
               val pt = try { map.projection.toScreenLocation(LatLng(p.lat, p.lon)) } catch (e: Exception) { null } ?: continue
-              if (pt.x < -48f || pt.y < -48f || pt.x > w + 48f || pt.y > h + 48f) continue
-              val k = ((pt.x / 48f).toInt().toLong() shl 32) xor ((pt.y / 48f).toInt().toLong() and 0xffffffffL)
-              val a = acc.getOrPut(k) { floatArrayOf(0f, 0f, 0f, idx.toFloat()) }
-              a[0] += pt.x; a[1] += pt.y; a[2] += 1f
+              if (pt.x < -margin || pt.y < -margin || pt.x > w + margin || pt.y > h + margin) continue
+              out.add(floatArrayOf(pt.x, pt.y, idx.toFloat()))
+            }
+            return out
+          }
+          fun bucketsOf(pts: List<FloatArray>, cell: Float): List<FloatArray> {
+            val acc = HashMap<Long, FloatArray>()
+            for (sp in pts) {
+              val k = ((sp[0] / cell).toInt().toLong() shl 32) xor ((sp[1] / cell).toInt().toLong() and 0xffffffffL)
+              val a = acc.getOrPut(k) { floatArrayOf(0f, 0f, 0f, sp[2]) }
+              a[0] += sp[0]; a[1] += sp[1]; a[2] += 1f
             }
             return acc.values.toList()
+          }
+          // The cells grow with the zoom level until what is drawn is small enough to stay smooth.
+          // Nothing is hidden by this: a cell that holds several places is a bubble carrying its count,
+          // and pressing it zooms in until the places inside are single pins. A fixed 48-pixel cell was
+          // the problem: at country zoom nearly every place landed in a cell of its own, so the map drew
+          // around a thousand separate pins and every pan carried all of them.
+          fun buckets(pts: List<FloatArray>): List<FloatArray> {
+            var cell = 48f
+            var bs = bucketsOf(pts, cell)
+            var rounds = 0
+            while (bs.size > 120 && cell < 1536f && rounds < 10) { cell *= 2f; bs = bucketsOf(pts, cell); rounds++ }
+            lastBuckets = bs
+            return bs
           }
 
           map.addOnMapClickListener { ll ->
@@ -298,7 +320,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
             // the curated pin underneath and opened its card instead of zooming.
             var best: FloatArray? = null
             var bestD = 1e9
-            for (b in buckets()) {
+            for (b in lastBuckets) {
               if (b[2] < 2f) continue
               val cx = b[0] / b[2]
               val cy = b[1] / b[2]
@@ -323,7 +345,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
             // A single OSM place: show its card.
             var pin: FloatArray? = null
             var pinD = 1e9
-            for (b in buckets()) {
+            for (b in lastBuckets) {
               if (b[2] >= 2f) continue
               val cx = b[0] / b[2]
               val cy = b[1] / b[2]
@@ -351,16 +373,17 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               val h: Int = if (mh > 0) mh else mapView.height
               val wF: Float = w.toFloat()
               val hF: Float = h.toFloat()
-              val bs = buckets()
+              val pts = visible()
+              val ptsOnScreen = screenPoints(pts, w, h, 48f)
+              val bs = buckets(ptsOnScreen)
               // Hand the same list to Compose, so the markers on screen are the list that was counted.
               marks = bs.map { floatArrayOf(it[0] / it[2], it[1] / it[2], it[2]) }
               // How many of the places on screen carry an Arabic name. The tour prints this at each zoom
               // level, so "most of what a tourist sees is Arabic" is a number from the run, not a claim.
               var visPlaces = 0
               var visArabic = 0
-              for (pl in visible()) {
-                val pt = try { map.projection.toScreenLocation(LatLng(pl.lat, pl.lon)) } catch (e: Exception) { null } ?: continue
-                if (pt.x < -48f || pt.y < -48f || pt.x > wF + 48f || pt.y > hF + 48f) continue
+              for (sp in ptsOnScreen) {
+                val pl = pts.getOrNull(sp[2].toInt()) ?: continue
                 visPlaces++
                 if (pl.nameAr.isNotBlank()) visArabic++
               }
