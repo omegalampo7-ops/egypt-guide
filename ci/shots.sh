@@ -5,6 +5,7 @@ set +e
 # The update proof runs first and on its own: it needs a clean install of the previous version, and
 # the tour that follows leaves the app in a state that would confuse it.
 if [ -f ci/run-update-test ]; then bash ci/update-test.sh; echo "UPDATE TEST DONE" >&3; exit 0; fi
+if [ -f ci/qassem-shots ]; then bash ci/qassem-shots.sh; echo "QASSEM SHOTS DONE" >&3; exit 0; fi
 PKG=com.egyptguide.app
 OUT=/tmp/shots; mkdir -p $OUT
 exec 3>&1
