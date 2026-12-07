@@ -171,7 +171,10 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     // that place's card straight away, so every card can be photographed on the emulator. The store
     // build has no way to set this and ignores it.
     if (BuildConfig.DEBUG) {
-      val idx = (ctx as? android.app.Activity)?.intent?.getIntExtra("selPlace", -1) ?: -1
+      // LocalContext is usually the activity itself, but it can be a wrapper, so walk out to one.
+      val act = generateSequence(ctx as android.content.Context?) { (it as? android.content.ContextWrapper)?.baseContext }
+        .filterIsInstance<android.app.Activity>().firstOrNull()
+      val idx = act?.intent?.getIntExtra("selPlace", -1) ?: -1
       if (idx >= 0 && idx < all.size) selOsm = all[idx]
     }
   }
