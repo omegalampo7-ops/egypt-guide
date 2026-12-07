@@ -127,6 +127,17 @@ $ADB logcat -d | grep -iE "FATAL EXCEPTION|AndroidRuntime" | tail -60 > $OUT/cra
 echo "CRASH LINES $(grep -c . $OUT/crash.txt)" >&3
 
 # Two proofs, one run: a notification for a status change, and the licence field's Arabic refusal.
+if [ -f ci/gate-check ]; then
+  bash ci/release-gate.sh
+  cd $GITHUB_WORKSPACE
+  git config user.name "ci"; git config user.email "ci@example.com"
+  git checkout --orphan gate-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+  cp /tmp/gate/*.png /tmp/gate/gate.log . 2>/dev/null
+  git add -A; git commit -qm gate; git push -f origin gate-out > $OUT/push.log 2>&1
+  echo "GATE CHECK DONE" >&3
+  exit 0
+fi
+
 if [ -f ci/appcheck ]; then
   bash ci/appcheck.sh
   cd $GITHUB_WORKSPACE
