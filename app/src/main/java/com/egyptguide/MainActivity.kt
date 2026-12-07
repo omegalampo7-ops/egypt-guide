@@ -529,7 +529,7 @@ fun BadgesSection(g: Guide) {
   Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     Text(t("Trust and verification", "التوثيق والثقة"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-      BadgeChip(if (b?.optBoolean("license_checked") == true) t("Licence checked", "الرخصة اتمراجعت") else t("Licence under review", "الرخصة تحت المراجعة"), b?.optBoolean("license_checked") == true)
+      BadgeChip(if (b?.optBoolean("license_checked") == true) t("Licence checked", "الرخصة اتمراجعت") else t("Licence number on file, not checked", "رقم الرخصة مسجل، مش متأكد منه"), b?.optBoolean("license_checked") == true)
       BadgeChip(if (b?.optBoolean("identity_checked") == true) t("Identity confirmed", "الهوية مؤكدة") else t("Identity not confirmed yet", "الهوية لسه"), b?.optBoolean("identity_checked") == true)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1084,10 +1084,10 @@ fun GuideTrustDialog(key: String, onClose: () -> Unit) {
       Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(t("More proof, more bookings.", "كل ما تثبت أكتر، كل ما تحصل حجوزات أكتر."), fontSize = 13.sp, color = GoldDark)
         // The licence is not photographed. A card image is an identity document, so the app asks for
-        // nothing of the kind: the number and the authority are on the guide record, and the check is
-        // recorded by the owner who made it, with its date. Nothing here can upload an image.
-        Text(t("Your licence number and the authority that issued it are on your record. We do not take photos of the card.",
-               "رقم رخصتك والجهة اللي أصدرتها مسجلين في ملفك. إحنا مش بناخد صور للكارنيه."), fontSize = 13.sp)
+        // nothing of the kind. What we hold is the licence number, whether it was checked, and the date
+        // of the check, and this screen says exactly that. Nothing here can upload an image.
+        Text(t("Your licence number is on file. We record whether it was checked and the date of the check. We do not take photos of the card.",
+               "رقم رخصتك محفوظ عندنا، وبنحفظ هل اتأكدنا منه ولا لسه وتاريخ التأكد. إحنا مش بناخد صور للكارنيه."), fontSize = 13.sp)
         OutlinedTextField(video, { video = it }, Modifier.fillMaxWidth(), label = { Text(t("Intro video link (YouTube etc.)", "لينك فيديو تعريفي (يوتيوب مثلاً)")) }, singleLine = true)
         Button(onClick = {
           scope.launch { try { Api.addMedia(key, null, video.trim()); msg = "ok"; err = null } catch (e: Exception) { err = e.message } }
