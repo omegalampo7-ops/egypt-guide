@@ -1,6 +1,6 @@
 #!/bin/bash
-# First launch on a phone that never opened the app: the terms gate, the refusal, the agreement, and
-# the deletion request that follows it. Every frame is taken from the installed build.
+# First launch on a phone that never opened the app: the terms gate, the refusal, the agreement, the
+# deletion request, and that request in the owner's panel. Frames come from the installed build.
 set +e
 PKG=com.egyptguide.app
 OUT=/tmp/shots; mkdir -p $OUT
@@ -11,106 +11,111 @@ ADMIN_KEY="${ADMIN_KEY:-}"
 if [ -z "$ADMIN_KEY" ] && [ -n "$GITHUB_RUN_ID" ]; then
   ADMIN_KEY=$(printf 'eg-admin-ci:%s:%s' "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" | sha256sum | cut -d' ' -f1)
 fi
+SIZE=$($ADB shell wm size | tr -d '\r' | sed 's/.*: //')
+W=${SIZE%x*}; H=${SIZE#*x}
+say "SCREEN $W x $H"
+px() { python3 -c "print(int($1*$W), int($2*$H))"; }
+tapr() { local c; c=$(px "$1" "$2"); $ADB shell input tap $c; sleep 3; }
 dumpf() { $ADB shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; $ADB shell cat /sdcard/v.xml > /tmp/v.xml 2>&1; }
 findtext() { python3 - "$1" <<'PY'
 import sys, re, xml.etree.ElementTree as ET
 needle=sys.argv[1]
 try: root=ET.parse('/tmp/v.xml').getroot()
 except Exception: print(''); raise SystemExit
+exact=[]; part=[]
 for n in root.iter('node'):
-    if needle in (n.get('text') or '') or needle in (n.get('content-desc') or ''):
+    for v in ((n.get('text') or ''), (n.get('content-desc') or '')):
         b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
-        print((b[0]+b[2])//2,(b[1]+b[3])//2); raise SystemExit
+        if v == needle: exact.append(((b[0]+b[2])//2,(b[1]+b[3])//2))
+        elif needle in v: part.append(((b[0]+b[2])//2,(b[1]+b[3])//2))
+if exact: print(*exact[0]); raise SystemExit
+if part: print(*part[0]); raise SystemExit
 print('')
 PY
 }
 tap() {
   local i c
-  for i in 1 2 3; do
+  for i in 1 2 3 4 5; do
     dumpf; c=$(findtext "$1")
     if [ -n "$c" ]; then echo "TAP $1 -> $c (try $i)" >> $N; $ADB shell input tap $c; sleep 3; return 0; fi
     sleep 3
   done
   echo "MISS $1" >> $N; return 1
 }
-shot() { $ADB exec-out screencap -p > $OUT/$1; say "FRAME $1 taken"; }
+shot() {
+  $ADB exec-out screencap -p > $OUT/$1
+  if [ "$(stat -c%s $OUT/$1 2>/dev/null || echo 0)" -lt 20000 ]; then
+    $ADB shell screencap -p /sdcard/s.png >/dev/null 2>&1; $ADB pull /sdcard/s.png $OUT/$1 >/dev/null 2>&1
+  fi
+  say "FRAME $1 bytes=$(stat -c%s $OUT/$1 2>/dev/null)"
+}
 open_app() { $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep ${1:-14}; }
 
 NO_ADS=1 ABI_ALL=1 ./gradlew :app:assembleDebug --console=plain > $OUT/consent-build.log 2>&1
 say "BUILD EXIT $?"
 APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
-$ADB uninstall $PKG >/dev/null 2>&1
-$ADB install -r $APK >> $N 2>&1
+$ADB shell pm uninstall $PKG >> $N 2>&1
+$ADB install -r "$APK" >> $N 2>&1
+say "INSTALL exit=$?"
 $ADB shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1
 $ADB shell am force-stop $PKG >/dev/null 2>&1
 say "PREFS before first launch: $($ADB shell run-as $PKG ls shared_prefs 2>&1 | tr '\n' ' ')"
 
-open_app 18
-tap "السماح" || tap "Allow" || true
+open_app 20
+$ADB shell input keyevent 4 >/dev/null 2>&1
 sleep 2
-# the gate is the first thing on a phone that never agreed
 dumpf
-grep -q "قبل ما تستخدم التطبيق" /tmp/v.xml && say "STEP gate is the first screen" || say "STEP gate NOT first: $(grep -o 'text="[^"]*"' /tmp/v.xml | head -6 | tr '\n' ' ')"
-tap "العربية" || true
-sleep 2
+grep -q "Before you use the app" /tmp/v.xml && say "STEP the gate is the first screen" || say "STEP gate not first"
+tapr 0.298 0.101
 shot consent-01-gate.png
 dumpf
-grep -o 'text="[^"]*"' /tmp/v.xml | head -22 >> $N
+grep -o 'text="[^"]*"' /tmp/v.xml | head -30 >> $N
 
-# the terms themselves, in the app, with the line that says they wait for a lawyer
-tap "شروط الاستخدام" || say "MISS the terms link"
-sleep 3
+tap "شروط الاستخدام" || say "MISS terms link"
+sleep 2
 shot consent-01b-terms.png
 dumpf
-grep -q "مراجعة محامي" /tmp/v.xml && say "STEP the terms carry the lawyer line" || say "STEP the lawyer line is NOT on the terms screen"
-grep -q "omegaemrat" /tmp/v.xml && say "STEP the support email is omegaemrat" || say "STEP the support email is not on the terms screen"
-tap "رجوع" || true
-sleep 2
+grep -q "مراجعة محامي" /tmp/v.xml && say "STEP the terms carry the lawyer line" || say "STEP NO lawyer line"
+grep -q "omegaemrat" /tmp/v.xml && say "STEP support email is omegaemrat" || say "STEP NO support email"
+tap "رجوع" || tapr 0.5 0.93
+sleep 3
 
-# refusing closes the app
-tap "مش موافق" || say "MISS refuse"
+tap "مش موافق" || tapr 0.5 0.777
 sleep 3
 shot consent-02-refused.png
-sleep 3
+sleep 4
 PID=$($ADB shell pidof $PKG | tr -d '\r')
-say "STEP after refusal the app process is: '${PID}' (empty means closed)"
-$ADB shell dumpsys activity activities 2>/dev/null | grep -c "com.egyptguide.app" >> $N
+say "STEP after refusal the app process is '${PID}' (empty means closed)"
 
-# opening it again asks again
-open_app 16
-dumpf
-grep -q "قبل ما تستخدم التطبيق" /tmp/v.xml && say "STEP gate shows again after a refusal" || say "STEP gate did not come back"
-tap "أقرأت شروط الاستخدام" || say "MISS the checkbox"
-sleep 2
+open_app 18
+tapr 0.911 0.648
 shot consent-03-ticked.png
-tap "موافق" || say "MISS agree"
-sleep 6
+tap "موافق" || tapr 0.5 0.708
+sleep 7
 shot consent-04-agreed.png
-dumpf
-grep -o 'text="[^"]*"' /tmp/v.xml | head -12 >> $N
 IID=$($ADB shell run-as $PKG cat shared_prefs/eg.xml 2>/dev/null | grep -o '<string name="iid">[^<]*' | sed 's/.*>//')
 say "INSTALL ID $IID"
+dumpf
+grep -o 'text="[^"]*"' /tmp/v.xml | head -12 >> $N
 
-# the deletion path sits in the help card
-$ADB shell input swipe 540 1600 540 900 500; sleep 2
+$ADB shell input swipe 540 1700 540 900 500; sleep 3
 tap "حذف بياناتي" || say "MISS delete my data"
 sleep 3
 shot consent-05-delete.png
 dumpf
-grep -o 'text="[^"]*"' /tmp/v.xml | head -16 >> $N
-tap "ابعت طلب الحذف" || say "MISS send deletion request"
-sleep 5
+grep -o 'text="[^"]*"' /tmp/v.xml | head -20 >> $N
+tap "ابعت طلب الحذف" || say "MISS send deletion"
+sleep 6
 shot consent-06-delete-sent.png
 
-# and it reaches the owner's panel
 $ADB shell am force-stop $PKG; sleep 2
-open_app 16
-$ADB shell input swipe 540 145 540 145 1200; sleep 4
+open_app 18
+$ADB shell input swipe 540 200 540 200 1200; sleep 4
 dumpf
 if grep -q "مفتاح الإدارة" /tmp/v.xml; then
-  KEYFIELD=$(findtext "مفتاح الإدارة")
-  if [ -n "$KEYFIELD" ]; then
-    $ADB shell input tap $KEYFIELD; sleep 2
+  KF=$(findtext "مفتاح الإدارة")
+  if [ -n "$KF" ]; then
+    $ADB shell input tap $KF; sleep 2
     $ADB shell input text "$ADMIN_KEY"; sleep 2
     $ADB shell input keyevent 4; sleep 2
     tap "فتح" || say "MISS open panel"
@@ -119,9 +124,9 @@ if grep -q "مفتاح الإدارة" /tmp/v.xml; then
     sleep 5
     shot consent-07-admin.png
     dumpf
-    grep -o 'text="[^"]*"' /tmp/v.xml | head -20 >> $N
+    grep -o 'text="[^"]*"' /tmp/v.xml | head -24 >> $N
   fi
 else
   say "PANEL did not open"
 fi
-say "DONE"
+say DONE

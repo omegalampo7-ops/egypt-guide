@@ -17,8 +17,10 @@ dl "https://github.com/omegalampo7-ops/mozakra/releases/download/store-apk/mozak
 
 run() { # label apk frame
   local label=$1 apk=$2 frame=$3 pkg
-  pkg=$($AAPT dump badging "$apk" 2>/dev/null | grep -m1 "^package:" | sed "s/.*name='\([^']*\)'.*/\1/")
+  pkg=$($AAPT dump packagename "$apk" 2>/dev/null | tr -d '\r')
   say "APP $label package=$pkg bytes=$(stat -c%s $apk)"
+  $ADB shell input keyevent 3 >/dev/null 2>&1
+  $ADB shell am force-stop com.egyptguide.app >/dev/null 2>&1
   $ADB install -r "$apk" >> $N 2>&1
   say "INSTALL $label exit=$?"
   $ADB shell am force-stop "$pkg" >/dev/null 2>&1
@@ -36,6 +38,9 @@ run() { # label apk frame
   $ADB shell input tap 540 1600 >/dev/null 2>&1
   sleep 4
   $ADB exec-out screencap -p > "${frame%.png}-b.png"
+  if [ "$(stat -c%s "$OUT/${frame%.png}-b.png" 2>/dev/null || echo 0)" -lt 20000 ]; then
+    $ADB shell screencap -p /sdcard/s.png >/dev/null 2>&1; $ADB pull /sdcard/s.png "$OUT/${frame%.png}-b.png" >/dev/null 2>&1
+  fi
   say "FRAME ${frame%.png}-b.png bytes=$(stat -c%s $OUT/${frame%.png}-b.png 2>/dev/null)"
   $ADB shell am force-stop "$pkg" >/dev/null 2>&1
 }
