@@ -11,7 +11,7 @@ android {
     targetSdk = 36
     // VC lets a CI run build the same code under an older version code, so an update can be tested
     // against a real previous install. Release builds never set it.
-    versionCode = (System.getenv("VC") ?: "17").toInt()
+    versionCode = (System.getenv("VC") ?: "18").toInt()
     versionName = System.getenv("VN") ?: "0.2.15"
     // Screenshot builds hide the ad banner (CI sets NO_ADS=1). Store builds always show ads.
     buildConfigField("boolean", "NO_ADS", (System.getenv("NO_ADS") == "1").toString())
