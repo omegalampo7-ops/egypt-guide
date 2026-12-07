@@ -38,8 +38,10 @@ $ADB shell am start -n com.egyptguide.app/com.egyptguide.MainActivity >> $N 2>&1
 sleep 18
 shot gate-en.png
 tap "Privacy policy" || say "MISS privacy link"
-sleep 3
+sleep 4
 shot privacy-en.png
+dumpf
+if grep -q "Privacy policy" /tmp/v.xml && grep -qi "we collect\|data\|privacy" /tmp/v.xml; then say "STEP privacy text is on screen"; else say "STEP privacy text NOT on screen"; fi
 dumpf
 grep -o 'text="[^"]*"' /tmp/v.xml | head -12 >> $N
 $ADB shell am force-stop com.egyptguide.app >/dev/null 2>&1
@@ -58,7 +60,8 @@ sleep 5
 for i in 1 2 3; do
   dumpf
   if ! grep -q "Choose your language" /tmp/v.xml; then say "STEP picker gone after $i"; break; fi
-  $ADB shell input tap $(px 0.5 0.240); say "TAP arabic row $i"; sleep 5
+  if tap "العربية"; then say "TAPPED the arabic row $i"; else say "STEP no arabic row found $i"; fi
+  sleep 5
 done
 sleep 6
 shot lampo-home.png
