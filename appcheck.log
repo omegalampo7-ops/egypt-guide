@@ -1,0 +1,74 @@
+AAPT /usr/local/lib/android/sdk/build-tools/37.0.0/aapt2
+DL melodia.apk bytes=6521625
+DL lamponote.apk bytes=8692602
+DL mozakra.apk bytes=10038578
+APP melodia package=com.melodia.app bytes=6521625
+Performing Streamed Install
+Success
+INSTALL melodia exit=0
+  bash arg: -p
+  bash arg: com.melodia.app
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, com.melodia.app, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.melodia.app"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.melodia.app"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=195ms (0ms mobile, 0ms wifi, 195ms not connected)
+FRAME app-01-melodia.png bytes=185747
+  mCurrentFocus=Window{686d15f u0 com.melodia.app/com.melodia.MainActivity}
+CRASH melodia fatals=0
+FRAME app-01-melodia-b.png bytes=184504
+APP lamponote package=com.aistudio.spaceocean.rvmpxq bytes=8692602
+Performing Streamed Install
+Success
+INSTALL lamponote exit=0
+  bash arg: -p
+  bash arg: com.aistudio.spaceocean.rvmpxq
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, com.aistudio.spaceocean.rvmpxq, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.aistudio.spaceocean.rvmpxq"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.aistudio.spaceocean.rvmpxq"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=48ms (0ms mobile, 0ms wifi, 48ms not connected)
+FRAME app-02-lamponote.png bytes=118370
+  mCurrentFocus=Window{15f33a3 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+CRASH lamponote fatals=0
+FRAME app-02-lamponote-b.png bytes=118856
+APP mozakra package=com.mozakra.app bytes=10038578
+Performing Streamed Install
+Success
+INSTALL mozakra exit=0
+  bash arg: -p
+  bash arg: com.mozakra.app
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, com.mozakra.app, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.mozakra.app"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.mozakra.app"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=36ms (0ms mobile, 0ms wifi, 36ms not connected)
+FRAME app-03-mozakra.png bytes=195254
+  mCurrentFocus=Window{8809752 u0 com.mozakra.app/com.mozakra.MainActivity}
+CRASH mozakra fatals=0
+FRAME app-03-mozakra-b.png bytes=195254
+DONE
