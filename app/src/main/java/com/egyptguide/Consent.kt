@@ -43,6 +43,9 @@ import kotlinx.coroutines.launch
  */
 const val TERMS_VERSION = "2026-12-07-legal-v1"
 const val TERMS_SUPPORT_EMAIL = "omegaemrat@gmail.com"
+// The public copy of the terms, served without a sign-in, and the same link the store listing and the
+// data-deletion entry use. The gate and the settings both open this one, never a private file.
+const val PUBLIC_TERMS_URL = "https://files.instinct.com/2oana006pshz"
 
 // Copied word for word from the legal document the owner delivered. It is here, in the app, and it is
 // the same text the gate shows and the links open. A new version of the document means a new version
@@ -502,6 +505,10 @@ const val GUIDE_VER = "guide-1.0"
 // string is stored with every acceptance, so the record points at what the person actually read.
 const val GATE_TEXT_AR = "«مرشد مصر» بيوصّلك بمرشدين سياحيين مرخّصين. عشان نقدر نوصّلك، بنجمع اسمك ورقم تليفونك وتفاصيل رحلتك، والمرشد بيشوفهم بعد ما يقبل طلبك. البيانات بتتخزن عند Supabase برّه مصر. مفيش صور بطاقة ولا صور رخصة بتتخزن عندنا."
 
+fun openUrl(ctx: Context, url: String) {
+  try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) } catch (e: Exception) { }
+}
+
 fun gateTextSha256(): String {
   val md = java.security.MessageDigest.getInstance("SHA-256")
   return md.digest(GATE_TEXT_AR.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
@@ -560,6 +567,9 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
       colors = ButtonDefaults.buttonColors(containerColor = Gold, disabledContainerColor = Color(0xFFD9D2C0)),
       modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
     ) { Text("موافق، يلا نبدأ", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+    TextButton(onClick = { openUrl(ctx, PUBLIC_TERMS_URL) }, modifier = Modifier.fillMaxWidth()) {
+      Text("الشروط وسياسة الخصوصية (نسخة عامة)", color = GoldDark, fontSize = 13.sp)
+    }
     TextButton(onClick = { refused = true }, modifier = Modifier.fillMaxWidth()) {
       Text("مش موافق", color = Color(0xFF8B0000), fontSize = 15.sp)
     }
