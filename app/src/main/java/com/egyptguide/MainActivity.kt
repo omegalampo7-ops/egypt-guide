@@ -271,6 +271,11 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
     try { list = Api.guides(city) } catch (e: Exception) { err = e.message ?: "error" }
     loading = false
   }
+  var helping by remember { mutableStateOf(false) }
+  if (helping) {
+    ComplaintScreen(prefs, "tourist", null, onClose = { helping = false })
+    return
+  }
   Column(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE9A8), Sand))).padding(16.dp, 14.dp, 16.dp, 8.dp)) {
       Text(t("Welcome to Egypt", "أهلاً بك في مصر"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = GoldDark)
@@ -310,6 +315,7 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
       }
     }
     OurChannelCard()
+    HelpCard(onComplaint = { helping = true })
     PartnerOfferCard()
     LazyRow(contentPadding = PaddingValues(12.dp, 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       item { FilterChip(selected = city == null, onClick = { setCity(null) }, label = { Text(t("All", "الكل")) }) }
@@ -669,10 +675,7 @@ fun TripsScreen(prefs: Prefs, onFindGuide: () -> Unit = {}) {
   Column(Modifier.fillMaxSize().padding(12.dp)) {
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
       Text(t("My trips", "رحلاتي"), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-      Row {
-        TextButton(onClick = { complaining = true }) { Text(t("Complaint", "شكوى"), color = GoldDark) }
-        TextButton(onClick = { reload++ }) { Text(t("Refresh", "تحديث")) }
-      }
+      TextButton(onClick = { reload++ }) { Text(t("Refresh", "تحديث")) }
     }
     if (loading) Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator(color = Gold) }
     else if (err != null) Text(err!!, color = Color.Red)
@@ -841,11 +844,9 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
   Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
       Text(t("Guide area", "منطقة المرشد"), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-      Row {
-        TextButton(onClick = { complaining = true }) { Text(t("Complaint", "شكوى"), color = GoldDark) }
-        TextButton(onClick = { reload++ }) { Text(t("Refresh", "تحديث")) }
-      }
+      TextButton(onClick = { reload++ }) { Text(t("Refresh", "تحديث")) }
     }
+    HelpCard(onComplaint = { complaining = true })
     if (loading) Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator(color = Gold) }
     err?.let { Text(it, color = Color.Red) }
     if (!loading && state == null && err == null) Text(t("Profile not found.", "الملف مش موجود."))

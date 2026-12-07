@@ -44,6 +44,20 @@ data class ReportItem(
   val lastReports: List<String>
 )
 
+data class PlaceRequestRow(
+  val id: String, val name: String, val kind: String, val details: String, val lat: Double, val lon: Double,
+  val fromName: String, val status: String, val createdAt: String
+)
+
+fun parsePlaceRequests(a: org.json.JSONArray): List<PlaceRequestRow> = (0 until a.length()).map { i ->
+  val o = a.getJSONObject(i)
+  PlaceRequestRow(
+    o.optString("id"), o.optString("name"), o.optString("kind", "other"), o.optString("details"),
+    o.optDouble("lat", 0.0), o.optDouble("lon", 0.0), o.optString("from_name"),
+    o.optString("status", "new"), o.optString("created_at").take(16).replace("T", " ")
+  )
+}
+
 data class AdminBookingRow(
   val id: String, val tourist: String, val contact: String, val guide: String, val status: String,
   val start: String, val days: Int, val people: Int, val price: Int, val rating: Int, val createdAt: String
@@ -75,6 +89,7 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
   var reports by remember { mutableStateOf<List<ReportItem>>(emptyList()) }
   var complaints by remember { mutableStateOf<List<ComplaintItem>>(emptyList()) }
   var bookings by remember { mutableStateOf<List<AdminBookingRow>>(emptyList()) }
+  var places by remember { mutableStateOf<List<PlaceRequestRow>>(emptyList()) }
   var msg by remember { mutableStateOf("") }
   var busy by remember { mutableStateOf(false) }
   // The post a decision is being made on, and which decision.
@@ -120,6 +135,7 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
       reports = parseReports(Api.adminReports(k))
       complaints = parseComplaints(Api.adminComplaints(k))
       bookings = parseBookings(Api.adminBookings(k))
+      places = parsePlaceRequests(Api.adminPlaceRequests(k))
       authed = true; key = k; prefs.adminKey = k
     } catch (e: Exception) {
       authed = false; prefs.adminKey = ""; msg = e.message ?: "error"
@@ -132,6 +148,7 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
       reports = parseReports(Api.adminReports(key))
       complaints = parseComplaints(Api.adminComplaints(key))
       bookings = parseBookings(Api.adminBookings(key))
+      places = parsePlaceRequests(Api.adminPlaceRequests(key))
       val g = Api.adminPendingGuides(key)
       guides = (0 until g.length()).map { i -> val o = g.getJSONObject(i)
         PendingGuide(o.optString("id"), o.optString("name"), o.optString("city"), o.optString("license_no"),
@@ -164,6 +181,9 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
                    "الشكاوي (" + arNum(complaints.count { it.status == "new" }) + ")"), fontSize = 14.sp, fontWeight = FontWeight.Bold) })
           Tab(selected = tab == 3, onClick = { tab = 3 }, text = {
             Text(t("Bookings (" + bookings.size + ")", "الحجوزات (" + arNum(bookings.size) + ")"), fontSize = 14.sp, fontWeight = FontWeight.Bold) })
+          Tab(selected = tab == 4, onClick = { tab = 4 }, text = {
+            Text(t("Place requests (" + places.count { it.status == "new" } + ")",
+                   "طلبات أماكن (" + arNum(places.count { it.status == "new" }) + ")"), fontSize = 14.sp, fontWeight = FontWeight.Bold) })
         }
       }
       if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Gold)
@@ -221,6 +241,44 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
                       modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))) { Text(t("Hide", "إخفاء")) }
                     OutlinedButton(onClick = { reason = ""; deciding = p to "keep" },
                       modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))) { Text(t("Keep", "إبقاء"), color = GoldDark) }
+                  }
+                }
+              }
+            }
+          }
+        }
+      } else if (tab == 4) {
+        if (places.isEmpty()) {
+          Box(Modifier.fillMaxSize(), Alignment.Center) { Text(t("No place requests.", "مفيش طلبات أماكن."), color = Color.Gray) }
+        } else {
+          LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(places, key = { it.id }) { r ->
+              Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                  Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                      Text(r.name, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = GoldDark)
+                      Text(mapCatLabel(r.kind) + (if (r.fromName.isNotBlank()) " · " + r.fromName else "") + " · " + I18n.date(r.createdAt),
+                        fontSize = 12.sp, color = Color.DarkGray)
+                    }
+                    Box(Modifier.clip(RoundedCornerShape(8.dp)).background(
+                      when (r.status) { "approved" -> Color(0xFFE8F5E9); "rejected" -> Color(0xFFEDEDED); else -> Color(0xFFFFE9A8) }
+                    ).padding(horizontal = 8.dp, vertical = 4.dp)) {
+                      Text(t(when (r.status) { "approved" -> "approved"; "rejected" -> "rejected"; else -> "new" },
+                             when (r.status) { "approved" -> "معتمد"; "rejected" -> "مرفوض"; else -> "جديد" }),
+                        fontSize = 12.sp, color = GoldDark, fontWeight = FontWeight.Bold)
+                    }
+                  }
+                  if (r.details.isNotBlank()) Text(r.details, fontSize = 14.sp)
+                  if (r.lat != 0.0) MiniMap(r.lat, r.lon, 140)
+                  Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (r.status != "approved") Button(
+                      onClick = { scope.launch { busy = true; msg = try { Api.adminDecidePlace(key, r.id, "approved"); places = parsePlaceRequests(Api.adminPlaceRequests(key)); t("Added to the map: ", "اتضاف للخريطة: ") + r.name } catch (e: Exception) { e.message ?: "error" }; busy = false } },
+                      colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B7F3B)),
+                      modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))) { Text(t("Approve and add", "اعتماد وإضافة")) }
+                    if (r.status != "rejected") OutlinedButton(
+                      onClick = { scope.launch { busy = true; msg = try { Api.adminDecidePlace(key, r.id, "rejected"); places = parsePlaceRequests(Api.adminPlaceRequests(key)); t("Rejected, kept on file.", "اترفض، واتسجل.") } catch (e: Exception) { e.message ?: "error" }; busy = false } },
+                      modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))) { Text(t("Reject", "رفض"), color = Color(0xFF8B0000)) }
                   }
                 }
               }

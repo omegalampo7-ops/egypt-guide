@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -22,6 +23,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import org.maplibre.android.MapLibre
@@ -79,6 +81,7 @@ fun mapCatLabel(c: String): String = when (c) {
   "worship" -> t("Religious sites", "دور عبادة")
   "family" -> t("Family", "للعيلة")
   "gallery" -> t("Galleries", "معارض")
+  "other" -> t("Other", "تاني")
   else -> c
 }
 
@@ -114,6 +117,17 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
   var all by remember { mutableStateOf<List<MapPlace>>(emptyList()) }
   var cat by remember { mutableStateOf<String?>(null) }
   var openMs by remember { mutableStateOf(0L) }
+  var pickMode by remember { mutableStateOf(false) }
+  var pickLat by remember { mutableStateOf<Double?>(null) }
+  var pickLon by remember { mutableStateOf<Double?>(null) }
+  var reqName by remember { mutableStateOf("") }
+  var reqKind by remember { mutableStateOf("attraction") }
+  var reqDetails by remember { mutableStateOf("") }
+  var reqBusy by remember { mutableStateOf(false) }
+  var reqMsg by remember { mutableStateOf<String?>(null) }
+  var reqSent by remember { mutableStateOf(false) }
+  val scope = rememberCoroutineScope()
+  val prefs = remember { Prefs(ctx) }
   // What the map is actually drawing, in screen pixels: x, y, and how many places are in that spot.
   var marks by remember { mutableStateOf<List<FloatArray>>(emptyList()) }
   // Recomputes the markers when the chip filter changes; set once the map exists.
@@ -131,7 +145,18 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
 
   LaunchedEffect(Unit) {
     val loaded = withContext(Dispatchers.IO) { loadMapPlaces(ctx) }
-    all = loaded
+    // Places the owner approved after a tourist asked for them: they live in the database, not in the
+    // bundled extract, so they arrive after the asset does and are drawn exactly like the rest.
+    val extra = try {
+      withContext(Dispatchers.IO) {
+        val a = Api.approvedPlaces()
+        (0 until a.length()).map { i ->
+          val o = a.getJSONObject(i)
+          MapPlace(o.getDouble("lat"), o.getDouble("lon"), o.getString("name"), "", o.optString("kind", "other"))
+        }
+      }
+    } catch (e: Exception) { emptyList() }
+    all = loaded + extra
     openMs = System.currentTimeMillis() - started
   }
 
@@ -174,8 +199,17 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
   LaunchedEffect(cat) { refreshMarks.value?.invoke() }
 
   Column(Modifier.fillMaxSize()) {
-    Text(t("Tap a pin to see the place. Tap a cluster to zoom in.", "اضغط على علامة لتشوف المكان. اضغط على مجموعة تكبّر."),
-      Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(8.dp), fontSize = 12.sp, color = GoldDark)
+    Row(Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(start = 8.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+      Text(t("Tap a pin to see the place. Tap a cluster to zoom in.", "اضغط على علامة لتشوف المكان. اضغط على مجموعة تكبّر."),
+        Modifier.weight(1f), fontSize = 12.sp, color = GoldDark)
+      TextButton(onClick = {
+        pickMode = true; reqSent = false; reqMsg = null; pickLat = null; pickLon = null; reqName = ""; reqDetails = ""
+      }) { Text(t("Can't find a place?", "مش لاقي مكان؟"), fontSize = 12.sp, color = GoldDark, fontWeight = FontWeight.Bold) }
+    }
+    if (pickMode && pickLat == null) Text(
+      t("Tap the exact spot on the map.", "اضغط على المكان بالظبط على الخريطة."),
+      Modifier.fillMaxWidth().background(Color(0xFFFFE9A8)).padding(8.dp), fontSize = 12.sp, color = GoldDark)
     // One row that scrolls sideways, «الكل» first and selected, like every map app people already use.
     // A short fade at each end, so a chip at the edge reads as "there is more this way" instead of
     // "this chip is broken". The fade draws nothing that takes a tap: it has no pointer input.
@@ -255,6 +289,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
           }
 
           map.addOnMapClickListener { ll ->
+            if (pickMode) { pickLat = ll.latitude; pickLon = ll.longitude; return@addOnMapClickListener true }
             val tap = map.projection.toScreenLocation(ll)
             // What is drawn on top wins the tap. A cluster bubble is painted over the curated dots and
             // over the single pins, so a bubble the user can see and press has to zoom even when a
@@ -454,6 +489,44 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
         if (q.name != qTitle) Text(q.name, color = Color.Gray, fontSize = 13.sp)
         if (qTitle != mapCatLabel(q.cat)) Text(mapCatLabel(q.cat), color = GoldDark, fontSize = 13.sp)
         TextButton(onClick = { selOsm = null }) { Text(t("Close", "إغلاق")) }
+      }
+    }
+    if (pickLat != null) {
+      val la = pickLat!!; val lo = pickLon!!
+      Card(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(6.dp)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          Text(t("A place that is not on the map", "مكان مش موجود على الخريطة"), fontWeight = FontWeight.Bold, fontSize = 17.sp)
+          if (reqSent) {
+            Text(t("Sent. We will look at it and add it if it is real.", "اتبعت. هنبص عليه ونضيفه لو حقيقي."), color = Color(0xFF1B7F3B), fontSize = 14.sp)
+            TextButton(onClick = { pickMode = false; pickLat = null; reqSent = false }) { Text(t("Close", "إغلاق")) }
+          } else {
+            OutlinedTextField(reqName, { reqName = it }, Modifier.fillMaxWidth(),
+              label = { Text(t("Place name", "اسم المكان")) }, singleLine = true)
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+              listOf("ancient", "attraction", "museum", "historic", "nature", "other").forEach { k ->
+                FilterChip(selected = reqKind == k, onClick = { reqKind = k }, label = { Text(mapCatLabel(k), fontSize = 11.sp) })
+              }
+            }
+            OutlinedTextField(reqDetails, { reqDetails = it }, Modifier.fillMaxWidth(),
+              label = { Text(t("Anything else (optional)", "أي تفاصيل (اختياري)")) }, minLines = 2)
+            reqMsg?.let { Text(it, color = Color(0xFFB00020), fontSize = 13.sp) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+              OutlinedButton(onClick = { pickMode = false; pickLat = null }, modifier = Modifier.weight(1f)) { Text(t("Cancel", "إلغاء")) }
+              Button(onClick = {
+                reqBusy = true; reqMsg = null
+                scope.launch {
+                  try {
+                    Api.createPlaceRequest(reqName.trim(), reqKind, reqDetails.trim(), la, lo, prefs.touristKey, prefs.touristName)
+                    reqSent = true; reqName = ""; reqDetails = ""
+                  } catch (e: Exception) { reqMsg = e.message }
+                  reqBusy = false
+                }
+              }, enabled = !reqBusy && reqName.trim().length >= 2, modifier = Modifier.weight(1f)) {
+                Text(if (reqBusy) "..." else t("Send", "ابعت"))
+              }
+            }
+          }
+        }
       }
     }
     }

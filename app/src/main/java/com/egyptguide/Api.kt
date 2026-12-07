@@ -111,6 +111,22 @@ object Api {
       .put("p_from_kind", fromKind).put("p_name", name).put("p_key", key)
       .put("p_guide", guide ?: JSONObject.NULL).toString()).trim().trim('"')
 
+  // "I cannot find this place": a point, a name, and the owner decides. Nothing here is drawn on the
+  // map until the owner approves it, and the read the map uses returns approved rows only.
+  suspend fun approvedPlaces(): JSONArray =
+    JSONArray(call("POST", "/rest/v1/rpc/approved_places", "{}"))
+
+  suspend fun createPlaceRequest(name: String, kind: String, details: String, lat: Double, lon: Double, key: String, fromName: String): String =
+    call("POST", "/rest/v1/rpc/create_place_request", JSONObject().put("p_name", name).put("p_kind", kind)
+      .put("p_details", details).put("p_lat", lat).put("p_lon", lon).put("p_key", key)
+      .put("p_from_name", fromName).toString()).trim().trim('"')
+
+  suspend fun adminPlaceRequests(key: String): JSONArray =
+    JSONArray(call("POST", "/rest/v1/rpc/admin_place_requests", JSONObject().put("p_key", key).toString()))
+
+  suspend fun adminDecidePlace(key: String, id: String, status: String): String =
+    call("POST", "/rest/v1/rpc/admin_decide_place", JSONObject().put("p_key", key).put("p_id", id).put("p_status", status).toString())
+
   suspend fun adminComplaints(key: String): JSONArray =
     JSONArray(call("POST", "/rest/v1/rpc/admin_complaints", JSONObject().put("p_key", key).toString()))
 
