@@ -51,23 +51,23 @@ $ADB install -r "$APK" >> $N 2>&1
 say "INSTALL exit=$?"
 say "PREFS before first launch: $($ADB shell run-as $PKG ls shared_prefs 2>&1 | tr '\n' ' ')"
 
-open_app; waitfor "قبل ما تستخدم التطبيق" 25
+open_app; waitfor "Before you use the app" 25
 dismiss_system
 shot consent-01-gate.png
-tapw "شروط الاستخدام"; sleep 3; shot consent-01b-terms.png
+tapw "Terms of use"; sleep 3; shot consent-01b-terms.png
 $ADB shell input keyevent 4; sleep 3
-waitfor "قبل ما تستخدم التطبيق" 10
+waitfor "Before you use the app" 10
 
-tapw "مش موافق"; sleep 3; shot consent-02-refused.png
+tapw "I do not agree"; sleep 3; shot consent-02-refused.png
 dumpf; grep -o 'text="[^"]*"' /tmp/v.xml | grep -v 'text=""' | head -8 >> $N
-tapw "إغلاق التطبيق"; sleep 5
+tapw "Close the app"; sleep 5
 say "STEP after closing, process is '$($ADB shell pidof $PKG | tr -d '\r')' (empty means closed)"
 shot consent-02b-closed.png
 
-open_app; waitfor "قبل ما تستخدم التطبيق" 25
+open_app; waitfor "Before you use the app" 25
 dismiss_system
 tapclass "CheckBox"; sleep 1; shot consent-03-ticked.png
-tapw "موافق"; sleep 9
+tapw "I agree"; sleep 9
 shot consent-04-agreed.png
 dumpf; grep -o 'text="[^"]*"' /tmp/v.xml | grep -v 'text=""' | head -10 >> $N
 IID=$($ADB shell run-as $PKG cat shared_prefs/eg.xml 2>/dev/null | grep -o '<string name="iid">[^<]*' | sed 's/.*>//')
@@ -75,20 +75,20 @@ say "INSTALL ID $IID"
 
 $ADB shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; sleep 2
 $ADB shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; sleep 2
-tapw "حذف بياناتي"; sleep 3; shot consent-05-delete.png
+tapw "Delete my data"; sleep 3; shot consent-05-delete.png
 dumpf; grep -o 'text="[^"]*"' /tmp/v.xml | grep -v 'text=""' | head -8 >> $N
-tapw "ابعت طلب الحذف"; sleep 8; shot consent-06-delete-sent.png
+tapw "Send the deletion request"; sleep 8; shot consent-06-delete-sent.png
 dumpf; grep -o 'text="[^"]*"' /tmp/v.xml | grep -v 'text=""' | head -8 >> $N
 
 $ADB shell am force-stop $PKG; sleep 2
 open_app; sleep 12; dismiss_system
-longpress "مرشد مصر"; sleep 3
-waitfor "للمالك فقط" 8 || say "PANEL did not open"
-tapw "مفتاح الإدارة" || tapclass "EditText"
+longpress "Egypt Guide"; sleep 3
+waitfor "Owner only" 8 || say "PANEL did not open"
+tapclass "EditText"
 $ADB shell input text "$ADMIN_KEY"; sleep 2
 $ADB shell input keyevent 4; sleep 1
-tapw "فتح"; sleep 10
-tapw "حذف بيانات"; sleep 6
+tapw "Open"; sleep 10
+tapw "Delete data"; sleep 6
 shot consent-07-admin.png
 dumpf; grep -o 'text="[^"]*"' /tmp/v.xml | grep -v 'text=""' | head -20 >> $N
 say DONE
