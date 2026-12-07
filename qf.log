@@ -1,0 +1,180 @@
+APK bytes=6603256 sha=22d2632b9f24bacf95a88231f7a9d01c6b08a375ec7459851a2529289db6cd92
+Performing Streamed Install
+Success
+INSTALL exit=0
+VERSION     versionName=1.0.3
+  bash arg: -p
+  bash arg: com.qassem.fatoura
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, com.qassem.fatoura, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.qassem.fatoura"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.qassem.fatoura"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=663ms (0ms mobile, 0ms wifi, 663ms not connected)
+FRAME qf-01-launch.png bytes=126587
+UI: قسّم الفاتورة android.widget.TextView [726,196][1033,281]
+UI: EN android.widget.TextView [99,212][147,265]
+UI: بيشتغل من غير إنترنت. مفيش حاجة بتطلع من الموبايل. android.widget.TextView [403,301][1033,364]
+UI: إجمالي الفاتورة android.widget.TextView [762,469][991,532]
+UI: خصم (اختياري) android.widget.TextView [745,663][991,726]
+UI: عدد الأشخاص android.widget.TextView [824,810][1033,873]
+UI: − android.widget.TextView [939,905][970,968]
+UI: ٢ android.widget.TextView [812,897][839,976]
+UI: + android.widget.TextView [681,905][712,968]
+UI: البقشيش android.widget.TextView [904,1041][1033,1104]
+UI: ٠٪ android.widget.TextView [957,1141][983,1194]
+UI: ٥٪ android.widget.TextView [809,1141][838,1194]
+UI: ١٠٪ android.widget.TextView [658,1141][695,1194]
+UI: ١٢٪ android.widget.TextView [509,1141][550,1194]
+UI: ١٥٪ android.widget.TextView [362,1141][402,1194]
+UI: نصيب كل واحد android.widget.TextView [771,1325][991,1388]
+UI: ٠٫٠٠ android.widget.TextView [890,1404][991,1593]
+UI: الإجمالي مع البقشيش: ٠٫٠٠ android.widget.TextView [654,1609][991,1672]
+UI: البقشيش: ٠٫٠٠ android.widget.TextView [815,1688][991,1751]
+UI: انسخ النتيجة android.widget.TextView [797,1867][970,1920]
+UI: امسح android.widget.TextView [571,1867][645,1920]
+UI: من غير إعلانات، ومن غير حساب، ومن غير إنترنت. أرقامك بتفضل على الموبايل ده. android.widget.TextView [101,2003][1033,2066]
+  bash arg: -p
+  bash arg: com.qassem.fatoura
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, com.qassem.fatoura, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.qassem.fatoura"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.qassem.fatoura"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=195ms (0ms mobile, 0ms wifi, 195ms not connected)
+BILL: قسّم الفاتورة android.widget.TextView [726,196][1033,281]
+BILL: EN android.widget.TextView [99,212][147,265]
+BILL: بيشتغل من غير إنترنت. مفيش حاجة بتطلع من الموبايل. android.widget.TextView [403,301][1033,364]
+BILL: إجمالي الفاتورة android.widget.TextView [762,469][991,532]
+BILL: خصم (اختياري) android.widget.TextView [745,663][991,726]
+BILL: عدد الأشخاص android.widget.TextView [824,810][1033,873]
+BILL: − android.widget.TextView [939,905][970,968]
+BILL: ٢ android.widget.TextView [812,897][839,976]
+BILL: + android.widget.TextView [681,905][712,968]
+BILL: البقشيش android.widget.TextView [904,1041][1033,1104]
+BILL: ٠٪ android.widget.TextView [957,1141][983,1194]
+BILL: ٥٪ android.widget.TextView [809,1141][838,1194]
+BILL: ١٠٪ android.widget.TextView [658,1141][695,1194]
+BILL: ١٢٪ android.widget.TextView [509,1141][550,1194]
+BILL: ١٥٪ android.widget.TextView [362,1141][402,1194]
+BILL: نصيب كل واحد android.widget.TextView [771,1325][991,1388]
+BILL: ٠٫٠٠ android.widget.TextView [890,1404][991,1593]
+BILL: الإجمالي مع البقشيش: ٠٫٠٠ android.widget.TextView [654,1609][991,1672]
+BILL: البقشيش: ٠٫٠٠ android.widget.TextView [815,1688][991,1751]
+BILL: انسخ النتيجة android.widget.TextView [797,1867][970,1920]
+BILL: امسح android.widget.TextView [571,1867][645,1920]
+BILL: من غير إعلانات، ومن غير حساب، ومن غير إنترنت. أرقامك بتفضل على الموبايل ده. android.widget.TextView [101,2003][1033,2066]
+TAP EditText at 540 490
+FRAME qf-10-typed.png bytes=130838
+BILL: قسّم الفاتورة android.widget.TextView [726,196][1033,281]
+BILL: EN android.widget.TextView [99,212][147,265]
+BILL: بيشتغل من غير إنترنت. مفيش حاجة بتطلع من الموبايل. android.widget.TextView [403,301][1033,364]
+BILL: 300 android.widget.EditText [47,406][1033,574]
+BILL: إجمالي الفاتورة android.widget.TextView [820,406][991,448]
+BILL: خصم (اختياري) android.widget.TextView [745,663][991,726]
+BILL: عدد الأشخاص android.widget.TextView [824,810][1033,873]
+BILL: − android.widget.TextView [939,905][970,968]
+BILL: ٢ android.widget.TextView [812,897][839,976]
+BILL: + android.widget.TextView [681,905][712,968]
+BILL: البقشيش android.widget.TextView [904,1041][1033,1104]
+BILL: ٠٪ android.widget.TextView [957,1141][983,1194]
+BILL: ٥٪ android.widget.TextView [809,1141][838,1194]
+BILL: ١٠٪ android.widget.TextView [658,1141][695,1194]
+BILL: ١٢٪ android.widget.TextView [509,1141][550,1194]
+BILL: ١٥٪ android.widget.TextView [362,1141][402,1194]
+BILL: نصيب كل واحد android.widget.TextView [771,1325][991,1388]
+BILL: ١٦٥٫٠٠ android.widget.TextView [800,1404][991,1593]
+BILL: الإجمالي مع البقشيش: ٣٣٠٫٠٠ android.widget.TextView [620,1609][991,1672]
+BILL: البقشيش: ٣٠٫٠٠ android.widget.TextView [798,1688][991,1751]
+BILL: انسخ النتيجة android.widget.TextView [797,1867][970,1920]
+BILL: امسح android.widget.TextView [571,1867][645,1920]
+BILL: من غير إعلانات، ومن غير حساب، ومن غير إنترنت. أرقامك بتفضل على الموبايل ده. android.widget.TextView [101,2003][1033,2066]
+TAP + at 696 936
+BILL: قسّم الفاتورة android.widget.TextView [726,196][1033,281]
+BILL: EN android.widget.TextView [99,212][147,265]
+BILL: بيشتغل من غير إنترنت. مفيش حاجة بتطلع من الموبايل. android.widget.TextView [403,301][1033,364]
+BILL: 300 android.widget.EditText [47,406][1033,574]
+BILL: إجمالي الفاتورة android.widget.TextView [820,406][991,448]
+BILL: خصم (اختياري) android.widget.TextView [745,663][991,726]
+BILL: عدد الأشخاص android.widget.TextView [824,810][1033,873]
+BILL: − android.widget.TextView [939,905][970,968]
+BILL: ٣ android.widget.TextView [809,897][839,976]
+BILL: + android.widget.TextView [678,905][709,968]
+BILL: البقشيش android.widget.TextView [904,1041][1033,1104]
+BILL: ٠٪ android.widget.TextView [957,1141][983,1194]
+BILL: ٥٪ android.widget.TextView [809,1141][838,1194]
+BILL: ١٠٪ android.widget.TextView [658,1141][695,1194]
+BILL: ١٢٪ android.widget.TextView [509,1141][550,1194]
+BILL: ١٥٪ android.widget.TextView [362,1141][402,1194]
+BILL: نصيب كل واحد android.widget.TextView [771,1325][991,1388]
+BILL: ١١٠٫٠٠ android.widget.TextView [840,1404][991,1593]
+BILL: الإجمالي مع البقشيش: ٣٣٠٫٠٠ android.widget.TextView [620,1609][991,1672]
+BILL: البقشيش: ٣٠٫٠٠ android.widget.TextView [798,1688][991,1751]
+BILL: انسخ النتيجة android.widget.TextView [797,1867][970,1920]
+BILL: امسح android.widget.TextView [571,1867][645,1920]
+BILL: من غير إعلانات، ومن غير حساب، ومن غير إنترنت. أرقامك بتفضل على الموبايل ده. android.widget.TextView [101,2003][1033,2066]
+TAP + at 693 936
+BILL: قسّم الفاتورة android.widget.TextView [726,196][1033,281]
+BILL: EN android.widget.TextView [99,212][147,265]
+BILL: بيشتغل من غير إنترنت. مفيش حاجة بتطلع من الموبايل. android.widget.TextView [403,301][1033,364]
+BILL: 300 android.widget.EditText [47,406][1033,574]
+BILL: إجمالي الفاتورة android.widget.TextView [820,406][991,448]
+BILL: خصم (اختياري) android.widget.TextView [745,663][991,726]
+BILL: عدد الأشخاص android.widget.TextView [824,810][1033,873]
+BILL: − android.widget.TextView [939,905][970,968]
+BILL: ٤ android.widget.TextView [812,897][839,976]
+BILL: + android.widget.TextView [681,905][712,968]
+BILL: البقشيش android.widget.TextView [904,1041][1033,1104]
+BILL: ٠٪ android.widget.TextView [957,1141][983,1194]
+BILL: ٥٪ android.widget.TextView [809,1141][838,1194]
+BILL: ١٠٪ android.widget.TextView [658,1141][695,1194]
+BILL: ١٢٪ android.widget.TextView [509,1141][550,1194]
+BILL: ١٥٪ android.widget.TextView [362,1141][402,1194]
+BILL: نصيب كل واحد android.widget.TextView [771,1325][991,1388]
+BILL: ٨٢٫٥٠ android.widget.TextView [801,1404][991,1593]
+BILL: الإجمالي مع البقشيش: ٣٣٠٫٠٠ android.widget.TextView [620,1609][991,1672]
+BILL: البقشيش: ٣٠٫٠٠ android.widget.TextView [798,1688][991,1751]
+BILL: لو كل واحد دفع ٨٣٫٠٠، يبقى زايد ٢٫٠٠ عن الفاتورة. android.widget.TextView [389,1767][991,1830]
+BILL: انسخ النتيجة android.widget.TextView [797,1946][970,1999]
+BILL: امسح android.widget.TextView [571,1946][645,1999]
+BILL: من غير إعلانات، ومن غير حساب، ومن غير إنترنت. أرقامك بتفضل على الموبايل ده. android.widget.TextView [101,2082][1033,2145]
+TAP ١٢ at 529 1167
+FRAME qf-11-bill.png bytes=131581
+BILL: قسّم الفاتورة android.widget.TextView [726,196][1033,281]
+BILL: EN android.widget.TextView [99,212][147,265]
+BILL: بيشتغل من غير إنترنت. مفيش حاجة بتطلع من الموبايل. android.widget.TextView [403,301][1033,364]
+BILL: 300 android.widget.EditText [47,406][1033,574]
+BILL: إجمالي الفاتورة android.widget.TextView [820,406][991,448]
+BILL: خصم (اختياري) android.widget.TextView [745,663][991,726]
+BILL: عدد الأشخاص android.widget.TextView [824,810][1033,873]
+BILL: − android.widget.TextView [939,905][970,968]
+BILL: ٤ android.widget.TextView [812,897][839,976]
+BILL: + android.widget.TextView [681,905][712,968]
+BILL: البقشيش android.widget.TextView [904,1041][1033,1104]
+BILL: ٠٪ android.widget.TextView [957,1141][983,1194]
+BILL: ٥٪ android.widget.TextView [809,1141][838,1194]
+BILL: ١٠٪ android.widget.TextView [658,1141][695,1194]
+BILL: ١٢٪ android.widget.TextView [509,1141][550,1194]
+BILL: ١٥٪ android.widget.TextView [362,1141][402,1194]
+BILL: نصيب كل واحد android.widget.TextView [771,1325][991,1388]
+BILL: ٨٤٫٠٠ android.widget.TextView [822,1404][991,1593]
+BILL: الإجمالي مع البقشيش: ٣٣٦٫٠٠ android.widget.TextView [615,1609][991,1672]
+BILL: البقشيش: ٣٦٫٠٠ android.widget.TextView [793,1688][991,1751]
+BILL: انسخ النتيجة android.widget.TextView [797,1867][970,1920]
+BILL: امسح android.widget.TextView [571,1867][645,1920]
+BILL: من غير إعلانات، ومن غير حساب، ومن غير إنترنت. أرقامك بتفضل على الموبايل ده. android.widget.TextView [101,2003][1033,2066]
+DONE
