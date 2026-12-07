@@ -273,11 +273,11 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
                   if (r.lat != 0.0) MiniMap(r.lat, r.lon, 140)
                   Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (r.status != "approved") Button(
-                      onClick = { scope.launch { busy = true; msg = try { Api.adminDecidePlace(key, r.id, "approved"); places = parsePlaceRequests(Api.adminPlaceRequests(key)); t("Added to the map: ", "اتضاف للخريطة: ") + r.name } catch (e: Exception) { e.message ?: "error" }; busy = false } },
+                      onClick = { scope.launch { busy = true; msg = try { Api.adminDecidePlace(key, r.id, "approved"); places = parsePlaceRequests(Api.adminPlaceRequests(key)); I18n.tr("Added to the map: ", "اتضاف للخريطة: ") + r.name } catch (e: Exception) { e.message ?: "error" }; busy = false } },
                       colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B7F3B)),
                       modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))) { Text(t("Approve and add", "اعتماد وإضافة")) }
                     if (r.status != "rejected") OutlinedButton(
-                      onClick = { scope.launch { busy = true; msg = try { Api.adminDecidePlace(key, r.id, "rejected"); places = parsePlaceRequests(Api.adminPlaceRequests(key)); t("Rejected, kept on file.", "اترفض، واتسجل.") } catch (e: Exception) { e.message ?: "error" }; busy = false } },
+                      onClick = { scope.launch { busy = true; msg = try { Api.adminDecidePlace(key, r.id, "rejected"); places = parsePlaceRequests(Api.adminPlaceRequests(key)); I18n.tr("Rejected, kept on file.", "اترفض، واتسجل.") } catch (e: Exception) { e.message ?: "error" }; busy = false } },
                       modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))) { Text(t("Reject", "رفض"), color = Color(0xFF8B0000)) }
                   }
                 }
@@ -311,10 +311,10 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
                   Text(c.body, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
                   Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (c.status == "new") OutlinedButton(
-                      onClick = { scope.launch { busy = true; msg = try { Api.adminSetComplaintStatus(key, c.id, "read"); complaints = parseComplaints(Api.adminComplaints(key)); t("Marked read.", "اتعلمت مقروءة.") } catch (e: Exception) { e.message ?: "error" }; busy = false } },
+                      onClick = { scope.launch { busy = true; msg = try { Api.adminSetComplaintStatus(key, c.id, "read"); complaints = parseComplaints(Api.adminComplaints(key)); I18n.tr("Marked read.", "اتعلمت مقروءة.") } catch (e: Exception) { e.message ?: "error" }; busy = false } },
                       modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))) { Text(t("Read", "اتقرت"), color = GoldDark) }
                     if (c.status != "resolved") Button(
-                      onClick = { scope.launch { busy = true; msg = try { Api.adminSetComplaintStatus(key, c.id, "resolved"); complaints = parseComplaints(Api.adminComplaints(key)); t("Marked resolved.", "اتعلمت اتحلت.") } catch (e: Exception) { e.message ?: "error" }; busy = false } },
+                      onClick = { scope.launch { busy = true; msg = try { Api.adminSetComplaintStatus(key, c.id, "resolved"); complaints = parseComplaints(Api.adminComplaints(key)); I18n.tr("Marked resolved.", "اتعلمت اتحلت.") } catch (e: Exception) { e.message ?: "error" }; busy = false } },
                       colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B7F3B)),
                       modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))) { Text(t("Resolved", "اتحلت")) }
                   }
