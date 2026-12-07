@@ -1,0 +1,29 @@
+BUILD exit=0
+APK app/build/outputs/apk/release/app-release.apk bytes=118065231
+Performing Streamed Install
+Success
+INSTALL exit=0
+STEP 1 first launch on a clean install
+PREFS BEFORE ACCEPT: run-as: package not debuggable: com.egyptguide.app 
+FRAME gate-01-first-screen.png bytes=155741
+STEP1 gate=1 terms=1 privacy=1 transfer=1 public_link=1 refuse=1 tabbar=0
+STEP1 checkboxes=3 ticked=[false,false,false] accept_enabled=true
+STEP 2 tapping accept with nothing ticked
+FRAME gate-02-accept-with-nothing-ticked.png bytes=155356
+STEP2 gate_still_on_screen=1 tabbar=0 accept_enabled=true
+STEP2 PREFS: run-as: package not debuggable: com.egyptguide.app 
+STEP 3 ticking the three consents one by one
+STEP3 after two ticked: [true,true,false] accept_enabled=true
+FRAME gate-03-three-ticked.png bytes=156487
+STEP3 after three ticked: [true,true,true] accept_enabled=true
+STEP 4 accepting
+FRAME gate-04-after-accept.png bytes=195313
+STEP4 gate_on_screen=0 tabbar=0
+STEP 5 refusing, on another clean install
+Performing Streamed Install
+Success
+INSTALL exit=0
+FRAME gate-05-refused.png bytes=71857
+STEP5 refused_screen=1 gate_on_screen=0 tabbar=0
+STEP5 PREFS: run-as: package not debuggable: com.egyptguide.app 
+CRASH fatals=0
