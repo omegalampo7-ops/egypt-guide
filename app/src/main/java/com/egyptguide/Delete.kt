@@ -66,7 +66,7 @@ fun DeleteDataScreen(prefs: Prefs, onClose: () -> Unit) {
             busy = true; err = ""
             scope.launch {
               try { Api.createDeletionRequest(prefs.installId, prefs.touristKey, note.trim()); sent = true }
-              catch (e: Exception) { err = e.message ?: t("Could not send. Try again.", "مش عارف يتبعت. جرب تاني.") }
+              catch (e: Exception) { err = e.message ?: I18n.tr("Could not send. Try again.", "مش عارف يتبعت. جرب تاني.") }
               busy = false
             }
           },
