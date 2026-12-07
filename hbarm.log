@@ -1,0 +1,13 @@
+START 10:12:27Z
+TOOLS sdkmanager=yes avdmanager=yes
+QEMU 
+XAPK bytes=1422594602 at 131s
+PKG UnityDataAssetPack.apk and.onemt.war.ar.apk config.arm64_v8a.apk icon.png manifest.json 
+IMAGE system-images;android-30;default;arm64-v8a at 166s
+AVDLIST arm.avd arm.ini  ini=/home/runner/.android/avd/arm.ini
+EMU INFO         | Found systemPath /usr/local/lib/android/sdk/system-images/android-30/default/arm64-v8a/ FATAL        | Avd's CPU Architecture 'arm64' is not supported by the QEMU2 emulator on x86_64 host. System image must match the host architecture.  
+EMULATOR EXITED at 227s: INFO         | Found systemPath /usr/local/lib/android/sdk/system-images/android-30/default/arm64-v8a/ FATAL        | Avd's CPU Architecture 'arm64' is not supported by the QEMU2 emulator on x86_64 host. System image must match the host architecture.  
+EMULATOR EXITED at 257s: INFO         | Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A) INFO         | Graphics backend: gfxstream INFO         | Found systemPath /usr/local/lib/android/sdk/system-images/android-30/default/arm64-v8a/ FATAL        | Avd's CPU Architecture 'arm64' is not supported by the QEMU2 emulator on x86_64 host. System image must match the host architecture.  
+ABI 
+FRAME 00 bytes=0
+TOTAL 257s
