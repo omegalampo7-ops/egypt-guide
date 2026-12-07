@@ -56,17 +56,23 @@ tapw "I agree"; sleep 8
 tapw "Don't allow" >/dev/null 2>&1; sleep 1
 tapw "Allow" >/dev/null 2>&1; sleep 1
 tapw "OK" >/dev/null 2>&1; sleep 2
+tapw "EN"; sleep 3
 tapw "العربية"; sleep 3
 tapw "OK"; sleep 3
 say "SETUP done"
 
-while read -r kind idx; do
-  [ -z "$idx" ] && continue
-  adb_ shell am force-stop $PKG >/dev/null 2>&1
+# The list is read into an array first: an adb call inside the loop eats the rest of stdin otherwise,
+# which is what left the first run with a single card.
+CARDS=()
+while read -r kind idx; do [ -n "$idx" ] && CARDS+=("$kind $idx"); done < ci/cards.txt
+say "cards to shoot: ${#CARDS[@]}"
+for line in "${CARDS[@]}"; do
+  kind=${line% *}; idx=${line#* }
+  adb_ shell am force-stop $PKG </dev/null >/dev/null 2>&1
   sleep 1
-  adb_ shell am start -n $PKG/com.egyptguide.MainActivity --ei selPlace "$idx" >/dev/null 2>&1
+  adb_ shell am start -n $PKG/com.egyptguide.MainActivity --ei selPlace "$idx" </dev/null >/dev/null 2>&1
   sleep 9
-  tapw "الخريطة" >/dev/null 2>&1
+  tapw "Map" >/dev/null 2>&1
   sleep 9
   shot "card-$kind-$idx.png"
   dumpf; python3 - /tmp/v.xml "card-$kind-$idx" >> $N <<'PY'
@@ -79,5 +85,5 @@ for n in root.iter('node'):
     if s: t.append(s)
 print(sys.argv[2]+' :: '+' | '.join(t[:14]))
 PY
-done < ci/cards.txt
+done
 say DONE
