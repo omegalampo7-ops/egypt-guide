@@ -45,7 +45,7 @@ const val TERMS_SUPPORT_EMAIL = "omegaemrat@gmail.com"
 // Copied word for word from the legal document the owner delivered. It is here, in the app, and it is
 // the same text the gate shows and the links open. A new version of the document means a new version
 // string above, and everyone is asked again.
-const val TERMS_TEXT = """النص ده مستني مراجعة محامي مصري
+const val TERMS_TEXT_AR = """النص ده مستني مراجعة محامي مصري
 
 البيانات النهائية
 التطبيق بيشغّله «مرشد مصر»، والتواصل على omegaemrat@gmail.com. خدمة العملاء إيميل بس.
@@ -156,7 +156,7 @@ const val TERMS_TEXT = """النص ده مستني مراجعة محامي مص�
 
 آخر تحديث: ٧ ديسمبر ٢٠٢٦. الإصدار ١.٠."""
 
-const val PRIVACY_TEXT = """النص ده مستني مراجعة محامي مصري
+const val PRIVACY_TEXT_AR = """النص ده مستني مراجعة محامي مصري
 
 السياسة دي مكتوبة على أساس اللي التطبيق بيجمعه دلوقتي. لو زودت حاجة جديدة، لازم تتضاف هنا قبل ما تشتغل.
 
@@ -257,6 +257,237 @@ ML Kit: ترجمة على الجهاز، ومش بيبعت نص للنت.
 
 آخر تحديث: ٧ ديسمبر ٢٠٢٦. الإصدار ١.٠."""
 
+const val TERMS_TEXT_EN = """This text is waiting for review by an Egyptian lawyer.
+
+Final wording
+
+The app is operated by "Egypt Guide" (مرشد مصر). Contact: omegaemrat@gmail.com. Customer service is by email only.
+
+Article 1
+
+Who we are
+
+Egypt Guide is an Android app that connects a tourist with licensed Egyptian tour guides. The app is operated by Egypt Guide, which we call "we".
+
+Contact: omegaemrat@gmail.com.
+
+We are not a travel company, we do not organise tours, and we are not a party to any agreement between you and a guide.
+
+Article 2
+
+What the app is, and what it is not
+
+It shows licensed guides and connects a tourist with one of them.
+A tourist sends a booking request: city, date, number of days, number of people.
+The guide accepts or declines. The guide's phone number appears to the tourist only after acceptance.
+Payment is cash between the tourist and the guide. We do not collect and do not receive money.
+We do not guarantee the quality of the work or the conduct of either party, and we are not responsible for any agreement or dispute between them, within what Egyptian law allows.
+The map and the places come from OpenStreetMap and are not official data.
+
+Article 3
+
+Who may use it
+
+You must be 18 or older.
+A guide must be Egyptian, hold a valid licence from the Ministry of Tourism and Antiquities, and be registered with the Egyptian Tour Guides Syndicate.
+If a guide loses their licence or it is suspended, they must tell us, and we remove their account from the listing.
+
+Article 4
+
+Guide registration and verification
+
+The details you enter must be correct and your own: name, city, languages, price, bio, licence number, photo and verification photos.
+We review every registration before it appears, and we can reject or suspend any account.
+You are responsible for keeping your licence valid for as long as you are listed.
+We may ask for an updated licence or extra documents at any time.
+
+Article 5
+
+Booking
+
+A request is not a confirmed booking. The booking happens when the guide accepts.
+After acceptance the tourist sees the guide's number, and the guide sees the tourist's number.
+Any change to the date is by agreement between them, and we try to record it in the app.
+If the guide declines, the request closes and neither side owes anything.
+
+Article 6
+
+Price and payment
+
+The guide sets a daily price. The price shown is an estimate, and the final agreement is between the guide and the tourist.
+Payment is cash. We take no commission at present, and if that changes we will announce it in the app beforehand.
+A guide may not take a commission from shops or traders; the tour guides law itself prohibits that.
+
+Article 7
+
+Cancellation and refunds
+
+Before the guide accepts, you can cancel with no obligation.
+After acceptance, tell the other side from the app as soon as you can.
+The Consumer Protection Law gives you the right to withdraw from a distance contract within 14 days of contracting, if the service has not been performed. If it has been performed in full, that right falls away.
+Any amount paid is returned by the guide directly, because we do not receive money.
+
+Article 8
+
+What is not allowed
+
+Impersonating anyone, or using a licence that is not yours.
+Fake reviews, or a review without a real trip.
+Abuse, harassment, threats or discrimination.
+Offering your services to a tourist before they accept the request, or trying to take a commission on the side.
+Any use that breaks Egyptian law.
+
+Article 9
+
+Content and reviews
+
+The content you write must be real and must not break the law.
+You give us the right to show it in the app only, and we may remove it if it breaks these terms.
+A review can be written only after a completed trip.
+We may correct or remove content that contains someone else's personal data.
+
+Article 10
+
+Complaints
+
+A complaint is made from inside the app or by email to omegaemrat@gmail.com. Write your name, the booking number, and what happened.
+
+We reply within 7 working days, and if the breach is proven we take action: a warning, a suspension, or removal of the account.
+
+Outside the app: the Consumer Protection Agency on 19588 or info@cpa.gov.eg, and the Personal Data Protection Centre for privacy matters.
+
+Article 11
+
+Limits of liability
+
+We are not responsible for the acts of a guide or a tourist, nor for any loss, injury or damage during a trip, within the limits of the law.
+Nothing here reduces the rights the Consumer Protection Law gives you. Any such clause is void.
+We do what we can in verification, but verification is not a guarantee.
+
+Article 12
+
+Changes
+
+If we change these terms we publish a new version with a number and a date, and we ask for your agreement again before you use the app. Your earlier agreement stays on record with us.
+
+Article 13
+
+Law and courts
+
+Egyptian law governs these terms. The Egyptian courts have jurisdiction over any dispute.
+
+Last updated: 7 December 2026. Version 1.0."""
+
+const val PRIVACY_TEXT_EN = """This text is waiting for review by an Egyptian lawyer.
+
+This policy is written on the basis of what the app collects today. If something new is added, it has to be added here before it goes live.
+
+Article 1
+
+Who is responsible for your data
+
+The party responsible for your data is "Egypt Guide" (مرشد مصر), which we call "we". For any request about your data: omegaemrat@gmail.com.
+
+Article 2
+
+What we collect, and why
+
+Tourist data: name, phone number, and booking details. Purpose: to connect you with the guide and to manage the booking.
+Device key: a random number on your phone instead of an account, so you can find your bookings.
+Guide data: name, city, languages, price, bio, photo, licence number, and verification photos. Purpose: verification and display.
+Ratings, the content you write, complaints, and place requests.
+Advertising data from Google AdMob, such as the advertising id and device information.
+An aggregated install counter, with no identity at all.
+Map tiles from OpenFreeMap: the server sees your internet address, and we do not store it.
+Fees and deadlines
+Legal basis: performing the service you asked for, and your explicit agreement to the collection and transfer of data outside Egypt.
+
+Article 3
+
+Who sees what
+
+Public: the guide's name, city, languages, price, photo, rating, verification badges, and licence number.
+The guide: your booking request and trip details, and your number after they accept.
+The tourist: the guide's number after acceptance.
+Us: everything, for review and complaints, and with as few people as possible.
+Nobody gets your data for money, and we do not sell it.
+
+Article 4
+
+When the guide's number appears
+
+The guide's number is hidden from the tourist until the guide accepts the request. If the guide declines, the number does not appear. The guide sees the tourist's number after acceptance so they can agree the details.
+
+Article 5
+
+Who we share with
+
+Supabase: database hosting, and its servers are outside Egypt.
+Google AdMob: the ads.
+OpenFreeMap: the map tiles.
+ML Kit: translation on the device, and it does not send text to the internet.
+We also share if the law requires it or there is a court order.
+
+Article 6
+
+Transferring data outside Egypt
+
+The database is on Supabase outside Egypt, which means your data is transferred and stored outside Egypt. That is why we take your agreement to the transfer, and we are bound by a cross-border transfer permit from the Centre.
+
+Article 7
+
+How long we keep it
+
+A declined or cancelled request: 6 months.
+A completed booking: 3 years, for disputes and accounting.
+Verification photos for a guide: as long as the account is active plus one year, and 30 days if the application is rejected.
+Complaints: two years. Place requests: one year.
+Reviews: as long as the account exists, and you can remove them yourself.
+After that period we erase the data or make it anonymous.
+
+Article 8
+
+Your rights
+
+To know what data we hold and to see it.
+To correct, amend or delete it.
+To withdraw your agreement at any time.
+To object to the processing, or to limit it to a particular scope.
+To know if there has been a breach of your data.
+We answer your request within 6 working days, and a deletion request is made from inside the app or to omegaemrat@gmail.com, and we carry it out within 30 days.
+
+Article 9
+
+Security
+
+All connections are encrypted, and access to verification photos is restricted. If there is a breach we notify the Centre within 72 hours, and we notify you within 3 working days.
+
+Article 10
+
+Children
+
+The app is for 18 and over. If we learn that there is data belonging to a child, we delete it.
+
+Article 11
+
+Advertising
+
+We use Google AdMob, and Google may use the advertising id to show ads. You can turn off personalised ads from your phone settings.
+
+Article 12
+
+Changes and complaints
+
+If we change the policy we publish a new version with a number and a date, and we ask for your agreement again if the change matters.
+
+If you are not satisfied with our answer, you can complain to the Personal Data Protection Centre at pdpc.gov.eg.
+
+Last updated: 7 December 2026. Version 1.0."""
+
+// The documents follow the app's language, like every other screen.
+fun termsText(): String = if (I18n.lang == "ar") TERMS_TEXT_AR else TERMS_TEXT_EN
+fun privacyText(): String = if (I18n.lang == "ar") PRIVACY_TEXT_AR else PRIVACY_TEXT_EN
+
 fun appVersion(ctx: Context): String =
   try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
 
@@ -297,11 +528,6 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
       fontSize = 14.sp
     )
     Text(
-      t("We use your location to show nearby places. Refuse it and the app still works.",
-        "بنستخدم موقعك لعرض الأماكن القريبة. لو رفضت الإذن، التطبيق بيفضل شغال."),
-      fontSize = 14.sp
-    )
-    Text(
       t("When you book or send a complaint, what you write goes to that guide or to the app's team.",
         "لما تحجز أو تبعت شكوى، اللي بتكتبه بيروح للمرشد صاحب الحجز أو لإدارة التطبيق."),
       fontSize = 14.sp
@@ -318,10 +544,10 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
     )
     Spacer(Modifier.height(4.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-      TextButton(onClick = { doc = TERMS_TEXT }, contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp)) {
+      TextButton(onClick = { doc = termsText() }, contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp)) {
         Text(t("Terms of use", "شروط الاستخدام"), color = GoldDark, fontSize = 14.sp, fontWeight = FontWeight.Bold)
       }
-      TextButton(onClick = { doc = PRIVACY_TEXT }, contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp)) {
+      TextButton(onClick = { doc = privacyText() }, contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp)) {
         Text(t("Privacy policy", "سياسة الخصوصية"), color = GoldDark, fontSize = 14.sp, fontWeight = FontWeight.Bold)
       }
     }

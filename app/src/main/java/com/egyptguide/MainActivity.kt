@@ -396,10 +396,10 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
     } }
     // The terms and the privacy policy are one tap away, in the same words the gate shows.
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.Center) {
-      TextButton(onClick = { doc = TERMS_TEXT }) {
+      TextButton(onClick = { doc = termsText() }) {
         Text(t("Terms of use", "شروط الاستخدام"), fontSize = 12.sp, color = Color.Gray)
       }
-      TextButton(onClick = { doc = PRIVACY_TEXT }) {
+      TextButton(onClick = { doc = privacyText() }) {
         Text(t("Privacy", "الخصوصية"), fontSize = 12.sp, color = Color.Gray)
       }
     }
