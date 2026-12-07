@@ -35,6 +35,12 @@ timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
 
+# The consent gate, photographed. Nothing else runs.
+if [ -f ci/gate-only ]; then
+  bash ci/gate.sh
+  echo "GATE RUN DONE" >&3
+  exit 0
+fi
 # Can we run the game ourselves? This run answers that and nothing else.
 if [ -f ci/game-only ]; then
   bash ci/gametest.sh
