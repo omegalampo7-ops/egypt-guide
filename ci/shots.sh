@@ -10,6 +10,12 @@ OUT=/tmp/shots; mkdir -p $OUT
 exec 3>&1
 exec > $OUT/script.log 2>&1
 sudo apt-get install -y libpulse0 libnss3 libxkbfile1 libgl1 >/dev/null 2>&1
+if [ -f ci/hbproof-only ]; then
+  bash ci/hbproof.sh
+  echo "HBPROOF DONE" >&3
+  exit 0
+fi
+
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
 sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 export ANDROID_SDK_ROOT=$ANDROID_HOME
