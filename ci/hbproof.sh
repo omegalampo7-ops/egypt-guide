@@ -165,10 +165,14 @@ for n in root.iter('node'):
     if len(b)<4: continue
     x1,y1,x2,y2=b; w,h=x2-x1,y2-y1
     if w>500 and h>500 and (board is None or w*h>board[0]): board=(w*h,(x1+x2)//2,(y1+y2)//2)
-    if n.get('clickable')=='true' and 40<w<400 and 40<h<400:
-        if best is None or w*h>best[0]: best=(w*h,(x1+x2)//2,(y1+y2)//2)
+    cy=(y1+y2)//2
+    # Only cells below the bot's own panel: the panel is a real window over the game, and a tap at a
+    # cell behind it lands on the panel, which is exactly what the last run did (PROOF tap ok=false,
+    # "gesture cancelled", no cell uncovered).
+    if n.get('clickable')=='true' and 40<w<400 and 40<h<400 and cy>1150:
+        if best is None or w*h>best[0]: best=(w*h,(x1+x2)//2,cy)
 if best: print(best[1],best[2])
-elif board: print(board[1],board[2])
+elif board: print(board[1],max(board[2],1300))
 PYB
 )
 say "TARGET ${TARGET:-none}"
