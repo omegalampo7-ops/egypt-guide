@@ -85,6 +85,19 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     try { com.google.android.gms.ads.MobileAds.initialize(this) } catch (e: Exception) {}
+    // Notifications: the channel and the 15-minute check are set up here, and Android 13+ asks the
+    // person once for permission. Nothing is shown before they agree.
+    try {
+      Notify.channel(this)
+      if (android.os.Build.VERSION.SDK_INT >= 33 && !Notify.can(this)) {
+        requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 7)
+      }
+      scheduleStatusCheck(this)
+      val app = applicationContext
+      kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+        StatusCheck.run(app)
+      }
+    } catch (e: Exception) { }
     setContent { App(Prefs(this)) }
   }
 }
@@ -758,7 +771,15 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
       onPick = { price = (100 + it * 50).toString(); showPrice = false },
       onManual = { price = digitsOnly(it).ifBlank { "100" }; showPrice = false },
       onDismiss = { showPrice = false })
-    OutlinedTextField(license, { license = it }, Modifier.fillMaxWidth(), label = { Text(t("Tourist guide license number", "رقم رخصة المرشد السياحي")) }, singleLine = true)
+    // The server refuses anything that is not 5 to 12 digits. The button has to say the same thing
+    // before the tap, in Arabic, instead of letting a guide send "abc" and read a server error in English.
+    val lic = license.trim()
+    val licOk = lic.length in 5..12 && lic.all { it.isDigit() }
+    OutlinedTextField(license, { license = it }, Modifier.fillMaxWidth(),
+      label = { Text(t("Tourist guide license number", "رقم رخصة المرشد السياحي")) },
+      supportingText = { Text(t("5 to 12 digits.", "من ٥ لـ١٢ رقم."), fontSize = 12.sp) },
+      isError = license.isNotBlank() && !licOk, singleLine = true)
+    if (license.isNotBlank() && !licOk) Text(t("A licence number is 5 to 12 digits.", "رقم الرخصة لازم يكون من ٥ لـ١٢ رقم."), color = Color(0xFFB00020), fontSize = 12.sp)
     OutlinedTextField(phone, { phone = it }, Modifier.fillMaxWidth(),
       label = { Text(t("WhatsApp / phone", "واتساب / تليفون")) },
       supportingText = { Text(t("Shown only to tourists you accept.", "بيظهر بس للسياح اللي بتقبلهم."), fontSize = 12.sp) }, singleLine = true)
@@ -773,11 +794,14 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
             val id = Api.registerGuide(name.trim(), city, bio.trim(), langs.trim(), price.toInt(), license.trim(), phone.trim(), photo, key)
             prefs.guideId = id; prefs.guideKey = key
             onDone(id, key)
-          } catch (e: Exception) { err = e.message ?: "error" }
+          } catch (e: Exception) {
+            val m = e.message ?: "error"
+            err = if (m.contains("licence number must be")) t("A licence number is 5 to 12 digits.", "رقم الرخصة لازم يكون من ٥ لـ١٢ رقم.") else m
+          }
           busy = false
         }
       },
-      enabled = !busy && name.trim().length >= 2 && (price.toIntOrNull() ?: 0) >= 100 && license.trim().length >= 3 && phone.trim().length >= 7,
+      enabled = !busy && name.trim().length >= 2 && (price.toIntOrNull() ?: 0) >= 100 && licOk && phone.trim().length >= 7,
       modifier = Modifier.fillMaxWidth().height(52.dp)
     ) { Text(if (busy) "..." else t("Send for review", "ابعت للمراجعة"), fontSize = 17.sp) }
     Spacer(Modifier.height(24.dp))

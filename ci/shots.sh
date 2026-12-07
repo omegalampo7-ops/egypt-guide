@@ -126,6 +126,18 @@ $ADB logcat -d > $OUT/logcat-launch.txt 2>&1
 $ADB logcat -d | grep -iE "FATAL EXCEPTION|AndroidRuntime" | tail -60 > $OUT/crash.txt
 echo "CRASH LINES $(grep -c . $OUT/crash.txt)" >&3
 
+# Two proofs, one run: a notification for a status change, and the licence field's Arabic refusal.
+if [ -f ci/notify-check ]; then
+  bash ci/notify-check.sh
+  cd $GITHUB_WORKSPACE
+  git config user.name "ci"; git config user.email "ci@example.com"
+  git checkout --orphan notify-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+  cp $OUT/notify-*.png $OUT/notify.log . 2>/dev/null
+  git add -A; git commit -qm notify; git push -f origin notify-out > $OUT/push.log 2>&1
+  echo "NOTIFY CHECK DONE" >&3
+  exit 0
+fi
+
 # One card, one frame: the place whose card used to head with a bare English word.
 if [ -f ci/card-check ]; then
   bash ci/card-check.sh

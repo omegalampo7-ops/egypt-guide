@@ -89,4 +89,5 @@ dependencies {
   implementation("com.google.mlkit:translate:17.0.3")
   implementation("org.maplibre.gl:android-sdk:11.8.0")
   implementation("com.google.android.gms:play-services-ads:23.6.0")
+  implementation("androidx.work:work-runtime-ktx:2.9.1")
 }
