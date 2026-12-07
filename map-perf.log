@@ -1,0 +1,31 @@
+=== BEFORE: the published build
+PUBLISHED bytes=60155532 sha256=aed84f8e794c49dfd59546fff351e9c9864c415fe30eb045a00558a830f97106
+Performing Streamed Install
+Success
+INSTALL before exit=0
+MISS Map
+VIDEO before bytes=68070
+Total frames rendered: 0
+Janky frames: 0 (0.00%)
+Janky frames (legacy): 0 (0.00%)
+50th percentile: 4950ms
+90th percentile: 4950ms
+95th percentile: 4950ms
+99th percentile: 4950ms
+FRAME map-before.png bytes=250728
+=== AFTER: the same code with the new grouping
+BUILD EXIT 0
+Performing Streamed Install
+Success
+INSTALL after exit=0
+MISS Map
+VIDEO after bytes=61347
+Total frames rendered: 0
+Janky frames: 0 (0.00%)
+Janky frames (legacy): 0 (0.00%)
+50th percentile: 4950ms
+90th percentile: 4950ms
+95th percentile: 4950ms
+99th percentile: 4950ms
+FRAME map-after.png bytes=165321
+DONE
