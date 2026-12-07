@@ -6,6 +6,17 @@ PKG=com.egyptguide.app
 OUT=/tmp/shots; mkdir -p $OUT
 ADB=${ADB:-$ANDROID_HOME/platform-tools/adb}
 N=$OUT/audit.log
+
+# The first launch stacks three things on top of each other: the language dialog, the system
+# notification prompt, and the gate. Clear the two dialogs before touching a tab, or every tap after
+# this lands on a dialog and the tour reports a missing label instead of the screen it wanted.
+settle() {
+  tapw "Don't allow" >/dev/null 2>&1; sleep 2
+  tapw "Allow" >/dev/null 2>&1; sleep 2
+  tapw "OK" >/dev/null 2>&1; sleep 3
+  tapw "OK" >/dev/null 2>&1; sleep 2
+  dumpf
+}
 say() { echo "$@" >> $N; echo "$@" >&3; }
 dumpf() { $ADB shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; $ADB shell cat /sdcard/v.xml > /tmp/v.xml 2>&1; }
 findnode() { python3 - "$1" "$2" <<'PY'
@@ -57,6 +68,7 @@ $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1
 waitfor "Before you use the app" 30 || say "gate not seen"
 tapclass "CheckBox"; sleep 1
 tapw "I agree"; sleep 12
+settle
 
 inventory guides; shot audit-01-guides.png
 tapw "Map"; sleep 12; inventory map; shot audit-02-map.png
