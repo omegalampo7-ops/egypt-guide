@@ -48,8 +48,8 @@ fun DeleteDataScreen(prefs: Prefs, onClose: () -> Unit) {
     Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
       Text(t("Delete my data", "حذف بياناتي"), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = GoldDark)
       if (sent) {
-        Text(t("Your request arrived. Your data will be deleted and you will hear back at the email below.",
-               "طلبك وصل. هنمسح بياناتك وهنرد عليك على الإيميل اللي تحت."),
+        Text(t("We have your request. We review it and carry it out within 30 days at most; after that everything about you is deleted.",
+               "تم استلام طلبك. بنراجعه وبننفّذه في مدة أقصاها ٣٠ يوم، وبعدها بيتمسح كل حاجة عنك."),
           fontSize = 15.sp, color = Color(0xFF1B7F3B), fontWeight = FontWeight.Bold)
       } else {
         Text(t("When you send this, we delete what is held for this phone: the bookings you made, the complaints you sent, your place requests and your consent record.",
