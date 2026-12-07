@@ -4,7 +4,6 @@
 set +e
 # The update proof runs first and on its own: it needs a clean install of the previous version, and
 # the tour that follows leaves the app in a state that would confuse it.
-if [ -f ci/qf-shots ]; then bash ci/qfshots.sh; exit 0; fi
 if [ -f ci/run-update-test ]; then bash ci/update-test.sh; echo "UPDATE TEST DONE" >&3; exit 0; fi
 PKG=com.egyptguide.app
 OUT=/tmp/shots; mkdir -p $OUT
@@ -133,6 +132,7 @@ if [ -f ci/qf-build ]; then
   echo "QF DONE" >&3
   exit 0
 fi
+if [ -f ci/qf-shots ]; then bash ci/qfshots.sh; exit 0; fi
 if [ -f ci/cards ]; then
   bash ci/cards.sh
   echo "CARDS DONE" >&3
