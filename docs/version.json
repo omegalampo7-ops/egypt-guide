@@ -1,7 +1,7 @@
 {
-  "versionCode": 16,
-  "versionName": "0.2.14",
+  "versionCode": 17,
+  "versionName": "0.2.15",
   "apk": "https://github.com/omegalampo7-ops/egypt-guide/releases/download/store-apk/egypt-guide-release.apk",
-  "sha256": "0adc5c387eff78bd54942bbc9e1b8a9948a08e447579dc056a88340ef7062c27",
-  "notes": "نسخة 0.2.14: تصحيح موقع «هبنو» على الخريطة — الصف كان مربوط بنقطة غلط في OpenStreetMap قرب أسوان، واتظبط على 28.0406, 30.8446 من Trismegistos Places رقم TM Geo 2684، والكارت بقى يذكر المصدر."
+  "sha256": "0cbb25f2535fe1cebae04a0b96f5133f20ea35e8dbc28ad34281f39ff9708b64",
+  "notes": "نسخة 0.2.15: الإحداثيات في كارت المكان بقت مكتوبة بالاسم — «خط العرض …، خط الطول …» — بدل رقمين ورا بعض بيتقلب ترتيبهم في العرض العربي. وكارت «هبنو» اتصلح على 28.0406, 30.8446 من Trismegistos Places رقم TM Geo 2684، والمصدر مكتوب في الكارت."
 }
