@@ -1,0 +1,40 @@
+12-07 12:34:02.464 D/PrefCtrlListHelper( 1044): Could not find Context-only controller for pref: com.android.settings.gestures.DoubleTapScreenPreferenceController
+12-07 12:34:02.464 D/PrefCtrlListHelper( 1044): Could not find Context-only controller for pref: com.android.settings.gestures.PickupGesturePreferenceController
+12-07 12:34:02.491 W/SettingsPrefController( 1044): Skipping updateNonIndexableKeys, key already in list. com.android.settings.gestures.TapScreenGesturePreferenceController@923e850
+12-07 12:34:02.491 W/SettingsPrefController( 1044): Skipping updateNonIndexableKeys, key already in list. com.android.settings.gestures.DoubleTapScreenPreferenceController@2f27a49
+12-07 12:34:02.491 W/SettingsPrefController( 1044): Skipping updateNonIndexableKeys, key already in list. com.android.settings.gestures.PickupGesturePreferenceController@ff67f4e
+12-07 12:34:02.492 D/PrefCtrlListHelper( 1044): Could not find Context-only controller for pref: com.android.settings.gestures.AssistGestureSettingsPreferenceController
+12-07 12:34:02.492 D/AssistGesture( 1044): mAssistOnly:false, isSupported:false, isSensorAvailable:false
+12-07 12:34:02.492 D/PrefCtrlListHelper( 1044): Could not find Context-only controller for pref: com.android.settings.gestures.SwipeToNotificationPreferenceController
+12-07 12:34:02.492 D/PrefCtrlListHelper( 1044): Could not find Context-only controller for pref: com.android.settings.gestures.DoubleTapPowerPreferenceController
+12-07 12:34:02.492 D/PrefCtrlListHelper( 1044): Could not find Context-only controller for pref: com.android.settings.gestures.DoubleTwistPreferenceController
+12-07 12:34:02.492 D/PrefCtrlListHelper( 1044): Could not find Context-only controller for pref: com.android.settings.gestures.OneHandedEnablePreferenceController
+12-07 12:34:02.492 D/PrefCtrlListHelper( 1044): Could not find Context-only controller for pref: com.android.settings.gestures.TapScreenGesturePreferenceController
+12-07 12:34:02.492 D/PrefCtrlListHelper( 1044): Could not find Context-only controller for pref: com.android.settings.gestures.DoubleTapScreenPreferenceController
+12-07 12:34:02.492 D/PrefCtrlListHelper( 1044): Could not find Context-only controller for pref: com.android.settings.gestures.PickupGesturePreferenceController
+12-07 12:34:02.492 D/PrefCtrlListHelper( 1044): Could not find Context-only controller for pref: com.android.settings.gestures.PowerMenuPreferenceController
+12-07 12:34:02.492 D/PrefCtrlListHelper( 1044): Could not find Context-only controller for pref: com.android.settings.gestures.PreventRingingParentPreferenceController
+12-07 12:34:02.492 D/AssistGesture( 1044): mAssistOnly:false, isSupported:false, isSensorAvailable:false
+12-07 12:34:02.493 W/SettingsPrefController( 1044): Skipping updateNonIndexableKeys, key already in list. com.android.settings.gestures.SwipeToNotificationPreferenceController@edf7205
+12-07 12:34:02.493 W/SettingsPrefController( 1044): Skipping updateNonIndexableKeys, key already in list. com.android.settings.gestures.DoubleTwistPreferenceController@ebf425a
+12-07 12:34:02.493 W/SettingsPrefController( 1044): Skipping updateNonIndexableKeys, key already in list. com.android.settings.gestures.TapScreenGesturePreferenceController@942dc8b
+12-07 12:34:02.493 W/SettingsPrefController( 1044): Skipping updateNonIndexableKeys, key already in list. com.android.settings.gestures.DoubleTapScreenPreferenceController@f2c7168
+12-07 12:34:02.493 W/SettingsPrefController( 1044): Skipping updateNonIndexableKeys, key already in list. com.android.settings.gestures.PickupGesturePreferenceController@eea2981
+12-07 12:34:02.518 D/AssistGesture( 1044): mAssistOnly:false, isSupported:false, isSensorAvailable:false
+12-07 12:34:02.518 D/AssistGesture( 1044): mAssistOnly:false, isSupported:false, isSensorAvailable:false
+12-07 12:34:02.519 V/SettingsSearchProvider( 1044): com.android.settings.gestures.AssistGestureSettings$1@c58c8cf tried to add an empty non-indexable key
+12-07 12:34:04.051 W/IndexDataConverter( 4894): Skipping index for null-key item IndexData.Builder {title: Gestures,package: com.android.settings}
+12-07 12:34:04.105 W/IndexDataConverter( 4894): Cannot build sitemap pair for incomplete names dxw@3d4c8308  Gesture Navigation Sensitivity
+12-07 12:34:06.115 W/AccessibilityManagerService(  521):  wait for adding window timeout: 16
+12-07 12:34:09.497 D/SettingsSliceProvider( 1044): Built slice (content://com.android.settings.slices/action/screen_magnification_gestures_preference_screen) in: 0
+12-07 12:34:09.497 D/SettingsSliceProvider( 1044): content://com.android.settings.slices/action/screen_magnification_gestures_preference_screen loaded from cache
+12-07 12:34:09.498 D/SettingsSliceProvider( 1044): Built slice (content://com.android.settings.slices/action/gesture_double_tap_power) in: 0
+12-07 12:34:09.505 D/SliceBuilder( 1044): Creating slice for: com.android.settings.gestures.DoubleTapPowerPreferenceController
+12-07 12:34:15.150 D/AccessibilityManagerService(  521): changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-07 12:34:16.176 D/AccessibilityManagerService(  521): restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-07 12:34:19.505 D/SliceBuilder( 1044): Creating slice for: com.android.settings.accessibility.MagnificationGesturesPreferenceController
+12-07 12:34:22.506 D/AccessibilityManagerService(  521): changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-07 12:34:23.535 D/AccessibilityManagerService(  521): restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-07 12:34:25.151 W/AccessibilityManagerService(  521):  wait for adding window timeout: 21
+12-07 12:34:29.864 D/AccessibilityManagerService(  521): changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-07 12:34:30.971 D/AccessibilityManagerService(  521): restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users

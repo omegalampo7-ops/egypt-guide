@@ -1,0 +1,30 @@
+BOOT 1 at 74s
+GAME INSTALL exit=0 Success
+BOT BUILD app/build/outputs/apk/debug/app-debug.apk 36413993
+BOT INSTALL exit=0 Success
+A11Y com.omega.huntbot/com.omega.huntbot.BotService
+SHOT 10-game-before.png 155765 bytes (try 1)
+PICK skip 136 2274 SKIP
+TAP skip -> 136,2274 Broadcast completed: result=0
+12:34:17 PROOF caps=161 canPerformGestures=true
+12:34:17 PROOF dispatchGesture=true 136,2274
+12:34:17 PROOF tap 136,2274 returned=true
+12:34:17 PROOF callback=COMPLETED 136,2274
+SHOT 15-after-skip.png 148740 bytes (try 1)
+PICK newgame 540 1232 NEW GAME
+TAP newgame -> 540,1232 Broadcast completed: result=0
+12:34:24 PROOF caps=161 canPerformGestures=true
+12:34:24 PROOF dispatchGesture=true 540,1232
+12:34:24 PROOF tap 540,1232 returned=true
+12:34:24 PROOF callback=COMPLETED 540,1232
+SHOT 20-after-newgame.png 131802 bytes (try 1)
+PICK cell 122 1363 android.widget.LinearLayout
+TAP cell -> 122,1363 Broadcast completed: result=0
+12:34:31 PROOF caps=161 canPerformGestures=true
+12:34:31 PROOF dispatchGesture=true 122,1363
+12:34:31 PROOF tap 122,1363 returned=true
+12:34:31 PROOF callback=COMPLETED 122,1363
+SHOT 30-after-cell.png 132320 bytes (try 1)
+DIFF 20-after-newgame.png vs 30-after-cell.png md5 04498e08 6d52a691 bytes 132320
+FRAMEWORK 40 lines
+TOTAL 208s
