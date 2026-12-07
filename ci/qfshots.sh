@@ -19,7 +19,7 @@ pushout() {
 }
 trap pushout EXIT
 
-curl -sSL -o /tmp/qf.apk https://github.com/omegalampo7-ops/qassem-fatoura/releases/download/apk/qassem-fatoura.apk
+curl -sSL -o /tmp/qf.apk https://raw.githubusercontent.com/omegalampo7-ops/egypt-guide/qf-signed/qassem-fatoura.apk
 say "APK bytes=$(stat -c%s /tmp/qf.apk 2>/dev/null) sha=$(sha256sum /tmp/qf.apk | cut -d' ' -f1)"
 adb_ shell pm uninstall $PKG >/dev/null 2>&1
 adb_ install -r /tmp/qf.apk >> $N 2>&1
