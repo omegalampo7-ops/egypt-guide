@@ -120,34 +120,68 @@ sleep 4
 shot 20-panel-over-game.png
 say "PANEL FRAME $(stat -c%s $OUT/20-panel-over-game.png 2>/dev/null) bytes"
 
-# ---- 6. one real action, through the bot's own tapPx, aimed at a real button of the game
-TARGET=$(python3 - "$OUT/game-ui-before.xml" <<'PY'
-import re,sys
-try: s=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
+# ---- 6. real actions, every one of them through the bot's own tapPx
+# The game opens on a tutorial page, then its menu, then the board. Each step taps what the previous
+# screen's own UI tree named, so the coordinates are read from the game, not written here by hand.
+dump() { timeout 60 $ADB shell uiautomator dump /sdcard/$1 >/dev/null 2>&1; timeout 30 $ADB shell cat /sdcard/$1 > $OUT/$1 2>/dev/null; }
+find_text() {  # xml file, text to look for -> "x y"
+  python3 - "$OUT/$1" "$2" <<'PYT'
+import re,sys,xml.etree.ElementTree as ET
+try: root=ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit
+want=sys.argv[2].strip().lower()
+for n in root.iter('node'):
+    t=((n.get('text') or '')+' '+(n.get('content-desc') or '')).strip().lower()
+    if want in t:
+        b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+        print((b[0]+b[2])//2,(b[1]+b[3])//2); break
+PYT
+}
+bot_tap() {  # x y  -> the tap is made by the bot's accessibility service, not by adb input
+  timeout 60 $ADB shell am broadcast -a com.omega.huntbot.PROOF_TAP --ef x "$1" --ef y "$2" > $OUT/broadcast.txt 2>&1
+  say "BROADCAST tap $1,$2 $(tail -1 $OUT/broadcast.txt | tr -d '\r')"
+}
+# the tutorial page: SKIP is the game's own button
+dump t1.xml
+C=$(find_text t1.xml SKIP)
+say "TUTORIAL SKIP ${C:-none}"
+if [ -n "$C" ]; then set -- $C; bot_tap $1 $2; sleep 4; fi
+# the menu: NEW GAME
+dump t2.xml
+C=$(find_text t2.xml "NEW GAME")
+say "MENU NEW GAME ${C:-none}"
+if [ -n "$C" ]; then set -- $C; bot_tap $1 $2; sleep 5; fi
+shot 25-board.png
+dump t3.xml
+say "BOARD $(stat -c%s $OUT/25-board.png 2>/dev/null) bytes; ui $(stat -c%s $OUT/t3.xml 2>/dev/null) bytes"
+# the board: the largest square-ish clickable node on it, else the middle of the board view
+TARGET=$(python3 - "$OUT/t3.xml" <<'PYB'
+import re,sys,xml.etree.ElementTree as ET
+try: root=ET.parse(sys.argv[1]).getroot()
 except Exception: sys.exit()
-best=None
-for m in re.finditer(r'<node[^>]*clickable="true"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',s):
-    x1,y1,x2,y2=map(int,m.groups())
-    w,h=x2-x1,y2-y1
-    if w<80 or h<40: continue
-    area=w*h
-    if best is None or area>best[0]: best=(area,(x1+x2)//2,(y1+y2)//2)
+best=None; board=None
+for n in root.iter('node'):
+    b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+    if len(b)<4: continue
+    x1,y1,x2,y2=b; w,h=x2-x1,y2-y1
+    if w>500 and h>500 and (board is None or w*h>board[0]): board=(w*h,(x1+x2)//2,(y1+y2)//2)
+    if n.get('clickable')=='true' and 40<w<400 and 40<h<400:
+        if best is None or w*h>best[0]: best=(w*h,(x1+x2)//2,(y1+y2)//2)
 if best: print(best[1],best[2])
-PY
+elif board: print(board[1],board[2])
+PYB
 )
 say "TARGET ${TARGET:-none}"
 if [ -n "$TARGET" ]; then
   set -- $TARGET
-  timeout 60 $ADB shell am broadcast -a com.omega.huntbot.PROOF_TAP --ef x $1 --ef y $2 > $OUT/broadcast.txt 2>&1
-  say "BROADCAST $(tail -1 $OUT/broadcast.txt | tr -d '\r')"
+  bot_tap $1 $2
   sleep 4
   shot 30-after-bot-tap.png
-  timeout 60 $ADB shell uiautomator dump /sdcard/g2.xml >/dev/null 2>&1
-  timeout 30 $ADB shell cat /sdcard/g2.xml > $OUT/game-ui-after.xml 2>&1
-  BEFORE=$(sha256sum $OUT/10-game-before.png | cut -c1-16)
+  dump t4.xml
+  BEFORE=$(sha256sum $OUT/25-board.png | cut -c1-16)
   AFTER=$(sha256sum $OUT/30-after-bot-tap.png | cut -c1-16)
   say "SCREEN CHANGED $([ "$BEFORE" != "$AFTER" ] && echo yes || echo no) before=$BEFORE after=$AFTER"
-  say "UI CHANGED $([ "$(sha256sum $OUT/game-ui-before.xml | cut -c1-16)" != "$(sha256sum $OUT/game-ui-after.xml | cut -c1-16)" ] && echo yes || echo no)"
+  say "UI CHANGED $([ "$(sha256sum $OUT/t3.xml | cut -c1-16)" != "$(sha256sum $OUT/t4.xml | cut -c1-16)" ] && echo yes || echo no)"
 fi
 timeout 30 $ADB shell cat /sdcard/Android/data/com.omega.huntbot/files/log.txt 2>/dev/null | tail -20 > $OUT/bot-log.txt
 say "BOTLOG $(tail -3 $OUT/bot-log.txt | tr '\n' ' | ')"
