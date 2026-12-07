@@ -9,8 +9,9 @@ import java.io.File
  * FileProvider authority the installer gets, and which prefs file keeps the "متأخر" snooze.
  * The logic itself lives in shared/updatecheck/AppUpdate.kt, the same file every app uses.
  */
+typealias UpdateInfo = AppUpdate.Info
+
 object Update {
-  typealias Info = AppUpdate.Info
 
   private const val OWNER = "omegalampo7-ops"
   private const val REPO = "egypt-guide"
@@ -18,8 +19,8 @@ object Update {
   private const val AUTHORITY = "com.egyptguide.app.updates"
   private const val PREFS = "eg"
 
-  fun check(currentCode: Int): Info? = AppUpdate.find(OWNER, REPO, TAG, currentCode)
-  fun download(ctx: Context, info: Info): File? = AppUpdate.download(ctx, info, "egypt-guide")
+  fun check(currentCode: Int): UpdateInfo? = AppUpdate.find(OWNER, REPO, TAG, currentCode)
+  fun download(ctx: Context, info: UpdateInfo): File? = AppUpdate.download(ctx, info, "egypt-guide")
   fun install(ctx: Context, apk: File) = AppUpdate.install(ctx, apk, AUTHORITY)
   fun snoozed(ctx: Context): Boolean = AppUpdate.snoozed(ctx, PREFS)
   fun snooze(ctx: Context) = AppUpdate.snooze(ctx, PREFS)

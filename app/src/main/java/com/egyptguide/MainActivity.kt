@@ -550,7 +550,7 @@ fun BadgesSection(g: Guide) {
 @Composable
 fun UpdateBanner(prefs: Prefs, modifier: Modifier = Modifier) {
   val ctx = LocalContext.current
-  var info by remember { mutableStateOf<Update.Info?>(null) }
+  var info by remember { mutableStateOf<UpdateInfo?>(null) }
   var busy by remember { mutableStateOf(false) }
   var err by remember { mutableStateOf<String?>(null) }
   val scope = rememberCoroutineScope()
