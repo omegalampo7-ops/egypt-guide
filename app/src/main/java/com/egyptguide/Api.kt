@@ -104,6 +104,22 @@ object Api {
         o.getInt("agreed_price"), if (o.isNull("rating")) null else o.getInt("rating"), o.optString("review", "").ifBlank { null }) }
   }
 
+  // Complaints and the owner's two views of them. Every one of these is checked in the database: the
+  // table itself grants nothing to the public API, so these functions are the only way in or out.
+  suspend fun createComplaint(kind: String, body: String, fromKind: String, name: String, key: String, guide: String?): String =
+    call("POST", "/rest/v1/rpc/create_complaint", JSONObject().put("p_kind", kind).put("p_body", body)
+      .put("p_from_kind", fromKind).put("p_name", name).put("p_key", key)
+      .put("p_guide", guide ?: JSONObject.NULL).toString()).trim().trim('"')
+
+  suspend fun adminComplaints(key: String): JSONArray =
+    JSONArray(call("POST", "/rest/v1/rpc/admin_complaints", JSONObject().put("p_key", key).toString()))
+
+  suspend fun adminSetComplaintStatus(key: String, id: String, status: String): String =
+    call("POST", "/rest/v1/rpc/admin_set_complaint_status", JSONObject().put("p_key", key).put("p_id", id).put("p_status", status).toString())
+
+  suspend fun adminBookings(key: String): JSONArray =
+    JSONArray(call("POST", "/rest/v1/rpc/admin_bookings", JSONObject().put("p_key", key).toString()))
+
   suspend fun rate(booking: String, key: String, stars: Int, review: String) {
     call("POST", "/rest/v1/rpc/rate_booking", JSONObject().put("p_booking", booking).put("p_key", key).put("p_stars", stars).put("p_review", review).toString())
   }

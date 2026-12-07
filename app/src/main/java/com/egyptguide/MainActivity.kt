@@ -661,10 +661,18 @@ fun TripsScreen(prefs: Prefs, onFindGuide: () -> Unit = {}) {
     try { list = Api.myBookings(prefs.touristKey) } catch (e: Exception) { err = e.message }
     loading = false
   }
+  var complaining by remember { mutableStateOf(false) }
+  if (complaining) {
+    ComplaintScreen(prefs, "tourist", null, onClose = { complaining = false })
+    return
+  }
   Column(Modifier.fillMaxSize().padding(12.dp)) {
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
       Text(t("My trips", "رحلاتي"), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-      TextButton(onClick = { reload++ }) { Text(t("Refresh", "تحديث")) }
+      Row {
+        TextButton(onClick = { complaining = true }) { Text(t("Complaint", "شكوى"), color = GoldDark) }
+        TextButton(onClick = { reload++ }) { Text(t("Refresh", "تحديث")) }
+      }
     }
     if (loading) Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator(color = Gold) }
     else if (err != null) Text(err!!, color = Color.Red)
@@ -825,10 +833,18 @@ fun GuideDashboard(id: String, key: String, onLogout: () -> Unit) {
     loading = false
   }
   val status = state?.optString("status") ?: ""
+  var complaining by remember { mutableStateOf(false) }
+  if (complaining) {
+    ComplaintScreen(Prefs(LocalContext.current), "guide", id, onClose = { complaining = false })
+    return
+  }
   Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
       Text(t("Guide area", "منطقة المرشد"), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-      TextButton(onClick = { reload++ }) { Text(t("Refresh", "تحديث")) }
+      Row {
+        TextButton(onClick = { complaining = true }) { Text(t("Complaint", "شكوى"), color = GoldDark) }
+        TextButton(onClick = { reload++ }) { Text(t("Refresh", "تحديث")) }
+      }
     }
     if (loading) Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator(color = Gold) }
     err?.let { Text(it, color = Color.Red) }

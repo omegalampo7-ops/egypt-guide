@@ -128,7 +128,7 @@ echo "CRASH LINES $(grep -c . $OUT/crash.txt)" >&3
 
 # Two proofs, one run: a notification for a status change, and the licence field's Arabic refusal.
 if [ -f ci/notify-check ]; then
-  bash ci/notify-check.sh
+  bash ci/proof-check.sh
   cd $GITHUB_WORKSPACE
   git config user.name "ci"; git config user.email "ci@example.com"
   git checkout --orphan notify-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1

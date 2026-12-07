@@ -44,6 +44,20 @@ data class ReportItem(
   val lastReports: List<String>
 )
 
+data class AdminBookingRow(
+  val id: String, val tourist: String, val contact: String, val guide: String, val status: String,
+  val start: String, val days: Int, val people: Int, val price: Int, val rating: Int, val createdAt: String
+)
+
+fun parseBookings(a: org.json.JSONArray): List<AdminBookingRow> = (0 until a.length()).map { i ->
+  val o = a.getJSONObject(i)
+  AdminBookingRow(
+    o.optString("id"), o.optString("tourist_name"), o.optString("tourist_contact"), o.optString("guide_name"),
+    o.optString("status"), o.optString("start_date").take(10), o.optInt("days"), o.optInt("people"),
+    o.optInt("agreed_price"), o.optInt("rating"), o.optString("created_at").take(16).replace("T", " ")
+  )
+}
+
 // Hidden owner screen: reached only by long-pressing the top bar title, then entering the admin key.
 // The key is never shipped in the APK and never stored in the repo; the server refuses every call
 // without it, so a tourist or a guide who finds this screen sees only "not authorized".
@@ -59,6 +73,8 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
   var tab by remember { mutableStateOf(0) }              // 0 = reports, 1 = guides
   var guides by remember { mutableStateOf<List<PendingGuide>>(emptyList()) }
   var reports by remember { mutableStateOf<List<ReportItem>>(emptyList()) }
+  var complaints by remember { mutableStateOf<List<ComplaintItem>>(emptyList()) }
+  var bookings by remember { mutableStateOf<List<AdminBookingRow>>(emptyList()) }
   var msg by remember { mutableStateOf("") }
   var busy by remember { mutableStateOf(false) }
   // The post a decision is being made on, and which decision.
@@ -102,6 +118,8 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
         PendingGuide(o.optString("id"), o.optString("name"), o.optString("city"), o.optString("license_no"),
           o.optString("photo").ifBlank { null }, o.optString("created_at").take(10)) }
       reports = parseReports(Api.adminReports(k))
+      complaints = parseComplaints(Api.adminComplaints(k))
+      bookings = parseBookings(Api.adminBookings(k))
       authed = true; key = k; prefs.adminKey = k
     } catch (e: Exception) {
       authed = false; prefs.adminKey = ""; msg = e.message ?: "error"
@@ -112,6 +130,8 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
   suspend fun reload() {
     try {
       reports = parseReports(Api.adminReports(key))
+      complaints = parseComplaints(Api.adminComplaints(key))
+      bookings = parseBookings(Api.adminBookings(key))
       val g = Api.adminPendingGuides(key)
       guides = (0 until g.length()).map { i -> val o = g.getJSONObject(i)
         PendingGuide(o.optString("id"), o.optString("name"), o.optString("city"), o.optString("license_no"),
@@ -139,6 +159,11 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
             Text(t("Reports (" + reports.size + ")", "التقارير (" + arNum(reports.size) + ")"), fontSize = 14.sp, fontWeight = FontWeight.Bold) })
           Tab(selected = tab == 1, onClick = { tab = 1 }, text = {
             Text(t("Guides (" + guides.size + ")", "المرشدين (" + arNum(guides.size) + ")"), fontSize = 14.sp, fontWeight = FontWeight.Bold) })
+          Tab(selected = tab == 2, onClick = { tab = 2 }, text = {
+            Text(t("Complaints (" + complaints.count { it.status == "new" } + ")",
+                   "الشكاوي (" + arNum(complaints.count { it.status == "new" }) + ")"), fontSize = 14.sp, fontWeight = FontWeight.Bold) })
+          Tab(selected = tab == 3, onClick = { tab = 3 }, text = {
+            Text(t("Bookings (" + bookings.size + ")", "الحجوزات (" + arNum(bookings.size) + ")"), fontSize = 14.sp, fontWeight = FontWeight.Bold) })
         }
       }
       if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Gold)
@@ -202,6 +227,64 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
             }
           }
         }
+      } else if (tab == 2) {
+        if (complaints.isEmpty()) {
+          Box(Modifier.fillMaxSize(), Alignment.Center) { Text(t("No complaints. Nothing to answer.", "مفيش شكاوي. مفيش حاجة للرد."), color = Color.Gray) }
+        } else {
+          LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(complaints, key = { it.id }) { c ->
+              Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
+                Column(Modifier.padding(12.dp)) {
+                  Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                      Text(complaintKindLabel(c.kind), fontWeight = FontWeight.Bold, fontSize = 16.sp, color = GoldDark)
+                      Text(t("From a ", "من ") + (if (c.fromKind == "guide") t("guide", "مرشد") else t("tourist", "سايح"))
+                        + (if (c.fromName.isNotBlank()) " · " + c.fromName else "")
+                        + (if (c.guideName.isNotBlank()) " · " + t("about ", "عن ") + c.guideName else ""),
+                        fontSize = 12.sp, color = Color.DarkGray)
+                      Text(I18n.date(c.createdAt), fontSize = 12.sp, color = Color.Gray)
+                    }
+                    Box(Modifier.clip(RoundedCornerShape(8.dp)).background(
+                      when (c.status) { "new" -> Color(0xFFFFE9A8); "resolved" -> Color(0xFFE8F5E9); else -> Color(0xFFEDEDED) }
+                    ).padding(horizontal = 8.dp, vertical = 4.dp)) {
+                      Text(complaintStatusLabel(c.status), fontSize = 12.sp, color = GoldDark, fontWeight = FontWeight.Bold)
+                    }
+                  }
+                  Text(c.body, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
+                  Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (c.status == "new") OutlinedButton(
+                      onClick = { scope.launch { busy = true; msg = try { Api.adminSetComplaintStatus(key, c.id, "read"); complaints = parseComplaints(Api.adminComplaints(key)); t("Marked read.", "اتعلمت مقروءة.") } catch (e: Exception) { e.message ?: "error" }; busy = false } },
+                      modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))) { Text(t("Read", "اتقرت"), color = GoldDark) }
+                    if (c.status != "resolved") Button(
+                      onClick = { scope.launch { busy = true; msg = try { Api.adminSetComplaintStatus(key, c.id, "resolved"); complaints = parseComplaints(Api.adminComplaints(key)); t("Marked resolved.", "اتعلمت اتحلت.") } catch (e: Exception) { e.message ?: "error" }; busy = false } },
+                      colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B7F3B)),
+                      modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))) { Text(t("Resolved", "اتحلت")) }
+                  }
+                }
+              }
+            }
+          }
+        }
+      } else if (tab == 3) {
+        if (bookings.isEmpty()) {
+          Box(Modifier.fillMaxSize(), Alignment.Center) { Text(t("No bookings yet.", "مفيش حجوزات لسه."), color = Color.Gray) }
+        } else {
+          LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(bookings, key = { it.id }) { b ->
+              Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(1.dp)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                  Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                    Text(b.tourist + (if (b.guide.isNotBlank()) " → " + b.guide else " → " + t("any guide", "أي مرشد")), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(b.status, fontSize = 12.sp, color = GoldDark, fontWeight = FontWeight.Bold)
+                  }
+                  Text(b.contact + " · " + I18n.date(b.start) + " · " + I18n.count(b.days, "day", "days", "يوم", "يومين", "أيام", "يوم")
+                    + (if (b.price > 0) " · " + I18n.money(b.price) + " " + t("EGP", "جنيه") else ""), fontSize = 13.sp, color = Color.DarkGray)
+                  Text(t("Created ", "اتعمل ") + I18n.date(b.createdAt) + (if (b.rating > 0) " · " + t("rated ", "اتقيّم ") + I18n.num(b.rating) + "/5" else ""), fontSize = 12.sp, color = Color.Gray)
+                }
+              }
+            }
+          }
+        }
       } else if (guides.isEmpty()) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
           Text(t("Nothing waiting. Every guide has been reviewed.", "مفيش حد مستني. كل المرشدين اتراجعوا."), color = Color.Gray)
@@ -209,7 +292,7 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
             Text(t("Add a guide", "أضف مرشد"))
           }
         }
-      } else {
+      } else if (tab == 1) {
         Column(Modifier.fillMaxSize()) {
         Button(onClick = { adding = true }, modifier = Modifier.fillMaxWidth().padding(12.dp, 10.dp, 12.dp, 0.dp).height(46.dp)) {
           Text(t("Add a guide", "أضف مرشد"))
