@@ -1,6 +1,7 @@
 #!/bin/bash
-# Screenshots of قسّم الفاتورة on a real emulator, for its itch.io page. Nothing here is mocked: the
-# numbers are typed into the app's own fields and the result line is the app's own output.
+# Screenshots of قسّم الفاتورة on a real emulator, for its itch.io page. Numbers are typed into the
+# app's own fields with adb input text; the result line is the app's own output. The soft keyboard is
+# disabled so nothing covers the result and no BACK press is needed (BACK with no keyboard exits the app).
 set +e
 OUT=/tmp/qs; mkdir -p $OUT
 ADB=$ANDROID_HOME/platform-tools/adb
@@ -43,55 +44,59 @@ timeout 180 $ADB install -r $OUT/q.apk > $OUT/install.txt 2>&1
 say "INSTALL exit=$? $(tail -1 $OUT/install.txt | tr -d '\r')"
 $ADB shell settings put system show_touches 0 >/dev/null 2>&1
 $ADB shell wm dismiss-keyguard >/dev/null 2>&1
+for ime in $(timeout 30 $ADB shell ime list -s 2>/dev/null | tr -d '\r'); do
+  timeout 20 $ADB shell ime disable "$ime" >/dev/null 2>&1; say "IME off $ime"
+done
 timeout 60 $ADB shell monkey -p com.qassem.fatoura -c android.intent.category.LAUNCHER 1 > $OUT/launch.txt 2>&1
 sleep 12
 shot() { timeout 40 $ADB exec-out screencap -p > $OUT/$1; say "SHOT $1 $(stat -c%s $OUT/$1 2>/dev/null)"; }
 dump() { timeout 60 $ADB shell uiautomator dump /sdcard/q.xml >/dev/null 2>&1; timeout 30 $ADB shell cat /sdcard/q.xml > $OUT/$1 2>/dev/null; }
-findn() { python3 - "$OUT/$1" "$2" "$3" <<'PY'
+txts() { python3 - "$OUT/$1" <<'PY'
+import sys,xml.etree.ElementTree as ET
+try: r=ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit
+print(' | '.join([(n.get('text') or '') for n in r.iter('node') if (n.get('text') or '').strip()])[:500])
+PY
+}
+tapw() { local c; for i in 1 2 3; do dump t.xml; c=$(python3 - "$OUT/t.xml" "$1" <<'PY'
 import re,sys,xml.etree.ElementTree as ET
 try: root=ET.parse(sys.argv[1]).getroot()
 except Exception: raise SystemExit
-want=sys.argv[2].lower(); exact=len(sys.argv)>3 and sys.argv[3]=='exact'
-part=None
 for n in root.iter('node'):
-    for a in ('text','content-desc'):
-        v=(n.get(a) or '')
-        if not v: continue
-        hit = (v.strip()==sys.argv[2]) if exact else (want in v.lower())
-        if hit:
-            b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
-            print((b[0]+b[2])//2,(b[1]+b[3])//2); raise SystemExit
+    if (n.get('text') or '').strip()==sys.argv[2]:
+        b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+        print((b[0]+b[2])//2,(b[1]+b[3])//2); raise SystemExit
 PY
-}
-tapw() { local c; for i in 1 2 3; do dump t.xml; c=$(findn t.xml "$1" "${2:-part}"); [ -n "$c" ] && { timeout 30 $ADB shell input tap $c >/dev/null 2>&1; say "TAP $1 -> $c"; return 0; }; sleep 2; done; say "MISS $1"; return 1; }
+); [ -n "$c" ] && { timeout 30 $ADB shell input tap $c >/dev/null 2>&1; say "TAP $1 -> $c"; return 0; }; sleep 2; done; say "MISS $1"; return 1; }
+tapet() { local c; dump e.xml; c=$(python3 - "$OUT/e.xml" "$1" <<'PY'
+import re,sys,xml.etree.ElementTree as ET
+try: root=ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit
+es=[]
+for n in root.iter('node'):
+    if 'EditText' in (n.get('class') or ''):
+        b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+        es.append(((b[0]+b[2])//2,(b[1]+b[3])//2))
+i=int(sys.argv[2])
+if len(es)>i: print(*es[i])
+PY
+); [ -n "$c" ] && { timeout 30 $ADB shell input tap $c >/dev/null 2>&1; say "TAPEDIT $1 -> $c"; return 0; }; say "MISSEDIT $1"; return 1; }
 shot 1-empty-ar.png
 dump s1.xml
-say "SCREEN1 $(python3 - $OUT/s1.xml <<'PY'
-import sys,xml.etree.ElementTree as ET
-try: r=ET.parse(sys.argv[1]).getroot()
-except Exception: raise SystemExit
-print(' | '.join([ (n.get('text') or '') for n in r.iter('node') if (n.get('text') or '').strip() ])[:300])
-PY
-)"
-tapw "إجمالي الفاتورة" && { timeout 30 $ADB shell input text 850 >/dev/null 2>&1; sleep 2; }
-$ADB shell input keyevent 4 >/dev/null 2>&1; sleep 1
-tapw "خصم" && { timeout 30 $ADB shell input text 50 >/dev/null 2>&1; sleep 2; }
-$ADB shell input keyevent 4 >/dev/null 2>&1; sleep 1
-tapw "+" exact; tapw "+" exact
-tapw "١٢" 
-$ADB shell input keyevent 4 >/dev/null 2>&1; sleep 2
+say "SCREEN1 $(txts s1.xml)"
+tapet 0; sleep 2; timeout 30 $ADB shell input text 850 >/dev/null 2>&1; sleep 2
+dump f1.xml; say "FIELD1 $(txts f1.xml)"
+tapet 1; sleep 2; timeout 30 $ADB shell input text 50 >/dev/null 2>&1; sleep 2
+dump f2.xml; say "FIELD2 $(txts f2.xml)"
+tapw "+"; tapw "+"; tapw "١٢٪"
+sleep 3
 shot 2-filled-ar.png
 dump s2.xml
-say "SCREEN2 $(python3 - $OUT/s2.xml <<'PY'
-import sys,xml.etree.ElementTree as ET
-try: r=ET.parse(sys.argv[1]).getroot()
-except Exception: raise SystemExit
-print(' | '.join([ (n.get('text') or '') for n in r.iter('node') if (n.get('text') or '').strip() ])[:400])
-PY
-)"
-tapw "EN" exact; sleep 3
+say "SCREEN2 $(txts s2.xml)"
+tapw "EN"; sleep 4
 shot 3-filled-en.png
 dump s3.xml
+say "SCREEN3 $(txts s3.xml)"
 say "TOTAL $(el)s"
 pushout
 say DONE
