@@ -1,7 +1,7 @@
 {
-  "versionCode": 15,
-  "versionName": "0.2.13",
+  "versionCode": 16,
+  "versionName": "0.2.14",
   "apk": "https://github.com/omegalampo7-ops/egypt-guide/releases/download/store-apk/egypt-guide-release.apk",
-  "sha256": "8746625cf94706775b9a53f9e32dd0094e8b831dead2b0bd8adef3a85ee3000b",
-  "notes": "نسخة 0.2.13: وحدة إعلان البانر اتغيرت لوحدة سليمة بعد ما القديمة اتعلّمت «غير سارٍ» في AdMob، وإنترستيشن بيظهر كل ٥ تنقلات بين الشاشات، وزرار «شيل الإعلانات ٢٤ ساعة» في آخر قايمة المرشدين."
+  "sha256": "0adc5c387eff78bd54942bbc9e1b8a9948a08e447579dc056a88340ef7062c27",
+  "notes": "نسخة 0.2.14: تصحيح موقع «هبنو» على الخريطة — الصف كان مربوط بنقطة غلط في OpenStreetMap قرب أسوان، واتظبط على 28.0406, 30.8446 من Trismegistos Places رقم TM Geo 2684، والكارت بقى يذكر المصدر."
 }
