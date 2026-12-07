@@ -1,0 +1,60 @@
+SCREEN 1080 x 2400
+APK bytes=60155536 SHA256=7166e0a8209b7d02b6b628badd4cc4b469d240b89cd8df3e5da5875e729b8efd
+Success
+Performing Streamed Install
+Success
+INSTALL exit=0
+Starting: Intent { cmp=com.egyptguide.app/com.egyptguide.MainActivity }
+FRAME gate-en.png bytes=147047
+TAP Privacy policy -> 433 1237
+FRAME privacy-en.png bytes=240611
+STEP privacy text NOT on screen
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text="Back"
+text=""
+text=""
+text=""
+LAMPO package=com.aistudio.spaceocean.rvmpxq
+Performing Streamed Install
+Success
+LAMPO INSTALL exit=0
+  bash arg: -p
+  bash arg: com.aistudio.spaceocean.rvmpxq
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, com.aistudio.spaceocean.rvmpxq, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.aistudio.spaceocean.rvmpxq"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.aistudio.spaceocean.rvmpxq"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=29ms (0ms mobile, 0ms wifi, 29ms not connected)
+TAP Allow -> 540 1096
+STEP picker gone after 1
+FRAME lampo-home.png bytes=118374
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text="Allow LAMPO Note to send you notifications?"
+text=""
+text="Allow"
+text="Don’t allow"
+STEP inside the app
+LAMPO CRASH fatals=0
+DONE
