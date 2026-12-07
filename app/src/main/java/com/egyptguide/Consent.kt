@@ -3,7 +3,9 @@ package com.egyptguide
 import android.app.Activity
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -495,7 +497,6 @@ fun appVersion(ctx: Context): String =
 fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
   val ctx = LocalContext.current
   val scope = rememberCoroutineScope()
-  var checked by remember { mutableStateOf(false) }
   var refused by remember { mutableStateOf(false) }
   var doc by remember { mutableStateOf("") }
 
@@ -508,10 +509,7 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
     return
   }
 
-  Column(
-    Modifier.fillMaxSize().background(Sand).verticalScroll(rememberScrollState()).padding(20.dp),
-    verticalArrangement = Arrangement.spacedBy(10.dp)
-  ) {
+  Column(Modifier.fillMaxSize().background(Sand).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
       TextButton(onClick = { prefs.lang = "ar"; prefs.langPicked = true; I18n.choose("ar") }) {
         Text("العربية", color = if (I18n.lang == "ar") GoldDark else Color(0xFF8A8A8A), fontWeight = FontWeight.Bold)
@@ -520,61 +518,52 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
         Text("English", color = if (I18n.lang == "en") GoldDark else Color(0xFF8A8A8A), fontWeight = FontWeight.Bold)
       }
     }
-    Text(t("Egypt Guide", "مرشد مصر"), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = GoldDark)
+    Text(t("Egypt Guide", "مرشد مصر"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = GoldDark)
     Text(t("Before you use the app", "قبل ما تستخدم التطبيق"), fontSize = 16.sp, fontWeight = FontWeight.Bold)
-    Text(
-      t("The app shows places and guides in Egypt. Booking and payment are between you and the guide.",
-        "التطبيق بيعرض أماكن ومرشدين في مصر. الحجز والدفع بينك وبين المرشد مباشرة."),
-      fontSize = 14.sp
-    )
-    Text(
-      t("When you book or send a complaint, what you write goes to that guide or to the app's team.",
-        "لما تحجز أو تبعت شكوى، اللي بتكتبه بيروح للمرشد صاحب الحجز أو لإدارة التطبيق."),
-      fontSize = 14.sp
-    )
-    Text(
-      t("The app shows ads from Google, and its SDK collects the advertising id.",
-        "التطبيق بيعرض إعلانات من Google، والـSDK بتاعتها بتجمع معرّف الإعلان."),
-      fontSize = 14.sp
-    )
-    Text(
-      t("No account, and no data is sold. You can ask for your data to be deleted at the email below.",
-        "مفيش حساب، ومفيش بيع بيانات. تقدر تطلب حذف بياناتك على الإيميل اللي تحت."),
-      fontSize = 14.sp
-    )
-    Spacer(Modifier.height(4.dp))
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-      TextButton(onClick = { doc = termsText() }, contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp)) {
-        Text(t("Terms of use", "شروط الاستخدام"), color = GoldDark, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    // The terms and the privacy policy sit on this screen in full, in a box that scrolls on its own, so
+    // nobody has to open anything to read what they are agreeing to, and nothing can hide the accept
+    // button behind a link. One button, and it is the only way in.
+    Box(
+      Modifier.weight(1f).fillMaxWidth()
+        .border(1.dp, Color(0xFFD9D2C0), RoundedCornerShape(10.dp))
+        .verticalScroll(rememberScrollState()).padding(12.dp)
+    ) {
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(t("The app shows places and guides in Egypt. Booking and payment are between you and the guide.",
+               "التطبيق بيعرض أماكن ومرشدين في مصر. الحجز والدفع بينك وبين المرشد مباشرة."), fontSize = 14.sp)
+        Text(t("When you book or send a complaint, what you write goes to that guide or to the app's team.",
+               "لما تحجز أو تبعت شكوى، اللي بتكتبه بيروح للمرشد صاحب الحجز أو لإدارة التطبيق."), fontSize = 14.sp)
+        Text(t("The app shows ads from Google, and its SDK collects the advertising id.",
+               "التطبيق بيعرض إعلانات من Google، والـSDK بتاعتها بتجمع معرّف الإعلان."), fontSize = 14.sp)
+        Text(t("No account, and no data is sold. You can ask for your data to be deleted from the app at any time.",
+               "مفيش حساب، ومفيش بيع بيانات. تقدر تطلب حذف بياناتك من داخل التطبيق في أي وقت."), fontSize = 14.sp)
+        Spacer(Modifier.height(4.dp))
+        Text(t("Terms of use", "شروط الاستخدام"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = GoldDark)
+        Text(termsText(), fontSize = 13.sp, color = Color(0xFF3A3A3A))
+        Spacer(Modifier.height(8.dp))
+        Text(t("Privacy policy", "سياسة الخصوصية"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = GoldDark)
+        Text(privacyText(), fontSize = 13.sp, color = Color(0xFF3A3A3A))
       }
-      TextButton(onClick = { doc = privacyText() }, contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp)) {
-        Text(t("Privacy policy", "سياسة الخصوصية"), color = GoldDark, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-      }
-    }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-      Checkbox(checked = checked, onCheckedChange = { checked = it })
-      Text(
-        t("I have read and I agree to the terms of use and the privacy policy",
-          "أقرأت شروط الاستخدام وسياسة الخصوصية وموافق عليهم"),
-        fontSize = 14.sp, modifier = Modifier.padding(end = 4.dp)
-      )
     }
     Button(
       onClick = {
         // Recorded on the phone first so a lost signal never loses the agreement, then sent once.
         prefs.consentVersion = TERMS_VERSION
+        prefs.consentAt = System.currentTimeMillis()
         prefs.consentPending = true
         onAccepted()
         scope.launch {
           try { Api.recordConsent(prefs.installId, TERMS_VERSION, appVersion(ctx)); prefs.consentPending = false } catch (e: Exception) { }
         }
       },
-      enabled = checked,
-      colors = ButtonDefaults.buttonColors(containerColor = Gold, disabledContainerColor = Color(0xFFD9D2C0)),
+      colors = ButtonDefaults.buttonColors(containerColor = Gold),
       modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-    ) { Text(t("I agree", "موافق"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White) }
-    TextButton(onClick = { refused = true }, modifier = Modifier.fillMaxWidth()) {
-      Text(t("I do not agree", "مش موافق"), color = Color(0xFF8B0000), fontSize = 15.sp)
+    ) { Text(t("I agree to the terms of use and the privacy policy", "أوافق على شروط الاستخدام وسياسة الخصوصية"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+      TextButton(onClick = { refused = true }) {
+        Text(t("I do not agree", "مش موافق"), color = Color(0xFF8B0000), fontSize = 14.sp)
+      }
+      Text(TERMS_SUPPORT_EMAIL, fontSize = 11.sp, color = Color(0xFF6A6A6A))
     }
     Text(TERMS_SUPPORT_EMAIL, fontSize = 12.sp, color = Color(0xFF6A6A6A))
   }
