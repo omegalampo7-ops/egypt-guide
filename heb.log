@@ -1,0 +1,16 @@
+Performing Streamed Install
+Success
+INSTALL exit=0 apk=app/build/outputs/apk/debug/app-debug.apk
+TAP class CheckBox
+TAP ok I agree
+MISS Don't allow
+TAP ok Allow
+TAP ok OK
+TAP ok EN
+TAP ok العربية
+MISS OK
+SETUP done
+TAP ok الخريطة
+FRAME heb-card-plain.png bytes=638853
+heb-card :: اضغط على علامة لتشوف المكان. اضغط على مجموعة تكبّر. | مش لاقي مكان؟ | الكل | آثار | أماكن جذب | متاحف | تاريخية | قِلاع وقصور | ٢٤٣١ مكان · ١١ فئة | آثار | English houses (ruins) | مفيش معلومات موثّقة عن المكان ده لحد الآن. | خط العرض 28.3573، خط الطول 28.9021 | دوّر عليه في ويكيبيديا | إغلاق | © OpenFreeMap · © OpenMapTiles · بيانات من OpenStreetMap
+DONE
