@@ -779,6 +779,10 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
   var photo by remember { mutableStateOf<String?>(null) }
   var busy by remember { mutableStateOf(false) }
   var err by remember { mutableStateOf<String?>(null) }
+  // The three statements from the legal document, each on its own. None is ticked for anybody.
+  var gLicensed by remember { mutableStateOf(false) }
+  var gVerify by remember { mutableStateOf(false) }
+  var gShown by remember { mutableStateOf(false) }
   val scope = rememberCoroutineScope()
   val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
     if (uri != null) try { ctx.contentResolver.openInputStream(uri)?.use { photo = encodePhoto(it.readBytes()) } } catch (e: Exception) { err = e.message }
@@ -823,6 +827,22 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
       label = { Text(t("WhatsApp / phone", "واتساب / تليفون")) },
       supportingText = { Text(t("Shown only to tourists you accept.", "بيظهر بس للسياح اللي بتقبلهم."), fontSize = 12.sp) }, singleLine = true)
     OutlinedTextField(bio, { bio = it }, Modifier.fillMaxWidth(), label = { Text(t("About you and the places you cover", "نبذة عنك والأماكن اللي بتغطيها")) }, minLines = 3)
+    // The words are the legal document's, not written here.
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      Checkbox(gLicensed, { gLicensed = it })
+      Text(t("I declare that I am a tourist guide licensed by the Ministry of Tourism and Antiquities and registered with the Guides' Syndicate, and that the licence number I wrote is correct.",
+             "أُقرّ إني مرشد سياحي مرخّص من وزارة السياحة والآثار ومقيّد في نقابة المرشدين، وإن رقم الرخصة اللي كتبته صح."), fontSize = 13.sp)
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      Checkbox(gVerify, { gVerify = it })
+      Text(t("I agree that you verify my licence number and record the result and its date.",
+             "موافق إنكم تتحققوا من رقم رخصتي، وتسجلوا نتيجة التحقق وتاريخه."), fontSize = 13.sp)
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      Checkbox(gShown, { gShown = it })
+      Text(t("I agree that my name, city, languages, price, bio and photo appear to tourists.",
+             "موافق إن اسمي ومدينتي ولغاتي وسعري ونبذتي وصورتي تظهر للسايحين."), fontSize = 13.sp)
+    }
     err?.let { Text(it, color = Color.Red) }
     Button(
       onClick = {
@@ -833,6 +853,7 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
           (price.toIntOrNull() ?: 0) < 1 -> I18n.tr("Write your price per day.", "اكتب سعرك في اليوم.")
           !licOk -> I18n.tr("A licence number is 5 to 12 digits.", "رقم الرخصة لازم يكون من ٥ لـ١٢ رقم.")
           phone.trim().length < 7 -> I18n.tr("Write a phone number we can reach you on.", "اكتب رقم تليفون نوصلك عليه.")
+          !(gLicensed && gVerify && gShown) -> I18n.tr("Tick the three statements before sending.", "علّم على التلات إقرارات قبل الإرسال.")
           else -> null
         }
         if (missing != null) { err = missing; return@Button }
@@ -842,6 +863,12 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
             val key = UUID.randomUUID().toString().replace("-", "").take(16)
             val id = Api.registerGuide(name.trim(), city, bio.trim(), langs.trim(), price.toInt(), license.trim(), phone.trim(), photo, key)
             prefs.guideId = id; prefs.guideKey = key
+            // The guide's three statements are on record before the registration is sent, with the
+            // version of each document and the hash of the words that were on screen.
+            try {
+              Api.recordConsentFull(prefs.installId, "guide", TERMS_VER, PRIVACY_VER, GATE_VER, GUIDE_VER,
+                gateTextSha256(), appVersion(ctx), android.os.Build.MODEL, System.currentTimeMillis())
+            } catch (e: Exception) { }
             onDone(id, key)
           } catch (e: Exception) {
             val m = e.message ?: "error"
