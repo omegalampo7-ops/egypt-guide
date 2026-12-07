@@ -77,6 +77,9 @@ class Prefs(ctx: Context) {
   var touristName: String get() = p.getString("tname", "") ?: ""; set(v) { p.edit().putString("tname", v).apply() }
   var touristContact: String get() = p.getString("tcontact", "") ?: ""; set(v) { p.edit().putString("tcontact", v).apply() }
   var langPicked: Boolean get() = p.getBoolean("lp", false); set(v) { p.edit().putBoolean("lp", v).apply() }
+  // The terms version this phone agreed to. A new version asks again.
+  var consentVersion: String get() = p.getString("consent", "") ?: ""; set(v) { p.edit().putString("consent", v).apply() }
+  var consentPending: Boolean get() = p.getBoolean("consentPending", false); set(v) { p.edit().putBoolean("consentPending", v).apply() }
   // Owner admin key, typed once on the hidden screen. Never shipped in the APK.
   var adminKey: String get() = p.getString("adminkey", "") ?: ""; set(v) { p.edit().putString("adminkey", v).apply() }
 }
@@ -84,9 +87,15 @@ class Prefs(ctx: Context) {
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    // Ads, notifications and the status check all reach the network, so none of them start until the
+    // person has agreed to the terms. App() calls startWork() the moment they do.
+    if (Prefs(this).consentVersion == TERMS_VERSION) startWork()
+    setContent { App(Prefs(this), onConsent = { startWork() }) }
+  }
+
+  // Everything that talks to the network or shows a notification. Called only after consent.
+  fun startWork() {
     try { com.google.android.gms.ads.MobileAds.initialize(this) } catch (e: Exception) {}
-    // Notifications: the channel and the 15-minute check are set up here, and Android 13+ asks the
-    // person once for permission. Nothing is shown before they agree.
     try {
       Notify.channel(this)
       if (android.os.Build.VERSION.SDK_INT >= 33 && !Notify.can(this)) {
@@ -98,15 +107,22 @@ class MainActivity : ComponentActivity() {
         StatusCheck.run(app)
       }
     } catch (e: Exception) { }
-    setContent { App(Prefs(this)) }
   }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun App(prefs: Prefs) {
+fun App(prefs: Prefs, onConsent: () -> Unit = {}) {
   val ctx = LocalContext.current
-  LaunchedEffect(Unit) { I18n.init(ctx, prefs.lang); try { Api.pingInstall(prefs.installId) } catch (e: Exception) {}; InterstitialAds.preload(ctx) }
+  var consented by remember { mutableStateOf(prefs.consentVersion == TERMS_VERSION) }
+  LaunchedEffect(consented) {
+    I18n.init(ctx, prefs.lang)
+    if (!consented) return@LaunchedEffect
+    try { Api.pingInstall(prefs.installId) } catch (e: Exception) {}
+    // An agreement made without a signal is sent the next time the app opens.
+    if (prefs.consentPending) try { Api.recordConsent(prefs.installId, TERMS_VERSION, appVersion(ctx)); prefs.consentPending = false } catch (e: Exception) {}
+    InterstitialAds.preload(ctx)
+  }
   val ar = I18n.lang in I18n.rtl
   var pickLang by remember { mutableStateOf(!prefs.langPicked) }
   var tab by remember { mutableStateOf(0) }
@@ -116,6 +132,9 @@ fun App(prefs: Prefs) {
   CompositionLocalProvider(LocalLayoutDirection provides if (ar) LayoutDirection.Rtl else LayoutDirection.Ltr) {
     MaterialTheme(colorScheme = lightColorScheme(primary = Gold, onPrimary = Color.White, secondary = GoldDark, background = Sand, surface = Color.White,
       primaryContainer = Color(0xFFFFE9A8), onPrimaryContainer = GoldDark)) {
+      if (!consented) {
+        ConsentGate(prefs) { consented = true; onConsent() }
+      } else {
       Scaffold(
         containerColor = Sand,
         topBar = {
@@ -179,6 +198,7 @@ fun App(prefs: Prefs) {
           }
           if (adminOpen) AdminPanel(prefs) { adminOpen = false }
         }
+      }
       }
     }
   }

@@ -164,6 +164,11 @@ object Api {
 
 
   // Install count we can actually verify. One random id per install, no personal data.
+  suspend fun recordConsent(install: String, version: String, appVersion: String) {
+    call("POST", "/rest/v1/rpc/record_consent",
+      org.json.JSONObject().put("p_install", install).put("p_version", version).put("p_app_version", appVersion).toString())
+  }
+
   suspend fun pingInstall(install: String) {
     call("POST", "/rest/v1/rpc/app_ping", JSONObject().put("p_install", install).toString())
   }
