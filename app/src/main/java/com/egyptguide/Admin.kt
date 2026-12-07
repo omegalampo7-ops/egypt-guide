@@ -95,7 +95,8 @@ fun parseBookings(a: org.json.JSONArray): List<AdminBookingRow> = (0 until a.len
 // post went away, and because an unexplained hide is indistinguishable from a bug.
 @Composable
 fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
-  var key by remember { mutableStateOf(prefs.adminKey) }
+  // The key lives only in memory for this screen: nothing is written to the device.
+  var key by remember { mutableStateOf("") }
   var entry by remember { mutableStateOf("") }
   var authed by remember { mutableStateOf(false) }
   var tab by remember { mutableStateOf(0) }              // 0 = reports, 1 = guides
@@ -152,9 +153,9 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
       bookings = parseBookings(Api.adminBookings(k))
       places = parsePlaceRequests(Api.adminPlaceRequests(k))
       deletions = parseDeletions(Api.adminDeletionRequests(k))
-      authed = true; key = k; prefs.adminKey = k
+      authed = true; key = k
     } catch (e: Exception) {
-      authed = false; prefs.adminKey = ""; msg = e.message ?: "error"
+      authed = false; key = ""; msg = e.message ?: "error"
     }
     busy = false
   }
