@@ -10,6 +10,13 @@ OUT=/tmp/shots; mkdir -p $OUT
 exec 3>&1
 exec > $OUT/script.log 2>&1
 sudo apt-get install -y libpulse0 libnss3 libxkbfile1 libgl1 >/dev/null 2>&1
+# The arm64 route for the game, one image and one boot under TCG. Nothing else runs.
+if [ -f ci/hbarm64-only ]; then
+  bash ci/hbarm64.sh
+  echo "HBARM DONE" >&3
+  exit 0
+fi
+
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
 sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 export ANDROID_SDK_ROOT=$ANDROID_HOME
