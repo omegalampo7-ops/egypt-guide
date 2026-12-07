@@ -182,14 +182,14 @@ object Api {
 
   // The full consent record: which version of each document was accepted, when, on what device, and the
   // hash of the exact gate text that was on screen. The database refuses it unless all three were given.
-  suspend fun recordConsentFull(install: String, role: String, terms: String, privacy: String, gate: String,
+  suspend fun recordConsentFull(install: String, role: String, terms: String, privacy: String, gate: String, guide: String?,
                                 sha: String, appVersion: String, device: String, acceptedMs: Long) {
     val iso = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).apply {
       timeZone = java.util.TimeZone.getTimeZone("UTC")
     }.format(java.util.Date(acceptedMs))
     call("POST", "/rest/v1/rpc/record_consent_v2", org.json.JSONObject()
       .put("p_install", install).put("p_role", role)
-      .put("p_terms", terms).put("p_privacy", privacy).put("p_gate", gate)
+      .put("p_terms", terms).put("p_privacy", privacy).put("p_gate", gate).put("p_guide", guide ?: org.json.JSONObject.NULL)
       .put("p_choice_terms", true).put("p_choice_privacy", true).put("p_choice_transfer", true)
       .put("p_sha", sha).put("p_app_version", appVersion).put("p_device", device)
       .put("p_accepted", iso).toString())
