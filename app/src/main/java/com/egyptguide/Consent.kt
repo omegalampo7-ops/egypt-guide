@@ -497,7 +497,6 @@ fun privacyText(): String = if (I18n.lang == "ar") PRIVACY_TEXT_AR else PRIVACY_
 fun appVersion(ctx: Context): String =
   try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
 
-const val TERMS_VER = "terms-1.0"
 const val PRIVACY_VER = "privacy-1.0"
 const val GATE_VER = "gate-1.0"
 const val GUIDE_VER = "guide-1.0"
@@ -554,7 +553,7 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
         prefs.consentRecord = org.json.JSONObject()
           .put("device_key", prefs.installId)
           .put("role", "tourist")
-          .put("terms", TERMS_VER).put("privacy", PRIVACY_VER).put("gate", GATE_VER)
+          .put("terms", TERMS_VERSION).put("privacy", PRIVACY_VER).put("gate", GATE_VER)
           .put("choice_terms", agreeTerms).put("choice_privacy", agreePrivacy).put("choice_transfer", agreeTransfer)
           .put("gate_sha256", gateTextSha256())
           .put("accepted_utc", at).put("app_version", appVersion(ctx))
@@ -563,7 +562,7 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
         onAccepted()
         scope.launch {
           try {
-            Api.recordConsentFull(prefs.installId, "tourist", TERMS_VER, PRIVACY_VER, GATE_VER, null,
+            Api.recordConsentFull(prefs.installId, "tourist", TERMS_VERSION, PRIVACY_VER, GATE_VER, null,
               gateTextSha256(), appVersion(ctx), android.os.Build.MODEL, at)
             prefs.consentPending = false
           } catch (e: Exception) { }
