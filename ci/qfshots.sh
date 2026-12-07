@@ -19,8 +19,9 @@ pushout() {
 }
 trap pushout EXIT
 
-curl -sSL -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" \
+curl -sSL -H "Accept: application/vnd.github.raw" \
   "https://api.github.com/repos/omegalampo7-ops/egypt-guide/contents/qassem-fatoura.apk?ref=qf-signed" -o /tmp/qf.apk
+if [ "$(stat -c%s /tmp/qf.apk 2>/dev/null || echo 0)" -lt 1000000 ]; then say "DOWNLOAD failed, $(stat -c%s /tmp/qf.apk) bytes"; exit 1; fi
 say "APK bytes=$(stat -c%s /tmp/qf.apk 2>/dev/null) sha=$(sha256sum /tmp/qf.apk | cut -d' ' -f1)"
 adb_ shell pm uninstall $PKG >/dev/null 2>&1
 adb_ install -r /tmp/qf.apk >> $N 2>&1
