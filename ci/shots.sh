@@ -127,6 +127,17 @@ $ADB logcat -d | grep -iE "FATAL EXCEPTION|AndroidRuntime" | tail -60 > $OUT/cra
 echo "CRASH LINES $(grep -c . $OUT/crash.txt)" >&3
 
 # Two proofs, one run: a notification for a status change, and the licence field's Arabic refusal.
+if [ -f ci/appcheck ]; then
+  bash ci/appcheck.sh
+  cd $GITHUB_WORKSPACE
+  git config user.name "ci"; git config user.email "ci@example.com"
+  git checkout --orphan app-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+  cp $OUT/app-*.png $OUT/appcheck.log . 2>/dev/null
+  git add -A; git commit -qm appcheck; git push -f origin app-out > $OUT/push.log 2>&1
+  echo "APP CHECK DONE" >&3
+  exit 0
+fi
+
 if [ -f ci/notify-check ] || [ -f ci/place-check ] || [ -f ci/consent-check ]; then
   [ -f ci/notify-check ] && bash ci/proof-check.sh
   [ -f ci/place-check ] && bash ci/place-check.sh
