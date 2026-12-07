@@ -132,6 +132,9 @@ fun App(prefs: Prefs, onConsent: () -> Unit = {}) {
   var cityFilter by remember { mutableStateOf<String?>(null) }
   var open by remember { mutableStateOf<Guide?>(null) }
   var adminOpen by remember { mutableStateOf(false) }
+  // How many times the user moved between tabs. The interstitial fires on a multiple of this
+  // count and never on the first screen, so it lands between screens instead of on top of one.
+  var navCount by remember { mutableStateOf(0) }
   CompositionLocalProvider(LocalLayoutDirection provides if (ar) LayoutDirection.Rtl else LayoutDirection.Ltr) {
     MaterialTheme(colorScheme = lightColorScheme(primary = Gold, onPrimary = Color.White, secondary = GoldDark, background = Sand, surface = Color.White,
       primaryContainer = Color(0xFFFFE9A8), onPrimaryContainer = GoldDark)) {
@@ -169,7 +172,10 @@ fun App(prefs: Prefs, onConsent: () -> Unit = {}) {
                   Triple(Icons.Filled.Person, t("I am a guide", "أنا مرشد"), 4))
                 items.forEach { (icon, label, idx) ->
                   val on = tab == idx
-                  Column(Modifier.widthIn(min = oneFifth).clickable { tab = idx; open = null }
+                  Column(Modifier.widthIn(min = oneFifth).clickable {
+                    if (tab != idx) { navCount++; if (navCount % 5 == 0) InterstitialAds.maybeShow(ctx, "nav_5") }
+                    tab = idx; open = null
+                  }
                       .padding(vertical = 10.dp, horizontal = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(icon, null, tint = if (on) GoldDark else Color(0xFF8A8A8A), modifier = Modifier.size(24.dp))

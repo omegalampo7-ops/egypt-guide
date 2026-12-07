@@ -11,15 +11,15 @@ android {
     targetSdk = 36
     // VC lets a CI run build the same code under an older version code, so an update can be tested
     // against a real previous install. Release builds never set it.
-    versionCode = (System.getenv("VC") ?: "14").toInt()
-    versionName = System.getenv("VN") ?: "0.2.12"
+    versionCode = (System.getenv("VC") ?: "15").toInt()
+    versionName = System.getenv("VN") ?: "0.2.13"
     // Screenshot builds hide the ad banner (CI sets NO_ADS=1). Store builds always show ads.
     buildConfigField("boolean", "NO_ADS", (System.getenv("NO_ADS") == "1").toString())
     // Monetag interstitial: off until the owner's zone exists. With the flag off nothing is
     // initialised or shown, so the shipped behaviour is unchanged.
     buildConfigField("boolean", "MONETAG_ENABLED", (System.getenv("MONETAG_ENABLED") == "1").toString())
     // The real banner unit. Overridable so emulator builds use Google's test unit.
-    buildConfigField("String", "BANNER_UNIT", "\"" + (System.getenv("BANNER_UNIT") ?: "ca-app-pub-9364958832360252/6428022870") + "\"")
+    buildConfigField("String", "BANNER_UNIT", "\"" + (System.getenv("BANNER_UNIT") ?: "ca-app-pub-9364958832360252/3733842703") + "\"")
     // The real interstitial unit "Egypt Guide interstitial", shown after an action, rate limited.
     buildConfigField("String", "INTERSTITIAL_UNIT", "\"" + (System.getenv("INTERSTITIAL_UNIT") ?: "ca-app-pub-9364958832360252/9550040505") + "\"")
     // The real rewarded unit: watching one video hides the banner for 24 hours.
