@@ -526,10 +526,16 @@ fun BadgesSection(g: Guide) {
     try { val a = Api.references(g.id); refs = (0 until a.length()).map { a.getJSONObject(it) } } catch (e: Exception) {}
   }
   val b = badges
+  // The licence badge reads the same way the guide card does: the date the check was made, from the
+  // guide row the list already loaded, and the same words when there is no check. A badge that says
+  // only "checked" is weaker than one that says when.
+  val licToday = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+  val licAt = g.verifiedAt
+  val licLive = licAt != null && (g.verifyExpiresAt == null || g.verifyExpiresAt.take(10) >= licToday)
   Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     Text(t("Trust and verification", "التوثيق والثقة"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-      BadgeChip(if (b?.optBoolean("license_checked") == true) t("Licence checked", "الرخصة اتمراجعت") else t("Licence number on file, not checked", "رقم الرخصة مسجل، مش متأكد منه"), b?.optBoolean("license_checked") == true)
+      BadgeChip(if (licLive) t("Licence checked " + licAt!!.take(10), "الرخصة اتأكدت " + licAt!!.take(10)) else t("Licence number on file, not checked", "رقم الرخصة مسجل، مش متأكد منه"), licLive)
       BadgeChip(if (b?.optBoolean("identity_checked") == true) t("Identity confirmed", "الهوية مؤكدة") else t("Identity not confirmed yet", "الهوية لسه"), b?.optBoolean("identity_checked") == true)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
