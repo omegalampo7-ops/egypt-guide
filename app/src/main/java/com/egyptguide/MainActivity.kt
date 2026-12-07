@@ -40,6 +40,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.zIndex
@@ -58,9 +60,10 @@ val GoldDark = Color(0xFF7A5A06)
 val Sand = Color(0xFFFFFBF2)
 @Composable fun t(en: String, ar: String): String { I18n.version; return I18n.tr(en, ar) }
 
-val CITIES = listOf("Cairo", "Giza", "Alexandria", "Luxor", "Aswan", "Sharm El Sheikh", "Hurghada", "Dahab", "Siwa", "Fayoum")
-val CITIES_AR = mapOf("Cairo" to "القاهرة", "Giza" to "الجيزة", "Alexandria" to "الإسكندرية", "Luxor" to "الأقصر", "Aswan" to "أسوان",
-  "Sharm El Sheikh" to "شرم الشيخ", "Hurghada" to "الغردقة", "Dahab" to "دهب", "Siwa" to "سيوة", "Fayoum" to "الفيوم")
+// Every governorate plus the cities tourists book, defined once in Pickers.kt so the filter row, the
+// registration form and the admin form cannot drift apart again.
+val CITIES = CITIES_ALL.map { it.first }
+val CITIES_AR = CITIES_ALL.toMap()
 @Composable fun cityName(c: String): String {
   // The database stores the city as typed, so "cairo" and "Cairo" both have to resolve.
   val key = CITIES.firstOrNull { it.equals(c.trim(), ignoreCase = true) } ?: c.trim()
@@ -469,6 +472,16 @@ fun OpenRequestForm(prefs: Prefs) {
     err?.let { Text(it, color = Color.Red) }
     Button(
       onClick = {
+        // A greyed-out button tells a guide nothing. It stays live and names the field that is missing.
+        val missing = when {
+          name.trim().length < 2 -> I18n.tr("Write your full name.", "اكتب اسمك بالكامل.")
+          langs.isBlank() -> I18n.tr("Choose at least one language.", "اختار لغة واحدة على الأقل.")
+          (price.toIntOrNull() ?: 0) < 1 -> I18n.tr("Write your price per day.", "اكتب سعرك في اليوم.")
+          !licOk -> I18n.tr("A licence number is 5 to 12 digits.", "رقم الرخصة لازم يكون من ٥ لـ١٢ رقم.")
+          phone.trim().length < 7 -> I18n.tr("Write a phone number we can reach you on.", "اكتب رقم تليفون نوصلك عليه.")
+          else -> null
+        }
+        if (missing != null) { err = missing; return@Button }
         busy = true; err = null
         scope.launch {
           try {
@@ -636,7 +649,6 @@ fun GuideDetail(g: Guide, prefs: Prefs, onBack: () -> Unit, onSent: () -> Unit) 
     OutlinedTextField(notes, { notes = it }, Modifier.fillMaxWidth(), label = { Text(t("Where do you want to go? Any notes", "عايز تروح فين؟ أي ملاحظات")) }, minLines = 2)
     Text(t("Estimated total: ", "الإجمالي التقريبي: ") + I18n.money(g.price * d) + t("  (cash, paid to the guide directly)", "  (كاش للمرشد مباشرة)"), fontWeight = FontWeight.Bold, color = GoldDark)
     Text(t("Pay your guide in cash. The app records the trip and the rating.", "ادفع للمرشد كاش. التطبيق بيسجل الرحلة والتقييم."), fontSize = 13.sp, color = Color.DarkGray)
-    OutlinedButton(onClick = {}, enabled = Cfg.PAYMENTS_ENABLED, modifier = Modifier.fillMaxWidth()) { Text(t("Pay in app (coming soon)", "الدفع من التطبيق (قريباً)")) }
     err?.let { Text(it, color = Color.Red) }
     Button(
       onClick = {
@@ -766,8 +778,6 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
   var langs by remember { mutableStateOf("") }
   var price by remember { mutableStateOf("") }
   var showCity by remember { mutableStateOf(false) }
-  var showLangs by remember { mutableStateOf(false) }
-  var showPrice by remember { mutableStateOf(false) }
   var license by remember { mutableStateOf("") }
   var phone by remember { mutableStateOf("") }
   var bio by remember { mutableStateOf("") }
@@ -790,24 +800,21 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
     }
     OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t("Full name", "الاسم بالكامل")) }, singleLine = true)
     PickerField(t("City", "المدينة"), cityName(city), { showCity = true })
-    PickerField(t("Languages", "اللغات"), langs.ifBlank { t("Tap to choose", "دوس تختار") }, { showLangs = true })
-    PickerField(t("Price per day (EGP)", "السعر في اليوم (جنيه)"), I18n.num(price.ifBlank { "0" }), { showPrice = true })
-    if (showCity) PickerDialog(t("City", "المدينة"), CITIES.map { cityName(it) }, CITIES.indexOf(city).coerceAtLeast(0),
-      t("Type the city name", "اكتب اسم المدينة"),
-      onPick = { city = CITIES[it]; showCity = false },
-      onManual = { city = it.ifBlank { CITIES[0] }; showCity = false },
-      onDismiss = { showCity = false })
-    if (showLangs) MultiPickerDialog(t("Languages", "اللغات"), SPOKEN_LANGS.map { it.first },
+    if (showCity) CityPickerDialog(t("City", "المدينة"), city, { city = it; showCity = false }, { showCity = false })
+    LangChips(t("Languages you guide in", "اللغات اللي بترشد بيها"),
       langs.split(",").map { it.trim() }.filter { it.isNotBlank() },
-      t("Type a language", "اكتب لغة"),
-      onDone = { picked -> langs = picked.joinToString(", "); showLangs = false },
-      onDismiss = { showLangs = false })
-    if (showPrice) PickerDialog(t("Price per day (EGP)", "السعر في اليوم (جنيه)"), numberOptions(100, 3000, 50),
-      ((price.toIntOrNull() ?: 100) - 100) / 50,
-      t("Type the price", "اكتب السعر"),
-      onPick = { price = (100 + it * 50).toString(); showPrice = false },
-      onManual = { price = digitsOnly(it).ifBlank { "100" }; showPrice = false },
-      onDismiss = { showPrice = false })
+      onToggle = { code ->
+        val cur = langs.split(",").map { it.trim() }.filter { it.isNotBlank() }.toMutableList()
+        val hit = cur.firstOrNull { it.equals(code, true) }
+        if (hit != null) cur.remove(hit) else cur.add(code)
+        langs = cur.joinToString(", ")
+      })
+    // Free typing, not a wheel of fixed prices: the server takes any whole number, so the field takes
+    // any whole number, and the guide sets his own rate.
+    OutlinedTextField(price, { price = digitsOnly(it) }, Modifier.fillMaxWidth(),
+      label = { Text(t("Price per day (EGP)", "السعر في اليوم (جنيه)")) },
+      supportingText = { Text(t("Write your own number.", "اكتب الرقم اللي تحبه."), fontSize = 12.sp) },
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
     // The server refuses anything that is not 5 to 12 digits. The button has to say the same thing
     // before the tap, in Arabic, instead of letting a guide send "abc" and read a server error in English.
     val lic = license.trim()
@@ -838,7 +845,7 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
           busy = false
         }
       },
-      enabled = !busy && name.trim().length >= 2 && (price.toIntOrNull() ?: 0) >= 100 && licOk && phone.trim().length >= 7,
+      enabled = !busy,
       modifier = Modifier.fillMaxWidth().height(52.dp)
     ) { Text(if (busy) "..." else t("Send for review", "ابعت للمراجعة"), fontSize = 17.sp) }
     Spacer(Modifier.height(24.dp))

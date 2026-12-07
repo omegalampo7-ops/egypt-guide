@@ -21,6 +21,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -184,4 +187,81 @@ fun MultiPickerDialog(
     confirmButton = { TextButton(onClick = { onDone(picked) }) { Text(t("Done", "تمام"), fontWeight = FontWeight.Bold) } },
     dismissButton = { TextButton(onClick = onDismiss) { Text(t("Cancel", "إلغاء")) } }
   )
+}
+
+// Every governorate and the cities a tourist actually books, as one searchable list. The wheel this
+// replaced showed five rows at a time, which read as "the app has four cities".
+val CITIES_ALL = listOf(
+  "Cairo" to "القاهرة", "Giza" to "الجيزة", "Alexandria" to "الإسكندرية", "Luxor" to "الأقصر",
+  "Aswan" to "أسوان", "Hurghada" to "الغردقة", "Sharm El Sheikh" to "شرم الشيخ", "Dahab" to "دهب",
+  "Siwa" to "سيوة", "Marsa Alam" to "مرسى علم", "El Gouna" to "الجونة", "El Alamein" to "العلمين",
+  "Abu Simbel" to "أبو سمبل", "Fayoum" to "الفيوم", "New Valley" to "الوادي الجديد", "Matrouh" to "مطروح",
+  "South Sinai" to "جنوب سيناء", "North Sinai" to "شمال سيناء", "Red Sea" to "البحر الأحمر",
+  "Suez" to "السويس", "Ismailia" to "الإسماعيلية", "Port Said" to "بورسعيد", "Damietta" to "دمياط",
+  "Dakahlia" to "الدقهلية", "Sharkia" to "الشرقية", "Qalyubia" to "القليوبية", "Menoufia" to "المنوفية",
+  "Gharbia" to "الغربية", "Kafr El Sheikh" to "كفر الشيخ", "Beheira" to "البحيرة", "Minya" to "المنيا",
+  "Assiut" to "أسيوط", "Sohag" to "سوهاج", "Qena" to "قنا", "Beni Suef" to "بني سويف",
+  "Safaga" to "سفاجا", "Ain Sokhna" to "العين السخنة", "Ras Sedr" to "رأس سدر", "Nuweiba" to "نويبع",
+  "Taba" to "طابا", "Sahl Hasheesh" to "سهل حشيش", "Makadi Bay" to "خليج مكادي", "Edfu" to "إدفو",
+  "Esna" to "إسنا", "Kom Ombo" to "كوم أمبو", "Saqqara" to "سقارة", "Dahshur" to "دهشور"
+)
+
+// The city field: the whole list, searchable by its Arabic or English name, instead of a five-row wheel.
+@Composable
+fun CityPickerDialog(title: String, selected: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+  var q by remember { mutableStateOf("") }
+  val needle = q.trim()
+  val rows = if (needle.isBlank()) CITIES_ALL else CITIES_ALL.filter {
+    it.first.contains(needle, true) || it.second.contains(needle)
+  }
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(title, fontWeight = FontWeight.Bold) },
+    text = {
+      Column {
+        OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(),
+          label = { Text(t("Search a city or governorate", "دوّر على مدينة أو محافظة")) }, singleLine = true)
+        Spacer(Modifier.height(8.dp))
+        Text(t(rows.size.toString() + " places", "عدد الأماكن: " + I18n.num(rows.size)), fontSize = 12.sp, color = Color.Gray)
+        LazyColumn(Modifier.heightIn(max = 380.dp)) {
+          items(rows.size) { i ->
+            val (en, ar) = rows[i]
+            val on = en == selected
+            Row(Modifier.fillMaxWidth().clickable { onPick(en) }.padding(vertical = 11.dp),
+              verticalAlignment = Alignment.CenterVertically) {
+              Text(if (on) "✓" else "○", color = GoldDark, fontWeight = FontWeight.Bold)
+              Spacer(Modifier.width(8.dp))
+              Column {
+                Text(ar, fontSize = 16.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal)
+                Text(en, fontSize = 11.sp, color = Color.Gray)
+              }
+            }
+          }
+        }
+      }
+    },
+    confirmButton = { TextButton(onClick = onDismiss) { Text(t("Close", "إغلاق")) } }
+  )
+}
+
+// The guide's languages, on the form itself. A field that says «دوس تختار» and opens a dialog reads as
+// a placeholder, so the choices sit in the open and a tap turns one on or off.
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun LangChips(label: String, chosen: List<String>, onToggle: (String) -> Unit) {
+  Column(Modifier.fillMaxWidth()) {
+    Text(label, fontSize = 12.sp, color = Color.DarkGray)
+    Spacer(Modifier.height(4.dp))
+    androidx.compose.foundation.layout.FlowRow(
+      Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+      verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+      SPOKEN_LANGS.forEach { (code, ar) ->
+        val on = chosen.any { it.equals(code, true) || it.equals(ar, true) }
+        FilterChip(selected = on, onClick = { onToggle(code) },
+          label = { Text(if (I18n.lang == "ar") ar else code, fontSize = 13.sp) })
+      }
+    }
+  }
 }

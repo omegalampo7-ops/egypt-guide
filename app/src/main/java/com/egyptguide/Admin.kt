@@ -578,24 +578,19 @@ fun OwnerAddGuide(adminKey: String, onClose: () -> Unit, onAdded: (String) -> Un
       OutlinedTextField(phone, { phone = it }, Modifier.fillMaxWidth(), label = { Text(t("WhatsApp / phone", "واتساب / تليفون")) }, singleLine = true)
       OutlinedTextField(license, { license = it }, Modifier.fillMaxWidth(), label = { Text(t("Tourist guide license number", "رقم رخصة المرشد السياحي")) }, singleLine = true)
       PickerField(t("City", "المدينة"), cityName(city), { showCity = true })
-      PickerField(t("Languages", "اللغات"), langs.ifBlank { t("Tap to choose", "دوس تختار") }, { showLangs = true })
-      PickerField(t("Price per day (EGP)", "السعر في اليوم (جنيه)"), I18n.num(price.ifBlank { "0" }), { showPrice = true })
-      if (showCity) PickerDialog(t("City", "المدينة"), CITIES.map { cityName(it) }, CITIES.indexOf(city).coerceAtLeast(0),
-        t("Type the city name", "اكتب اسم المدينة"),
-        onPick = { city = CITIES[it]; showCity = false },
-        onManual = { city = it.ifBlank { CITIES[0] }; showCity = false },
-        onDismiss = { showCity = false })
-      if (showLangs) MultiPickerDialog(t("Languages", "اللغات"), SPOKEN_LANGS.map { it.first },
+      if (showCity) CityPickerDialog(t("City", "المدينة"), city, { city = it; showCity = false }, { showCity = false })
+      LangChips(t("Languages the guide speaks", "اللغات اللي المرشد بيتكلمها"),
         langs.split(",").map { it.trim() }.filter { it.isNotBlank() },
-        t("Type a language", "اكتب لغة"),
-        onDone = { picked -> langs = picked.joinToString(", "); showLangs = false },
-        onDismiss = { showLangs = false })
-      if (showPrice) PickerDialog(t("Price per day (EGP)", "السعر في اليوم (جنيه)"), numberOptions(100, 3000, 50),
-        ((price.toIntOrNull() ?: 100) - 100) / 50,
-        t("Type the price", "اكتب السعر"),
-        onPick = { price = (100 + it * 50).toString(); showPrice = false },
-        onManual = { price = digitsOnly(it).ifBlank { "100" }; showPrice = false },
-        onDismiss = { showPrice = false })
+        onToggle = { code ->
+          val cur = langs.split(",").map { it.trim() }.filter { it.isNotBlank() }.toMutableList()
+          val hit = cur.firstOrNull { it.equals(code, true) }
+          if (hit != null) cur.remove(hit) else cur.add(code)
+          langs = cur.joinToString(", ")
+        })
+      OutlinedTextField(price, { price = digitsOnly(it) }, Modifier.fillMaxWidth(),
+        label = { Text(t("Price per day (EGP)", "السعر في اليوم (جنيه)")) },
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+        singleLine = true)
       OutlinedTextField(bio, { bio = it }, Modifier.fillMaxWidth(), label = { Text(t("About the guide and the places they cover", "نبذة عن المرشد والأماكن اللي بيغطيها")) }, minLines = 3)
       Text(t("What you checked", "أنت راجعت إيه"), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GoldDark, modifier = Modifier.padding(top = 6.dp))
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
