@@ -54,4 +54,26 @@ PY
   shot qf-0$((i+1))-tap$i.png
   adb_ shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; adb_ shell cat /sdcard/v.xml > /tmp/v.xml 2>&1
 done
+
+# Real bill: 300 total, 4 people, 12% tip. Fresh start, then type, tap, shoot.
+adb_ shell am force-stop $PKG; sleep 1
+adb_ shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >> $N 2>&1; sleep 8
+adb_ shell input tap 540 600; sleep 1
+adb_ shell input text 300; sleep 1
+adb_ shell input keyevent 4; sleep 2
+shot qf-10-typed.png
+dumpui() { adb_ shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; adb_ shell cat /sdcard/v.xml > /tmp/v.xml 2>&1; python3 - >> $N <<'PY2'
+import xml.etree.ElementTree as ET
+try: root=ET.parse('/tmp/v.xml').getroot()
+except Exception: print('no ui dump'); raise SystemExit
+for n in root.iter('node'):
+    t=(n.get('text') or '').strip()
+    if t: print('BILL:', t, n.get('bounds'))
+PY2
+}
+dumpui
+for k in 1 2 3; do adb_ shell input tap 642 936; sleep 1; done
+adb_ shell input tap 458 1167; sleep 2
+shot qf-11-bill.png
+dumpui
 say DONE
