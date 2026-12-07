@@ -560,7 +560,11 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
         prefs.consentPending = true
         onAccepted()
         scope.launch {
-          try { Api.recordConsent(prefs.installId, GATE_VER, appVersion(ctx)); prefs.consentPending = false } catch (e: Exception) { }
+          try {
+            Api.recordConsentFull(prefs.installId, "tourist", TERMS_VER, PRIVACY_VER, GATE_VER,
+              gateTextSha256(), appVersion(ctx), android.os.Build.MODEL, at)
+            prefs.consentPending = false
+          } catch (e: Exception) { }
         }
       },
       enabled = allThree,
