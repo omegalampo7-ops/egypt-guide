@@ -1,0 +1,22 @@
+BOOT 1 at 81s
+APK 6603256 bytes
+INSTALL exit=0 Success
+IME off com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+IME off com.google.android.tts/com.google.android.apps.speech.tts.googletts.settings.asr.voiceime.VoiceInputMethodService
+SHOT 1-empty-ar.png 125317
+SCREEN1 قسّم الفاتورة | EN | بيشتغل من غير إنترنت. مفيش حاجة بتطلع من الموبايل. | إجمالي الفاتورة | خصم (اختياري) | عدد الأشخاص | − | ٢ | + | البقشيش | ٠٪ | ٥٪ | ١٠٪ | ١٢٪ | ١٥٪ | نصيب كل واحد | ٠٫٠٠ | الإجمالي مع البقشيش: ٠٫٠٠ | البقشيش: ٠٫٠٠ | انسخ النتيجة | امسح | من غير إعلانات، ومن غير حساب، ومن غير إنترنت. أرقامك بتفضل على الموبايل ده.
+TAPEDIT 0 -> 540 490
+FIELD1 قسّم الفاتورة | EN | بيشتغل من غير إنترنت. مفيش حاجة بتطلع من الموبايل. | 850 | إجمالي الفاتورة | خصم (اختياري) | عدد الأشخاص | − | ٢ | + | البقشيش | ٠٪ | ٥٪ | ١٠٪ | ١٢٪ | ١٥٪ | نصيب كل واحد | ٤٦٧٫٥٠ | الإجمالي مع البقشيش: ٩٣٥٫٠٠ | البقشيش: ٨٥٫٠٠ | لو كل واحد دفع ٤٦٨٫٠٠، يبقى زايد ١٫٠٠ عن الفاتورة. | انسخ النتيجة | امسح | من غير إعلانات، ومن غير حساب، ومن غير إنترنت. أرقامك بتفضل على الموبايل ده.
+TAPEDIT 1 -> 540 684
+FIELD2 قسّم الفاتورة | EN | بيشتغل من غير إنترنت. مفيش حاجة بتطلع من الموبايل. | 850 | إجمالي الفاتورة | 50 | خصم (اختياري) | عدد الأشخاص | − | ٢ | + | البقشيش | ٠٪ | ٥٪ | ١٠٪ | ١٢٪ | ١٥٪ | نصيب كل واحد | ٤٤٠٫٠٠ | الإجمالي مع البقشيش: ٨٨٠٫٠٠ | البقشيش: ٨٠٫٠٠ | انسخ النتيجة | امسح | من غير إعلانات، ومن غير حساب، ومن غير إنترنت. أرقامك بتفضل على الموبايل ده.
+TAP + -> 696 936
+TAP + -> 693 936
+TAP ١٢٪ -> 529 1167
+KB hidden; focus   mCurrentFocus=Window{2ff6866 u0 com.qassem.fatoura/com.qassem.fatoura.MainActivity}
+SHOT 2-filled-ar.png 132169
+SCREEN2 قسّم الفاتورة | EN | بيشتغل من غير إنترنت. مفيش حاجة بتطلع من الموبايل. | 850 | إجمالي الفاتورة | 50 | خصم (اختياري) | عدد الأشخاص | − | ٤ | + | البقشيش | ٠٪ | ٥٪ | ١٠٪ | ١٢٪ | ١٥٪ | نصيب كل واحد | ٢٢٤٫٠٠ | الإجمالي مع البقشيش: ٨٩٦٫٠٠ | البقشيش: ٩٦٫٠٠ | انسخ النتيجة | امسح | من غير إعلانات، ومن غير حساب، ومن غير إنترنت. أرقامك بتفضل على الموبايل ده.
+TAP EN -> 123 238
+KB not shown
+SHOT 3-filled-en.png 117300
+SCREEN3 Split the bill | ع | Works offline. Nothing leaves the phone. | 850 | Bill total | 50 | Discount (optional) | People | − | 4 | + | Tip | 0% | 5% | 10% | 12% | 15% | Each person pays | 224.00 | Total with tip: 896.00 | Tip: 96.00 | Copy the result | Clear | No ads, no account, no internet. Your numbers stay on this phone.
+TOTAL 159s
