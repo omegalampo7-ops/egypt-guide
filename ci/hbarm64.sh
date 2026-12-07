@@ -26,13 +26,17 @@ say "PKG $(ls $OUT/pkg | tr '\n' ' ')"
 cd $GITHUB_WORKSPACE
 
 # 2. one arm64 image. Lighter AOSP image first: it boots faster under TCG than a Google APIs one.
+export ANDROID_AVD_HOME=$HOME/.android/avd
+mkdir -p $ANDROID_AVD_HOME
 IMG=""
 for cand in "system-images;android-30;default;arm64-v8a" "system-images;android-30;google_apis;arm64-v8a" "system-images;android-34;default;arm64-v8a"; do
   yes | $SDKM --licenses >/dev/null 2>&1
   if timeout 1200 $SDKM "$cand" "emulator" "platform-tools" >$OUT/sdk.log 2>&1 && \
      [ -d "$ANDROID_HOME/${cand//;//}" ]; then
     if echo no | $AVDM create avd -n arm -k "$cand" -d pixel_2 --force >$OUT/avd.log 2>&1; then
-      IMG="$cand"; say "IMAGE $cand at $(elapsed)s"; break
+      IMG="$cand"; say "IMAGE $cand at $(elapsed)s"
+      say "AVDLIST $(ls $ANDROID_AVD_HOME | tr '\n' ' ') ini=$(find / -name 'arm.ini' -maxdepth 6 2>/dev/null | head -1)"
+      break
     else
       say "AVD failed for $cand: $(tail -3 $OUT/avd.log | tr '\n' ' ')"
     fi
@@ -50,8 +54,13 @@ EMUPID=$!
 sleep 20
 say "EMU $(tail -3 $OUT/emu.log | tr '\n' ' ')"
 timeout 120 $ADB start-server >/dev/null 2>&1
-timeout 900 $ADB wait-for-device
-say "DEVICE answered at $(elapsed)s"
+# wait for the device, but stop the moment the emulator process dies
+for i in $(seq 1 60); do
+  timeout 30 $ADB wait-for-device
+  $ADB shell true >/dev/null 2>&1 && { say "DEVICE answered at $(elapsed)s"; break; }
+  kill -0 $EMUPID 2>/dev/null || { say "EMULATOR EXITED at $(elapsed)s: $(tail -3 $OUT/emu.log | tr '\n' ' ')"; break; }
+  sleep 20
+done
 BOOTED=0
 for i in $(seq 1 90); do
   b=$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
