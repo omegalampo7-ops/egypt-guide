@@ -61,11 +61,11 @@ say "SETUP done"
 
 adb_ shell am force-stop $PKG </dev/null >/dev/null 2>&1
 sleep 1
-adb_ shell am start -n $PKG/com.egyptguide.MainActivity --ei selPlace 124 </dev/null >/dev/null 2>&1
+adb_ shell am start -n $PKG/com.egyptguide.MainActivity --ei selPlace ${SEL:-124} </dev/null >/dev/null 2>&1
 sleep 10
 tapw "الخريطة" >/dev/null 2>&1 || tapw "Map" >/dev/null 2>&1
 sleep 10
-shot "heb-card.png"
+shot "heb-card${TAG:-}.png"
 dumpf; python3 - /tmp/v.xml "heb-card" >> $N <<'PY'
 import sys, xml.etree.ElementTree as ET
 try: root=ET.parse(sys.argv[1]).getroot()
