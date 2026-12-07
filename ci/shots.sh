@@ -126,15 +126,16 @@ $ADB logcat -d > $OUT/logcat-launch.txt 2>&1
 $ADB logcat -d | grep -iE "FATAL EXCEPTION|AndroidRuntime" | tail -60 > $OUT/crash.txt
 echo "CRASH LINES $(grep -c . $OUT/crash.txt)" >&3
 
-# The audit: every screen, after the fixes.
-if [ -f ci/audit ]; then
-  bash ci/audit.sh
+# The night's two proofs in one run: the audit of every screen, then the map measured before and after.
+if [ -f ci/audit ] || [ -f ci/map-perf ]; then
+  [ -f ci/audit ] && bash ci/audit.sh
+  [ -f ci/map-perf ] && bash ci/map-perf.sh
   cd $GITHUB_WORKSPACE
   git config user.name "ci"; git config user.email "ci@example.com"
-  git checkout --orphan audit-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-  cp $OUT/audit-*.png $OUT/audit.log . 2>/dev/null
-  git add -A; git commit -qm audit; git push -f origin audit-out > $OUT/push.log 2>&1
-  echo "AUDIT DONE" >&3
+  git checkout --orphan shots-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+  cp $OUT/audit-*.png $OUT/audit.log $OUT/map-*.png $OUT/before.mp4 $OUT/after.mp4 $OUT/map-perf.log . 2>/dev/null
+  git add -A; git commit -qm shots; git push -f origin shots-out > $OUT/push.log 2>&1
+  echo "SHOTS DONE" >&3
   exit 0
 fi
 
