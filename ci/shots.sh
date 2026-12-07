@@ -129,11 +129,12 @@ echo "CRASH LINES $(grep -c . $OUT/crash.txt)" >&3
 # The night's two proofs in one run: the audit of every screen, then the map measured before and after.
 if [ -f ci/audit ] || [ -f ci/map-perf ]; then
   [ -f ci/audit ] && bash ci/audit.sh
+  [ -f ci/audit2 ] && bash ci/audit2.sh
   [ -f ci/map-perf ] && bash ci/map-perf.sh
   cd $GITHUB_WORKSPACE
   git config user.name "ci"; git config user.email "ci@example.com"
   git checkout --orphan shots-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-  cp $OUT/audit-*.png $OUT/audit.log $OUT/map-*.png $OUT/before.mp4 $OUT/after.mp4 $OUT/map-perf.log . 2>/dev/null
+  cp $OUT/audit-*.png $OUT/audit2-*.png $OUT/audit2.log $OUT/audit.log $OUT/map-*.png $OUT/before.mp4 $OUT/after.mp4 $OUT/map-perf.log . 2>/dev/null
   git add -A; git commit -qm shots; git push -f origin shots-out > $OUT/push.log 2>&1
   echo "SHOTS DONE" >&3
   exit 0
