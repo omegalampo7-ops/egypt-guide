@@ -85,6 +85,7 @@ class Prefs(ctx: Context) {
   var consentPending: Boolean get() = p.getBoolean("consentPending", false); set(v) { p.edit().putBoolean("consentPending", v).apply() }
   var consentAt: Long get() = p.getLong("consentAt", 0L); set(v) { p.edit().putLong("consentAt", v).apply() }
   var consentRecord: String get() = p.getString("consentRecord", "") ?: ""; set(v) { p.edit().putString("consentRecord", v).apply() }
+  var notifAsked: Boolean get() = p.getBoolean("notifAsked", false); set(v) { p.edit().putBoolean("notifAsked", v).apply() }
   // Owner admin key, typed once on the hidden screen. Never shipped in the APK.
   var adminKey: String get() = p.getString("adminkey", "") ?: ""; set(v) { p.edit().putString("adminkey", v).apply() }
 }
@@ -103,9 +104,8 @@ class MainActivity : ComponentActivity() {
     try { com.google.android.gms.ads.MobileAds.initialize(this) } catch (e: Exception) {}
     try {
       Notify.channel(this)
-      if (android.os.Build.VERSION.SDK_INT >= 33 && !Notify.can(this)) {
-        requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 7)
-      }
+      // The prompt itself waits for the language choice, further down: it used to land on top of the
+      // language dialog on the first launch.
       scheduleStatusCheck(this)
       val app = applicationContext
       kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
@@ -125,11 +125,18 @@ fun App(prefs: Prefs, onConsent: () -> Unit = {}) {
     if (!consented) return@LaunchedEffect
     try { Api.pingInstall(prefs.installId) } catch (e: Exception) {}
     // An agreement made without a signal is sent the next time the app opens.
-    if (prefs.consentPending) try { Api.recordConsent(prefs.installId, TERMS_VERSION, appVersion(ctx)); prefs.consentPending = false } catch (e: Exception) {}
+    if (prefs.consentPending) try { Api.recordConsentFull(prefs.installId, "tourist", TERMS_VER, PRIVACY_VER, GATE_VER, null, gateTextSha256(), appVersion(ctx), android.os.Build.MODEL, prefs.consentAt); prefs.consentPending = false } catch (e: Exception) {}
     InterstitialAds.preload(ctx)
   }
   val ar = I18n.lang in I18n.rtl
   var pickLang by remember { mutableStateOf(!prefs.langPicked) }
+  // Asked once, after the person has chosen a language: never over the language dialog.
+  LaunchedEffect(pickLang) {
+    if (!pickLang && android.os.Build.VERSION.SDK_INT >= 33 && !prefs.notifAsked && !Notify.can(ctx)) {
+      prefs.notifAsked = true
+      (ctx as? android.app.Activity)?.requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 7)
+    }
+  }
   var tab by remember { mutableStateOf(0) }
   var cityFilter by remember { mutableStateOf<String?>(null) }
   var open by remember { mutableStateOf<Guide?>(null) }
