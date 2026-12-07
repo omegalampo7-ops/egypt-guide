@@ -1,0 +1,92 @@
+SCREEN 1080 x 2400
+BUILD EXIT 0
+Success
+Performing Streamed Install
+Success
+INSTALL exit=0
+PREFS before first launch: ls: shared_prefs: No such file or directory 
+STEP on screen: Before you use the app
+FRAME consent-01-gate.png bytes=147617
+TAP Terms of use -> 172 1237
+FRAME consent-01b-terms.png bytes=209337
+STEP never appeared: Before you use the app
+MISS I do not agree
+FRAME consent-02-refused.png bytes=1369138
+text="Mon, Dec 7"
+text="Gmail"
+text="Photos"
+text="YouTube"
+text="Phone"
+text="Messages"
+text="Chrome"
+text="Egypt Guide"
+MISS Close the app
+no Close button: the app closed itself on refusal
+STEP after closing, process is '6429' (empty means closed)
+FRAME consent-02b-closed.png bytes=1369138
+STEP on screen: Before you use the app
+TAPCLASS CheckBox -> 117 1390
+FRAME consent-03-ticked.png bytes=147534
+TAP I agree -> 540 1541
+MISS Don't allow
+TAP Allow -> 540 1304
+TAP OK -> 821 1852
+MISS OK
+FRAME consent-04-agreed.png bytes=245982
+text="Welcome to Egypt"
+text="Pick a licensed guide who stays with you for the whole trip. No scams, ratings from real tourists."
+text="1"
+text="Pick a guide"
+text="2"
+text="Send a request"
+text="3"
+text="Meet and pay cash"
+text="My YouTube channel"
+text="Short videos about space and the sea."
+INSTALL ID e9b5b1e3e70f488ebc0bb5bc5bef940b
+TAP Delete my data -> 184 1384
+FRAME consent-05-delete.png bytes=151310
+text="Delete my data"
+text="When you send this, we delete what is held for this phone: the bookings you made, the complaints you sent, your place requests and your consent record."
+text="The request goes to the app owner, who replies at the email below."
+text="Anything to add? (optional)"
+text="Send the deletion request"
+text="omegaemrat@gmail.com"
+text="Back"
+text="Egypt Guide"
+TAP Send the deletion request -> 540 1086
+FRAME consent-06-delete-sent.png bytes=95570
+text="Delete my data"
+text="Your request arrived. Your data will be deleted and you will hear back at the email below."
+text="omegaemrat@gmail.com"
+text="Back"
+text="Egypt Guide"
+text="&#127760; EN"
+text="Guides"
+text="Map"
+MISS Don't allow
+MISS Allow
+MISS OK
+MISS OK
+LONGPRESS Egypt Guide -> 197 212
+STEP on screen: Owner only
+TAPCLASS EditText -> 540 925
+TAP Open -> 540 1519
+MISS Delete data
+FRAME consent-07-admin.png bytes=96098
+text="Owner panel"
+text="Close"
+text="not authorized"
+text="Owner only"
+text="Enter the admin key to review reports and guides."
+text="••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••"
+text="Admin key"
+text="Open"
+text="Egypt Guide"
+text="&#127760; EN"
+text="Guides"
+text="Map"
+text="Community"
+text="My trips"
+text="I am a guide"
+DONE
