@@ -462,26 +462,12 @@ fun OpenRequestForm(prefs: Prefs) {
       onPick = { people = (it + 1).toString(); showPeople = false },
       onManual = { people = digitsOnly(it).ifBlank { "1" }; showPeople = false },
       onDismiss = { showPeople = false })
-    if (showCity) PickerDialog(t("City", "المدينة"), CITIES.map { cityName(it) }, CITIES.indexOf(city).coerceAtLeast(0),
-      t("Type the city name", "اكتب اسم المدينة"),
-      onPick = { city = CITIES[it]; showCity = false },
-      onManual = { city = it.ifBlank { CITIES[0] }; showCity = false },
-      onDismiss = { showCity = false })
+    if (showCity) CityPickerDialog(t("City", "المدينة"), city, { city = it; showCity = false }, { showCity = false })
     OutlinedTextField(notes, { notes = it }, Modifier.fillMaxWidth(), label = { Text(t("Where do you want to go? Any notes", "عايز تروح فين؟ أي ملاحظات")) }, minLines = 2)
     Text(t("You agree the price with the guide directly, in cash.", "هتتفق على السعر مع المرشد مباشرة، كاش."), fontSize = 13.sp, color = Color.DarkGray)
     err?.let { Text(it, color = Color.Red) }
     Button(
       onClick = {
-        // A greyed-out button tells a guide nothing. It stays live and names the field that is missing.
-        val missing = when {
-          name.trim().length < 2 -> I18n.tr("Write your full name.", "اكتب اسمك بالكامل.")
-          langs.isBlank() -> I18n.tr("Choose at least one language.", "اختار لغة واحدة على الأقل.")
-          (price.toIntOrNull() ?: 0) < 1 -> I18n.tr("Write your price per day.", "اكتب سعرك في اليوم.")
-          !licOk -> I18n.tr("A licence number is 5 to 12 digits.", "رقم الرخصة لازم يكون من ٥ لـ١٢ رقم.")
-          phone.trim().length < 7 -> I18n.tr("Write a phone number we can reach you on.", "اكتب رقم تليفون نوصلك عليه.")
-          else -> null
-        }
-        if (missing != null) { err = missing; return@Button }
         busy = true; err = null
         scope.launch {
           try {
@@ -831,6 +817,16 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
     err?.let { Text(it, color = Color.Red) }
     Button(
       onClick = {
+        // A greyed-out button tells a guide nothing. It stays live and names the field that is missing.
+        val missing = when {
+          name.trim().length < 2 -> I18n.tr("Write your full name.", "اكتب اسمك بالكامل.")
+          langs.isBlank() -> I18n.tr("Choose at least one language.", "اختار لغة واحدة على الأقل.")
+          (price.toIntOrNull() ?: 0) < 1 -> I18n.tr("Write your price per day.", "اكتب سعرك في اليوم.")
+          !licOk -> I18n.tr("A licence number is 5 to 12 digits.", "رقم الرخصة لازم يكون من ٥ لـ١٢ رقم.")
+          phone.trim().length < 7 -> I18n.tr("Write a phone number we can reach you on.", "اكتب رقم تليفون نوصلك عليه.")
+          else -> null
+        }
+        if (missing != null) { err = missing; return@Button }
         busy = true; err = null
         scope.launch {
           try {
