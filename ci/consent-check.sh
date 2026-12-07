@@ -57,6 +57,16 @@ shot consent-01-gate.png
 dumpf
 grep -o 'text="[^"]*"' /tmp/v.xml | head -22 >> $N
 
+# the terms themselves, in the app, with the line that says they wait for a lawyer
+tap "شروط الاستخدام" || say "MISS the terms link"
+sleep 3
+shot consent-01b-terms.png
+dumpf
+grep -q "مراجعة محامي" /tmp/v.xml && say "STEP the terms carry the lawyer line" || say "STEP the lawyer line is NOT on the terms screen"
+grep -q "omegaemrat" /tmp/v.xml && say "STEP the support email is omegaemrat" || say "STEP the support email is not on the terms screen"
+tap "رجوع" || true
+sleep 2
+
 # refusing closes the app
 tap "مش موافق" || say "MISS refuse"
 sleep 3

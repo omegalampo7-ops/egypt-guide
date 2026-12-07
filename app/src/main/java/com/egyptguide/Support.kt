@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** The app's own address. No personal phone number goes in this app, and support is email only. */
-const val SUPPORT_EMAIL = "omegalampo7@gmail.com"
+const val SUPPORT_EMAIL = "omegaemrat@gmail.com"
 
 /**
  * One card, on the first screen, under the channel card: the two things a person needs when something

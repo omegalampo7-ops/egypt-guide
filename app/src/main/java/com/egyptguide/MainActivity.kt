@@ -293,12 +293,17 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
   }
   var helping by remember { mutableStateOf(false) }
   var deleting by remember { mutableStateOf(false) }
+  var doc by remember { mutableStateOf("") }
   if (helping) {
     ComplaintScreen(prefs, "tourist", null, onClose = { helping = false })
     return
   }
   if (deleting) {
     DeleteDataScreen(prefs) { deleting = false }
+    return
+  }
+  if (doc.isNotBlank()) {
+    DocScreen(doc) { doc = "" }
     return
   }
   Column(Modifier.fillMaxSize()) {
@@ -389,16 +394,12 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
         }
       }
     } }
-    // The terms and the privacy policy are one tap away, not buried in a store listing.
+    // The terms and the privacy policy are one tap away, in the same words the gate shows.
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.Center) {
-      val ctx = LocalContext.current
-      fun openPage(url: String) {
-        try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) {}
-      }
-      TextButton(onClick = { openPage("https://omegalampo7-ops.github.io/egypt-guide/terms.html") }) {
+      TextButton(onClick = { doc = TERMS_TEXT }) {
         Text(t("Terms of use", "شروط الاستخدام"), fontSize = 12.sp, color = Color.Gray)
       }
-      TextButton(onClick = { openPage("https://omegalampo7-ops.github.io/egypt-guide/privacy.html") }) {
+      TextButton(onClick = { doc = PRIVACY_TEXT }) {
         Text(t("Privacy", "الخصوصية"), fontSize = 12.sp, color = Color.Gray)
       }
     }
