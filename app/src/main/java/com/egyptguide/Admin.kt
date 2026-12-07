@@ -46,14 +46,15 @@ data class ReportItem(
 
 data class DeletionRow(
   val id: String, val installId: String, val touristKey: String, val note: String,
-  val status: String, val createdAt: String
+  val status: String, val createdAt: String, val ageDays: Int = -1, val overdue: Boolean = false
 )
 
 fun parseDeletions(a: org.json.JSONArray): List<DeletionRow> = (0 until a.length()).map { i ->
   val o = a.getJSONObject(i)
   DeletionRow(
     o.optString("id"), o.optString("install_id"), o.optString("tourist_key"), o.optString("note"),
-    o.optString("status", "new"), o.optString("created_at").take(16).replace("T", " ")
+    o.optString("status", "new"), o.optString("created_at").take(16).replace("T", " "),
+    o.optInt("age_days", -1), o.optBoolean("overdue", false)
   )
 }
 
@@ -321,6 +322,9 @@ fun AdminPanel(prefs: Prefs, onClose: () -> Unit) {
                     Column(Modifier.weight(1f)) {
                       Text(t("Install ", "التثبيت ") + r.installId.take(12), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GoldDark)
                       Text(I18n.date(r.createdAt), fontSize = 12.sp, color = Color.DarkGray)
+                      if (r.overdue) Text(
+                        t("Overdue by ", "متأخر بقاله ") + arNum(r.ageDays.coerceAtLeast(0)) + t(" days", " يوم"),
+                        fontSize = 12.sp, color = Color(0xFF8B0000), fontWeight = FontWeight.Bold)
                     }
                     Box(Modifier.clip(RoundedCornerShape(8.dp)).background(if (r.status == "done") Color(0xFFE8F5E9) else Color(0xFFFFE9A8)).padding(horizontal = 8.dp, vertical = 4.dp)) {
                       Text(t(if (r.status == "done") "deleted" else "new", if (r.status == "done") "اتمسح" else "جديد"),
