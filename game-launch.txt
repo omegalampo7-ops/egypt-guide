@@ -1,0 +1,15 @@
+  bash arg: -p
+  bash arg: org.secuso.privacyfriendlyminesweeper
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, org.secuso.privacyfriendlyminesweeper, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "org.secuso.privacyfriendlyminesweeper"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="org.secuso.privacyfriendlyminesweeper"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=110ms (0ms mobile, 0ms wifi, 110ms not connected)

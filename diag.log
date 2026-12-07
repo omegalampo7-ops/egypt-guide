@@ -1,0 +1,16 @@
+KVM crw-rw-rw- 1 root kvm 10, 232 Dec  7 12:22 /dev/kvm
+BOOT 1 at 83s
+ABI x86_64,arm64-v8a  SDK 34
+GAME INSTALL exit=0 Success
+BOT BUILD app/build/outputs/apk/debug/app-debug.apk 36414757
+BOT INSTALL exit=0 Success
+A11Y-ENABLED com.omega.huntbot/com.omega.huntbot.BotService
+GAME UI 7943 bytes
+TARGET 136 2274 SKIP
+FOCUS 
+A11Y-CAPS      attributes:{id=0, touchExplorationEnabled=false, serviceHandlesDoubleTap=false, requestMultiFingerGestures=false, requestTwoFingerPassthrough=false, sendMotionEventsEnabledfalse, displayMagnificationEnabled=false, autoclickEnabled=false, nonInteractiveUiTimeout=0, interactiveUiTimeout=0, instal
+BROADCAST Broadcast completed: result=0
+LOGCAT-LINES 3
+BOTLOG-DIAG 7
+AFTER 0 bytes
+TOTAL 222s

@@ -1,0 +1,13 @@
+12:25:26 معلومة: OpenCV شغال (اختبار داخلي 1.00)
+12:25:26 معلومة: الخدمة جاهزة. الشاشة 1080x2209 (نافذة التطبيق) — الشاشة الحقيقية 1080x2400
+12:25:26 معلومة: لسه مفيش قوالب. اضغط زرار «معايرة» في البانل وانت واقف على شاشة اللعبة
+12:25:44 معلومة: OpenCV شغال (اختبار داخلي 1.00)
+12:25:44 معلومة: الخدمة جاهزة. الشاشة 1080x2209 (نافذة التطبيق) — الشاشة الحقيقية 1080x2400
+12:25:44 معلومة: لسه مفيش قوالب. اضغط زرار «معايرة» في البانل وانت واقف على شاشة اللعبة
+12:25:54 DIAG caps=161 canPerformGestures=true flags=65
+12:25:54 DIAG windows=3
+12:25:54 DIAG win type=4 layer=2 active=false focused=false bounds=Rect(0, 328 - 840, 1116) title=null
+12:25:54 DIAG win type=3 layer=1 active=false focused=false bounds=Rect(0, 0 - 1080, 128) title=null
+12:25:54 DIAG win type=1 layer=0 active=true focused=true bounds=Rect(0, 0 - 1080, 2400) title=Minesweeper
+12:25:54 DIAG return=true coord=136,2274
+12:25:54 DIAG callback=COMPLETED
