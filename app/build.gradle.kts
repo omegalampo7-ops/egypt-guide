@@ -11,8 +11,12 @@ android {
     targetSdk = 36
     // VC lets a CI run build the same code under an older version code, so an update can be tested
     // against a real previous install. Release builds never set it.
-    versionCode = (System.getenv("VC") ?: "19").toInt()
-    versionName = System.getenv("VN") ?: "0.2.17"
+    // The version lives in a plain VERSION file at the repo root: "<versionName> <versionCode>".
+    // Editing it is an ordinary commit, so every build can carry a new number without touching CI.
+    val versionFile = rootProject.file("VERSION")
+    val versionParts = if (versionFile.exists()) versionFile.readText().trim().split(Regex("\\s+")) else emptyList()
+    versionCode = (System.getenv("VC") ?: versionParts.getOrNull(1) ?: "19").toInt()
+    versionName = System.getenv("VN") ?: versionParts.getOrNull(0) ?: "0.2.17"
     // Screenshot builds hide the ad banner (CI sets NO_ADS=1). Store builds always show ads.
     buildConfigField("boolean", "NO_ADS", (System.getenv("NO_ADS") == "1").toString())
     // Monetag interstitial: off until the owner's zone exists. With the flag off nothing is
