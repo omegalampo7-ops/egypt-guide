@@ -81,6 +81,12 @@ i=int(sys.argv[2])
 if len(es)>i: print(*es[i])
 PY
 ); [ -n "$c" ] && { timeout 30 $ADB shell input tap $c >/dev/null 2>&1; say "TAPEDIT $1 -> $c"; return 0; }; say "MISSEDIT $1"; return 1; }
+hidekb() {  # hide the keyboard only when it is actually up: BACK with no keyboard exits the app
+  if timeout 30 $ADB shell dumpsys input_method 2>/dev/null | grep -q 'mInputShown=true'; then
+    $ADB shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
+    say "KB hidden; focus $(timeout 30 $ADB shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+  else say "KB not shown"; fi
+}
 shot 1-empty-ar.png
 dump s1.xml
 say "SCREEN1 $(txts s1.xml)"
@@ -90,10 +96,12 @@ tapet 1; sleep 2; timeout 30 $ADB shell input text 50 >/dev/null 2>&1; sleep 2
 dump f2.xml; say "FIELD2 $(txts f2.xml)"
 tapw "+"; tapw "+"; tapw "١٢٪"
 sleep 3
+hidekb
 shot 2-filled-ar.png
 dump s2.xml
 say "SCREEN2 $(txts s2.xml)"
 tapw "EN"; sleep 4
+hidekb
 shot 3-filled-en.png
 dump s3.xml
 say "SCREEN3 $(txts s3.xml)"
