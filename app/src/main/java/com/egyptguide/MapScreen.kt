@@ -444,9 +444,15 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     }
     if (q != null) Card(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(6.dp)) {
       Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(if (q.nameAr.isNotBlank()) q.nameAr else q.name, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-        if (q.nameAr.isNotBlank() && q.name != q.nameAr) Text(q.name, color = Color.Gray, fontSize = 13.sp)
-        Text(mapCatLabel(q.cat), color = GoldDark, fontSize = 13.sp)
+        // An Arabic app must not head a place card with a bare English word. 935 of the 2,434 places in
+        // the bundled extract have no Arabic name in OSM at all (one node is literally called "Temple"),
+        // and inventing a translation would be inventing a name. So the card heads with the Arabic name
+        // when OSM has one, and with the Arabic category when it does not, keeping the OSM name small and
+        // grey underneath so nothing is hidden and nothing is made up.
+        val qTitle = if (q.nameAr.isNotBlank()) q.nameAr else mapCatLabel(q.cat)
+        Text(qTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        if (q.name != qTitle) Text(q.name, color = Color.Gray, fontSize = 13.sp)
+        if (qTitle != mapCatLabel(q.cat)) Text(mapCatLabel(q.cat), color = GoldDark, fontSize = 13.sp)
         TextButton(onClick = { selOsm = null }) { Text(t("Close", "إغلاق")) }
       }
     }

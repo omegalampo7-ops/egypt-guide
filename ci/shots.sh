@@ -126,6 +126,18 @@ $ADB logcat -d > $OUT/logcat-launch.txt 2>&1
 $ADB logcat -d | grep -iE "FATAL EXCEPTION|AndroidRuntime" | tail -60 > $OUT/crash.txt
 echo "CRASH LINES $(grep -c . $OUT/crash.txt)" >&3
 
+# One card, one frame: the place whose card used to head with a bare English word.
+if [ -f ci/card-check ]; then
+  bash ci/card-check.sh
+  cd $GITHUB_WORKSPACE
+  git config user.name "ci"; git config user.email "ci@example.com"
+  git checkout --orphan card-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+  cp $OUT/card-*.png $OUT/card.log . 2>/dev/null
+  git add -A; git commit -qm card; git push -f origin card-out > $OUT/push.log 2>&1
+  echo "CARD CHECK DONE" >&3
+  exit 0
+fi
+
 # Promo footage: no tour, no rows, no keys. See ci/video.sh.
 if [ -f ci/video-only ] || [ -f ci/map-promo ]; then
   if [ -f ci/map-promo ]; then bash ci/map-promo.sh; else bash ci/video.sh; fi
