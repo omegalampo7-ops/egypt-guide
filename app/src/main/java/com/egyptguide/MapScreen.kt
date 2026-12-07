@@ -167,6 +167,13 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     } catch (e: Exception) { emptyList() }
     all = loaded + extra
     openMs = System.currentTimeMillis() - started
+    // Debug builds only, and only when the test harness asks: opening the map with a place index shows
+    // that place's card straight away, so every card can be photographed on the emulator. The store
+    // build has no way to set this and ignores it.
+    if (BuildConfig.DEBUG) {
+      val idx = (ctx as? android.app.Activity)?.intent?.getIntExtra("selPlace", -1) ?: -1
+      if (idx >= 0 && idx < all.size) selOsm = all[idx]
+    }
   }
 
   // One feature collection per filter, so a chip never leaves stale pins behind.
