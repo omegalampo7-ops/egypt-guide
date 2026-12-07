@@ -536,7 +536,12 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
           Text(qDesc, fontSize = 14.sp)
         } else {
           Text(t("No verified information about this place yet.", "مفيش معلومات موثّقة عن المكان ده لحد الآن."), fontSize = 14.sp, color = Color(0xFF555555))
-          Text(String.format("%.4f, %.4f", q.lat, q.lon), fontSize = 12.sp, color = Color.Gray)
+          // Two bare numbers either side of a comma, sitting in Arabic text, get reordered by
+          // bidirectional rendering, so a reader can take the longitude for the latitude. Labels
+          // settle the order however the line is laid out, in either language.
+          val latS = String.format(java.util.Locale.US, "%.4f", q.lat)
+          val lonS = String.format(java.util.Locale.US, "%.4f", q.lon)
+          Text(t("Latitude $latS, Longitude $lonS", "خط العرض $latS، خط الطول $lonS"), fontSize = 12.sp, color = Color.Gray)
           val searchName = q.nameAr.ifBlank { q.name }
           TextButton(onClick = {
             try {
