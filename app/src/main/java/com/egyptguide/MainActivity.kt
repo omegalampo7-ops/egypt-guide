@@ -84,6 +84,7 @@ class Prefs(ctx: Context) {
   var consentVersion: String get() = p.getString("consent", "") ?: ""; set(v) { p.edit().putString("consent", v).apply() }
   var consentPending: Boolean get() = p.getBoolean("consentPending", false); set(v) { p.edit().putBoolean("consentPending", v).apply() }
   var consentAt: Long get() = p.getLong("consentAt", 0L); set(v) { p.edit().putLong("consentAt", v).apply() }
+  var consentRecord: String get() = p.getString("consentRecord", "") ?: ""; set(v) { p.edit().putString("consentRecord", v).apply() }
   // Owner admin key, typed once on the hidden screen. Never shipped in the APK.
   var adminKey: String get() = p.getString("adminkey", "") ?: ""; set(v) { p.edit().putString("adminkey", v).apply() }
 }

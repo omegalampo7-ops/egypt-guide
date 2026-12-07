@@ -493,79 +493,84 @@ fun privacyText(): String = if (I18n.lang == "ar") PRIVACY_TEXT_AR else PRIVACY_
 fun appVersion(ctx: Context): String =
   try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
 
+const val TERMS_VER = "terms-1.0"
+const val PRIVACY_VER = "privacy-1.0"
+const val GATE_VER = "gate-1.0"
+const val GUIDE_VER = "guide-1.0"
+
+// The exact words the gate shows, copied from the legal document the owner delivered. The sha256 of this
+// string is stored with every acceptance, so the record points at what the person actually read.
+const val GATE_TEXT_AR = "«مرشد مصر» بيوصّلك بمرشدين سياحيين مرخّصين. عشان نقدر نوصّلك، بنجمع اسمك ورقم تليفونك وتفاصيل رحلتك، والمرشد بيشوفهم بعد ما يقبل طلبك. البيانات بتتخزن عند Supabase برّه مصر. مفيش صور بطاقة ولا صور رخصة بتتخزن عندنا."
+
+fun gateTextSha256(): String {
+  val md = java.security.MessageDigest.getInstance("SHA-256")
+  return md.digest(GATE_TEXT_AR.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+}
+
 @Composable
 fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
   val ctx = LocalContext.current
   val scope = rememberCoroutineScope()
+  var agreeTerms by remember { mutableStateOf(false) }
+  var agreePrivacy by remember { mutableStateOf(false) }
+  var agreeTransfer by remember { mutableStateOf(false) }
   var refused by remember { mutableStateOf(false) }
   var doc by remember { mutableStateOf("") }
 
-  if (doc.isNotBlank()) {
-    DocScreen(doc, onClose = { doc = "" })
-    return
-  }
-  if (refused) {
-    RefusedScreen(onBack = { refused = false })
-    return
-  }
+  if (doc.isNotBlank()) { DocScreen(doc, onClose = { doc = "" }); return }
+  if (refused) { RefusedScreen(onBack = { refused = false }); return }
+
+  val allThree = agreeTerms && agreePrivacy && agreeTransfer
 
   Column(Modifier.fillMaxSize().background(Sand).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-      TextButton(onClick = { prefs.lang = "ar"; prefs.langPicked = true; I18n.choose("ar") }) {
-        Text("العربية", color = if (I18n.lang == "ar") GoldDark else Color(0xFF8A8A8A), fontWeight = FontWeight.Bold)
-      }
-      TextButton(onClick = { prefs.lang = "en"; prefs.langPicked = true; I18n.choose("en") }) {
-        Text("English", color = if (I18n.lang == "en") GoldDark else Color(0xFF8A8A8A), fontWeight = FontWeight.Bold)
-      }
-    }
-    Text(t("Egypt Guide", "مرشد مصر"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = GoldDark)
-    Text(t("Before you use the app", "قبل ما تستخدم التطبيق"), fontSize = 16.sp, fontWeight = FontWeight.Bold)
-    // The terms and the privacy policy sit on this screen in full, in a box that scrolls on its own, so
-    // nobody has to open anything to read what they are agreeing to, and nothing can hide the accept
-    // button behind a link. One button, and it is the only way in.
+    Text("قبل ما تبدأ", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = GoldDark)
     Box(
       Modifier.weight(1f).fillMaxWidth()
         .border(1.dp, Color(0xFFD9D2C0), RoundedCornerShape(10.dp))
         .verticalScroll(rememberScrollState()).padding(12.dp)
     ) {
-      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(t("The app shows places and guides in Egypt. Booking and payment are between you and the guide.",
-               "التطبيق بيعرض أماكن ومرشدين في مصر. الحجز والدفع بينك وبين المرشد مباشرة."), fontSize = 14.sp)
-        Text(t("When you book or send a complaint, what you write goes to that guide or to the app's team.",
-               "لما تحجز أو تبعت شكوى، اللي بتكتبه بيروح للمرشد صاحب الحجز أو لإدارة التطبيق."), fontSize = 14.sp)
-        Text(t("The app shows ads from Google, and its SDK collects the advertising id.",
-               "التطبيق بيعرض إعلانات من Google، والـSDK بتاعتها بتجمع معرّف الإعلان."), fontSize = 14.sp)
-        Text(t("No account, and no data is sold. You can ask for your data to be deleted from the app at any time.",
-               "مفيش حساب، ومفيش بيع بيانات. تقدر تطلب حذف بياناتك من داخل التطبيق في أي وقت."), fontSize = 14.sp)
-        Spacer(Modifier.height(4.dp))
-        Text(t("Terms of use", "شروط الاستخدام"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = GoldDark)
-        Text(termsText(), fontSize = 13.sp, color = Color(0xFF3A3A3A))
-        Spacer(Modifier.height(8.dp))
-        Text(t("Privacy policy", "سياسة الخصوصية"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = GoldDark)
-        Text(privacyText(), fontSize = 13.sp, color = Color(0xFF3A3A3A))
-      }
+      Text(GATE_TEXT_AR, fontSize = 15.sp, color = Color(0xFF2E2E2E))
     }
+    // Three consents, each given on its own. None is ticked for anybody, and the cross-border transfer
+    // is never folded into the other two.
+    ConsentRow(agreeTerms, { agreeTerms = it }, "أوافق على شروط الاستخدام (نسخة 1.0).")
+    ConsentRow(agreePrivacy, { agreePrivacy = it }, "أوافق على سياسة الخصوصية (نسخة 1.0).")
+    ConsentRow(agreeTransfer, { agreeTransfer = it }, "موافق على نقل بياناتي وتخزينها برّه مصر (Supabase وGoogle).")
     Button(
       onClick = {
-        // Recorded on the phone first so a lost signal never loses the agreement, then sent once.
-        prefs.consentVersion = TERMS_VERSION
-        prefs.consentAt = System.currentTimeMillis()
+        val at = System.currentTimeMillis()
+        prefs.consentVersion = GATE_VER
+        prefs.consentAt = at
+        // Everything the record has to carry, written on the phone first so a lost signal never loses it.
+        prefs.consentRecord = org.json.JSONObject()
+          .put("device_key", prefs.installId)
+          .put("role", "tourist")
+          .put("terms", TERMS_VER).put("privacy", PRIVACY_VER).put("gate", GATE_VER)
+          .put("choice_terms", agreeTerms).put("choice_privacy", agreePrivacy).put("choice_transfer", agreeTransfer)
+          .put("gate_sha256", gateTextSha256())
+          .put("accepted_utc", at).put("app_version", appVersion(ctx))
+          .put("device", android.os.Build.MODEL).toString()
         prefs.consentPending = true
         onAccepted()
         scope.launch {
-          try { Api.recordConsent(prefs.installId, TERMS_VERSION, appVersion(ctx)); prefs.consentPending = false } catch (e: Exception) { }
+          try { Api.recordConsent(prefs.installId, GATE_VER, appVersion(ctx)); prefs.consentPending = false } catch (e: Exception) { }
         }
       },
-      colors = ButtonDefaults.buttonColors(containerColor = Gold),
+      enabled = allThree,
+      colors = ButtonDefaults.buttonColors(containerColor = Gold, disabledContainerColor = Color(0xFFD9D2C0)),
       modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-    ) { Text(t("I agree to the terms of use and the privacy policy", "أوافق على شروط الاستخدام وسياسة الخصوصية"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White) }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-      TextButton(onClick = { refused = true }) {
-        Text(t("I do not agree", "مش موافق"), color = Color(0xFF8B0000), fontSize = 14.sp)
-      }
-      Text(TERMS_SUPPORT_EMAIL, fontSize = 11.sp, color = Color(0xFF6A6A6A))
+    ) { Text("موافق، يلا نبدأ", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+    TextButton(onClick = { refused = true }, modifier = Modifier.fillMaxWidth()) {
+      Text("مش موافق", color = Color(0xFF8B0000), fontSize = 15.sp)
     }
-    Text(TERMS_SUPPORT_EMAIL, fontSize = 12.sp, color = Color(0xFF6A6A6A))
+  }
+}
+
+@Composable
+private fun ConsentRow(checked: Boolean, onChange: (Boolean) -> Unit, label: String) {
+  Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Checkbox(checked = checked, onCheckedChange = onChange)
+    Text(label, fontSize = 14.sp, modifier = Modifier.padding(end = 4.dp))
   }
 }
 
@@ -579,14 +584,14 @@ fun RefusedScreen(onBack: () -> Unit) {
     Text(t("Without agreeing, the app cannot be used.", "من غير الموافقة، مش هينفع تستخدم التطبيق."),
       fontSize = 18.sp, fontWeight = FontWeight.Bold, color = GoldDark)
     Spacer(Modifier.height(10.dp))
-    Text(t("Nothing is collected while you are here.", "مفيش أي بيانات بتتجمع وإنت هنا."), fontSize = 14.sp, color = Color(0xFF5A5A5A))
+    Text("مفيش أي بيانات بتتجمع وإنت هنا.", fontSize = 14.sp, color = Color(0xFF5A5A5A))
     Spacer(Modifier.height(20.dp))
     Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = Gold), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))) {
-      Text(t("Read them again", "رجعني أقرا تاني"), color = Color.White)
+      Text("اقرأ الشروط", color = Color.White)
     }
     Spacer(Modifier.height(8.dp))
     TextButton(onClick = { (ctx as? Activity)?.finish() }, modifier = Modifier.fillMaxWidth()) {
-      Text(t("Close the app", "إغلاق التطبيق"), color = Color(0xFF8B0000))
+      Text("اقفل التطبيق", color = Color(0xFF8B0000))
     }
   }
 }
