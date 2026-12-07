@@ -561,7 +561,7 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
         onAccepted()
         scope.launch {
           try {
-            Api.recordConsentFull(prefs.installId, "tourist", TERMS_VER, PRIVACY_VER, GATE_VER,
+            Api.recordConsentFull(prefs.installId, "tourist", TERMS_VER, PRIVACY_VER, GATE_VER, null,
               gateTextSha256(), appVersion(ctx), android.os.Build.MODEL, at)
             prefs.consentPending = false
           } catch (e: Exception) { }
