@@ -132,7 +132,7 @@ if [ -f ci/cards ]; then
   echo "CARDS DONE" >&3
   exit 0
 fi
-if [ -f ci/audit ] || [ -f ci/map-perf ]; then
+if [ -f ci/audit ] || [ -f ci/audit2 ] || [ -f ci/audit3 ] || [ -f ci/map-perf ]; then
   [ -f ci/audit ] && bash ci/audit.sh
   [ -f ci/audit2 ] && bash ci/audit2.sh
   [ -f ci/audit3 ] && bash ci/audit3.sh
@@ -140,7 +140,7 @@ if [ -f ci/audit ] || [ -f ci/map-perf ]; then
   cd $GITHUB_WORKSPACE
   git config user.name "ci"; git config user.email "ci@example.com"
   git checkout --orphan shots-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-  cp $OUT/audit-*.png $OUT/audit2-*.png $OUT/audit2.log $OUT/audit.log $OUT/map-*.png $OUT/before.mp4 $OUT/after.mp4 $OUT/map-perf.log . 2>/dev/null
+  cp $OUT/audit-*.png $OUT/audit2-*.png $OUT/audit3-*.png $OUT/audit2.log $OUT/audit3.log $OUT/audit.log $OUT/crash.txt $OUT/map-*.png $OUT/before.mp4 $OUT/after.mp4 $OUT/map-perf.log . 2>/dev/null
   git add -A; git commit -qm shots; git push -f origin shots-out > $OUT/push.log 2>&1
   echo "SHOTS DONE" >&3
   exit 0
