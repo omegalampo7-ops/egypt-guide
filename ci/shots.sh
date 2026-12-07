@@ -127,6 +127,11 @@ $ADB logcat -d | grep -iE "FATAL EXCEPTION|AndroidRuntime" | tail -60 > $OUT/cra
 echo "CRASH LINES $(grep -c . $OUT/crash.txt)" >&3
 
 # The night's two proofs in one run: the audit of every screen, then the map measured before and after.
+if [ -f ci/qf-build ]; then
+  bash ci/qf.sh
+  echo "QF DONE" >&3
+  exit 0
+fi
 if [ -f ci/cards ]; then
   bash ci/cards.sh
   echo "CARDS DONE" >&3
