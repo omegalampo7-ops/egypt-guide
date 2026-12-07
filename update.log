@@ -1,0 +1,39 @@
+SCREEN 1080 x 2400
+BUILD EXIT 0 (this build is vc 10; the release publishes vc 11)
+Success
+Performing Streamed Install
+Success
+INSTALL exit=0
+STEP never appeared: قبل ما تستخدم التطبيق
+TAPCLASS CheckBox -> 117 1390
+MISS موافق
+FRAME update-01-bar.png bytes=148409
+text="العربية"
+text="English"
+text="Egypt Guide"
+text="Before you use the app"
+text="The app shows places and guides in Egypt. Booking and payment are between you and the guide."
+text="When you book or send a complaint, what you write goes to that guide or to the app's team."
+text="The app shows ads from Google, and its SDK collects the advertising id."
+text="No account, and no data is sold. You can ask for your data to be deleted at the email below."
+text="Terms of use"
+text="Privacy policy"
+text="I have read and I agree to the terms of use and the privacy policy"
+text="I agree"
+text="I do not agree"
+text="omegaemrat@gmail.com"
+STEP NO bar
+MISS حدّث دلوقتي
+FRAME update-02-after-tap.png bytes=148470
+text="العربية"
+text="English"
+text="Egypt Guide"
+text="Before you use the app"
+text="The app shows places and guides in Egypt. Booking and payment are between you and the guide."
+text="When you book or send a complaint, what you write goes to that guide or to the app's team."
+text="The app shows ads from Google, and its SDK collects the advertising id."
+text="No account, and no data is sold. You can ask for your data to be deleted at the email below."
+text="Terms of use"
+text="Privacy policy"
+STEP installer packages: 1
+DONE
