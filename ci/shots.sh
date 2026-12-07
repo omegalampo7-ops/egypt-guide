@@ -130,6 +130,7 @@ echo "CRASH LINES $(grep -c . $OUT/crash.txt)" >&3
 if [ -f ci/audit ] || [ -f ci/map-perf ]; then
   [ -f ci/audit ] && bash ci/audit.sh
   [ -f ci/audit2 ] && bash ci/audit2.sh
+  [ -f ci/audit3 ] && bash ci/audit3.sh
   [ -f ci/map-perf ] && bash ci/map-perf.sh
   cd $GITHUB_WORKSPACE
   git config user.name "ci"; git config user.email "ci@example.com"
