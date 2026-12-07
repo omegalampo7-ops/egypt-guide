@@ -19,11 +19,14 @@ pushout() {
 }
 trap pushout EXIT
 
-curl -sSL -o /tmp/qf.apk https://raw.githubusercontent.com/omegalampo7-ops/egypt-guide/qf-signed/qassem-fatoura.apk
+curl -sSL -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" \
+  "https://api.github.com/repos/omegalampo7-ops/egypt-guide/contents/qassem-fatoura.apk?ref=qf-signed" -o /tmp/qf.apk
 say "APK bytes=$(stat -c%s /tmp/qf.apk 2>/dev/null) sha=$(sha256sum /tmp/qf.apk | cut -d' ' -f1)"
 adb_ shell pm uninstall $PKG >/dev/null 2>&1
 adb_ install -r /tmp/qf.apk >> $N 2>&1
 say "INSTALL exit=$?"
+say "VERSION $(adb_ shell dumpsys package $PKG | grep -m1 versionName)"
+if ! adb_ shell dumpsys package $PKG | grep -q "versionName=1.0.3"; then say "WRONG BUILD, refusing to shoot"; exit 1; fi
 adb_ shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >> $N 2>&1
 sleep 10
 shot qf-01-launch.png
