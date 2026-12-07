@@ -1,0 +1,42 @@
+# Egypt Guide: state and roadmap (agent notes)
+
+Backend: Supabase project egypt-guide (ref wzntzpqnxgckuoortmze), free plan, owned by GitHub login omegalampo7-ops. Schema in schema notes: tables guides, bookings; RPCs register_guide, create_booking, tourist_bookings, guide_state, guide_requests, guide_set_status, rate_booking. Anon key is in Api.kt (public by design). Guides are approved by SQL in the Supabase SQL editor: update public.guides set status='approved' where id='...'.
+CI: .github/workflows/build-apk.yml (APK to release latest-apk), shots.yml (emulator tour, pushes PNGs to branch shots-out). GitHub token has no workflow scope: workflow files must be created through the web UI (browser logged in as omegalampo7-ops on config-b).
+Demo row: guide "Demo Guide (test only)", license TEST-0000. Delete before real launch: delete from public.guides where license_no='TEST-0000'.
+
+Roadmap (his mandate Dec 3 10:19): all languages, online check, ads, distinctive style, easy use, map; then self-test as a new tourist and report numbered screenshots + what was fixed.
+1. i18n: string table, hand-written en/ar/fr/de/es/it/ru/zh/ja/ko/tr/pt; others via ML Kit on-device translate (free) cached; RTL for ar/he/fa/ur.
+2. Map: MapLibre + OpenFreeMap style (https://tiles.openfreemap.org/styles/liberty, no key). Cities and landmarks; meeting point on booking.
+3. Ads: AdMob, Google test IDs until real units are created in his AdMob account (Lampo Note already uses account ca-app-pub-9364958832360252). Banner on list, rewarded not needed.
+4. Style: Egyptian gold theme, hero, onboarding language pick, WhatsApp button, reviews list.
+5. Self-test run as tourist via CI emulator; fix what breaks; report.
+
+
+Dec 3 late morning state:
+- Map verified working (circle-layer pins, tap -> place card -> Find guides). AdMob test banner live. Hero + WhatsApp button live. First-launch language pick added.
+- Community + trust: app side DONE (Community.kt tab, badges in GuideDetail via guide_badges RPC, cancel trip, GuideTrustDialog for licence photo/intro video/references). DB side NOT applied: db/migration-20261203-verification-community.sql pending. Supabase Monaco editor corrupts pasted SQL (duplicates); use psql with vault "Supabase DB password (Egypt Guide)" once user approves sandbox access (approval request_K4CZAIFGG6PG7T6XTB6UTCEY4BWJYXAS sent to parent 11:26).
+- psql: psql "host=db.wzntzpqnxgckuoortmze.supabase.co user=postgres dbname=postgres sslmode=require" -f db/migration-....sql
+- guides cols: id,name,city,bio,languages,price_per_day,license_no,phone,photo,guide_key,status,rating_sum,rating_count,trips_count,created_at. bookings cols: id,guide_id,tourist_name,tourist_contact,tourist_key,start_date,days,people,notes,status(requested/accepted/declined/completed),pay_method,agreed_price,rating,review,created_at.
+- After migration: dispatch shots.yml (community shot 13 added), then full self-test walkthrough, then delete demo row, then style pass if time.
+
+Dec 3 13:26: verification+community migration APPLIED via Supabase SQL editor, one statement group at a time (bulk fill corrupts >~470B: first chars eaten; big functions typed via form-input keystrokes in ~100-char chunks; DDL confirm modal "Run query" and "Run and enable RLS" must be clicked). guide_badges and list_posts verified through PostgREST with the anon key. Vault approval no longer needed for this.
+
+## Owner approval step (2026-12-04)
+
+Getting a guide into the app used to mean hand-editing a row in Supabase. Now:
+
+- `db/migration-20261204-admin-approval.sql` - table `public.admin_keys` (RLS on, no policies, no anon
+  grant) plus two SECURITY DEFINER functions granted to anon:
+  - `admin_pending_guides(p_key text)` returns id, name, city, license_no, photo, status, created_at
+    for every guide with status 'pending'. Raises 'not authorized' if the key is not in admin_keys.
+  - `admin_set_guide_status(p_key text, p_guide text, p_status text)` sets approved/rejected/pending.
+    Same key check, same 'not authorized' error. Bad uuid or unknown id raises 'guide not found'.
+- `db/migration-20261204-public-guides-read.sql` - THE reason the catalogue was always empty:
+  anon had no SELECT grant on public.guides and RLS was on with no policy, so the app's
+  GET /rest/v1/guides failed with 42501 permission denied no matter how many guides existed.
+  Now anon can select, and policy `guides_public_read` shows only rows with status = 'approved'.
+- App: long-press the top bar title opens the hidden admin screen (`Admin.kt`). It asks for the admin
+  key once, keeps it in SharedPreferences ("adminkey"), lists pending guides with photo, name, city,
+  license number and application date, and has Approve / Reject per row. The key is not in the APK
+  and not in the repo; the server refuses everything without it.
+- The admin key itself lives in the vault as "Egypt Guide admin key" and in public.admin_keys.

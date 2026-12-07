@@ -1,0 +1,7 @@
+{
+  "versionCode": 15,
+  "versionName": "0.2.13",
+  "apk": "https://github.com/omegalampo7-ops/egypt-guide/releases/download/store-apk/egypt-guide-release.apk",
+  "sha256": "8746625cf94706775b9a53f9e32dd0094e8b831dead2b0bd8adef3a85ee3000b",
+  "notes": "نسخة 0.2.13: وحدة إعلان البانر اتغيرت لوحدة سليمة بعد ما القديمة اتعلّمت «غير سارٍ» في AdMob، وإنترستيشن بيظهر كل ٥ تنقلات بين الشاشات، وزرار «شيل الإعلانات ٢٤ ساعة» في آخر قايمة المرشدين."
+}

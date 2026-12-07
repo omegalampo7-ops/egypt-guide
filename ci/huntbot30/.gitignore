@@ -1,0 +1,10 @@
+build/
+.gradle/
+local.properties
+*.iml
+.idea/
+signing.properties
+*.p12
+*.jks
+*.keystore
+huntbot-release.p12
