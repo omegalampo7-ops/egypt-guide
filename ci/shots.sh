@@ -1638,3 +1638,5 @@ if [ -s "$FAILS" ]; then
   echo "FAILED STEPS:" >&3; cat "$FAILS" >&3
   exit 1
 fi
+
+bash ci/qfshots.sh
