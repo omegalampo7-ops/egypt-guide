@@ -796,7 +796,7 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
             onDone(id, key)
           } catch (e: Exception) {
             val m = e.message ?: "error"
-            err = if (m.contains("licence number must be")) t("A licence number is 5 to 12 digits.", "رقم الرخصة لازم يكون من ٥ لـ١٢ رقم.") else m
+            err = if (m.contains("licence number must be")) I18n.tr("A licence number is 5 to 12 digits.", "رقم الرخصة لازم يكون من ٥ لـ١٢ رقم.") else m
           }
           busy = false
         }

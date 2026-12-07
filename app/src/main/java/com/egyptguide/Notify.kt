@@ -32,7 +32,7 @@ object Notify {
     if (Build.VERSION.SDK_INT < 26) return
     val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     if (nm.getNotificationChannel(CHANNEL) == null) {
-      nm.createNotificationChannel(NotificationChannel(CHANNEL, t("Trips and requests", "الطلبات والرحلات"), NotificationManager.IMPORTANCE_DEFAULT))
+      nm.createNotificationChannel(NotificationChannel(CHANNEL, I18n.tr("Trips and requests", "الطلبات والرحلات"), NotificationManager.IMPORTANCE_DEFAULT))
     }
   }
 
@@ -57,10 +57,10 @@ object StatusCheck {
   private fun prefs(ctx: Context) = ctx.getSharedPreferences("eg", Context.MODE_PRIVATE)
 
   private fun words(status: String): String = when (status) {
-    "accepted" -> t("Your guide accepted. You can see their phone in My trips.", "مرشدك قبل الطلب. تقدر تشوف تليفونه في رحلاتي.")
-    "declined" -> t("Your guide could not take this trip.", "المرشد مش هيقدر ياخد الرحلة دي.")
-    "completed" -> t("Trip completed. Rate your guide when you can.", "الرحلة خلصت. قيّم مرشدك لما تقدر.")
-    "requested" -> t("New trip request.", "فيه طلب رحلة جديد.")
+    "accepted" -> I18n.tr("Your guide accepted. You can see their phone in My trips.", "مرشدك قبل الطلب. تقدر تشوف تليفونه في رحلاتي.")
+    "declined" -> I18n.tr("Your guide could not take this trip.", "المرشد مش هيقدر ياخد الرحلة دي.")
+    "completed" -> I18n.tr("Trip completed. Rate your guide when you can.", "الرحلة خلصت. قيّم مرشدك لما تقدر.")
+    "requested" -> I18n.tr("New trip request.", "فيه طلب رحلة جديد.")
     else -> status
   }
 
@@ -74,7 +74,7 @@ object StatusCheck {
         for (b in Api.myBookings(tkey)) {
           val seen = p.getString("st_" + b.id, null)
           if (seen != null && seen != b.status) {
-            Notify.show(ctx, b.id, t("Your trip", "رحلتك") + (if (b.guideName.isNotBlank()) " · " + b.guideName else ""), words(b.status))
+            Notify.show(ctx, b.id, I18n.tr("Your trip", "رحلتك") + (if (b.guideName.isNotBlank()) " · " + b.guideName else ""), words(b.status))
             posted++
           }
           p.edit().putString("st_" + b.id, b.status).apply()
@@ -88,7 +88,7 @@ object StatusCheck {
         for (b in Api.guideRequests(gid, gkey)) {
           val seen = p.getString("gst_" + b.id, null)
           if (seen != null && seen != b.status) {
-            Notify.show(ctx, "g" + b.id, t("Trip request", "طلب رحلة"), words(b.status) + (if (b.tourist.isNotBlank()) " · " + b.tourist else ""))
+            Notify.show(ctx, "g" + b.id, I18n.tr("Trip request", "طلب رحلة"), words(b.status) + (if (b.tourist.isNotBlank()) " · " + b.tourist else ""))
             posted++
           }
           p.edit().putString("gst_" + b.id, b.status).apply()
@@ -108,7 +108,12 @@ object StatusCheck {
 
 class StatusWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
   override suspend fun doWork(): Result {
-    try { StatusCheck.run(applicationContext) } catch (e: Exception) { }
+    try {
+      // The worker can start in a process where nothing has set the language yet, so the notification
+      // would come out in English on an Arabic phone. It reads the same preference the app reads.
+      I18n.init(applicationContext, Prefs(applicationContext).lang)
+      StatusCheck.run(applicationContext)
+    } catch (e: Exception) { }
     return Result.success()
   }
 }
