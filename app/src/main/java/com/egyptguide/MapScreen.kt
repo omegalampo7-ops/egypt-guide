@@ -42,7 +42,9 @@ import org.maplibre.android.style.sources.GeoJsonSource
 data class Place(val name: String, val nameAr: String, val city: String, val lat: Double, val lon: Double, val about: String)
 
 /** One place from the OpenStreetMap extract shipped in assets. */
-data class MapPlace(val lat: Double, val lon: Double, val name: String, val nameAr: String, val cat: String)
+data class MapPlace(val lat: Double, val lon: Double, val name: String, val nameAr: String, val cat: String,
+  /** A description that comes from Wikipedia or Wikidata and was matched to this exact place. Empty when there is none. */
+  val desc: String = "", val descAr: String = "")
 
 /** The hand-written places that were on the map before the OSM extract, kept as they were. */
 val PLACES = listOf(
@@ -102,7 +104,11 @@ private fun loadMapPlaces(ctx: android.content.Context): List<MapPlace> {
       val nm = r.getString(2)
       val ar = r.optString(3, "")
       if (hebrew.containsMatchIn(nm) && ar.isBlank()) continue
-      out.add(MapPlace(r.getDouble(0), r.getDouble(1), nm, ar, r.getString(4)))
+      // Rows 6 and 7 are the description in English and Arabic, added in 0.2.11 for the 312 places whose
+      // name matched a Wikipedia/Wikidata item exactly at the same spot. Older rows end at the category.
+      val dEn = if (r.length() > 5) r.optString(5, "") else ""
+      val dAr = if (r.length() > 6) r.optString(6, "") else ""
+      out.add(MapPlace(r.getDouble(0), r.getDouble(1), nm, ar, r.getString(4), dEn, dAr))
     }
   } catch (e: Exception) { }
   return out
@@ -511,6 +517,24 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
         Text(qTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
         if (q.name != qTitle) Text(q.name, color = Color.Gray, fontSize = 13.sp)
         if (qTitle != mapCatLabel(q.cat)) Text(mapCatLabel(q.cat), color = GoldDark, fontSize = 13.sp)
+        // A place card must never open as an empty box. 312 of the 2,434 places carry a description that
+        // was matched to the exact place name from Wikipedia or Wikidata; the rest say plainly that there
+        // is no verified information, show the coordinates so the card is still useful, and offer a
+        // Wikipedia search for the name. Nothing here is written by us.
+        val qDesc = t(q.desc, q.descAr.ifBlank { q.desc })
+        if (qDesc.isNotBlank()) {
+          Text(qDesc, fontSize = 14.sp)
+        } else {
+          Text(t("No verified information about this place yet.", "مفيش معلومات موثّقة عن المكان ده لحد الآن."), fontSize = 14.sp, color = Color(0xFF555555))
+          Text(String.format("%.4f, %.4f", q.lat, q.lon), fontSize = 12.sp, color = Color.Gray)
+          val searchName = q.nameAr.ifBlank { q.name }
+          TextButton(onClick = {
+            try {
+              val u = "https://ar.wikipedia.org/w/index.php?search=" + android.net.Uri.encode(searchName)
+              ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u)))
+            } catch (e: Exception) { }
+          }) { Text(t("Search Wikipedia", "دوّر عليه في ويكيبيديا")) }
+        }
         TextButton(onClick = { selOsm = null }) { Text(t("Close", "إغلاق")) }
       }
     }
