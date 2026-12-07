@@ -36,6 +36,12 @@ for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r'
 sleep 5
 
 # Can we run the game ourselves? This run answers that and nothing else.
+# The consent gate on the current code, photographed. Nothing else runs.
+if [ -f ci/gate3-only ]; then
+  bash ci/gate3.sh
+  echo "GATE3 RUN DONE" >&3
+  exit 0
+fi
 if [ -f ci/game-only ]; then
   bash ci/gametest.sh
   echo "GAME RUN DONE" >&3
