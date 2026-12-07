@@ -97,12 +97,23 @@ adb_ shell input keyevent 123; sleep 1
 for d in 1 2 3 4 5 6 7 8; do adb_ shell input keyevent 67; done
 sleep 1
 adb_ shell input text 300; sleep 1
-adb_ shell input keyevent 111; sleep 2
+# BACK closes the keyboard when it is up; it only leaves the app when nothing is focused. Check which
+# happened before trusting the frame.
+adb_ shell input keyevent 4; sleep 2
+if ! adb_ shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1 || ! adb_ shell cat /sdcard/v.xml | grep -q "نصيب كل واحد"; then
+  say "KEYBOARD BACK LEFT THE APP - relaunching"
+  adb_ shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >> $N 2>&1; sleep 8
+  tapfind "EditText" class || true
+  adb_ shell input text 300; sleep 1
+  adb_ shell input keyevent 4; sleep 2
+fi
 shot qf-10-typed.png
 tapfind "+" || true
 tapfind "+" || true
 tapfind "١٢" || true
 sleep 2
+# The summary card sits under the keyboard; scroll the content up so the totals are on screen.
+adb_ shell input swipe 540 1500 540 950 400; sleep 2
 shot qf-11-bill.png
 dumpui
 say DONE
