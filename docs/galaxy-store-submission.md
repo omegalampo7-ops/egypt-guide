@@ -25,7 +25,7 @@ Seller Portal home -> **Add New App** (top right). Then the tabs, in this order.
 | Field | Value | Source |
 | --- | --- | --- |
 | App title (en) | `Egypt Guide` | `/downloads/store-assets/amazon/title-en.txt` |
-| App title (ar) | `دليل مصر` | `/downloads/store-assets/amazon/title-ar.txt` |
+| App title (ar) | `مرشد مصر` | `/downloads/store-assets/amazon/title-ar.txt` |
 | Short description (en/ar) | see file | `/downloads/store-assets/descriptions/en-short.txt`, `ar-short.txt` |
 | Long description (en/ar) | see file | `/downloads/store-assets/descriptions/en-long.txt`, `ar-long.txt` |
 | Category | Travel (general category only; no exclusives category) | - |
