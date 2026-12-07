@@ -72,7 +72,7 @@ for line in "${CARDS[@]}"; do
   sleep 1
   adb_ shell am start -n $PKG/com.egyptguide.MainActivity --ei selPlace "$idx" </dev/null >/dev/null 2>&1
   sleep 9
-  tapw "Map" >/dev/null 2>&1
+  tapw "الخريطة" >/dev/null 2>&1 || tapw "Map" >/dev/null 2>&1
   sleep 9
   shot "card-$kind-$idx.png"
   dumpf; python3 - /tmp/v.xml "card-$kind-$idx" >> $N <<'PY'
