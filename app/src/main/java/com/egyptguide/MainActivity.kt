@@ -125,7 +125,7 @@ fun App(prefs: Prefs, onConsent: () -> Unit = {}) {
     if (!consented) return@LaunchedEffect
     try { Api.pingInstall(prefs.installId) } catch (e: Exception) {}
     // An agreement made without a signal is sent the next time the app opens.
-    if (prefs.consentPending) try { Api.recordConsentFull(prefs.installId, "tourist", TERMS_VER, PRIVACY_VER, GATE_VER, null, gateTextSha256(), appVersion(ctx), android.os.Build.MODEL, prefs.consentAt); prefs.consentPending = false } catch (e: Exception) {}
+    if (prefs.consentPending) try { Api.recordConsentFull(prefs.installId, "tourist", TERMS_VERSION, PRIVACY_VER, GATE_VER, null, gateTextSha256(), appVersion(ctx), android.os.Build.MODEL, prefs.consentAt); prefs.consentPending = false } catch (e: Exception) {}
     InterstitialAds.preload(ctx)
   }
   val ar = I18n.lang in I18n.rtl
@@ -879,7 +879,7 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
             // The guide's three statements are on record before the registration is sent, with the
             // version of each document and the hash of the words that were on screen.
             try {
-              Api.recordConsentFull(prefs.installId, "guide", TERMS_VER, PRIVACY_VER, GATE_VER, GUIDE_VER,
+              Api.recordConsentFull(prefs.installId, "guide", TERMS_VERSION, PRIVACY_VER, GATE_VER, GUIDE_VER,
                 gateTextSha256(), appVersion(ctx), android.os.Build.MODEL, System.currentTimeMillis())
             } catch (e: Exception) { }
             onDone(id, key)
