@@ -1037,26 +1037,21 @@ fun OpenRequestsSection(gid: String, gkey: String, onAccepted: () -> Unit) {
 fun GuideTrustDialog(key: String, onClose: () -> Unit) {
   val ctx = LocalContext.current
   val scope = rememberCoroutineScope()
-  var licensePhoto by remember { mutableStateOf<String?>(null) }
   var video by remember { mutableStateOf("") }
   var refName by remember { mutableStateOf("") }
   var refNote by remember { mutableStateOf("") }
   var refContact by remember { mutableStateOf("") }
   var msg by remember { mutableStateOf<String?>(null) }
   var err by remember { mutableStateOf<String?>(null) }
-  val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-    if (uri != null) try { ctx.contentResolver.openInputStream(uri)?.use { licensePhoto = encodePhoto(it.readBytes()) } } catch (e: Exception) { err = e.message }
-  }
   AlertDialog(onDismissRequest = onClose, confirmButton = {}, dismissButton = { TextButton(onClick = onClose) { Text(t("Close", "اقفل")) } },
     title = { Text(t("Build trust", "قوّي ملفك")) }, text = {
       Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(t("More proof, more bookings.", "كل ما تثبت أكتر، كل ما تحصل حجوزات أكتر."), fontSize = 13.sp, color = GoldDark)
-        OutlinedButton(onClick = { pick.launch("image/*") }, Modifier.fillMaxWidth()) {
-          Text(if (licensePhoto == null) t("Photo of your licence card", "صورة كارنيه الرخصة") else t("Licence photo added", "صورة الرخصة اتضافت"))
-        }
-        if (licensePhoto != null) Button(onClick = {
-          scope.launch { try { Api.addMedia(key, licensePhoto, null); msg = "ok"; err = null } catch (e: Exception) { err = e.message } }
-        }, Modifier.fillMaxWidth()) { Text(t("Send licence photo for review", "ابعت صورة الرخصة للمراجعة")) }
+        // The licence is not photographed. A card image is an identity document, so the app asks for
+        // nothing of the kind: the number and the authority are on the guide record, and the check is
+        // recorded by the owner who made it, with its date. Nothing here can upload an image.
+        Text(t("Your licence number and the authority that issued it are on your record. We do not take photos of the card.",
+               "رقم رخصتك والجهة اللي أصدرتها مسجلين في ملفك. إحنا مش بناخد صور للكارنيه."), fontSize = 13.sp)
         OutlinedTextField(video, { video = it }, Modifier.fillMaxWidth(), label = { Text(t("Intro video link (YouTube etc.)", "لينك فيديو تعريفي (يوتيوب مثلاً)")) }, singleLine = true)
         Button(onClick = {
           scope.launch { try { Api.addMedia(key, null, video.trim()); msg = "ok"; err = null } catch (e: Exception) { err = e.message } }
