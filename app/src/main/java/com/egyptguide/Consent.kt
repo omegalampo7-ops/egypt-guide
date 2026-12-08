@@ -43,7 +43,7 @@ import kotlinx.coroutines.launch
  * the version below moves with it: a new version means everyone is asked again.
  */
 const val TERMS_VERSION = "2026-12-07-legal-v1"
-const val TERMS_SUPPORT_EMAIL = "omegaemrat@gmail.com"
+const val TERMS_SUPPORT_EMAIL = "omegasong9@gmail.com"
 // The public copy of the terms, served without a sign-in, and the same link the store listing and the
 // data-deletion entry use. The gate and the settings both open this one, never a private file.
 const val PUBLIC_TERMS_URL = "https://files.instinct.com/2oana006pshz"
@@ -59,7 +59,7 @@ const val TERMS_TEXT_AR = """شروط الاستخدام
 
 «مرشد مصر» تطبيق أندرويد بيوصّل السايح بمرشدين سياحيين مصريين مرخّصين. التطبيق بيشغّله «مرشد مصر»، وبنقول عليه «إحنا».
 
-للتواصل: omegaemrat@gmail.com
+للتواصل: omegasong9@gmail.com
 
 إحنا مش شركة سياحية، ومش منظمين رحلات، ومش طرف في أي اتفاق بينك وبين المرشد.
 
@@ -123,7 +123,7 @@ const val TERMS_TEXT_AR = """شروط الاستخدام
 
 بند ١٠: الشكاوي
 
-الشكوى من داخل التطبيق أو على omegaemrat@gmail.com، واكتب اسمك، رقم الحجز، واللي حصل.
+الشكوى من داخل التطبيق أو على omegasong9@gmail.com، واكتب اسمك، رقم الحجز، واللي حصل.
 
 بنرد في ٧ أيام عمل، وبناخد إجراء لو ثبتت المخالفة: تنبيه، أو إيقاف، أو شيل الحساب.
 
@@ -145,7 +145,7 @@ const val TERMS_TEXT_AR = """شروط الاستخدام
 
 آخر تحديث: ٧ ديسمبر ٢٠٢٦. الإصدار ١.٠.
 
-الجهة المسؤولة: التطبيق بيشغّله «مرشد مصر». للتواصل: omegaemrat@gmail.com، وخدمة العملاء إيميل بس."""
+الجهة المسؤولة: التطبيق بيشغّله «مرشد مصر». للتواصل: omegasong9@gmail.com، وخدمة العملاء إيميل بس."""
 
 const val PRIVACY_TEXT_AR = """سياسة الخصوصية
 
@@ -153,7 +153,7 @@ const val PRIVACY_TEXT_AR = """سياسة الخصوصية
 
 بند ١: مين المسؤول عن بياناتك
 
-المسؤول عن بياناتك هو «مرشد مصر»، وبنقول عليه «إحنا». للتواصل في أي طلب متعلق ببياناتك على omegaemrat@gmail.com
+المسؤول عن بياناتك هو «مرشد مصر»، وبنقول عليه «إحنا». للتواصل في أي طلب متعلق ببياناتك على omegasong9@gmail.com
 
 بند ٢: إيه اللي بنجمعه وليه
 
@@ -211,7 +211,7 @@ const val PRIVACY_TEXT_AR = """سياسة الخصوصية
 - تسحب موافقتك في أي وقت.
 - تعترض على المعالجة أو تخصصها في نطاق معين.
 - تعرف لو حصل خرق لبياناتك.
-- بنرد على طلبك في ٦ أيام عمل، وطلب الحذف من جوه التطبيق أو على omegaemrat@gmail.com، وبننفذه في ٣٠ يوم.
+- بنرد على طلبك في ٦ أيام عمل، وطلب الحذف من جوه التطبيق أو على omegasong9@gmail.com، وبننفذه في ٣٠ يوم.
 
 بند ٩: الأمان
 
@@ -241,7 +241,7 @@ Article 1: Who we are
 
 "Egypt Guide" (مرشد مصر) is an Android app that connects a tourist with licensed Egyptian tour guides. The app is operated by "Egypt Guide", and we call it "we" and "us".
 
-Contact: omegaemrat@gmail.com
+Contact: omegasong9@gmail.com
 
 We are not a travel company, we do not organise trips, and we are not a party to any agreement between you and a guide.
 
@@ -305,7 +305,7 @@ Article 9: Content and reviews
 
 Article 10: Complaints
 
-A complaint is made from inside the app or at omegaemrat@gmail.com, and you write your name, the booking number, and what happened.
+A complaint is made from inside the app or at omegasong9@gmail.com, and you write your name, the booking number, and what happened.
 
 We reply within 7 working days, and we take action if the breach is established: a warning, a suspension, or removing the account.
 
@@ -327,7 +327,7 @@ Egyptian law governs these terms. The Egyptian courts have jurisdiction over any
 
 Last updated: 7 December 2026. Version 1.0.
 
-Responsible party: the app is operated by "Egypt Guide". Contact: omegaemrat@gmail.com, and customer service is email only."""
+Responsible party: the app is operated by "Egypt Guide". Contact: omegasong9@gmail.com, and customer service is email only."""
 
 const val PRIVACY_TEXT_EN = """Privacy Policy
 
@@ -335,7 +335,7 @@ Version 1.0 - in force from 7 December 2026.
 
 Article 1: Who is responsible for your data
 
-The party responsible for your data is "Egypt Guide" (مرشد مصر), and we call it "we" and "us". For any request about your data, contact omegaemrat@gmail.com
+The party responsible for your data is "Egypt Guide" (مرشد مصر), and we call it "we" and "us". For any request about your data, contact omegasong9@gmail.com
 
 Article 2: What we collect and why
 
@@ -393,7 +393,7 @@ Article 8: Your rights
 - To withdraw your consent at any time.
 - To object to processing or to restrict it to a certain scope.
 - To know if your data is breached.
-- We reply to your request within 6 working days, and a deletion request is made from inside the app or at omegaemrat@gmail.com, and we carry it out within 30 days.
+- We reply to your request within 6 working days, and a deletion request is made from inside the app or at omegasong9@gmail.com, and we carry it out within 30 days.
 
 Article 9: Security
 
