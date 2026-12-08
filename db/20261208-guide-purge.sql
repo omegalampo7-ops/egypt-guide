@@ -1,25 +1,36 @@
 -- One deletion path for a guide. Both buttons end in the same rows: the in-app "delete my guide
 -- profile" (delete_own_guide) and the "delete my data" request the owner actions from the panel
 -- (admin_purge_install). A guide's ratings and reviews are written on the booking rows about them,
--- so removing the guide means removing those bookings too.
+-- so removing the guide clears those columns on the booking without touching the tourist's record.
 --
--- What this deletes when it runs: bookings where guide_id = the guide (with the rating and review
--- text on them), the guide's community posts, the guides row, and for the install: its bookings,
--- complaints, place requests and consent rows. The deletion request row stays, emptied of content,
--- as the record that the request was carried out.
+-- A tourist keeps their own record of the trip. Removing a guide does NOT delete the tourist's
+-- booking: it unlinks it (guide_id = null) and clears the rating and the review, which are words
+-- about the guide. A booking the guide never accepted is cancelled.
+--
+-- What this deletes when it runs: the guide's community posts, the guides row, and for the install
+-- that asked: its own bookings, complaints, place requests and consent rows. The deletion request
+-- row stays, emptied of content, as the record that the request was carried out.
 
 alter table public.deletion_requests add column if not exists guide_id uuid;
 
 create or replace function public.purge_guide_rows(p_guide uuid)
 returns json language plpgsql security definer set search_path to 'public' as $$
-declare v_key text; nb int := 0; np int := 0; ng int := 0;
+declare v_key text; nb int := 0; ncancel int := 0; np int := 0; ng int := 0;
 begin
   select guide_key into v_key from public.guides where id = p_guide;
   if v_key is null then raise exception 'guide not found'; end if;
-  delete from public.bookings where guide_id = p_guide; get diagnostics nb = row_count;
+  -- A trip already accepted is a live agreement between two people: close it before deleting.
+  if exists (select 1 from public.bookings where guide_id = p_guide and status = 'accepted') then
+    raise exception 'you have an accepted trip - finish or cancel it first'; end if;
+  -- A request the guide never accepted is closed, so the tourist is not left waiting on nobody.
+  update public.bookings set status = 'cancelled' where guide_id = p_guide and status = 'requested';
+  get diagnostics ncancel = row_count;
+  -- The booking stays with the tourist. Only the link to the guide and the words about the guide go.
+  update public.bookings set guide_id = null, rating = null, review = null where guide_id = p_guide;
+  get diagnostics nb = row_count;
   delete from public.posts where author_key = v_key; get diagnostics np = row_count;
   delete from public.guides where id = p_guide; get diagnostics ng = row_count;
-  return json_build_object('bookings', nb, 'posts', np, 'guide', ng);
+  return json_build_object('bookings_unlinked', nb, 'requests_cancelled', ncancel, 'posts', np, 'guide', ng);
 end $$;
 revoke all on function public.purge_guide_rows(uuid) from anon, authenticated;
 
