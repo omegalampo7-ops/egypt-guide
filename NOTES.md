@@ -52,3 +52,25 @@ over roughly 470 bytes. It is now a gated rule, not an absolute one:
   that was reviewed. Read the editor's own content, sha256 it, compare. Not equal: clear, paste
   again, retry. Still not equal after three attempts: stop and report.
 - Record the matched hash before every execution, and the numbers that came back.
+
+## 0.3.2 and the guide deletion path (2026-12-08)
+
+- db/20261208-guide-purge.sql is APPLIED on the live database. It adds
+  deletion_requests.guide_id and four functions: purge_guide_rows, delete_own_guide (rewritten to call
+  it), create_guide_deletion_request, admin_purge_install (rewritten to run a guide request too).
+- purge_guide_rows does NOT delete the tourist's booking: it sets guide_id = null, rating = null and
+  review = null, cancels a booking still 'requested', and refuses when an 'accepted' trip exists.
+  It deletes the guide's posts and the guides row.
+- Verified on the live database with db/verify2-20261208-guide-purge.sql (one result row, rolled back):
+  guide_id column 1, functions 4, purge_result {bookings_unlinked 2, requests_cancelled 1, posts 1,
+  guide 1}, requested booking -> cancelled, completed booking kept with rating and review cleared,
+  0 guide rows left, 0 posts left. db/check-20261208-no-test-rows.sql then returned
+  {test_guides 0, test_bookings 0, test_posts 0}.
+- Terms: article 14 (ar/en) states what a deletion removes, what stays, and the 30 days. Privacy
+  article 7 says a deletion request overrides the retention period. Privacy article 8 says a guide's
+  deletion covers the profile, its bookings' ratings and reviews, and its posts.
+- PUBLIC_TERMS_URL now points at https://omegalampo7-ops.github.io/egypt-guide/terms.html.
+- VERSION 0.3.2 202, built by the Release APK (store) workflow (run 48080448584), pushed to itch
+  (build #2639626), display name "Egypt Guide 0.3.2 (Android APK)". Public download verified at
+  60,185,836 bytes, sha256 554256028feee859126ca72af835e38a6e803c26e61123a57aa5fcc0dfc6728c,
+  versionCode 202 / versionName 0.3.2.
