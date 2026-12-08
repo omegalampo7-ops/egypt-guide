@@ -222,7 +222,8 @@ fun CityPickerDialog(title: String, selected: String, onPick: (String) -> Unit, 
         OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(),
           label = { Text(t("Search a city or governorate", "دوّر على مدينة أو محافظة")) }, singleLine = true)
         Spacer(Modifier.height(8.dp))
-        Text(t(rows.size.toString() + " places", "عدد الأماكن: " + I18n.num(rows.size)), fontSize = 12.sp, color = Color.Gray)
+        // These rows are cities and governorates, not places: the label used to say "places".
+        Text(t(rows.size.toString() + " cities", "عدد المدن: " + I18n.num(rows.size)), fontSize = 12.sp, color = Color.Gray)
         LazyColumn(Modifier.heightIn(max = 380.dp)) {
           items(rows.size) { i ->
             val (en, ar) = rows[i]

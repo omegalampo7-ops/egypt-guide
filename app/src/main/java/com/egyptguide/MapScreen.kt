@@ -87,6 +87,20 @@ fun mapCatLabel(c: String): String = when (c) {
   else -> c
 }
 
+/** Arabic agreement for the curated count: 2 takes the dual, 3-10 the plural, 11+ the singular. */
+private fun curatedPlacesWord(n: Int): String = when {
+  n == 2 -> "مكانين منسّقين"
+  n in 3..10 -> "أماكن منسّقة"
+  else -> "مكان منسّق"
+}
+
+/** Same rule for the city count: "9 مدن", not "9 مدينة". */
+private fun citiesWord(n: Int): String = when {
+  n == 2 -> "مدينتين"
+  n in 3..10 -> "مدن"
+  else -> "مدينة"
+}
+
 /** Reads the OSM extract once. 5,575 rows, about 370 KB, so it is on the phone before the map opens. */
 private fun loadMapPlaces(ctx: android.content.Context): List<MapPlace> {
   val out = ArrayList<MapPlace>(6000)
@@ -250,8 +264,17 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     val catCount = MAP_CATS.count { c -> all.any { it.cat == c } }
     val shown = if (cat == null) all.size else all.count { it.cat == cat }
     val shownLabel = if (cat == null) "" else " · " + mapCatLabel(cat!!)
-    Text(t(I18n.num(shown) + " places" + shownLabel + " · " + I18n.num(catCount) + " categories",
-           I18n.num(shown) + " مكان" + shownLabel + " · " + I18n.num(catCount) + " فئة"),
+    // Two different things used to share one sentence: the points the map draws from the OSM extract,
+    // and the places this app wrote by hand. "2431 places" read as 2431 curated places, which is false.
+    // Each number now carries its own noun, and the curated count comes first.
+    val curated = PLACES.size
+    val curatedCities = PLACES.map { it.city }.distinct().size
+    Text(t(I18n.num(curated) + " " + curatedPlacesWord(curated) + " in " + I18n.num(curatedCities) + " " + citiesWord(curatedCities),
+           I18n.num(curated) + " " + curatedPlacesWord(curated) + " في " + I18n.num(curatedCities) + " " + citiesWord(curatedCities)),
+      Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp),
+      fontSize = 10.sp, color = Color(0xFF555555))
+    Text(t(I18n.num(shown) + " map points" + shownLabel + " · " + I18n.num(catCount) + " categories",
+           I18n.num(shown) + " نقطة على الخريطة" + shownLabel + " · " + I18n.num(catCount) + " فئة"),
       Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp),
       fontSize = 10.sp, color = Color.Gray)
 
