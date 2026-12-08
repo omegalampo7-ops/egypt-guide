@@ -1,0 +1,100 @@
+12-08 13:22:39.045  3386  5041 E Melodia : 	at com.melodia.net.Similar.analyse(Similar.kt:89)
+12-08 13:22:39.045  3386  5041 E Melodia : 	at com.melodia.net.Similar.analyse$default(Similar.kt:84)
+12-08 13:22:39.045  3386  5041 E Melodia : 	at com.melodia.net.Similar$resolve$2$rows$1$1$1.invokeSuspend(Similar.kt:268)
+12-08 13:22:39.045  3386  5041 E Melodia : 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-08 13:22:39.045  3386  5041 E Melodia : 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+12-08 13:22:39.045  3386  5041 E Melodia : 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+12-08 13:22:39.045  3386  5041 E Melodia : 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+12-08 13:22:39.045  3386  5041 E Melodia : 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+12-08 13:22:39.045  3386  5041 E Melodia : 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)
+12-08 13:22:39.045  3386  5041 E Melodia : 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+12-08 13:22:39.045  3386  5041 E Melodia : 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-08 13:22:39.407  3386  5047 I com.melodia.app: Clamp target GC heap from 209MB to 192MB
+12-08 13:22:39.407  3386  5047 I com.melodia.app: Alloc concurrent copying GC freed 1628(590KB) AllocSpace objects, 0(0B) LOS objects, 3% free, 185MB/192MB, paused 15us,12us total 370.308ms
+12-08 13:22:39.407  3386  5045 I com.melodia.app: WaitForGcToComplete blocked Alloc on Alloc for 804.865ms
+12-08 13:22:39.407  3386  5045 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:39.407  3386  5045 I com.melodia.app: Forcing collection of SoftReferences for 8720KB allocation
+12-08 13:22:39.407  3386  5045 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:39.411  3386  4905 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:39.411  3386  4906 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:39.411  3386  4580 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:39.411  3386  5043 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:39.414  3386  5047 W com.melodia.app: Throwing OutOfMemoryError "Failed to allocate a 8930264 byte allocation with 6779776 free bytes and 6620KB until OOM, target footprint 201326592, growth limit 201326592" (VmSize 14152284 kB)
+12-08 13:22:39.414  3386  5047 E Melodia : analyse failed id=1279728532 'I WANNA BE YOUR SLAVE': java.lang.OutOfMemoryError: Failed to allocate a 8930264 byte allocation with 6779776 free bytes and 6620KB until OOM, target footprint 201326592, growth limit 201326592
+12-08 13:22:39.414  3386  5047 E Melodia : java.lang.OutOfMemoryError: Failed to allocate a 8930264 byte allocation with 6779776 free bytes and 6620KB until OOM, target footprint 201326592, growth limit 201326592
+12-08 13:22:39.414  3386  5047 E Melodia : 	at java.util.Arrays.copyOf(Arrays.java:3553)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at java.util.Arrays.copyOf(Arrays.java:3522)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at java.util.ArrayList.grow(ArrayList.java:244)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at java.util.ArrayList.grow(ArrayList.java:251)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at java.util.ArrayList.add(ArrayList.java:461)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at java.util.ArrayList.add(ArrayList.java:474)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at com.melodia.audio.Decoder.decode(Decoder.kt:73)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at com.melodia.net.Similar.analyse(Similar.kt:89)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at com.melodia.net.Similar.analyse$default(Similar.kt:84)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at com.melodia.net.Similar$resolve$2$rows$1$1$1.invokeSuspend(Similar.kt:268)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+12-08 13:22:39.414  3386  5047 E Melodia : 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-08 13:22:39.713  3386  5045 I com.melodia.app: Alloc concurrent copying GC freed 1469556(28MB) AllocSpace objects, 0(0B) LOS objects, 13% free, 157MB/181MB, paused 15us,14us total 306.209ms
+12-08 13:22:39.713  3386  3400 I com.melodia.app: WaitForGcToComplete blocked Background on Alloc for 1.111s
+12-08 13:22:39.713  3386  4580 I com.melodia.app: WaitForGcToComplete blocked Alloc on HeapTrim for 964.043ms
+12-08 13:22:39.713  3386  4580 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:39.714  3386  5043 I com.melodia.app: WaitForGcToComplete blocked Alloc on HeapTrim for 1.099s
+12-08 13:22:39.714  3386  5043 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:39.714  3386  4905 I com.melodia.app: WaitForGcToComplete blocked Alloc on HeapTrim for 1.100s
+12-08 13:22:39.714  3386  4905 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:39.714  3386  4906 I com.melodia.app: WaitForGcToComplete blocked Alloc on HeapTrim for 1.099s
+12-08 13:22:39.714  3386  4906 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:39.911  3386  5045 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:39.920  3386  5043 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:39.983  3386  4905 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:39.999  3386  4906 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:40.024  3386  3400 I com.melodia.app: Background young concurrent copying GC freed 3221(1185KB) AllocSpace objects, 0(0B) LOS objects, 0% free, 190MB/190MB, paused 68us,12us total 179.308ms
+12-08 13:22:40.024  3386  5045 I com.melodia.app: WaitForGcToComplete blocked Alloc on Background for 112.829ms
+12-08 13:22:40.024  3386  5045 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:40.024  3386  5043 I com.melodia.app: WaitForGcToComplete blocked Alloc on Background for 104.342ms
+12-08 13:22:40.024  3386  5043 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:40.029  3386  4905 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:40.029  3386  4906 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:40.045  3386  5043 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:40.052  3386  5045 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:40.214  3386  4580 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:40.260  3386  3400 I com.melodia.app: Background concurrent copying GC freed 3170916(69MB) AllocSpace objects, 0(0B) LOS objects, 16% free, 122MB/146MB, paused 17us,17us total 236.166ms
+12-08 13:22:40.260  3386  4905 I com.melodia.app: WaitForGcToComplete blocked Alloc on Background for 277.536ms
+12-08 13:22:40.260  3386  4905 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:40.262  3386  4906 I com.melodia.app: WaitForGcToComplete blocked Alloc on Background for 263.169ms
+12-08 13:22:40.262  3386  4906 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:40.263  3386  5043 I com.melodia.app: WaitForGcToComplete blocked Alloc on Background for 218.073ms
+12-08 13:22:40.263  3386  5043 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:40.265  3386  5045 I com.melodia.app: WaitForGcToComplete blocked Alloc on Background for 213.209ms
+12-08 13:22:40.265  3386  5045 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:40.265  3386  4580 I com.melodia.app: WaitForGcToComplete blocked Alloc on Background for 51.485ms
+12-08 13:22:40.265  3386  4580 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:40.551  3386  3400 I com.melodia.app: Background young concurrent copying GC freed 21121(2200KB) AllocSpace objects, 92(1840KB) LOS objects, 0% free, 172MB/172MB, paused 8.016ms,45us total 193.690ms
+12-08 13:22:40.665  3386  4906 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:40.667  3386  5043 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:40.668  3386  4905 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:40.668  3386  5045 I com.melodia.app: Waiting for a blocking GC Alloc
+12-08 13:22:40.761  3386  3400 I com.melodia.app: Background concurrent copying GC freed 3640749(83MB) AllocSpace objects, 643(32MB) LOS objects, 24% free, 75MB/99MB, paused 24us,8us total 199.167ms
+12-08 13:22:40.761  3386  4906 I com.melodia.app: WaitForGcToComplete blocked Alloc on Background for 95.866ms
+12-08 13:22:40.766  3386  4906 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:40.766  3386  5043 I com.melodia.app: WaitForGcToComplete blocked Alloc on Background for 99.164ms
+12-08 13:22:40.767  3386  5043 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:40.769  3386  4905 I com.melodia.app: WaitForGcToComplete blocked Alloc on Background for 101.662ms
+12-08 13:22:40.769  3386  4905 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:40.774  3386  5045 I com.melodia.app: WaitForGcToComplete blocked Alloc on Background for 105.752ms
+12-08 13:22:40.774  3386  5045 I com.melodia.app: Starting a blocking GC Alloc
+12-08 13:22:41.224  3386  3400 I com.melodia.app: Background young concurrent copying GC freed 145495(12MB) AllocSpace objects, 632(12MB) LOS objects, 0% free, 98MB/99MB, paused 50us,143us total 182.943ms
+12-08 13:22:41.608  3386  3400 I com.melodia.app: Background concurrent copying GC freed 1969116(55MB) AllocSpace objects, 1007(26MB) LOS objects, 30% free, 54MB/78MB, paused 75us,34us total 335.956ms
+12-08 13:22:42.072  3386  3400 I com.melodia.app: Background young concurrent copying GC freed 263505(23MB) AllocSpace objects, 1148(22MB) LOS objects, 21% free, 61MB/78MB, paused 1.927ms,156us total 238.351ms
+12-08 13:22:42.345  3386  3386 I Melodia : answer q='Imagine Believer' artist=Imagine Dragons conf=1.0 rows=4
+12-08 13:22:42.345  3386  3386 I Melodia : row 49% | Sia - Fire Meet Gasoline | مقام قريب، طابع صوتي قريب
+12-08 13:22:42.345  3386  3386 I Melodia : row 36% | Lil Wayne - Sucker for Pain (with Logic, Ty Dolla $ign & X Ambassadors) | مقام قريب، طابع صوتي قريب
+12-08 13:22:42.345  3386  3386 I Melodia : row 0% | Imagine Dragons - Demons | طابع صوتي قريب، توافق هارموني
+12-08 13:22:42.345  3386  3386 I Melodia : row 0% | Jaymes Young - Infinity | طابع صوتي قريب، توافق هارموني
+12-08 13:22:42.345  3386  3386 I Melodia : net search rx=6555925 bytes query=Imagine Believer
