@@ -23,9 +23,9 @@ with g as (
   returning id
 ), b as (
   insert into public.bookings (guide_id, tourist_name, tourist_contact, tourist_key, start_date, days, people, status, agreed_price)
-  select id, 'TEST tourist 1', '000', 'testkey-tourist-1', current_date + 1, 1, 1, 'requested', 0 from g
+  select id, 'TEST tourist 1', '01000000000', 'testkey-tourist-1', current_date + 1, 1, 1, 'requested', 0 from g
   union all
-  select id, 'TEST tourist 2', '000', 'testkey-tourist-2', current_date - 5, 1, 1, 'completed', 100 from g
+  select id, 'TEST tourist 2', '01000000001', 'testkey-tourist-2', current_date - 5, 1, 1, 'completed', 100 from g
   returning id
 ), p as (
   insert into public.posts (author_kind, author_name, author_key, body, city)
