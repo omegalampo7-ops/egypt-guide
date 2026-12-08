@@ -1,0 +1,61 @@
+BUILD EXIT 0
+APK app/build/outputs/apk/release/app-release.apk
+Performing Streamed Install
+Success
+WM SIZE Physical size: 1080x2400
+Override size: 1080x1920
+PREFS ar uid=10192 -> 1
+MISS السماح
+MISS إغلاق
+MISS Close
+UNCHECKED BOXES: 965,672 965,824 965,976
+TAP موافق، يلا نبدأ -> 540 1127
+FRAME store-01-guides.png 203329 bytes
+TAP الخريطة -> 756 1799
+MISS إغلاق
+MISS Close
+FRAME store-02-map.png 635976 bytes
+TAP المجتمع -> 540 1799
+MISS إغلاق
+MISS Close
+FRAME store-03-community.png 89054 bytes
+TAP رحلاتي -> 324 1799
+MISS إغلاق
+MISS Close
+FRAME store-04-trips.png 83762 bytes
+TAP أنا مرشد -> 108 1799
+MISS إغلاق
+MISS Close
+FRAME store-05-guide.png 159801 bytes
+TEXTS:
+""
+""
+""
+""
+""
+""
+""
+"سجّل كمرشد"
+"كل تسجيل بيتراجع من شخص قبل ما يظهر. اكتب رقم رخصتك السارية، وهو اللي بنبص عليه."
+"?"
+""
+"ضيف صورتك"
+""
+""
+"الاسم بالكامل"
+""
+"المدينة"
+"القاهرة"
+"▾"
+"اللغات اللي بترشد بيها"
+""
+"عربي"
+""
+""
+"انجليزي"
+""
+""
+"ألماني"
+""
+""
+STORE FRAMES DONE
