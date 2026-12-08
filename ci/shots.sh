@@ -36,11 +36,6 @@ for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r'
 sleep 5
 
 # Can we run the game ourselves? This run answers that and nothing else.
-if [ -f ci/melodia-only ]; then
-  bash ci/melodia-shots.sh
-  echo "MELODIA RUN DONE" >&3
-  exit 0
-fi
 if [ -f ci/game-only ]; then
   bash ci/gametest.sh
   echo "GAME RUN DONE" >&3
