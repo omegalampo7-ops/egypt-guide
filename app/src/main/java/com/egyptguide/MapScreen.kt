@@ -267,14 +267,15 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     // Two different things used to share one sentence: the points the map draws from the OSM extract,
     // and the places this app wrote by hand. "2431 places" read as 2431 curated places, which is false.
     // Each number now carries its own noun, and the curated count comes first.
-    val curated = PLACES.size
+    val curatedCount = PLACES.size
     val curatedCities = PLACES.map { it.city }.distinct().size
-    Text(t(I18n.num(curated) + " " + curatedPlacesWord(curated) + " in " + I18n.num(curatedCities) + " " + citiesWord(curatedCities),
-           I18n.num(curated) + " " + curatedPlacesWord(curated) + " في " + I18n.num(curatedCities) + " " + citiesWord(curatedCities)),
+    // Latin digits on purpose: the Arabic-Indic 1 in "٢٤٣١" was read as 4 and reported as 2434.
+    Text(t("$curatedCount " + curatedPlacesWord(curatedCount) + " in $curatedCities " + citiesWord(curatedCities),
+           "$curatedCount " + curatedPlacesWord(curatedCount) + " في $curatedCities " + citiesWord(curatedCities)),
       Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp),
       fontSize = 10.sp, color = Color(0xFF555555))
-    Text(t(I18n.num(shown) + " map points" + shownLabel + " · " + I18n.num(catCount) + " categories",
-           I18n.num(shown) + " نقطة على الخريطة" + shownLabel + " · " + I18n.num(catCount) + " فئة"),
+    Text(t("$shown map points" + shownLabel + " · $catCount categories",
+           "$shown نقطة على الخريطة" + shownLabel + " · $catCount فئة"),
       Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp),
       fontSize = 10.sp, color = Color.Gray)
 
