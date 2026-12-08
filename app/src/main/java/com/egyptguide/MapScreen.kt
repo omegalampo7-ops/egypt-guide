@@ -88,18 +88,20 @@ fun mapCatLabel(c: String): String = when (c) {
 }
 
 /** Arabic agreement for the curated count: 2 takes the dual, 3-10 the plural, 11+ the singular. */
-private fun curatedPlacesWord(n: Int): String = when {
-  n == 2 -> "مكانين منسّقين"
-  n in 3..10 -> "أماكن منسّقة"
-  else -> "مكان منسّق"
-}
+private fun curatedPlacesWord(n: Int): String =
+  if (I18n.lang != "ar") (if (n == 1) "curated place" else "curated places") else when {
+    n == 2 -> "مكانين منسّقين"
+    n in 3..10 -> "أماكن منسّقة"
+    else -> "مكان منسّق"
+  }
 
 /** Same rule for the city count: "9 مدن", not "9 مدينة". */
-private fun citiesWord(n: Int): String = when {
-  n == 2 -> "مدينتين"
-  n in 3..10 -> "مدن"
-  else -> "مدينة"
-}
+private fun citiesWord(n: Int): String =
+  if (I18n.lang != "ar") (if (n == 1) "city" else "cities") else when {
+    n == 2 -> "مدينتين"
+    n in 3..10 -> "مدن"
+    else -> "مدينة"
+  }
 
 /** Reads the OSM extract once. 5,575 rows, about 370 KB, so it is on the phone before the map opens. */
 private fun loadMapPlaces(ctx: android.content.Context): List<MapPlace> {
