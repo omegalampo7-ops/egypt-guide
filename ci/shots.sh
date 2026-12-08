@@ -35,17 +35,6 @@ timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
 
-if [ -f ci/counter-check ]; then
-  bash ci/counter-check.sh
-  cd $GITHUB_WORKSPACE
-  git config user.name "ci"; git config user.email "ci@example.com"
-  git checkout --orphan counter-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-  cp $OUT/counter-*.png $OUT/counter.log . 2>/dev/null
-  git add -A; git commit -qm counter; git push -f origin counter-out > $OUT/push.log 2>&1
-  echo "COUNTER CHECK DONE" >&3
-  exit 0
-fi
-
 # Can we run the game ourselves? This run answers that and nothing else.
 if [ -f ci/game-only ]; then
   bash ci/gametest.sh
