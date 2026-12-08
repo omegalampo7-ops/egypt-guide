@@ -40,3 +40,15 @@ Getting a guide into the app used to mean hand-editing a row in Supabase. Now:
   license number and application date, and has Approve / Reject per row. The key is not in the APK
   and not in the repo; the server refuses everything without it.
 - The admin key itself lives in the vault as "Egypt Guide admin key" and in public.admin_keys.
+
+## SQL editor rule (2026-12-08, from main)
+
+The old rule "never put SQL in the Supabase SQL editor" exists because Monaco corrupts pasted SQL
+over roughly 470 bytes. It is now a gated rule, not an absolute one:
+
+- psql is the first route. The database password is a write-only vault secret, so psql only works
+  when the password can be supplied out of band.
+- The SQL editor is allowed ONLY when the text actually inside the editor hashes to the exact file
+  that was reviewed. Read the editor's own content, sha256 it, compare. Not equal: clear, paste
+  again, retry. Still not equal after three attempts: stop and report.
+- Record the matched hash before every execution, and the numbers that came back.
