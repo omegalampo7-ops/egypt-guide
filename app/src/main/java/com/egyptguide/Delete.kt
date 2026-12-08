@@ -55,6 +55,11 @@ fun DeleteDataScreen(prefs: Prefs, onClose: () -> Unit) {
         Text(t("When you send this, we delete what is held for this phone: the bookings you made, the complaints you sent, your place requests and your consent record.",
                "لما تبعت الطلب ده، بنمسح اللي محفوظ عن التليفون ده: الحجوزات اللي عملتها، الشكاوى اللي بعتّها، طلبات الأماكن، وسجل موافقتك على الشروط."),
           fontSize = 14.sp)
+        if (prefs.guideId.isNotBlank() && prefs.guideKey.isNotBlank()) {
+          Text(t("You are registered as a guide, so your guide profile goes too: the profile itself, every booking made with you and the ratings and reviews written about you, and your community posts.",
+                 "إنت مسجل كمرشد، فملف المرشد بيتمسح كمان: الملف نفسه، وكل حجز اتعمل معاك والتقييمات والمراجعات المكتوبة عنك، ومنشوراتك في المجتمع."),
+            fontSize = 14.sp)
+        }
         Text(t("The request goes to the app owner, who replies at the email below.",
                "الطلب بيوصل لصاحب التطبيق، وبيرد عليك على الإيميل اللي تحت."), fontSize = 14.sp)
         OutlinedTextField(value = note, onValueChange = { note = it },
@@ -65,7 +70,12 @@ fun DeleteDataScreen(prefs: Prefs, onClose: () -> Unit) {
           onClick = {
             busy = true; err = ""
             scope.launch {
-              try { Api.createDeletionRequest(prefs.installId, prefs.touristKey, note.trim()); sent = true }
+              try {
+                if (prefs.guideId.isNotBlank() && prefs.guideKey.isNotBlank())
+                  Api.createGuideDeletionRequest(prefs.installId, prefs.guideId, prefs.guideKey, prefs.touristKey, note.trim())
+                else Api.createDeletionRequest(prefs.installId, prefs.touristKey, note.trim())
+                sent = true
+              }
               catch (e: Exception) { err = e.message ?: I18n.tr("Could not send. Try again.", "مش عارف يتبعت. جرب تاني.") }
               busy = false
             }

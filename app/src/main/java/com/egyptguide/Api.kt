@@ -169,6 +169,15 @@ object Api {
       org.json.JSONObject().put("p_install", install).put("p_tourist", tourist).put("p_note", note).toString())
   }
 
+  // A guide asking for deletion from the "delete my data" screen: the guide key proves it is theirs,
+  // and the owner's purge then removes the profile, its bookings, its ratings and reviews, same as
+  // the "delete my guide profile" button.
+  suspend fun createGuideDeletionRequest(install: String, guide: String, key: String, tourist: String, note: String) {
+    call("POST", "/rest/v1/rpc/create_guide_deletion_request",
+      org.json.JSONObject().put("p_install", install).put("p_guide", guide).put("p_key", key)
+        .put("p_tourist", tourist).put("p_note", note).toString())
+  }
+
   suspend fun adminDeletionRequests(key: String): JSONArray =
     JSONArray(call("POST", "/rest/v1/rpc/admin_deletion_requests", JSONObject().put("p_key", key).toString()))
 
