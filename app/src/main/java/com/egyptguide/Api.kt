@@ -178,6 +178,20 @@ object Api {
         .put("p_tourist", tourist).put("p_note", note).toString())
   }
 
+  // A guide who lost the app has no key left, so the key cannot be the only way to ask. They name the
+  // phone or the licence they registered with, the request is recorded for the owner to check, and it
+  // never runs by itself.
+  suspend fun createGuideDeletionRequestByContact(install: String, contact: String, tourist: String, note: String) {
+    val trimmed = contact.trim()
+    val digits = trimmed.filter { it.isDigit() }
+    val isLicence = digits.length in 5..12 && !trimmed.startsWith("0")
+    call("POST", "/rest/v1/rpc/create_guide_deletion_request",
+      org.json.JSONObject().put("p_install", install).put("p_guide", org.json.JSONObject.NULL)
+        .put("p_key", org.json.JSONObject.NULL).put("p_tourist", tourist).put("p_note", note)
+        .put("p_phone", if (isLicence) org.json.JSONObject.NULL else trimmed)
+        .put("p_license", if (isLicence) digits else org.json.JSONObject.NULL).toString())
+  }
+
   suspend fun adminDeletionRequests(key: String): JSONArray =
     JSONArray(call("POST", "/rest/v1/rpc/admin_deletion_requests", JSONObject().put("p_key", key).toString()))
 

@@ -40,6 +40,8 @@ import kotlinx.coroutines.launch
 fun DeleteDataScreen(prefs: Prefs, onClose: () -> Unit) {
   val scope = rememberCoroutineScope()
   var note by remember { mutableStateOf("") }
+  var lostContact by remember { mutableStateOf("") }
+  var lostSent by remember { mutableStateOf(false) }
   var sent by remember { mutableStateOf(false) }
   var busy by remember { mutableStateOf(false) }
   var err by remember { mutableStateOf("") }
@@ -65,6 +67,33 @@ fun DeleteDataScreen(prefs: Prefs, onClose: () -> Unit) {
         OutlinedTextField(value = note, onValueChange = { note = it },
           label = { Text(t("Anything to add? (optional)", "حاجة تحب تضيفها؟ (اختياري)")) },
           modifier = Modifier.fillMaxWidth(), maxLines = 4)
+        if (prefs.guideId.isBlank()) {
+          Text(t("Lost your guide profile? A guide who reinstalled the app has no way back in. Write the phone or the licence number you registered with and send a deletion request; the owner checks it before anything is deleted.",
+                 "ضيّعت ملف المرشد؟ المرشد اللي مسح التطبيق أو غيّر تليفونه مش قادر يدخل تاني. اكتب رقم التليفون أو رقم الرخصة اللي سجّلت بيهم، وابعت طلب حذف، وصاحب التطبيق بيتأكد منه قبل أي مسح."),
+            fontSize = 14.sp)
+          OutlinedTextField(value = lostContact, onValueChange = { lostContact = it },
+            label = { Text(t("Phone or licence number", "رقم التليفون أو رقم الرخصة")) },
+            modifier = Modifier.fillMaxWidth())
+          TextButton(
+            onClick = {
+              busy = true; err = ""
+              scope.launch {
+                try {
+                  Api.createGuideDeletionRequestByContact(prefs.installId, lostContact, prefs.touristKey, note.trim())
+                  lostSent = true
+                } catch (e: Exception) {
+                  err = e.message ?: I18n.tr("Could not send. Try again.", "مش عارف يتبعت. جرب تاني.")
+                }
+                busy = false
+              }
+            },
+            enabled = !busy && lostContact.trim().length >= 5
+          ) {
+            Text(if (lostSent) t("Request sent", "الطلب اتبعت")
+                 else t("Send the request without the profile", "ابعت الطلب من غير ملف"),
+              color = GoldDark, fontWeight = FontWeight.Bold)
+          }
+        }
         if (err.isNotBlank()) Text(err, color = Color(0xFFB00020), fontSize = 13.sp)
         Button(
           onClick = {
