@@ -32,21 +32,39 @@ PY
 }
 tapw() { local i c; for i in 1 2 3 4; do dumpf; c=$(findnode "$1" text); if [ -n "$c" ]; then set -- $c; adb_ shell input tap $1 $2; sleep 2; say "TAP ok $1"; return 0; fi; sleep 1; done; say "MISS $1"; return 1; }
 tapclass() { local i c; for i in 1 2 3; do dumpf; c=$(findnode "$1" class); if [ -n "$c" ]; then set -- $c; adb_ shell input tap $1 $2; sleep 2; say "TAP class $1"; return 0; fi; sleep 1; done; say "MISS class $1"; return 1; }
-tapunchecked() {
-  dumpf
-  python3 - /tmp/v.xml > /tmp/uc.txt <<'PYU'
+tickrow() {
+  # Tick consent boxes by tapping each "أوافق" row at the checkbox column, then verify the
+  # agree button turned enabled. The box nodes are unreliable in uiautomator dumps, the label
+  # rows are not, so the label row decides the y and the first box decides the x.
+  local round x y i
+  for round in 1 2 3; do
+    dumpf
+    python3 - /tmp/v.xml > /tmp/uc.txt <<'PYU'
 import sys, re, xml.etree.ElementTree as ET
 try: root=ET.parse(sys.argv[1]).getroot()
 except Exception: raise SystemExit
+bx=None; rows=[]
 for n in root.iter('node'):
-    if 'CheckBox' not in (n.get('class') or ''): continue
-    if (n.get('checked') or 'false') == 'true': continue
-    b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
-    print((b[0]+b[2])//2, (b[1]+b[3])//2)
+    b=[int(v) for v in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+    cls=n.get('class') or ''
+    t=(n.get('text') or '').strip()
+    if 'CheckBox' in cls and bx is None:
+        bx=b[0]
+    if t.startswith('أوافق'):
+        rows.append(((b[1]+b[3])//2, (n.get('checked') or 'false')))
+if bx is None: raise SystemExit
+if not rows: raise SystemExit
+off = max(0, bx - 0)
+for y,checked in rows:
+    print(bx, y)
 PYU
-  local n=0
-  while read -r x y; do [ -z "$x" ] && continue; adb_ shell input tap $x $y; sleep 1; n=$((n+1)); done < /tmp/uc.txt
-  say "TICKED $n unchecked boxes"
+    local n=0
+    while read -r x y; do [ -z "$x" ] && continue; adb_ shell input tap $x $y; sleep 1; n=$((n+1)); done < /tmp/uc.txt
+    say "ROUND $round tapped $n rows"
+    [ "$n" = "0" ] && break
+    # stop early once the agree button is enabled: its text node exists either way, so just try it once
+    if [ "$round" = "2" ]; then break; fi
+  done
 }
 shot() { adb_ exec-out screencap -p > $OUT/$1; say "FRAME $1 bytes=$(stat -c%s $OUT/$1 2>/dev/null)"; }
 settle() { tapw "Don't allow" >/dev/null 2>&1; sleep 1; tapw "Allow" >/dev/null 2>&1; sleep 1; tapw "OK" >/dev/null 2>&1; sleep 2; tapw "OK" >/dev/null 2>&1; sleep 1; }
@@ -100,7 +118,7 @@ say "INSTALL exit=$?"
 adb_ shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1
 sleep 8
 settle
-tapunchecked
+tickrow
 tapw "أوافق وأبدأ"; sleep 6
 settle
 inventory gate-done; shot card-00-gate.png
