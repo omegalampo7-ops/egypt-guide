@@ -47,7 +47,9 @@ data class Place(val name: String, val nameAr: String, val city: String, val lat
 /** One place from the OpenStreetMap extract shipped in assets. */
 data class MapPlace(val lat: Double, val lon: Double, val name: String, val nameAr: String, val cat: String,
   /** A description that comes from Wikipedia or Wikidata and was matched to this exact place. Empty when there is none. */
-  val desc: String = "", val descAr: String = "")
+  val desc: String = "", val descAr: String = "",
+  /** Verified visiting hours, ticket prices and the page they came from, filled for the curated places. */
+  val hours: String = "", val priceEg: String = "", val priceForeign: String = "", val srcUrl: String = "")
 
 /** The hand-written places that were on the map before the OSM extract, kept as they were. */
 val PLACES = listOf(
@@ -130,7 +132,14 @@ private fun loadMapPlaces(ctx: android.content.Context): List<MapPlace> {
       // name matched a Wikipedia/Wikidata item exactly at the same spot. Older rows end at the category.
       val dEn = if (r.length() > 5) r.optString(5, "") else ""
       val dAr = if (r.length() > 6) r.optString(6, "") else ""
-      out.add(MapPlace(r.getDouble(0), r.getDouble(1), nm, ar, r.getString(4), dEn, dAr))
+      // Rows 8 to 11 were added for the curated places: visiting hours, the Egyptian and foreign ticket
+      // price, and the page they were read from. They stay empty when nothing official was found, so the
+      // card never shows a made-up time or price.
+      val hrs = if (r.length() > 7) r.optString(7, "") else ""
+      val peg = if (r.length() > 8) r.optString(8, "") else ""
+      val pfo = if (r.length() > 9) r.optString(9, "") else ""
+      val src = if (r.length() > 10) r.optString(10, "") else ""
+      out.add(MapPlace(r.getDouble(0), r.getDouble(1), nm, ar, r.getString(4), dEn, dAr, hrs, peg, pfo, src))
     }
   } catch (e: Exception) { }
   return out
@@ -572,7 +581,14 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
         // was matched to the exact place name from Wikipedia or Wikidata; the rest say plainly that there
         // is no verified information, show the coordinates so the card is still useful, and offer a
         // Wikipedia search for the name. Nothing here is written by us.
-        val qDesc = t(q.desc, q.descAr.ifBlank { q.desc })
+        // Visiting hours and ticket prices, only where an official page was matched to this exact place.
+        val qFacts = buildList {
+          if (q.hours.isNotBlank()) add(t("Opening hours: ${q.hours}", "المواعيد: ${q.hours}"))
+          if (q.priceEg.isNotBlank()) add(t("Egyptians: ${q.priceEg}", "تذكرة المصريين: ${q.priceEg}"))
+          if (q.priceForeign.isNotBlank()) add(t("Foreigners: ${q.priceForeign}", "تذكرة الأجانب: ${q.priceForeign}"))
+        }
+        val qDesc = listOf(t(q.desc, q.descAr.ifBlank { q.desc }), qFacts.joinToString("\n"))
+          .filter { it.isNotBlank() }.joinToString("\n")
         if (qDesc.isNotBlank()) {
           Text(qDesc, fontSize = 14.sp)
         } else {
@@ -591,6 +607,9 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
             } catch (e: Exception) { }
           }) { Text(t("Search Wikipedia", "دوّر عليه في ويكيبيديا")) }
         }
+        if (q.srcUrl.isNotBlank()) TextButton(onClick = {
+          try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(q.srcUrl))) } catch (e: Exception) { }
+        }) { Text(t("Source", "المصدر")) }
         TextButton(onClick = { selOsm = null }) { Text(t("Close", "إغلاق")) }
       }
     }
