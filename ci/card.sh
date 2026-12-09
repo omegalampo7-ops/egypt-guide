@@ -162,4 +162,9 @@ inventory cairo; shot card-07-cairo.png; mapdesc
 # documented card, which the old hand-written places cannot shadow from this far away.
 adb_ shell input tap 511 1435; sleep 5
 inventory card3; shot card-08-card.png; mapdesc
+# Then right in, twice, until the bubbles open into single pins: the clean frame for the video.
+for i in 1 2; do
+  adb_ shell input tap 511 1435; sleep 1; adb_ shell input tap 511 1435; sleep 4
+done
+inventory deep; shot card-09-deep.png; mapdesc
 say DONE
