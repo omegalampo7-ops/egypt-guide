@@ -32,53 +32,25 @@ PY
 }
 tapw() { local i c; for i in 1 2 3 4; do dumpf; c=$(findnode "$1" text); if [ -n "$c" ]; then set -- $c; adb_ shell input tap $1 $2; sleep 2; say "TAP ok $1"; return 0; fi; sleep 1; done; say "MISS $1"; return 1; }
 tapclass() { local i c; for i in 1 2 3; do dumpf; c=$(findnode "$1" class); if [ -n "$c" ]; then set -- $c; adb_ shell input tap $1 $2; sleep 2; say "TAP class $1"; return 0; fi; sleep 1; done; say "MISS class $1"; return 1; }
-tickrow() {
-  # Tick consent boxes by tapping each "أوافق" row at the checkbox column, then verify the
-  # agree button turned enabled. The box nodes are unreliable in uiautomator dumps, the label
-  # rows are not, so the label row decides the y and the first box decides the x.
-  local round x y i
-  for round in 1 2 3; do
-    dumpf
-    python3 - /tmp/v.xml > /tmp/uc.txt <<'PYU'
-import sys, re, xml.etree.ElementTree as ET
-try: root=ET.parse(sys.argv[1]).getroot()
-except Exception: raise SystemExit
-bx=None; rows=[]
-for n in root.iter('node'):
-    b=[int(v) for v in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
-    cls=n.get('class') or ''
-    t=(n.get('text') or '').strip()
-    if 'CheckBox' in cls and bx is None:
-        bx=b[0]
-    if t.startswith('أوافق'):
-        rows.append(((b[1]+b[3])//2, (n.get('checked') or 'false')))
-if bx is None: raise SystemExit
-if not rows: raise SystemExit
-off = max(0, bx - 0)
-for y,checked in rows:
-    print(bx, y)
-PYU
-    local n=0
-    while read -r x y; do [ -z "$x" ] && continue; adb_ shell input tap $x $y; sleep 1; n=$((n+1)); done < /tmp/uc.txt
-    say "ROUND $round tapped $n rows"
-    [ "$n" = "0" ] && break
-    # stop early once the agree button is enabled: its text node exists either way, so just try it once
-    if [ "$round" = "2" ]; then break; fi
+tickgate() {
+  # The consent rows are the same three rows every build, and the dump only ever lists one of them
+  # (the others carry an RTL mark the text match misses), so the boxes are pressed at the positions
+  # they hold on the screen: the checkbox column at 11.1% of the width, the three rows at 31.8%,
+  # 38.0% and 44.3% of the height, and the agree button at the middle of the screen.
+  local W H x y fy
+  W=$(adb_ shell wm size | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\)/\1/p')
+  H=$(adb_ shell wm size | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\)/\2/p')
+  [ -z "$W" ] && { say "NO WM SIZE"; return 1; }
+  x=$(python3 -c "print(int($W*0.111))")
+  for fy in 0.318 0.380 0.443; do
+    y=$(python3 -c "print(int($H*$fy))")
+    adb_ shell input tap $x $y; sleep 1
   done
-}
-classdump() {
-  dumpf
-  python3 - /tmp/v.xml > /tmp/cls.txt <<'PYC'
-import sys, re, xml.etree.ElementTree as ET
-try: root=ET.parse(sys.argv[1]).getroot()
-except Exception: raise SystemExit
-seen={}
-for n in root.iter('node'):
-    c=(n.get('class') or '?').split('.')[-1]
-    seen[c]=seen.get(c,0)+1
-print('CLASSES ' + ' '.join(f'{k}:{v}' for k,v in sorted(seen.items(), key=lambda x:-x[1])[:14]))
-PYC
-  say "$(cat /tmp/cls.txt)"
+  say "TICKED three rows at x=$x W=$W H=$H"
+  y=$(python3 -c "print(int($H*0.507))")
+  x=$(python3 -c "print(int($W*0.5))")
+  adb_ shell input tap $x $y; sleep 2
+  say "AGREE tap $x $y"
 }
 shot() { adb_ exec-out screencap -p > $OUT/$1; say "FRAME $1 bytes=$(stat -c%s $OUT/$1 2>/dev/null)"; }
 settle() { tapw "Don't allow" >/dev/null 2>&1; sleep 1; tapw "Allow" >/dev/null 2>&1; sleep 1; tapw "OK" >/dev/null 2>&1; sleep 2; tapw "OK" >/dev/null 2>&1; sleep 1; }
@@ -136,13 +108,12 @@ say "INSTALL exit=$?"
 adb_ shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1
 sleep 8
 settle
-tickrow
-tapw "أوافق وأبدأ"; sleep 6
+tickgate; sleep 8
 settle
 inventory gate-done; shot card-00-gate.png
 tapw "العربية"; sleep 3; tapw "OK"; sleep 3; settle
 inventory home; shot card-01-home.png
-tapw "الخريطة"; sleep 10; inventory map-ar; shot card-02-map.png
+tapw "الخريطة"; sleep 16; inventory map-ar; shot card-02-map.png
 P=$(mappoint 30.213 29.8852); say "Qaitbay screen point: $P"
 if [ -n "$P" ]; then
   set -- $P
