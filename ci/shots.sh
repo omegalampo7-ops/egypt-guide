@@ -138,6 +138,12 @@ if [ -f ci/cards ]; then
   echo "CARDS DONE" >&3
   exit 0
 fi
+# A focused run: past the gate, onto the map, open a documented place card.
+if [ -f ci/card ]; then
+  bash ci/card.sh
+  echo "CARD RUN DONE" >&3
+  exit 0
+fi
 if [ -f ci/audit ] || [ -f ci/audit2 ] || [ -f ci/audit3 ] || [ -f ci/map-perf ]; then
   [ -f ci/audit ] && bash ci/audit.sh
   [ -f ci/audit2 ] && bash ci/audit2.sh
