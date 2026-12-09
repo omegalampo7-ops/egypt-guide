@@ -325,6 +325,8 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
     return
   }
   Column(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.weight(1f)) {
+    item {
     Column(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFFE9A8), Sand))).padding(16.dp, 14.dp, 16.dp, 8.dp)) {
       Text(t("Welcome to Egypt", "أهلاً بك في مصر"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = GoldDark)
       Text(t("Pick a licensed guide who stays with you for the whole trip. No scams, ratings from real tourists.", "اختار مرشد مرخّص يفضل معاك طول رحلتك. من غير نصب، وتقييمات من سياح حقيقيين."), fontSize = 14.sp, color = Color.DarkGray)
@@ -356,26 +358,29 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
               Text(step, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp,
                 modifier = Modifier.clip(CircleShape).background(Gold).padding(7.dp, 1.dp))
               Spacer(Modifier.width(6.dp))
-              Text(txt, fontSize = 11.sp, color = GoldDark, fontWeight = FontWeight.Bold)
+              Text(txt, fontSize = 11.sp, color = GoldDark, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             }
           }
         }
       }
     }
-    OurChannelCard()
-    HelpCard(onComplaint = { helping = true }, onDelete = { deleting = true })
-    PartnerOfferCard()
+    }
+    item { OurChannelCard() }
+    item { HelpCard(onComplaint = { helping = true }, onDelete = { deleting = true }) }
+    item { PartnerOfferCard() }
+    item {
     LazyRow(contentPadding = PaddingValues(12.dp, 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       item { FilterChip(selected = city == null, onClick = { setCity(null) }, label = { Text(t("All", "الكل")) }) }
       items(CITIES) { c -> FilterChip(selected = city == c, onClick = { setCity(c) }, label = { Text(cityName(c)) }) }
     }
-    Box(Modifier.weight(1f)) { when {
-      loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator(color = Gold) }
-      err != null -> Column(Modifier.fillMaxSize().padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+    }
+    when {
+      loading -> item { Box(Modifier.fillMaxWidth().height(220.dp), Alignment.Center) { CircularProgressIndicator(color = Gold) } }
+      err != null -> item { Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(t("Could not load guides. Check your internet.", "مش قادر أحمّل المرشدين. اتأكد من الإنترنت."), color = Color.Red)
         Button(onClick = { reload++ }, Modifier.padding(top = 12.dp)) { Text(t("Try again", "حاول تاني")) }
-      }
-      list.isEmpty() -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+      } }
+      list.isEmpty() -> item { Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(t("Guides are registering now", "المرشدين بيسجلوا دلوقتي"), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = GoldDark)
         Text(t("Every guide is read by a person before they appear, so this list fills one guide at a time. Leave your trip request below and the first approved guide who takes it gets your name and number. You can look at the map while you wait.", "كل مرشد بيتراجع من شخص قبل ما يظهر، فالليستة بتكبر مرشد ورا مرشد. سيب طلب رحلتك تحت، وأول مرشد معتمد يقبله هياخد اسمك ورقمك. وتقدر تبص على الخريطة في الوقت ده."),
           Modifier.padding(top = 8.dp), color = Color.DarkGray, fontSize = 14.sp)
@@ -383,10 +388,9 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
         OutlinedButton(onClick = onMap) { Text(t("See the map", "شوف الخريطة")) }
         Spacer(Modifier.height(18.dp))
         OpenRequestForm(prefs)
-      }
-      else -> LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items(list, key = { it.id }) { g ->
-          Card(Modifier.fillMaxWidth().clickable { onOpen(g) }, colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
+      } }
+      else -> items(list, key = { it.id }) { g ->
+          Card(Modifier.fillMaxWidth().padding(12.dp, 0.dp, 12.dp, 10.dp).clickable { onOpen(g) }, colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
             Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
               Avatar(g.photo, g.name)
               Column(Modifier.weight(1f)) {
@@ -411,7 +415,7 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
           }
         }
       }
-    } }
+    }
     // The terms and the privacy policy are one tap away, in the same words the gate shows.
     val termsCtx = LocalContext.current
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.Center) {

@@ -21,7 +21,8 @@ const val SUPPORT_EMAIL = "omegasong9@gmail.com"
 /**
  * One card, on the first screen, under the channel card: the two things a person needs when something
  * is wrong, without hunting through a menu. «ابعت شكوى» opens the complaint form; «خدمة العملاء» opens
- * the mail app with the app's own address already in it.
+ * the mail app with the app's own address already in it. The address itself is not printed on this
+ * public screen: it stays inside the two buttons and in the terms text.
  */
 @Composable
 fun HelpCard(onComplaint: () -> Unit, onDelete: () -> Unit = {}) {
@@ -53,7 +54,6 @@ fun HelpCard(onComplaint: () -> Unit, onDelete: () -> Unit = {}) {
           Text(t("Delete my data", "حذف بياناتي"), fontSize = 13.sp, color = Color(0xFF8B0000))
         }
       }
-      Text(SUPPORT_EMAIL, fontSize = 12.sp, color = Color.Gray)
     }
   }
 }
