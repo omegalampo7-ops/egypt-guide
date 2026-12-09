@@ -52,6 +52,21 @@ tickgate() {
   adb_ shell input tap $x $y; sleep 2
   say "AGREE tap $x $y"
 }
+mapdesc() {
+  # The map view writes its own state into its contentDescription: zoom, size, pins, clusters, drawn.
+  # Printing it after every frame turns "the markers are missing" into numbers in the log.
+  dumpf
+  python3 - /tmp/v.xml > /tmp/md.txt <<'PYD'
+import sys, xml.etree.ElementTree as ET
+try: root=ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit
+for n in root.iter('node'):
+    d=n.get('content-desc') or ''
+    if d.startswith('zoom='):
+        print('MAPDESC ' + d); break
+PYD
+  say "$(grep MAPDESC /tmp/md.txt | tail -1)"
+}
 shot() { adb_ exec-out screencap -p > $OUT/$1; say "FRAME $1 bytes=$(stat -c%s $OUT/$1 2>/dev/null)"; }
 settle() { tapw "Don't allow" >/dev/null 2>&1; sleep 1; tapw "Allow" >/dev/null 2>&1; sleep 1; tapw "OK" >/dev/null 2>&1; sleep 2; tapw "OK" >/dev/null 2>&1; sleep 1; }
 inventory() { dumpf; python3 - /tmp/v.xml "$1" <<'PY'
@@ -122,15 +137,15 @@ settle
 inventory gate-done; shot card-00-gate.png
 tapw "العربية"; sleep 3; tapw "OK"; sleep 3; settle
 inventory home; shot card-01-home.png
-tapw "الخريطة" || tapw "Map"; sleep 16; inventory map-ar; shot card-02-map.png
-tapw "الإسكندرية" || tapw "Alexandria"; sleep 4; inventory gov; shot card-05-gov.png
+tapw "الخريطة" || tapw "Map"; sleep 16; inventory map-ar; shot card-02-map.png; mapdesc
+tapw "الإسكندرية" || tapw "Alexandria"; sleep 4; inventory gov; shot card-05-gov.png; mapdesc
 # Alexandria carries no hand-written place, so a press on a documented pin cannot fall through to an
 # old card: it opens the documented place with its hours, both ticket prices and its source.
 P=$(pinpoint 30.213 29.8852); say "Qaitbay screen point: $P"
 if [ -n "$P" ]; then
   set -- $P
   adb_ shell input tap $1 $2; sleep 5
-  inventory card; shot card-06-card.png
+  inventory card; shot card-06-card.png; mapdesc
 fi
 # The map view is not always in the uiautomator dump, so the zoom is done where the documented
 # Alexandria pins sit on a 1080x2400 screen: two double taps, then a press on the same spot.
@@ -140,5 +155,5 @@ tapw "All governorates" || tapw "كل المحافظات"; sleep 3
 for i in 1 2; do
   adb_ shell input tap 548 934; sleep 1; adb_ shell input tap 548 934; sleep 3
 done
-inventory cairo; shot card-07-cairo.png
+inventory cairo; shot card-07-cairo.png; mapdesc
 say DONE
