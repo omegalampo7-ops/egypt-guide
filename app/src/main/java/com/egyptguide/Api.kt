@@ -254,7 +254,19 @@ object Api {
 
   suspend fun reportPost(post: String) { call("POST", "/rest/v1/rpc/report_post", JSONObject().put("p_post", post).toString()) }
   // A guide can remove their own profile: the key proves it is theirs.
-  suspend fun deleteGuide(guide: String, key: String) { call("POST", "/rest/v1/rpc/delete_own_guide", JSONObject().put("p_guide", guide).put("p_key", key).toString()) }
+  // The screen may only clear when the server confirms it: the RPC answers with a boolean, and the
+  // read-back below is the second half of the proof. Anything else is an error the guide must see,
+  // because a cleared screen that leaves the row on the server is a promise the app cannot keep.
+  suspend fun deleteGuide(guide: String, key: String) {
+    val answer = call("POST", "/rest/v1/rpc/delete_own_guide",
+      JSONObject().put("p_guide", guide).put("p_key", key).toString()).trim().trim('"')
+    if (!answer.equals("true", ignoreCase = true)) {
+      throw ApiError("the server did not confirm the delete: " + answer.take(160))
+    }
+    if (guideState(guide, key) != null) {
+      throw ApiError("the server still has this profile after the delete")
+    }
+  }
 
   suspend fun deletePost(post: String, key: String) { call("POST", "/rest/v1/rpc/delete_own_post", JSONObject().put("p_post", post).put("p_key", key).toString()) }
 }
