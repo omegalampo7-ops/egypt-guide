@@ -88,6 +88,15 @@ elif pn>0 and p1: print(p1.group(1), p1.group(2))
 else: print('')
 PYN
 }
+notchrome() {
+  # The older build lays its consent screen out slightly differently, so a fraction-based tap can land on
+  # the terms link and open the browser. Whatever opened, come back to the app before the next step.
+  local f
+  f=$(adb_ shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus)
+  case "$f" in
+    *chrome*|*browser*|*Chrome*) adb_ shell input keyevent 4; sleep 3; say "BACK from browser";;
+  esac
+}
 shot() { adb_ exec-out screencap -p > $OUT/$1; say "FRAME $1 bytes=$(stat -c%s $OUT/$1 2>/dev/null)"; }
 settle() { tapw "Don't allow" >/dev/null 2>&1; sleep 1; tapw "Allow" >/dev/null 2>&1; sleep 1; tapw "OK" >/dev/null 2>&1; sleep 2; tapw "OK" >/dev/null 2>&1; sleep 1; }
 inventory() { dumpf; python3 - /tmp/v.xml "$1" <<'PY'
@@ -153,11 +162,12 @@ say "INSTALL exit=$?"
 adb_ shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1
 sleep 8
 settle
-tickgate; sleep 8
+tickgate; sleep 8; notchrome
 settle
 inventory gate-done; shot card-00-gate.png
 tapw "العربية"; sleep 3; tapw "OK"; sleep 3; settle
 inventory home; shot card-01-home.png
+notchrome
 tapw "الخريطة" || tapw "Map"; sleep 16; inventory map-ar; shot card-02-map.png; mapdesc
 tapw "الإسكندرية" || tapw "Alexandria"; sleep 4; inventory gov; shot card-05-gov.png; mapdesc
 # Alexandria carries no hand-written place, so a press on a documented pin cannot fall through to an
