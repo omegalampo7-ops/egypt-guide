@@ -3,6 +3,8 @@ package com.egyptguide
 import android.view.ViewGroup
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -15,6 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -237,13 +240,22 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
   LaunchedEffect(cat) { refreshMarks.value?.invoke() }
 
   Column(Modifier.fillMaxSize()) {
-    Row(Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(start = 8.dp, end = 4.dp),
+    Row(Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
       Text(t("Tap a pin to see the place. Tap a cluster to zoom in.", "اضغط على علامة لتشوف المكان. اضغط على مجموعة لتكبّرها."),
         Modifier.weight(1f), fontSize = 12.sp, color = GoldDark)
-      TextButton(onClick = {
-        pickMode = true; reqSent = false; reqMsg = null; pickLat = null; pickLon = null; reqName = ""; reqDetails = ""
-      }) { Text(t("Can't find a place?", "مش لاقي مكان؟"), fontSize = 12.sp, color = GoldDark, fontWeight = FontWeight.Bold) }
+      // The owner read this as glued to the end of the hint sentence: a bare TextButton shares the
+      // sentence's baseline and has no edge of its own. Give it a bordered pill and a gap, so it
+      // reads as a control standing on its own next to the hint.
+      Spacer(Modifier.width(8.dp))
+      Text(t("Can't find a place?", "مش لاقي مكان؟"),
+        modifier = Modifier
+          .border(1.dp, GoldDark.copy(alpha = 0.45f), RoundedCornerShape(50))
+          .clickable {
+            pickMode = true; reqSent = false; reqMsg = null; pickLat = null; pickLon = null; reqName = ""; reqDetails = ""
+          }
+          .padding(horizontal = 10.dp, vertical = 5.dp),
+        fontSize = 11.sp, color = GoldDark, fontWeight = FontWeight.Bold)
     }
     if (pickMode && pickLat == null) Text(
       t("Tap the exact spot on the map.", "اضغط على المكان بالظبط على الخريطة."),
