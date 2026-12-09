@@ -67,6 +67,27 @@ for n in root.iter('node'):
 PYD
   say "$(grep MAPDESC /tmp/md.txt | tail -1)"
 }
+nexttap() {
+  # The map's own description names the biggest cluster (c0=x,y) and the nearest single pin (p1=x,y|name).
+  # Pressing a guessed coordinate missed both, so the tour presses what the map says is there.
+  mapdesc
+  python3 - <<'PYN'
+import re
+line=''
+try:
+    for l in open('/tmp/md.txt'):
+        if l.startswith('MAPDESC'): line=l
+except Exception: raise SystemExit
+if not line: print(''); raise SystemExit
+cl=int((re.search(r'clusters=(\d+)', line) or [0,0])[1] or 0)
+pn=int((re.search(r'pins=(\d+)', line) or [0,0])[1] or 0)
+c0=re.search(r'c0=(-?\d+),(-?\d+)', line)
+p1=re.search(r'p1=(-?\d+),(-?\d+)', line)
+if cl>0 and c0: print(c0.group(1), c0.group(2))
+elif pn>0 and p1: print(p1.group(1), p1.group(2))
+else: print('')
+PYN
+}
 shot() { adb_ exec-out screencap -p > $OUT/$1; say "FRAME $1 bytes=$(stat -c%s $OUT/$1 2>/dev/null)"; }
 settle() { tapw "Don't allow" >/dev/null 2>&1; sleep 1; tapw "Allow" >/dev/null 2>&1; sleep 1; tapw "OK" >/dev/null 2>&1; sleep 2; tapw "OK" >/dev/null 2>&1; sleep 1; }
 inventory() { dumpf; python3 - /tmp/v.xml "$1" <<'PY'
@@ -158,10 +179,17 @@ fi
 tapw "Museums"; sleep 3
 tapw "القاهرة" || tapw "Cairo"; sleep 4
 inventory filtered; shot card-07-filtered.png; mapdesc
-for i in 1 2; do
-  adb_ shell input tap 548 1420; sleep 1; adb_ shell input tap 548 1420; sleep 4
+for i in 1 2 3; do
+  T=$(nexttap); say "next tap: $T"
+  [ -z "$T" ] && break
+  set -- $T
+  adb_ shell input tap $1 $2; sleep 4
 done
 inventory clean; shot card-08-clean.png; mapdesc
-adb_ shell input tap 548 1420; sleep 5
+T=$(nexttap); say "card tap: $T"
+if [ -n "$T" ]; then
+  set -- $T
+  adb_ shell input tap $1 $2; sleep 5
+fi
 inventory cleancard; shot card-09-clean-card.png; mapdesc
 say DONE
