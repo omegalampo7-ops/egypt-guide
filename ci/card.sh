@@ -130,6 +130,14 @@ for i in 1 2; do
   adb_ shell input tap 990 1260; sleep 1; adb_ shell input tap 990 1260; sleep 3
 done
 inventory zoomed2; shot card-06-zoom.png
-adb_ shell input tap 990 1260; sleep 4
+# The gold pin on the left of the zoomed Alexandria view, in device pixels of the 1080x2400 screen.
+adb_ shell input tap 345 991; sleep 5
 inventory card2; shot card-07-card.png
+# Gold beside grey: back to every governorate, then zoom onto the Cairo cluster, where documented
+# places and plain OpenStreetMap points sit in the same view.
+tapw "All governorates" || tapw "كل المحافظات"; sleep 3
+for i in 1 2; do
+  adb_ shell input tap 548 934; sleep 1; adb_ shell input tap 548 934; sleep 3
+done
+inventory cairo; shot card-08-cairo.png
 say DONE
