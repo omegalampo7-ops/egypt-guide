@@ -256,7 +256,11 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
   // over the map at all. Markers used to cover the hint and the count because the map's surface draws
   // over Compose content; giving each band its own row ends that.
   // A chip changes which places are shown, and the markers have to follow it.
-  LaunchedEffect(cat) { refreshMarks.value?.invoke() }
+  // Redraw the markers when anything that decides them changes: the category chip, the governorate
+  // chip, and the places themselves. Without the list in the key the map kept the markers it computed
+  // while the asset was still loading, which was none: the count said 26 documented places and the map
+  // drew only the ten hand-written ones.
+  LaunchedEffect(cat, govSel, all) { refreshMarks.value?.invoke() }
 
   Column(Modifier.fillMaxSize()) {
     Row(Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp),

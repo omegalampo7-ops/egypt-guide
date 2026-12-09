@@ -144,6 +144,8 @@ tapw "الإسكندرية" || tapw "Alexandria"; sleep 4; inventory gov; shot c
 P=$(pinpoint 30.213 29.8852); say "Qaitbay screen point: $P"
 if [ -n "$P" ]; then
   set -- $P
+  # First press zooms the cluster under the point, the second opens the documented place it belongs to.
+  adb_ shell input tap $1 $2; sleep 4
   adb_ shell input tap $1 $2; sleep 5
   inventory card; shot card-06-card.png; mapdesc
 fi
