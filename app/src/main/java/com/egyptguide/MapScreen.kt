@@ -95,6 +95,9 @@ private fun curatedPlacesWord(n: Int): String =
     else -> "مكان منسّق"
   }
 
+/** Arabic-Indic digits for the Arabic strings, so the counters match the markers. */
+private fun arDigits(n: Int): String = n.toString().map { if (it in '0'..'9') ('\u0660' + (it - '0')) else it }.joinToString("")
+
 /** Same rule for the city count: "9 مدن", not "9 مدينة". */
 private fun citiesWord(n: Int): String =
   if (I18n.lang != "ar") (if (n == 1) "city" else "cities") else when {
@@ -236,7 +239,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
   Column(Modifier.fillMaxSize()) {
     Row(Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(start = 8.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
-      Text(t("Tap a pin to see the place. Tap a cluster to zoom in.", "اضغط على علامة لتشوف المكان. اضغط على مجموعة تكبّر."),
+      Text(t("Tap a pin to see the place. Tap a cluster to zoom in.", "اضغط على علامة لتشوف المكان. اضغط على مجموعة لتكبّرها."),
         Modifier.weight(1f), fontSize = 12.sp, color = GoldDark)
       TextButton(onClick = {
         pickMode = true; reqSent = false; reqMsg = null; pickLat = null; pickLon = null; reqName = ""; reqDetails = ""
@@ -273,11 +276,11 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     val curatedCities = PLACES.map { it.city }.distinct().size
     // Latin digits on purpose: the Arabic-Indic 1 in "٢٤٣١" was read as 4 and reported as 2434.
     Text(t("$curatedCount " + curatedPlacesWord(curatedCount) + " in $curatedCities " + citiesWord(curatedCities),
-           "$curatedCount " + curatedPlacesWord(curatedCount) + " في $curatedCities " + citiesWord(curatedCities)),
+           "${arDigits(curatedCount)} " + curatedPlacesWord(curatedCount) + " في ${arDigits(curatedCities)} " + citiesWord(curatedCities)),
       Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp),
       fontSize = 10.sp, color = Color(0xFF555555))
     Text(t("$shown map points" + shownLabel + " · $catCount categories",
-           "$shown نقطة على الخريطة" + shownLabel + " · $catCount فئة"),
+           "${arDigits(shown)} نقطة على الخريطة" + shownLabel + " · ${arDigits(catCount)} فئة"),
       Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp),
       fontSize = 10.sp, color = Color.Gray)
 
