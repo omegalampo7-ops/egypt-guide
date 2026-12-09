@@ -53,11 +53,11 @@ async function load(){
     if(!r.ok) throw new Error("HTTP " + r.status);
     const rows = await r.json();
     if(!rows.length){
-      list.innerHTML = '<div class="empty">مفيش مرشدين معتمدين في الدليل لسه.<br>أول ما يتم اعتماد مرشد، اسمه هيظهر هنا.</div>';
+      list.innerHTML = '<div class="empty">لا يوجد مرشدون معتمدون في الدليل حتى الآن.<br>بمجرد اعتماد أول مرشد، سيظهر اسمه هنا.</div>';
       return;
     }
     list.innerHTML = rows.map(g => {
-      const rating = g.rating_count > 0 ? (g.rating_sum / g.rating_count).toFixed(1) + " من ٥ (" + g.rating_count + " تقييم)" : "لسه مفيش تقييمات";
+      const rating = g.rating_count > 0 ? (g.rating_sum / g.rating_count).toFixed(1) + " من ٥ (" + g.rating_count + " تقييم)" : "لا توجد تقييمات بعد";
       const verified = g.verified_at ? '<span class="badge">مرخّص</span>' : "";
       return '<div class="card">'
         + '<p class="name">' + esc(g.name) + verified + '</p>'
@@ -68,7 +68,7 @@ async function load(){
         + '</div>';
     }).join("");
   }catch(e){
-    list.innerHTML = '<div class="err">مش قادرين نحمّل الدليل دلوقتي. جرّب تحديث الصفحة.</div>';
+    list.innerHTML = '<div class="err">تعذّر تحميل الدليل الآن. حاول تحديث الصفحة.</div>';
   }
 }
 load();
