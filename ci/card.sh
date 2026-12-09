@@ -25,7 +25,7 @@ for n in root.iter('node'):
     for v in ((n.get('text') or ''), (n.get('content-desc') or '')):
         if v == needle: exact.append((c[0],c[1],b))
         elif needle in v: part.append((c[0],c[1],b))
-out = cls if mode=='class' else (exact or part)
+out = sorted(cls, key=lambda t: -((t[5]-t[3])*(t[4]-t[2]))) if mode=='class' else (exact or part)
 if out: print(out[0][0], out[0][1], out[0][2][0], out[0][2][1], out[0][2][2], out[0][2][3])
 else: print('')
 PY
@@ -113,7 +113,7 @@ settle
 inventory gate-done; shot card-00-gate.png
 tapw "العربية"; sleep 3; tapw "OK"; sleep 3; settle
 inventory home; shot card-01-home.png
-tapw "الخريطة"; sleep 16; inventory map-ar; shot card-02-map.png
+tapw "الخريطة" || tapw "Map"; sleep 16; inventory map-ar; shot card-02-map.png
 P=$(mappoint 30.213 29.8852); say "Qaitbay screen point: $P"
 if [ -n "$P" ]; then
   set -- $P
@@ -123,5 +123,5 @@ if [ -n "$P" ]; then
   adb_ shell input tap $1 $2; sleep 4
   inventory card; shot card-04-card.png
 fi
-tapw "الإسكندرية"; sleep 4; inventory gov; shot card-05-gov.png
+tapw "الإسكندرية" || tapw "Alexandria"; sleep 4; inventory gov; shot card-05-gov.png
 say DONE
