@@ -6,7 +6,7 @@
 select p.proname as fn, pg_get_function_identity_arguments(p.oid) as args
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public'
-   and p.proname in ('register_guide', 'create_guide_deletion_request')
+   and p.proname in ('register_guide', 'create_guide_deletion_request', 'create_guide_deletion_request_v2')
  order by 1;
 
 begin;
@@ -32,7 +32,7 @@ exception when others then
 end $$;
 
 -- 4. a deletion request without the key is recorded and marked for review
-select public.create_guide_deletion_request('testinstall-0001', null, null, null, 'lost the app', '01000000001', null);
+select public.create_guide_deletion_request_v2('testinstall-0001', null, null, null, 'lost the app', '01000000001', null);
 select install_id, guide_id is not null as has_guide, note from public.deletion_requests order by created_at desc limit 1;
 
 rollback;

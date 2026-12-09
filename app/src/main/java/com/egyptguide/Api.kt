@@ -185,7 +185,8 @@ object Api {
     val trimmed = contact.trim()
     val digits = trimmed.filter { it.isDigit() }
     val isLicence = digits.length in 5..12 && !trimmed.startsWith("0")
-    call("POST", "/rest/v1/rpc/create_guide_deletion_request",
+    // v2, not the five-argument function 0.3.4 already calls: that one stays as it is on the server.
+    call("POST", "/rest/v1/rpc/create_guide_deletion_request_v2",
       org.json.JSONObject().put("p_install", install).put("p_guide", org.json.JSONObject.NULL)
         .put("p_key", org.json.JSONObject.NULL).put("p_tourist", tourist).put("p_note", note)
         .put("p_phone", if (isLicence) org.json.JSONObject.NULL else trimmed)

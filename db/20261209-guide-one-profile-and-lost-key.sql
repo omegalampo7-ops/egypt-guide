@@ -41,12 +41,12 @@ end $$;
 
 -- ---------------------------------------------------------------- a request without the key
 
--- The old five-argument call keeps working: the two new arguments are optional. A caller who still
--- holds the guide key is taken as proven; a caller who does not can name the phone or the licence
--- instead, and the request is recorded for the owner to check before anything runs.
-create or replace function public.create_guide_deletion_request(
-  p_install text, p_guide uuid, p_key text, p_tourist text default null, p_note text default null,
-  p_phone text default null, p_license text default null)
+-- A separate name, not a new version of the old function: 0.3.4 is on phones and still calls
+-- create_guide_deletion_request with five arguments, and replacing that function would break the
+-- build people already have. The old five-argument function stays exactly as it is; the new path
+-- has its own name and its own seven arguments, and nothing calls it by accident.
+create or replace function public.create_guide_deletion_request_v2(
+  p_install text, p_guide uuid, p_key text, p_tourist text, p_note text, p_phone text, p_license text)
 returns void language plpgsql security definer set search_path to 'public' as $$
 declare v_guide uuid := p_guide; v_note text; v_verified boolean := false;
 begin
@@ -73,4 +73,4 @@ begin
   values (btrim(p_install), nullif(btrim(coalesce(p_tourist, '')), ''), v_guide, v_note);
 end $$;
 
-grant execute on function public.create_guide_deletion_request(text, uuid, text, text, text, text, text) to anon, authenticated;
+grant execute on function public.create_guide_deletion_request_v2(text, uuid, text, text, text, text, text) to anon, authenticated;
