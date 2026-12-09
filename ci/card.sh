@@ -32,6 +32,22 @@ PY
 }
 tapw() { local i c; for i in 1 2 3 4; do dumpf; c=$(findnode "$1" text); if [ -n "$c" ]; then set -- $c; adb_ shell input tap $1 $2; sleep 2; say "TAP ok $1"; return 0; fi; sleep 1; done; say "MISS $1"; return 1; }
 tapclass() { local i c; for i in 1 2 3; do dumpf; c=$(findnode "$1" class); if [ -n "$c" ]; then set -- $c; adb_ shell input tap $1 $2; sleep 2; say "TAP class $1"; return 0; fi; sleep 1; done; say "MISS class $1"; return 1; }
+tapunchecked() {
+  dumpf
+  python3 - /tmp/v.xml > /tmp/uc.txt <<'PYU'
+import sys, re, xml.etree.ElementTree as ET
+try: root=ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit
+for n in root.iter('node'):
+    if 'CheckBox' not in (n.get('class') or ''): continue
+    if (n.get('checked') or 'false') == 'true': continue
+    b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+    print((b[0]+b[2])//2, (b[1]+b[3])//2)
+PYU
+  local n=0
+  while read -r x y; do [ -z "$x" ] && continue; adb_ shell input tap $x $y; sleep 1; n=$((n+1)); done < /tmp/uc.txt
+  say "TICKED $n unchecked boxes"
+}
 shot() { adb_ exec-out screencap -p > $OUT/$1; say "FRAME $1 bytes=$(stat -c%s $OUT/$1 2>/dev/null)"; }
 settle() { tapw "Don't allow" >/dev/null 2>&1; sleep 1; tapw "Allow" >/dev/null 2>&1; sleep 1; tapw "OK" >/dev/null 2>&1; sleep 2; tapw "OK" >/dev/null 2>&1; sleep 1; }
 inventory() { dumpf; python3 - /tmp/v.xml "$1" <<'PY'
@@ -84,8 +100,8 @@ say "INSTALL exit=$?"
 adb_ shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1
 sleep 8
 settle
-tapclass "CheckBox"; sleep 1
-tapw "I agree"; sleep 1; tapw "أوافق وأبدأ"; sleep 6
+tapunchecked
+tapw "أوافق وأبدأ"; sleep 6
 settle
 inventory gate-done; shot card-00-gate.png
 tapw "العربية"; sleep 3; tapw "OK"; sleep 3; settle
