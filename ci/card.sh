@@ -31,7 +31,7 @@ else: print('')
 PY
 }
 tapw() { local i c; for i in 1 2 3 4; do dumpf; c=$(findnode "$1" text); if [ -n "$c" ]; then set -- $c; adb_ shell input tap $1 $2; sleep 2; say "TAP ok $1"; return 0; fi; sleep 1; done; say "MISS $1"; return 1; }
-tapclass() { local i c; for i in 1 2 3; do dumpf; c=$(findnode "$1" class); if [ -n "$c" ]; then set -- $c; adb_ shell input tap $1 $2; sleep 2; say "TAP class $1"; return 0; fi; sleep 1; done; say "MISS class $1"; return 1; }
+tapclass() { local i c; for i in 1 2 3 4 5; do dumpf; c=$(findnode "$1" class); if [ -n "$c" ]; then set -- $c; adb_ shell input tap $1 $2; sleep 2; say "TAP class $1"; return 0; fi; sleep 1; done; say "MISS class $1"; return 1; }
 tickgate() {
   # The consent rows are the same three rows every build, and the dump only ever lists one of them
   # (the others carry an RTL mark the text match misses), so the boxes are pressed at the positions
@@ -186,8 +186,10 @@ fi
 # view), so the clean frame narrows to one category and one governorate first, then zooms onto the city.
 # Alexandria's cluster sits at the top edge of the map, under the counter band, which is why zooming
 # there never moved the camera.
-tapw "Museums"; sleep 3
-tapw "القاهرة" || tapw "Cairo"; sleep 4
+# Giza + Ancient sites is the one view that holds documented places and plain points together: 23
+# points, 7 of them documented. That is the frame the owner asked for, gold pins among faded dots.
+tapw "Ancient sites" || tapw "Museums"; sleep 3
+tapw "الجيزة" || tapw "Giza"; sleep 4
 inventory filtered; shot card-07-filtered.png; mapdesc
 for i in 1 2 3; do
   T=$(nexttap); say "next tap: $T"
