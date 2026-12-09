@@ -151,20 +151,15 @@ if [ -n "$P" ]; then
 fi
 # The map view is not always in the uiautomator dump, so the zoom is done where the documented
 # Alexandria pins sit on a 1080x2400 screen: two double taps, then a press on the same spot.
-# Gold beside grey: back to every governorate, then zoom onto the Cairo cluster, where documented
-# places and plain OpenStreetMap points sit in the same view.
-tapw "All governorates" || tapw "كل المحافظات"; sleep 3
+# Gold beside grey, clean: Cairo is too dense (2438 points in one view), so the clean frame is
+# Alexandria, where the map draws 16 markers in total: six documented and ten plain points. Zoom into
+# the cluster the map reported at 391,815 until it opens into single pins.
 for i in 1 2; do
-  adb_ shell input tap 548 934; sleep 1; adb_ shell input tap 548 934; sleep 3
+  adb_ shell input tap 391 815; sleep 1; adb_ shell input tap 391 815; sleep 4
 done
-inventory cairo; shot card-07-cairo.png; mapdesc
-# The documented gold pin on the left of the zoomed Cairo view, in device pixels: pressing it opens the
-# documented card, which the old hand-written places cannot shadow from this far away.
-adb_ shell input tap 511 1435; sleep 5
-inventory card3; shot card-08-card.png; mapdesc
-# Then right in, twice, until the bubbles open into single pins: the clean frame for the video.
-for i in 1 2; do
-  adb_ shell input tap 511 1435; sleep 1; adb_ shell input tap 511 1435; sleep 4
-done
-inventory deep; shot card-09-deep.png; mapdesc
+inventory alexzoom; shot card-07-alex.png; mapdesc
+# And a press on the documented pin that was at the middle of that cluster.
+adb_ shell input tap 391 815; sleep 5
+inventory alexcard; shot card-08-alex-card.png; mapdesc
+
 say DONE
