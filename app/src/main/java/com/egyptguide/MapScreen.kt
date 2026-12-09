@@ -49,7 +49,12 @@ data class MapPlace(val lat: Double, val lon: Double, val name: String, val name
   /** A description that comes from Wikipedia or Wikidata and was matched to this exact place. Empty when there is none. */
   val desc: String = "", val descAr: String = "",
   /** Verified visiting hours, ticket prices and the page they came from, filled for the curated places. */
-  val hours: String = "", val priceEg: String = "", val priceForeign: String = "", val srcUrl: String = "")
+  val hours: String = "", val priceEg: String = "", val priceForeign: String = "", val srcUrl: String = "",
+  /** The governorate, filled for the curated places so the counter can say how many cities they span. */
+  val gov: String = "") {
+  /** True only when this place carries a description, official opening hours and a ticket price. */
+  val documented: Boolean get() = descAr.isNotBlank() && hours.isNotBlank() && (priceEg.isNotBlank() || priceForeign.isNotBlank())
+}
 
 /** The hand-written places that were on the map before the OSM extract, kept as they were. */
 val PLACES = listOf(
@@ -139,7 +144,8 @@ private fun loadMapPlaces(ctx: android.content.Context): List<MapPlace> {
       val peg = if (r.length() > 8) r.optString(8, "") else ""
       val pfo = if (r.length() > 9) r.optString(9, "") else ""
       val src = if (r.length() > 10) r.optString(10, "") else ""
-      out.add(MapPlace(r.getDouble(0), r.getDouble(1), nm, ar, r.getString(4), dEn, dAr, hrs, peg, pfo, src))
+      val gv = if (r.length() > 11) r.optString(11, "") else ""
+      out.add(MapPlace(r.getDouble(0), r.getDouble(1), nm, ar, r.getString(4), dEn, dAr, hrs, peg, pfo, src, gv))
     }
   } catch (e: Exception) { }
   return out
@@ -293,8 +299,11 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     // Two different things used to share one sentence: the points the map draws from the OSM extract,
     // and the places this app wrote by hand. "2431 places" read as 2431 curated places, which is false.
     // Each number now carries its own noun, and the curated count comes first.
-    val curatedCount = PLACES.size
-    val curatedCities = PLACES.map { it.city }.distinct().size
+    // The counter has to name the same thing the video names: the places that actually open with a
+    // description, official hours and a ticket price. Counting every OSM point read as "2431 places"
+    // and made a card with nothing in it look like a bug in the app.
+    val curatedCount = all.count { it.documented }
+    val curatedCities = all.filter { it.documented && it.gov.isNotBlank() }.map { it.gov }.distinct().size
     // Latin digits on purpose: the Arabic-Indic 1 in "٢٤٣١" was read as 4 and reported as 2434.
     Text(t("$curatedCount " + curatedPlacesWord(curatedCount) + " in $curatedCities " + citiesWord(curatedCities),
            "${arDigits(curatedCount)} " + curatedPlacesWord(curatedCount) + " في ${arDigits(curatedCities)} " + citiesWord(curatedCities)),
@@ -349,7 +358,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               val p = pts[idx]
               val pt = try { map.projection.toScreenLocation(LatLng(p.lat, p.lon)) } catch (e: Exception) { null } ?: continue
               if (pt.x < -margin || pt.y < -margin || pt.x > w + margin || pt.y > h + margin) continue
-              out.add(floatArrayOf(pt.x, pt.y, idx.toFloat()))
+              out.add(floatArrayOf(pt.x, pt.y, idx.toFloat(), if (p.documented) 1f else 0f))
             }
             return out
           }
@@ -357,8 +366,9 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
             val acc = HashMap<Long, FloatArray>()
             for (sp in pts) {
               val k = ((sp[0] / cell).toInt().toLong() shl 32) xor ((sp[1] / cell).toInt().toLong() and 0xffffffffL)
-              val a = acc.getOrPut(k) { floatArrayOf(0f, 0f, 0f, sp[2]) }
+              val a = acc.getOrPut(k) { floatArrayOf(0f, 0f, 0f, sp[2], 0f) }
               a[0] += sp[0]; a[1] += sp[1]; a[2] += 1f
+              if (sp.size > 3) a[4] += sp[3]
             }
             return acc.values.toList()
           }
@@ -549,9 +559,17 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
           bubbleText.textSize = r * 0.95f
           drawContext.canvas.nativeCanvas.drawText(I18n.num(n.toInt()), cx, cy + r * 0.34f, bubbleText)
         } else {
-          // A single place.
-          drawCircle(Color(0xFFFFF3FA), radius = 8f, center = Offset(cx, cy))
-          drawCircle(Color(0xFFB8860B), radius = 7f, center = Offset(cx, cy))
+          // A single place. Gold and ringed when the card behind it carries a description, official
+          // hours and a price; a small faded dot when it is only a point on the map, so nobody taps a
+          // pin expecting a page and lands on an empty one.
+          val doc = m.size > 4 && m[4] > 0.5f
+          if (doc) {
+            drawCircle(Color(0xFFFFF3FA), radius = 8f, center = Offset(cx, cy))
+            drawCircle(Color(0xFFB8860B), radius = 7f, center = Offset(cx, cy))
+          } else {
+            drawCircle(Color(0x33FFFFFF), radius = 5f, center = Offset(cx, cy))
+            drawCircle(Color(0x669A9A9A), radius = 4f, center = Offset(cx, cy))
+          }
         }
       }
     }
