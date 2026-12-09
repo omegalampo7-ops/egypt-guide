@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -433,16 +435,23 @@ fun appVersion(ctx: Context): String =
   try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
 
 const val PRIVACY_VER = "privacy-1.1"
-const val GATE_VER = "gate-1.1"
+const val GATE_VER = "gate-1.2"
 const val GUIDE_VER = "guide-1.0"
 
 // The exact words the gate shows, copied from the legal document the owner delivered. The sha256 of this
 // string is stored with every acceptance, so the record points at what the person actually read.
-const val GATE_TEXT_AR = "«مرشد مصر» بيوصّلك بمرشدين سياحيين مرخّصين. عشان نقدر نوصّلك، بنجمع اسمك ورقم تليفونك وتفاصيل رحلتك، والمرشد بيشوفهم بعد ما يقبل طلبك. البيانات بتتخزن عند Supabase خارج مصر. مفيش صور بطاقة ولا صور رخصة بتتخزن عندنا."
+const val GATE_TEXT_AR = "«مرشد مصر» يوصلك بمرشدين سياحيين مرخّصين. ولكي نتمكن من ذلك نجمع اسمك ورقم هاتفك وتفاصيل رحلتك، ويراها المرشد بعد قبول طلبك. وتُخزَّن البيانات خارج مصر، على خدمة استضافة Supabase. ولا نخزّن صور بطاقة الرقم القومي ولا صور الرخصة."
 
 fun openUrl(ctx: Context, url: String) {
   try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) } catch (e: Exception) { }
 }
+
+/** A Latin word inside an Arabic sentence gets reordered at a line break by the bidi algorithm, and
+ *  that can flip the meaning on screen. Each Latin run is wrapped in a first-strong isolate
+ *  (U+2068 ... U+2069) so it stays one left-to-right unit. A trailing full stop stays outside the
+ *  isolate, otherwise it is drawn on the wrong side of the word. */
+fun bidiSafe(s: String): String =
+  Regex("[A-Za-z][A-Za-z0-9@:/_+]*(?:\\.[A-Za-z0-9@:/_+]+)*").replace(s) { m -> "\u2068" + m.value + "\u2069" }
 
 fun gateTextSha256(): String {
   val md = java.security.MessageDigest.getInstance("SHA-256")
@@ -464,7 +473,7 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
 
   val allThree = agreeTerms && agreePrivacy && agreeTransfer
 
-  Column(Modifier.fillMaxSize().background(Sand).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+  Column(Modifier.fillMaxSize().background(Sand).statusBarsPadding().navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Text("قبل ما تبدأ", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = GoldDark)
     // Sized to the words: a box that fills the screen under four lines reads like the text failed to load.
     Box(
@@ -472,13 +481,13 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
         .border(1.dp, Color(0xFFD9D2C0), RoundedCornerShape(10.dp))
         .verticalScroll(rememberScrollState()).padding(12.dp)
     ) {
-      Text(GATE_TEXT_AR, fontSize = 15.sp, color = Color(0xFF2E2E2E))
+      Text(bidiSafe(GATE_TEXT_AR), fontSize = 15.sp, color = Color(0xFF2E2E2E))
     }
     // Three consents, each given on its own. None is ticked for anybody, and the cross-border transfer
     // is never folded into the other two.
     ConsentRow(agreeTerms, { agreeTerms = it }, "أوافق على شروط الاستخدام (نسخة ١٫١).")
     ConsentRow(agreePrivacy, { agreePrivacy = it }, "أوافق على سياسة الخصوصية (نسخة ١٫١).")
-    ConsentRow(agreeTransfer, { agreeTransfer = it }, "موافق على نقل بياناتي وتخزينها خارج مصر (Supabase وGoogle).")
+    ConsentRow(agreeTransfer, { agreeTransfer = it }, "أوافق على نقل بياناتي وتخزينها خارج مصر، والاستضافة على خدمة Supabase، والإعلانات عبر خدمة Google AdMob.")
     Button(
       onClick = {
         val at = System.currentTimeMillis()
@@ -506,12 +515,12 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
       enabled = allThree,
       colors = ButtonDefaults.buttonColors(containerColor = Gold, disabledContainerColor = Color(0xFFD9D2C0)),
       modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-    ) { Text("موافق، يلا نبدأ", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+    ) { Text("أوافق وأبدأ", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White) }
     TextButton(onClick = { openUrl(ctx, PUBLIC_TERMS_URL) }, modifier = Modifier.fillMaxWidth()) {
       Text("الشروط وسياسة الخصوصية (نسخة عامة)", color = GoldDark, fontSize = 13.sp)
     }
     TextButton(onClick = { refused = true }, modifier = Modifier.fillMaxWidth()) {
-      Text("مش موافق", color = Color(0xFF8B0000), fontSize = 15.sp)
+      Text("غير موافق", color = Color(0xFF8B0000), fontSize = 15.sp)
     }
   }
 }
@@ -520,7 +529,7 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
 private fun ConsentRow(checked: Boolean, onChange: (Boolean) -> Unit, label: String) {
   Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
     Checkbox(checked = checked, onCheckedChange = onChange)
-    Text(label, fontSize = 14.sp, modifier = Modifier.padding(end = 4.dp))
+    Text(bidiSafe(label), fontSize = 14.sp, modifier = Modifier.padding(end = 4.dp))
   }
 }
 
@@ -528,12 +537,12 @@ private fun ConsentRow(checked: Boolean, onChange: (Boolean) -> Unit, label: Str
 fun RefusedScreen(onBack: () -> Unit) {
   val ctx = LocalContext.current
   Column(
-    Modifier.fillMaxSize().background(Sand).padding(24.dp),
+    Modifier.fillMaxSize().background(Sand).statusBarsPadding().navigationBarsPadding().padding(24.dp),
     verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
   ) {
     // The legal document's sentence, word for word. The gate runs before a language is chosen, so this
     // screen cannot follow the app language: it is Arabic, like the gate.
-    Text("من غير موافقة مبنقدرش نشغّل التطبيق، ومش بنجمع أي بيانات. تقدر تقرا الشروط وسياسة الخصوصية في أي وقت.",
+    Text("بدون موافقة لا يمكن تشغيل التطبيق، ولا نجمع أي بيانات. ويمكنك قراءة الشروط وسياسة الخصوصية في أي وقت.",
       fontSize = 17.sp, fontWeight = FontWeight.Bold, color = GoldDark)
     Spacer(Modifier.height(20.dp))
     Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = Gold), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))) {
@@ -548,9 +557,9 @@ fun RefusedScreen(onBack: () -> Unit) {
 
 @Composable
 fun DocScreen(body: String, onClose: () -> Unit) {
-  Column(Modifier.fillMaxSize().background(Sand).padding(18.dp)) {
+  Column(Modifier.fillMaxSize().background(Sand).statusBarsPadding().navigationBarsPadding().padding(18.dp)) {
     Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
-      Text(body, fontSize = 14.sp, lineHeight = 22.sp)
+      Text(bidiSafe(body), fontSize = 14.sp, lineHeight = 22.sp)
       Spacer(Modifier.height(14.dp))
       Text(TERMS_SUPPORT_EMAIL, fontSize = 12.sp, color = Color(0xFF6A6A6A))
     }
