@@ -328,14 +328,13 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     // The owner's wording: the number is documented places, and the second number is governorates.
     val govWord = if (I18n.lang != "ar") (if (curatedCities == 1) "governorate" else "governorates") else when {
       curatedCities == 2 -> "محافظتين"; curatedCities in 3..10 -> "محافظات"; else -> "محافظة" }
+    // One number on this screen, not two. The documented count is the one the app and the video both
+    // say; the size of the OpenStreetMap extract is a detail nobody reads a map for, and next to the
+    // real number it looked like a second, contradicting figure.
     Text(t("$curatedCount documented " + (if (curatedCount == 1) "place" else "places") + " in $curatedCities " + govWord,
            "${arDigits(curatedCount)} مكان موثّق في ${arDigits(curatedCities)} " + govWord),
-      Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp),
-      fontSize = 10.sp, color = Color(0xFF555555))
-    Text(t("$shown map points" + shownLabel + " · $catCount categories",
-           "${arDigits(shown)} نقطة على الخريطة" + shownLabel + " · ${arDigits(catCount)} فئة"),
-      Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp),
-      fontSize = 10.sp, color = Color.Gray)
+      Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 4.dp),
+      fontSize = 13.sp, fontWeight = FontWeight.Bold, color = GoldDark)
 
     // The map's own band: nothing is drawn over it, so no marker can cover a word.
     Box(Modifier.weight(1f).fillMaxWidth()) {
