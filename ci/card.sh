@@ -151,15 +151,17 @@ if [ -n "$P" ]; then
 fi
 # The map view is not always in the uiautomator dump, so the zoom is done where the documented
 # Alexandria pins sit on a 1080x2400 screen: two double taps, then a press on the same spot.
-# Gold beside grey, clean: Cairo is too dense (2438 points in one view), so the clean frame is
-# Alexandria, where the map draws 16 markers in total: six documented and ten plain points. Zoom into
-# the cluster the map reported at 391,815 until it opens into single pins.
+# Gold beside grey, clean: the whole extract is too dense to read (Cairo shows 699 markers in one
+# view), so the clean frame narrows to one category and one governorate first, then zooms onto the city.
+# Alexandria's cluster sits at the top edge of the map, under the counter band, which is why zooming
+# there never moved the camera.
+tapw "Museums"; sleep 3
+tapw "القاهرة" || tapw "Cairo"; sleep 4
+inventory filtered; shot card-07-filtered.png; mapdesc
 for i in 1 2; do
-  adb_ shell input tap 391 815; sleep 1; adb_ shell input tap 391 815; sleep 4
+  adb_ shell input tap 548 1420; sleep 1; adb_ shell input tap 548 1420; sleep 4
 done
-inventory alexzoom; shot card-07-alex.png; mapdesc
-# And a press on the documented pin that was at the middle of that cluster.
-adb_ shell input tap 391 815; sleep 5
-inventory alexcard; shot card-08-alex-card.png; mapdesc
-
+inventory clean; shot card-08-clean.png; mapdesc
+adb_ shell input tap 548 1420; sleep 5
+inventory cleancard; shot card-09-clean-card.png; mapdesc
 say DONE
