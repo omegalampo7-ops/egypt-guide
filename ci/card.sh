@@ -66,6 +66,20 @@ PYU
     if [ "$round" = "2" ]; then break; fi
   done
 }
+classdump() {
+  dumpf
+  python3 - /tmp/v.xml > /tmp/cls.txt <<'PYC'
+import sys, re, xml.etree.ElementTree as ET
+try: root=ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit
+seen={}
+for n in root.iter('node'):
+    c=(n.get('class') or '?').split('.')[-1]
+    seen[c]=seen.get(c,0)+1
+print('CLASSES ' + ' '.join(f'{k}:{v}' for k,v in sorted(seen.items(), key=lambda x:-x[1])[:14]))
+PYC
+  say "$(cat /tmp/cls.txt)"
+}
 shot() { adb_ exec-out screencap -p > $OUT/$1; say "FRAME $1 bytes=$(stat -c%s $OUT/$1 2>/dev/null)"; }
 settle() { tapw "Don't allow" >/dev/null 2>&1; sleep 1; tapw "Allow" >/dev/null 2>&1; sleep 1; tapw "OK" >/dev/null 2>&1; sleep 2; tapw "OK" >/dev/null 2>&1; sleep 1; }
 inventory() { dumpf; python3 - /tmp/v.xml "$1" <<'PY'
@@ -84,13 +98,17 @@ PY
 # opened with (LatLng(27.0, 31.0), zoom 5.2 in MapScreen.kt). Web Mercator, 256 px tiles.
 mappoint() {
   dumpf
-  local b; b=$(findnode "MapView" class)
-  if [ -z "$b" ]; then say "NO MAPVIEW"; return 1; fi
+  local b cls
+  for cls in MapView TextureView SurfaceView ViewGroup; do
+    b=$(findnode "$cls" class)
+    [ -n "$b" ] && { say "MAPVIEW class=$cls"; break; }
+  done
+  if [ -z "$b" ]; then say "NO MAPVIEW"; classdump; return 1; fi
   python3 - $b "$1" "$2" <<'PY'
 import sys, math
 x1,y1,l,t,r,b = [int(v) for v in sys.argv[1:7]]
 lat, lon = float(sys.argv[7]), float(sys.argv[8])
-scale = 256.0 * (2 ** 5.2)
+scale = 512.0 * (2 ** 5.2)
 def wx(l): return (l + 180.0) / 360.0 * scale
 def wy(la):
     s = math.sin(math.radians(la))
