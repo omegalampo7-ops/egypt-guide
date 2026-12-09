@@ -124,4 +124,12 @@ if [ -n "$P" ]; then
   inventory card; shot card-04-card.png
 fi
 tapw "الإسكندرية" || tapw "Alexandria"; sleep 4; inventory gov; shot card-05-gov.png
+# The map view is not always in the uiautomator dump, so the zoom is done where the documented
+# Alexandria pins sit on a 1080x2400 screen: two double taps, then a press on the same spot.
+for i in 1 2; do
+  adb_ shell input tap 990 1260; sleep 1; adb_ shell input tap 990 1260; sleep 3
+done
+inventory zoomed2; shot card-06-zoom.png
+adb_ shell input tap 990 1260; sleep 4
+inventory card2; shot card-07-card.png
 say DONE

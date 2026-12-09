@@ -283,6 +283,9 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     // A short fade at each end, so a chip at the edge reads as "there is more this way" instead of
     // "this chip is broken". The fade draws nothing that takes a tap: it has no pointer input.
     Box(Modifier.fillMaxWidth().background(Color(0xFFFFFBF2))) {
+    // Two chip rows, one above the other. They used to be two children of this Box, so the
+    // governorate row was drawn over the category row and both were unreadable.
+    Column(Modifier.fillMaxWidth()) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
           .padding(horizontal = 8.dp, vertical = 4.dp),
       horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -304,6 +307,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
         FilterChip(selected = govSel == g, onClick = { govSel = if (govSel == g) null else g },
           label = { Text(g, fontSize = 11.sp) })
       }
+    }
     }
     Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.horizontalGradient(
       0f to Color(0xFFFFFBF2), 0.05f to Color(0x00FFFBF2), 0.95f to Color(0x00FFFBF2), 1f to Color(0xFFFFFBF2))))
