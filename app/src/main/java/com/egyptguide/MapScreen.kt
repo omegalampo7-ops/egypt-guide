@@ -159,6 +159,10 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
   var selOsm by remember { mutableStateOf<MapPlace?>(null) }
   var all by remember { mutableStateOf<List<MapPlace>>(emptyList()) }
   var cat by remember { mutableStateOf<String?>(null) }
+  // A second row of chips for the governorate. The owner asked for both counters at once: the general
+  // one names every documented place, and picking a governorate narrows the same number to that
+  // governorate alone. Grey points stay on the map as locations and are never counted either way.
+  var govSel by remember { mutableStateOf<String?>(null) }
   var openMs by remember { mutableStateOf(0L) }
   var pickMode by remember { mutableStateOf(false) }
   var pickLat by remember { mutableStateOf<Double?>(null) }
@@ -290,6 +294,17 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
           label = { Text(mapCatLabel(c), fontSize = 11.sp) })
       }
     }
+    val govs = all.filter { it.gov.isNotBlank() }.map { it.gov }.distinct().sorted()
+    if (govs.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+          .padding(horizontal = 8.dp, vertical = 2.dp),
+      horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+      FilterChip(selected = govSel == null, onClick = { govSel = null },
+        label = { Text(t("All governorates", "كل المحافظات"), fontSize = 11.sp) })
+      govs.forEach { g ->
+        FilterChip(selected = govSel == g, onClick = { govSel = if (govSel == g) null else g },
+          label = { Text(g, fontSize = 11.sp) })
+      }
+    }
     Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.horizontalGradient(
       0f to Color(0xFFFFFBF2), 0.05f to Color(0x00FFFBF2), 0.95f to Color(0x00FFFBF2), 1f to Color(0xFFFFFBF2))))
     }
@@ -302,11 +317,15 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     // The counter has to name the same thing the video names: the places that actually open with a
     // description, official hours and a ticket price. Counting every OSM point read as "2431 places"
     // and made a card with nothing in it look like a bug in the app.
-    val curatedCount = all.count { it.documented }
-    val curatedCities = all.filter { it.documented && it.gov.isNotBlank() }.map { it.gov }.distinct().size
+    // Counted from what the current filter shows, so the sentence always describes the pins on screen.
+    val curatedCount = all.count { it.documented && (govSel == null || it.gov == govSel) && (cat == null || it.cat == cat) }
+    val curatedCities = all.filter { it.documented && (govSel == null || it.gov == govSel) && (cat == null || it.cat == cat) && it.gov.isNotBlank() }.map { it.gov }.distinct().size
     // Latin digits on purpose: the Arabic-Indic 1 in "٢٤٣١" was read as 4 and reported as 2434.
-    Text(t("$curatedCount " + curatedPlacesWord(curatedCount) + " in $curatedCities " + citiesWord(curatedCities),
-           "${arDigits(curatedCount)} " + curatedPlacesWord(curatedCount) + " في ${arDigits(curatedCities)} " + citiesWord(curatedCities)),
+    // The owner's wording: the number is documented places, and the second number is governorates.
+    val govWord = if (I18n.lang != "ar") (if (curatedCities == 1) "governorate" else "governorates") else when {
+      curatedCities == 2 -> "محافظتين"; curatedCities in 3..10 -> "محافظات"; else -> "محافظة" }
+    Text(t("$curatedCount documented " + (if (curatedCount == 1) "place" else "places") + " in $curatedCities " + govWord,
+           "${arDigits(curatedCount)} مكان موثّق في ${arDigits(curatedCities)} " + govWord),
       Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp),
       fontSize = 10.sp, color = Color(0xFF555555))
     Text(t("$shown map points" + shownLabel + " · $catCount categories",
@@ -349,7 +368,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
           // the app groups the same points into 48-pixel cells itself: one cell with several places is a
           // cluster, a cell with one place is a pin. The same grouping decides what a tap hits, so the
           // numbers, the drawing and the tap all agree.
-          fun visible(): List<MapPlace> = if (cat == null) all else all.filter { it.cat == cat }
+          fun visible(): List<MapPlace> = all.filter { (cat == null || it.cat == cat) && (govSel == null || it.gov == govSel) }
           // Screen positions of everything the current filter shows, computed once per camera move
           // instead of once per place per pass.
           fun screenPoints(pts: List<MapPlace>, w: Int, h: Int, margin: Float): List<FloatArray> {
