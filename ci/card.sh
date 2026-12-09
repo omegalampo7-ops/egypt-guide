@@ -68,28 +68,37 @@ PY
 }
 # Screen position of a lat/lon on the map, from the map view's own bounds and the camera the screen was
 # opened with (LatLng(27.0, 31.0), zoom 5.2 in MapScreen.kt). Web Mercator, 256 px tiles.
-mappoint() {
+pinpoint() {
+  # The map view writes its own state into its contentDescription (zoom, w, h, counts). Read that node
+  # for the map's real bounds and zoom, then project the place with Web Mercator, 512px world tiles.
   dumpf
-  local b cls
-  for cls in MapView TextureView SurfaceView ViewGroup; do
-    b=$(findnode "$cls" class)
-    [ -n "$b" ] && { say "MAPVIEW class=$cls"; break; }
-  done
-  if [ -z "$b" ]; then say "NO MAPVIEW"; classdump; return 1; fi
-  python3 - $b "$1" "$2" <<'PY'
-import sys, math
-x1,y1,l,t,r,b = [int(v) for v in sys.argv[1:7]]
-lat, lon = float(sys.argv[7]), float(sys.argv[8])
-scale = 512.0 * (2 ** 5.2)
+  python3 - /tmp/v.xml "$1" "$2" <<'PYP'
+import sys, re, math, xml.etree.ElementTree as ET
+try: root=ET.parse(sys.argv[1]).getroot()
+except Exception: print(''); raise SystemExit
+lat=float(sys.argv[2]); lon=float(sys.argv[3])
+box=None; zoom=None
+for n in root.iter('node'):
+    d=n.get('content-desc') or ''
+    if d.startswith('zoom='):
+        m=re.search(r'zoom=([0-9.]+)', d)
+        w=re.search(r'w=([0-9]+)', d); h=re.search(r'h=([0-9]+)', d)
+        b=[int(v) for v in re.findall(r'-?\d+', n.get('bounds','[0,0][0,0]'))]
+        if m and w and h:
+            zoom=float(m.group(1)); box=(b[0], b[1], b[2], b[3], int(w.group(1)), int(h.group(1)))
+            break
+if box is None:
+    print(''); raise SystemExit
+left, top, right, bottom, w, h = box
+scale = 512.0 * (2 ** zoom)
 def wx(l): return (l + 180.0) / 360.0 * scale
 def wy(la):
-    s = math.sin(math.radians(la))
+    s=math.sin(math.radians(la))
     return (0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * scale
-cx = (l + r) / 2.0; cy = (t + b) / 2.0
-px = cx + wx(lon) - wx(31.0)
-py = cy + wy(lat) - wy(27.0)
+px = left + w / 2.0 + wx(lon) - wx(31.0)
+py = top + h / 2.0 + wy(lat) - wy(27.0)
 print(int(px), int(py))
-PY
+PYP
 }
 pushout() {
   cd "$GITHUB_WORKSPACE" || return 0
@@ -114,30 +123,22 @@ inventory gate-done; shot card-00-gate.png
 tapw "العربية"; sleep 3; tapw "OK"; sleep 3; settle
 inventory home; shot card-01-home.png
 tapw "الخريطة" || tapw "Map"; sleep 16; inventory map-ar; shot card-02-map.png
-P=$(mappoint 30.213 29.8852); say "Qaitbay screen point: $P"
+tapw "الإسكندرية" || tapw "Alexandria"; sleep 4; inventory gov; shot card-05-gov.png
+# Alexandria carries no hand-written place, so a press on a documented pin cannot fall through to an
+# old card: it opens the documented place with its hours, both ticket prices and its source.
+P=$(pinpoint 30.213 29.8852); say "Qaitbay screen point: $P"
 if [ -n "$P" ]; then
   set -- $P
-  adb_ shell input tap $1 $2; sleep 1; adb_ shell input tap $1 $2; sleep 4
-  adb_ shell input tap $1 $2; sleep 1; adb_ shell input tap $1 $2; sleep 4
-  inventory zoomed; shot card-03-zoomed.png
-  adb_ shell input tap $1 $2; sleep 4
-  inventory card; shot card-04-card.png
+  adb_ shell input tap $1 $2; sleep 5
+  inventory card; shot card-06-card.png
 fi
-tapw "الإسكندرية" || tapw "Alexandria"; sleep 4; inventory gov; shot card-05-gov.png
 # The map view is not always in the uiautomator dump, so the zoom is done where the documented
 # Alexandria pins sit on a 1080x2400 screen: two double taps, then a press on the same spot.
-for i in 1 2; do
-  adb_ shell input tap 990 1260; sleep 1; adb_ shell input tap 990 1260; sleep 3
-done
-inventory zoomed2; shot card-06-zoom.png
-# The gold pin on the left of the zoomed Alexandria view, in device pixels of the 1080x2400 screen.
-adb_ shell input tap 345 991; sleep 5
-inventory card2; shot card-07-card.png
 # Gold beside grey: back to every governorate, then zoom onto the Cairo cluster, where documented
 # places and plain OpenStreetMap points sit in the same view.
 tapw "All governorates" || tapw "كل المحافظات"; sleep 3
 for i in 1 2; do
   adb_ shell input tap 548 934; sleep 1; adb_ shell input tap 548 934; sleep 3
 done
-inventory cairo; shot card-08-cairo.png
+inventory cairo; shot card-07-cairo.png
 say DONE

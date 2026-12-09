@@ -589,8 +589,11 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
             drawCircle(Color(0xFFFFF3FA), radius = 8f, center = Offset(cx, cy))
             drawCircle(Color(0xFFB8860B), radius = 7f, center = Offset(cx, cy))
           } else {
-            drawCircle(Color(0x33FFFFFF), radius = 5f, center = Offset(cx, cy))
-            drawCircle(Color(0x669A9A9A), radius = 4f, center = Offset(cx, cy))
+            // Faded, but a dot a person can actually see: the old pair (a 20% white ring and a 40%
+            // grey centre) disappeared on the light basemap, so a screen full of plain points looked
+            // empty next to the gold pins.
+            drawCircle(Color(0xE6FFFFFF), radius = 6f, center = Offset(cx, cy))
+            drawCircle(Color(0xCC8A8A8A), radius = 4.5f, center = Offset(cx, cy))
           }
         }
       }
