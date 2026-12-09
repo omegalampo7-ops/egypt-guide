@@ -42,6 +42,14 @@ import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonOptions
 import org.maplibre.android.style.sources.GeoJsonSource
 
+/**
+ * Times read left to right even inside an Arabic sentence. Without the isolates the bidirectional
+ * algorithm flips "08:00–17:00" into "17:00–08:00", which tells a tourist the Egyptian Museum opens at
+ * five in the evening and closes at eight in the morning. The source page says 08:00 صباحا to 05:00 مساء.
+ */
+fun ltrTimes(s: String): String =
+  Regex("(\\d{1,2}:\\d{2})(\\s*[–\\-—]\\s*\\d{1,2}:\\d{2})?").replace(s) { "\u2066" + it.value + "\u2069" }
+
 data class Place(val name: String, val nameAr: String, val city: String, val lat: Double, val lon: Double, val about: String)
 
 /** One place from the OpenStreetMap extract shipped in assets. */
@@ -630,7 +638,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
         // Wikipedia search for the name. Nothing here is written by us.
         // Visiting hours and ticket prices, only where an official page was matched to this exact place.
         val qFacts = buildList {
-          if (q.hours.isNotBlank()) add(t("Opening hours: ${q.hours}", "المواعيد: ${q.hours}"))
+          if (q.hours.isNotBlank()) add(t("Opening hours: ${ltrTimes(q.hours)}", "المواعيد: ${ltrTimes(q.hours)}"))
           if (q.priceEg.isNotBlank()) add(t("Egyptians: ${q.priceEg}", "تذكرة المصريين: ${q.priceEg}"))
           if (q.priceForeign.isNotBlank()) add(t("Foreigners: ${q.priceForeign}", "تذكرة الأجانب: ${q.priceForeign}"))
         }

@@ -368,7 +368,9 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
     item { OurChannelCard() }
     item { HelpCard(onComplaint = { helping = true }, onDelete = { deleting = true }) }
     item { PartnerOfferCard() }
-    item {
+    // The city row only appears when there is something to filter. With no guides yet it promised a
+    // list that was not there, and the empty state below it read as the row having failed.
+    if (!list.isEmpty()) item {
     LazyRow(contentPadding = PaddingValues(12.dp, 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       item { FilterChip(selected = city == null, onClick = { setCity(null) }, label = { Text(t("All", "الكل")) }) }
       items(CITIES) { c -> FilterChip(selected = city == c, onClick = { setCity(c) }, label = { Text(cityName(c)) }) }
@@ -427,7 +429,10 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
       }
     }
     UnlockRow()
-    BannerAd()
+    // No banner. The only unit this build can show is Google's test banner, and "Test Ad" on the first
+    // screen reads as an unfinished app to anyone who is not the owner. The ad code path stays here and
+    // comes back the moment a real unit exists on a store that permits ads.
+    if (false) BannerAd()
   }
 }
 
