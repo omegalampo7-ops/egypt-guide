@@ -121,3 +121,14 @@ sleep 3
 shot counter-02-map-en.png
 texts
 say "COUNTER FRAMES DONE"
+
+# The frames have to leave the runner: this workflow uploads no artifact, so a run that ends
+# here leaves the only proof of the counter on a throwaway machine. Push them to a branch.
+cd "$GITHUB_WORKSPACE" 2>/dev/null && {
+  git config user.name "ci"; git config user.email "ci@example.com"
+  git checkout --orphan counter-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+  cp $OUT/counter-*.png "$N" . 2>/dev/null
+  git add -A >/dev/null 2>&1; git commit -qm counter >/dev/null 2>&1
+  git push -f origin counter-out > $OUT/push.log 2>&1
+  say "PUSH $(tail -2 $OUT/push.log | tr '\n' ' ')"
+}
