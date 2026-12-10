@@ -87,13 +87,24 @@ setlang() {
 gate_phase() {  # $1 = ar|en, $2 = title, $3 = agree button, $4 = terms label, $5 = privacy label, $6 = back label
   local tag=$1 title=$2 agree=$3 tlabel=$4 plabel=$5 back=$6
   say "=== PHASE $tag"
+  say "LOCALE-ACTIVE-$tag $($ADB shell getprop persist.sys.locale | tr -d '\r') / $($ADB shell settings get system system_locales | tr -d '\r')"
   $ADB shell pm uninstall $PKG >> $N 2>&1
   $ADB install -r "$APK" >> $N 2>&1
   say "INSTALL-$tag exit=$?"
   $ADB shell am start -W -n $ACT >> $N 2>&1
   sleep 10
   for i in $(seq 1 15); do dumpf; grep -q "$title" /tmp/v.xml && break; sleep 2; done
-  grep -q "$title" /tmp/v.xml && say "GATE-$tag present=yes" || say "GATE-$tag present=no"
+  if grep -q "$title" /tmp/v.xml; then
+    say "GATE-$tag present=yes"
+  else
+    say "GATE-$tag present=no"
+    # A phase that runs in the wrong language is not a pass: the previous run reported
+    # success while the Arabic phase showed the English gate, so it proved nothing.
+    if [ "$tag" = "ar" ]; then
+      say "FATAL the Arabic phase never showed the Arabic gate text; locale is $($ADB shell getprop persist.sys.locale | tr -d '\r')"
+      exit 1
+    fi
+  fi
   say "CHECK1-$tag boxes/ticked: $(boxes)"
   say "CHECK1-$tag screen text: $(texts)"
   shot consent-$tag-01-gate.png
