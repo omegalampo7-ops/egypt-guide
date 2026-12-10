@@ -209,12 +209,23 @@ except Exception as e:
     print('VIDEO SIZE unread', e)
 PY
 $ADB shell ime reset >> $LOG 2>&1
-tail -4 $LOG
+
+# --- the preference is read on a cold start, not only on the first launch ---
+# The gate is only really skipped if the app remembers it: close it, open it again, and the legal screen
+# must not come back. If the consent button is on screen here, the seeded file was not read and the clip
+# above is not valid, whatever it looks like.
+$ADB shell am force-stop $PKG; sleep 4
+$ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 14
+shot reopen.png
+dumpf
+say "REOPEN consent_button=$(grep -c 'أوافق وأبدأ' /tmp/r.xml) guides=$(grep -c 'المرشدين' /tmp/r.xml)"
+$ADB shell am force-stop $PKG; sleep 2
+tail -6 $LOG
 
 # --- the frames and the clip leave the runner on their own branch -----------
 git checkout -q -B record-out
 cp $OUT/rec.mp4 ./record-map-1080x1920.mp4 2>/dev/null
-for f in rec-map rec-typed rec-results rec-place rec-pinch; do cp $OUT/$f.png ./record-frame-$f.png 2>/dev/null; done
+for f in rec-map rec-typed rec-results rec-place rec-pinch reopen; do cp $OUT/$f.png ./record-frame-$f.png 2>/dev/null; done
 cp /tmp/r.xml ./record-screen.xml 2>/dev/null
 cp $OUT/record.log ./record.log 2>/dev/null
 git add -A
