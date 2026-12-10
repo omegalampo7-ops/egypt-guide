@@ -1,0 +1,76 @@
+Performing Streamed Install
+Success
+INSTALL exit=0
+MISS Don't allow
+MISS Allow
+MISS OK
+MISS OK
+TICKED three rows at x=119 W=1080 H=2400
+AGREE tap 540 1216
+MISS Don't allow
+MISS Allow
+TAP ok 821
+MISS OK
+FRAME card-00-gate.png bytes=194866
+MISS العربية
+MISS OK
+MISS Don't allow
+TAP ok 540
+MISS OK
+MISS OK
+FRAME card-01-home.png bytes=252227
+MISS الخريطة
+TAP ok 324
+FRAME card-02-map.png bytes=843530
+MAPDESC zoom=5.20 km=781.0 w=1080 h=1278 pins=6 clusters=44 biggest=585 c0=570,967 drawn=50 ar=1760/2366 total=2438 p1=579,1179|محمية كهف وادى سنور
+TAP ok 428
+FRAME card-05-gov.png bytes=785883
+MAPDESC zoom=5.20 km=781.0 w=1080 h=1278 pins=0 clusters=1 biggest=16 c0=388,815 drawn=1 ar=16/16 total=2438 p1=none
+Qaitbay screen point: 481 1238
+FRAME card-06-card.png bytes=785510
+MAPDESC zoom=5.20 km=781.0 w=1080 h=1278 pins=0 clusters=1 biggest=16 c0=388,815 drawn=1 ar=16/16 total=2438 p1=none
+TAP ok 779
+TAP ok 168
+TAP ok 428
+FRAME card-07-filtered.png bytes=785560
+MAPDESC zoom=5.20 km=781.0 w=1080 h=1278 pins=0 clusters=1 biggest=4 c0=393,815 drawn=1 ar=4/4 total=2438 p1=none
+MAPDESC zoom=5.20 km=781.0 w=1080 h=1278 pins=0 clusters=1 biggest=4 c0=393,815 drawn=1 ar=4/4 total=2438 p1=none
+clusters=1 zoom=5.20 try=1
+MAPDESC zoom=5.20 km=781.0 w=1080 h=1278 pins=0 clusters=1 biggest=4 c0=393,815 drawn=1 ar=4/4 total=2438 p1=none
+zoom tap: 393 815
+bubble at y=815 is too close to the band, dragging the map down by 385
+MAPDESC zoom=5.20 km=766.0 w=1080 h=1278 pins=0 clusters=1 biggest=4 c0=393,1093 drawn=1 ar=4/4 total=2438 p1=none
+zoom tap after drag: 393 1093
+MAPDESC zoom=7.20 km=187.5 w=1080 h=1278 pins=0 clusters=1 biggest=4 c0=540,1430 drawn=1 ar=4/4 total=2438 p1=none
+MAPDESC zoom=7.20 km=187.5 w=1080 h=1278 pins=0 clusters=1 biggest=4 c0=540,1430 drawn=1 ar=4/4 total=2438 p1=none
+clusters=1 zoom=7.20 try=2
+MAPDESC zoom=7.20 km=187.5 w=1080 h=1278 pins=0 clusters=1 biggest=4 c0=540,1430 drawn=1 ar=4/4 total=2438 p1=none
+zoom tap: 540 1430
+MAPDESC zoom=9.20 km=46.9 w=1080 h=1278 pins=1 clusters=1 biggest=3 c0=513,1455 drawn=2 ar=4/4 total=2438 p1=623,1354|متحف المجوهرات الملكية
+MAPDESC zoom=9.20 km=46.9 w=1080 h=1278 pins=1 clusters=1 biggest=3 c0=513,1455 drawn=2 ar=4/4 total=2438 p1=623,1354|متحف المجوهرات الملكية
+clusters=1 zoom=9.20 try=3
+MAPDESC zoom=9.20 km=46.9 w=1080 h=1278 pins=1 clusters=1 biggest=3 c0=513,1455 drawn=2 ar=4/4 total=2438 p1=623,1354|متحف المجوهرات الملكية
+zoom tap: 513 1455
+MAPDESC zoom=11.20 km=11.7 w=1080 h=1278 pins=2 clusters=1 biggest=2 c0=567,1419 drawn=3 ar=4/4 total=2438 p1=487,1450|المتحف اليونانى الرومانى
+MAPDESC zoom=11.20 km=11.7 w=1080 h=1278 pins=2 clusters=1 biggest=2 c0=567,1419 drawn=3 ar=4/4 total=2438 p1=487,1450|المتحف اليونانى الرومانى
+clusters=1 zoom=11.20 try=4
+MAPDESC zoom=11.20 km=11.7 w=1080 h=1278 pins=2 clusters=1 biggest=2 c0=567,1419 drawn=3 ar=4/4 total=2438 p1=487,1450|المتحف اليونانى الرومانى
+zoom tap: 567 1419
+MAPDESC zoom=13.20 km=2.9 w=1080 h=1278 pins=3 clusters=0 biggest=0 c0=none drawn=3 ar=3/3 total=2438 p1=439,1476|متحف الإسكندرية القومي
+MAPDESC zoom=13.20 km=2.9 w=1080 h=1278 pins=3 clusters=0 biggest=0 c0=none drawn=3 ar=3/3 total=2438 p1=439,1476|متحف الإسكندرية القومي
+clusters=0 zoom=13.20 try=5
+FRAME card-08-clean.png bytes=998607
+MAPDESC zoom=13.20 km=2.9 w=1080 h=1278 pins=3 clusters=0 biggest=0 c0=none drawn=3 ar=3/3 total=2438 p1=439,1476|متحف الإسكندرية القومي
+MAPDESC zoom=13.20 km=2.9 w=1080 h=1278 pins=3 clusters=0 biggest=0 c0=none drawn=3 ar=3/3 total=2438 p1=439,1476|متحف الإسكندرية القومي
+card tap: 439 1476
+FRAME card-09-clean-card.png bytes=540379
+MAPDESC zoom=13.20 km=2.9 w=1080 h=1278 pins=3 clusters=0 biggest=0 c0=none drawn=3 ar=3/3 total=2438 p1=439,1476|متحف الإسكندرية القومي
+TAP ok 168
+TAP ok 956
+FRAME card-10-cairo.png bytes=540693
+MAPDESC zoom=13.20 km=2.9 w=1080 h=1278 pins=0 clusters=0 biggest=0 c0=none drawn=0 ar=0/0 total=2438 p1=none
+MAPDESC zoom=13.20 km=2.9 w=1080 h=1278 pins=0 clusters=0 biggest=0 c0=none drawn=0 ar=0/0 total=2438 p1=none
+clusters=0 zoom=13.20 try=1
+FRAME card-11-cairo-clean.png bytes=540340
+MAPDESC zoom=13.20 km=2.9 w=1080 h=1278 pins=0 clusters=0 biggest=0 c0=none drawn=0 ar=0/0 total=2438 p1=none
+DONE
