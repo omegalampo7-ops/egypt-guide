@@ -1,0 +1,92 @@
+BUILD EXIT 0
+APK app/build/outputs/apk/release/app-release.apk
+Performing Streamed Install
+Success
+PREFS ar uid=10193 -> 1
+MISS السماح
+MISS إغلاق
+MISS Close
+UNCHECKED BOXES: 34,1597 175,1597 393,1597 610,1597 801,1597 34,1597 175,1597 393,1597 610,1597 801,1597 978,1597
+MISS أوافق وأبدأ
+MISS موافق، يلا نبدأ
+MISS the consent button
+FRAME counter-00-first-ar.png 267717 bytes
+TAP الخريطة -> 540 1916
+MISS إغلاق
+MISS Close
+FRAME counter-01-map-ar.png 267121 bytes
+TEXTS:
+""
+""
+""
+""
+""
+""
+"أهلاً بك في مصر"
+"اختار مرشد مرخّص يفضل معاك طول رحلتك. من غير نصب، وتقييمات من سياح حقيقيين."
+"١"
+"اختار مرشد"
+"٢"
+"ابعت طلب"
+"٣"
+"اتقابلوا وادفع كاش"
+""
+"قناتي على يوتيوب"
+"فيديوهات قصيرة عن الفضاء والمحيط."
+""
+"افتح"
+""
+""
+"محتاج مساعدة؟"
+"قوللنا إيه اللي حصل. بتوصل لصاحب التطبيق بس."
+""
+"ابعت شكوى"
+""
+""
+"خدمة العملاء"
+""
+""
+PREFS en uid=10193 -> 1
+MISS Allow
+MISS إغلاق
+MISS Close
+UNCHECKED BOXES: 266,1642 452,1642 681,1642 919,1642 1054,1642 96,1642 266,1642 452,1642 681,1642 919,1642 1054,1642
+MISS أوافق وأبدأ
+MISS موافق، يلا نبدأ
+MISS the consent button
+TAP Map -> 324 2279
+MISS إغلاق
+MISS Close
+FRAME counter-02-map-en.png 850279 bytes
+TEXTS:
+""
+""
+""
+""
+""
+""
+""
+"Search a place by name"
+"Tap a pin to see the place. Tap a cluster to zoom in."
+"Can't find a place?"
+""
+""
+"All"
+""
+""
+"Ancient sites"
+""
+""
+"Attractions"
+""
+""
+"Museums"
+""
+""
+"Historic"
+""
+"2431 map points · 11 categories"
+""
+""
+""
+COUNTER FRAMES DONE
