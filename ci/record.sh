@@ -65,6 +65,33 @@ PY
 }
 # The app owns the window, or nothing below means anything: a dump of the launcher is not a screen of
 # the app, and the first run of this script read one as "the gate is still up" (2026-12-10).
+focusnow() { $ADB shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus' | tr -d '\r'; }
+# A system permission window sits in front of the app: it is a step to clear, not the end of the run
+# (measured 2026-12-10: every frame was the location permission dialog, so the tab tap and the search
+# never reached the app at all).
+cleardialogs() {
+  local i f t
+  for i in 1 2 3 4 5 6; do
+    f=$(focusnow)
+    case "$f" in
+      *permissioncontroller*|*GrantPermissions*|*permission.ui*)
+        say "DIALOG $f"
+        for t in "أثناء استخدام التطبيق" "السماح فقط" "السماح" "Allow" "While using the app"; do
+          if tapw "$t"; then break; fi
+        done
+        sleep 3 ;;
+      *) return 0 ;;
+    esac
+  done
+}
+# granted up front so the dialog never appears; a permission the app does not declare is just skipped
+grantperms() {
+  local p
+  for p in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION \
+           android.permission.POST_NOTIFICATIONS android.permission.READ_PHONE_STATE; do
+    if $ADB shell pm grant $PKG $p >/dev/null 2>&1; then say "GRANT ok $p"; else say "GRANT skip $p"; fi
+  done
+}
 waitapp() {
   local i p
   for i in $(seq 1 20); do
@@ -102,6 +129,8 @@ say "APK bytes=$(stat -c%s /tmp/eg-release.apk 2>/dev/null)"
 $ADB shell pm uninstall $PKG >/dev/null 2>&1
 $ADB install -r /tmp/eg-release.apk >> $LOG 2>&1; say "INSTALL exit=$?"
 say "VERSION $($ADB shell dumpsys package $PKG | grep -m1 versionName | tr -d '\r')"
+$ADB root >/dev/null 2>&1; sleep 3; $ADB wait-for-device
+grantperms
 
 # --- skip the terms gate, the way the app's own acceptance writes it --------
 $ADB root >/dev/null 2>&1; sleep 4; $ADB wait-for-device
@@ -122,6 +151,7 @@ $ADB shell "chmod 660 /data/data/$PKG/shared_prefs/eg.xml" >/dev/null 2>&1
 say "PREFS uid=$UID_APP consent=$($ADB shell cat /data/data/$PKG/shared_prefs/eg.xml 2>/dev/null | grep -c 'legal-v1.1')"
 
 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 10
+cleardialogs
 waitapp || true
 shot after-launch.png
 for i in 1 2 3 4 5 6; do dumpf; grep -q "المرشدين" /tmp/r.xml && break; sleep 3; done
@@ -131,7 +161,8 @@ if grep -q "المرشدين" /tmp/r.xml; then say "GATE passed"; else say "GATE
 curl -sL -o /tmp/ADBKeyboard.apk https://github.com/senzhk/ADBKeyBoard/raw/master/ADBKeyboard.apk
 say "IME APK bytes=$(stat -c%s /tmp/ADBKeyboard.apk 2>/dev/null)"
 $ADB install -r /tmp/ADBKeyboard.apk >> $LOG 2>&1; say "IME INSTALL exit=$?"
-IME=$($ADB shell ime list -a -s 2>/dev/null | tr -d '\r' | grep -i adbkeyboard | head -1)
+IME=$($ADB shell ime list -a 2>/dev/null | tr -d '\r' | grep -i 'adbkeyboard' | head -1)
+say "IME PACKAGES $($ADB shell pm list packages 2>/dev/null | grep -ci adbkeyboard)"
 say "IME COMPONENT [$IME]"
 [ -n "$IME" ] && $ADB shell ime enable "$IME" >> $LOG 2>&1 && $ADB shell ime set "$IME" >> $LOG 2>&1
 say "IME NOW $($ADB shell settings get secure default_input_method | tr -d '\r')"
@@ -144,6 +175,7 @@ sleep 1
 say "REC START"
 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1
 sleep 8
+cleardialogs
 waitapp || true
 sleep 3
 # the tab is at these bounds on this 1080x1920 display (measured from a dump of this screen); the text
