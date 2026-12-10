@@ -526,7 +526,10 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               val ptsOnScreen = screenPoints(pts, w, h, 48f)
               val bs = buckets(ptsOnScreen)
               // Hand the same list to Compose, so the markers on screen are the list that was counted.
-              marks = bs.map { floatArrayOf(it[0] / it[2], it[1] / it[2], it[2]) }
+              // The documented count travels with the marker. Without it every single place drew as the
+              // faded dot, including the ones whose card carries hours and a price, so a screen showing
+              // three places looked like one gold pin: the count was right and the drawing was not.
+              marks = bs.map { floatArrayOf(it[0] / it[2], it[1] / it[2], it[2], if (it.size > 4) it[4] else 0f) }
               // How many of the places on screen carry an Arabic name. The tour prints this at each zoom
               // level, so "most of what a tourist sees is Arabic" is a number from the run, not a claim.
               var visPlaces = 0
@@ -648,7 +651,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
           // A single place. Gold and ringed when the card behind it carries a description, official
           // hours and a price; a small faded dot when it is only a point on the map, so nobody taps a
           // pin expecting a page and lands on an empty one.
-          val doc = m.size > 4 && m[4] > 0.5f
+          val doc = m.size > 3 && m[3] > 0.5f
           if (doc) {
             drawCircle(Color(0xFFFFF3FA), radius = 8f, center = Offset(cx, cy))
             drawCircle(Color(0xFFB8860B), radius = 7f, center = Offset(cx, cy))
