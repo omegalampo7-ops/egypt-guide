@@ -91,8 +91,8 @@ shot s3app-1-start.png; say "STEP1 $(texts)"
 taptext "أنا زبون"; sleep 3
 shot s3app-2-customer.png; say "STEP2 $(texts)"
 taptext "سباك"; sleep 3
-field 0 && { $ADB shell input text "sink leaking under the basin"; sleep 2; $ADB shell input keyevent 4; sleep 2; }
-field 1 && { $ADB shell input text "street 5 building 12"; sleep 2; $ADB shell input keyevent 4; sleep 2; }
+field 0 && { $ADB shell input text "sink%sis%sleaking%sunder%sthe%sbasin"; sleep 2; $ADB shell input keyevent 4; sleep 2; }
+field 1 && { $ADB shell input text "street%s5%sbuilding%s12"; sleep 2; $ADB shell input keyevent 4; sleep 2; }
 shot s3app-3-filled.png; say "STEP3 $(texts)"
 taptext "ابعت الطلب"; sleep 8
 shot s3app-4-sent.png; say "STEP4 $(texts)"

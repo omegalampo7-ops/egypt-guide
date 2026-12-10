@@ -132,13 +132,15 @@ public class MainActivity extends Activity {
 
     if (trade != null) {
       l.addView(line("الصنعة: " + trade, Color.parseColor("#F2C94C")));
+      l.addView(line("وصف المشكلة", Color.parseColor("#C9CDD4")));
       EditText desc = new EditText(this);
-      desc.setHint("اوصف المشكلة");
+      desc.setHint("مثال: حنفية في الحمام بتنقط");
       desc.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
       desc.setGravity(Gravity.RIGHT);
       l.addView(desc);
+      l.addView(line("العنوان", Color.parseColor("#C9CDD4")));
       EditText addr = new EditText(this);
-      addr.setHint("العنوان");
+      addr.setHint("مثال: شارع الجمهورية، المحلة");
       addr.setGravity(Gravity.RIGHT);
       l.addView(addr);
       TextView out = line("", Color.parseColor("#C9CDD4"));
@@ -151,7 +153,7 @@ public class MainActivity extends Activity {
           return;
         }
         out.setText("بيبعت…");
-        send(trade, d, a, out);
+        send(trade, d, a, out, desc, addr);
       }));
     }
     l.addView(button("رجوع", v -> showStart()));
@@ -227,7 +229,8 @@ public class MainActivity extends Activity {
     });
   }
 
-  private void send(String trade, String desc, String addr, TextView out) {
+  private void send(String trade, String desc, String addr, TextView out,
+                    EditText descField, EditText addrField) {
     if (token == null || uid == null) {
       out.setText("الدخول لسه بيتم، جرّب تاني بعد لحظة.");
       signIn();
@@ -246,7 +249,12 @@ public class MainActivity extends Activity {
         if (parts[0].startsWith("2")) {
           JSONArray arr = new JSONArray(parts[1]);
           String id = arr.length() > 0 ? arr.getJSONObject(0).optString("id") : "";
-          ui.post(() -> out.setText("تم إرسال الطلب — رقم " + id));
+          // the form goes empty so the confirmation stands alone, not next to a filled form
+          ui.post(() -> {
+            descField.setText("");
+            addrField.setText("");
+            out.setText("تم إرسال الطلب — رقم " + id + "\nالصنايعية في " + trade + " هيشوفوه.");
+          });
         } else {
           ui.post(() -> out.setText("مقدرتش أبعت: " + parts[1]));
         }
@@ -291,8 +299,8 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             cp.topMargin = dp(8);
             card.setLayoutParams(cp);
-            card.addView(line(o.optString("description"), Color.parseColor("#FFFFFF")));
-            card.addView(line(o.optString("address"), Color.parseColor("#C9CDD4")));
+            card.addView(line("المشكلة: " + o.optString("description"), Color.parseColor("#FFFFFF")));
+            card.addView(line("العنوان: " + o.optString("address"), Color.parseColor("#C9CDD4")));
             final String rid = o.optString("id");
             card.addView(button("استلم الطلب", v -> take(rid, out, trade)));
             list.addView(card);
