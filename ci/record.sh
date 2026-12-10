@@ -90,13 +90,39 @@ say "VERSION $($ADB shell dumpsys package $PKG | grep -m1 versionName | tr -d '\
 # --- first launch: the terms gate, in Arabic --------------------------------
 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 10
 tapw "العربية" || true; sleep 2
-tapw "أوافق على شروط" || true
-tapw "أوافق على سياسة" || true
-tapw "أوافق على نقل" || true
-tapw "أوافق وأبدأ" || true; sleep 6
+# The consent rows: tapping the sentence does not tick the box (measured on the emulator: three taps on
+# the three labels left every box empty and the button disabled), so the boxes themselves are ticked,
+# through their own checkable nodes, and the screen is re-read until all three are on.
+tick_all() {
+  local i todo p
+  for i in 1 2 3 4 5; do
+    dumpf
+    todo=$(python3 - <<'PY'
+import re, xml.etree.ElementTree as ET
+try: root=ET.parse('/tmp/r.xml').getroot()
+except Exception: raise SystemExit
+c=[]
+for n in root.iter('node'):
+    if n.get('checkable')=='true' and n.get('checked')!='true':
+        b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+        c.append(((b[0]+b[2])//2,(b[1]+b[3])//2))
+print(' '.join('%d,%d'%q for q in c))
+PY
+)
+    if [ -z "$todo" ]; then say "CONSENT boxes on"; return 0; fi
+    for p in $todo; do $ADB shell input tap $p; say "BOX tap $p"; sleep 1; done
+    sleep 2
+  done
+  say "CONSENT boxes still off"
+  return 1
+}
+tick_all || true
+tapw "أوافق وأبدأ" || true; sleep 8
 tapw "Allow" || tapw "السماح" || true; sleep 3
 tapw "OK" || true; sleep 2
 shot after-consent.png
+for i in 1 2 3 4 5 6; do dumpf; grep -q "المرشدين" /tmp/r.xml && break; sleep 3; done
+if grep -q "المرشدين" /tmp/r.xml; then say "GATE passed"; else say "GATE still on the consent screen"; fi
 
 # --- the Arabic keyboard for the search line -------------------------------
 curl -sL -o /tmp/ADBKeyboard.apk https://github.com/senzhk/ADBKeyBoard/raw/master/ADBKeyboard.apk
