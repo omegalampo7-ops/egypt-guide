@@ -189,185 +189,137 @@ const val PRIVACY_TEXT_AR = """سياسة الخصوصية
 
 const val TERMS_TEXT_EN = """Terms of Use
 
-Version 1.1 - in force from 9 December 2026. Using the app means you agree to these terms.
+Version 1.2. Last updated: 10 December 2026.
 
-Article 1: Who we are
+Clause 1: About the app
 
-"Egypt Guide" (مرشد مصر) is an Android app that connects a tourist with licensed Egyptian tour guides. The app is operated by "Egypt Guide", and we call it "we" and "us".
+Egypt Guide is an Android app that lets tourists view guide profiles and send trip requests, and lets guides review and respond to requests. Contact: omegasong9@gmail.com.
 
-Contact: omegasong9@gmail.com
+Clause 2: What the app does
 
-We are not a travel company, we do not organise trips, and we are not a party to any agreement between you and a guide.
+The app displays guide profiles and makes it easier to send trip requests. A request sent to a specific guide reaches that guide, and an open request can be viewed by approved guides with the details available in the app. A request is marked as accepted in the app when the guide accepts it. After acceptance, each person's phone number is shown to the other.
 
-Article 2: What the app is and is not
+The tourist and guide agree directly on the trip details and final price. They pay each other in cash, and the app does not receive any payment or add a commission to the price. The app does not manage the trip.
 
-- It shows licensed guides, and it connects a tourist with one of them.
-- The tourist sends a booking request: city, date, number of days, number of people.
-- The guide accepts or declines. Their phone number appears to the tourist only after acceptance.
-- Payment is cash between the tourist and the guide. We do not collect and do not receive money.
-- We do not guarantee the quality of work or the conduct of either party, and we are not responsible for an agreement or a dispute between them, within what Egyptian law allows.
-- The map and the places come from OpenStreetMap, and they are not official data.
+The map and places are based on OpenStreetMap data and are not official data.
 
-Article 3: Who can use it
+Clause 3: Who can use the app
 
-- You must be 18 or older.
-- A guide must be Egyptian, must hold a valid licence from the Ministry of Tourism and Antiquities, and must be registered with the Egyptian Tour Guides Syndicate.
-- If a guide loses their licence or is suspended, they must tell us, and we remove their account from display.
+The app is intended for adults aged 18 or older.
 
-Article 4: Guide registration and verification
+The app requires a guide to be Egyptian and to have a valid tourism licence. We do not display a profile if the licence has expired or been suspended. A guide can contact us to update their profile information.
 
-- The data you enter must be correct and your own: name, city, languages, price, bio, licence number, where it was issued, and your photo.
-- We review every registration request before it appears. We can refuse or suspend any account.
-- We do not ask for and do not store photos of national ID cards or licence photos. We verify the licence number against the official record, and we record that we verified it and when.
-- You are responsible for keeping your licence valid for as long as you appear.
-- We can ask for a licence update or extra documents at any time.
+Clause 4: Guide profiles and review
 
-Article 5: Booking
+Enter information about yourself that describes your profile, such as your name, city, languages, price, bio, licence number and issuing authority, and your photo. We review registration requests before displaying a profile, and may reject one or stop displaying it if the information does not match or cannot be verified. We may ask for updated licence information or additional information to review the profile.
 
-- A request is not a confirmed booking. The booking happens when the guide accepts.
-- After acceptance, the tourist sees the guide's number, and the guide sees the tourist's number.
-- Any change to the date is by agreement between them, and we try to record it in the app.
-- If the guide declines, the request closes and no one has any obligation.
+The app does not ask for or store national ID card images or licence images. We record the result of the licence number check and the date of review.
 
-Article 6: Price and payment
+Clause 5: Requests and bookings
 
-- The guide sets their price per day. The price shown is an estimate, and the final agreement is between them and the tourist.
-- Payment is cash. We take no commission at the moment, and if that changes we will announce it in the app first.
-- A guide is forbidden to take commission from shops or traders, and that is prohibited in the guides' law itself.
+Sending a trip request does not mean the guide has accepted it. The app shows the request as accepted when the guide responds with acceptance. After acceptance, the two parties contact each other directly to arrange the details. If the guide declines or the tourist cancels the request, the app shows that in the request status.
 
-Article 7: Cancellation and withdrawal
+Clause 6: Price and payment
 
-- Before the guide accepts: you can cancel with no obligation.
-- After acceptance: tell the other party from inside the app as soon as possible.
-- The consumer protection law gives you the right to withdraw from a distance contract within 14 days of contracting, if the service has not been performed. If it has been fully performed, the right falls away.
-- Any amount paid is refunded by the guide directly, because we do not receive money.
+The guide sets the daily price shown in their profile. The tourist and guide agree directly on the final price before the trip. They pay each other in cash. The app does not receive payment or a commission.
 
-Article 8: What is forbidden
+The app does not allow shops or traders to add commissions to the guide's service.
 
-- Impersonating anyone, or using a licence that is not yours.
-- Fake reviews, or a review without a real trip.
-- Abuse, harassment, threats or discrimination.
-- Offering your services to the tourist before they accept the request, or trying to take commission around the app.
-- Any use that breaks Egyptian law.
+Clause 7: Cancellation
 
-Article 9: Content and reviews
+You can cancel a request in the app before the guide accepts it. After acceptance, notify the other person in the app or through the contact method shown after acceptance. If the tourist paid the guide directly, the guide returns that payment directly to the tourist, because the app does not receive payments.
 
-- The content you write must be true and must not break the law.
-- You give us the right to display it in the app only, and we may remove it if it breaks the terms.
-- A review can only be written after a completed trip.
-- We can correct or remove content that contains another person's personal data.
+Clause 8: Use and content rules
 
-Article 10: Complaints
+- Do not impersonate someone else or use a licence that does not belong to you.
+- Do not write a fake rating or rate a trip that did not happen.
+- Write content describing a real experience, and do not post abuse, threats, or another person's personal information.
+- Do not post content that breaks the app's rules. Content may be hidden or removed from the app.
+- Do not include a shop's or trader's commission in the guide's service in the app.
 
-A complaint is made from inside the app or at omegasong9@gmail.com, and you write your name, the booking number, and what happened.
+Clause 9: Content you submit
 
-We reply within 7 working days, and we take action if the breach is established: a warning, a suspension, or removing the account.
+You remain responsible for the text and photos you choose to submit. You give the app permission to display them within the app features you submitted them to, such as a guide profile or community post. We may remove content from the app if it breaks the use rules above.
 
-Outside the app: the Consumer Protection Agency on 19588 or info@cpa.gov.eg, and the Personal Data Protection Centre for privacy matters.
+Clause 10: Complaints and contact
 
-Article 11: Limits of responsibility
+You can submit a complaint in the app or email omegasong9@gmail.com. Include your name, request number, and what happened so we can review it. We reply within 7 business days and take action inside the app if a violation of its rules is confirmed, such as issuing a warning, stopping a profile from being shown, or removing content.
 
-- We are not responsible for the actions of a guide or a tourist, nor for a loss, injury or damage that happens on the trip, within the limits of the law.
-- No clause here reduces your rights under the consumer protection law. Any such clause is void.
-- We do what we can on verification, but verification is not a guarantee.
+Clause 11: The app's role
 
-Article 12: Changes
+The app displays guide profiles and makes it easier to send contact requests. The tourist and guide agree directly on trip details, and the trip is carried out between them outside the app's management. We review guide profiles before displaying them, but a displayed profile does not mean the app manages the trip.
 
-If we change the terms, we publish a new version with a number and a date, and we ask for your agreement again before you use the app. The old agreement stays recorded with us.
+Clause 12: Changes
 
-Article 13: Law and courts
+If we change the terms, we publish a new version number and date. The app's consent gate shows the version you are agreeing to before you use the app.
 
-Egyptian law governs these terms. The Egyptian courts have jurisdiction over any dispute.
+Clause 13: Deleting data
 
-Last updated: 9 December 2026. Version 1.1.
+You can request deletion of your data using the deletion feature in the app or by emailing omegasong9@gmail.com. We review the request and follow up with you. If you have an accepted trip that has not ended, you may need to close it before your guide profile can be deleted.
 
-Responsible party: the app is operated by "Egypt Guide". Contact: omegasong9@gmail.com, and customer service is email only."""
+Last updated: 10 December 2026. Version 1.2.
+
+The app operator: Egypt Guide. Contact: omegasong9@gmail.com."""
 
 const val PRIVACY_TEXT_EN = """Privacy Policy
 
-Version 1.1 - in force from 9 December 2026.
+Version 1.2. Last updated: 10 December 2026.
 
-Article 1: Who is responsible for your data
+Clause 1: About the app and contact
 
-The party responsible for your data is "Egypt Guide" (مرشد مصر), and we call it "we" and "us". For any request about your data, contact omegasong9@gmail.com
+Egypt Guide is an app that lets tourists view guide profiles and send trip requests. To contact us about your data or use of the app: omegasong9@gmail.com.
 
-Article 2: What we collect and why
+Clause 2: Data the app uses
 
-- Tourist data: name, phone number, and booking details. Purpose: to connect you with the guide and to manage the booking.
-- Device key: a random number on your phone instead of an account, so you can find your bookings.
-- Guide data: name, city, languages, price, bio, photo, licence number, place of issue, and verification status and date. Purpose: verification and display.
-- An intro video and references, if the guide wants to add them. Purpose: to reassure the tourist.
-- No national ID card photos and no licence photos are stored with us at all.
-- Reviews and content you write, complaints, and place requests.
-- Advertising data from Google AdMob, such as the advertising identifier and device information.
-- An aggregate install counter, with no identity.
-- Map tiles from OpenFreeMap: the server sees your internet address, and we do not store it.
+The app processes information you enter when using it, including:
 
-Legal basis: performing the service you asked for, and your explicit consent to collecting data and transferring it outside Egypt.
+- Tourist information: name, phone number or other contact method, and trip request details such as city, date, number of days, number of people, and notes.
+- Guide information: name, city, bio, languages, price, licence number and issuing authority, any photo you choose to add, and profile review status. A guide may choose to add an introduction video or references.
+- Community content: display name, text, optional photo and city, replies, ratings, reports, and place-addition requests you submit.
+- A random key created by the app on your device to use some app features without creating an account with a password.
+- Consent record: the versions of the terms, privacy policy and consent gate selected, the time of consent, the app version, and some device information needed to record it.
+- Advertising information, such as the advertising ID and device information, when Google AdMob ads are shown.
+- An aggregated install counter used to measure the number of app installs.
 
-Article 3: Who sees what
+The app does not store national ID card images or licence images. You may choose to upload a profile photo, video, or post photo.
 
-- Public: the guide's name, city, languages, price, photo, rating, verification badges, and licence number.
-- Guide: your booking request and trip details, and your number after they accept.
-- Tourist: the guide's number after acceptance.
-- Us: everything, for review and complaints, and with the fewest people possible.
-- No one gets your data for money, and we do not sell it.
+Clause 3: How data is used and shown
 
-Article 4: When the guide's number appears
+Data is used to operate app features, such as displaying guide profiles, reviewing profiles before they are shown, sending trip requests, operating the community and reports, saving preferences and consent records, and showing ads.
 
-The guide's number is hidden from the tourist until the guide accepts the request. If they decline, the number does not appear. The guide sees the tourist's number after acceptance so they can agree the details.
+Information from a guide profile that the app displays to others may include the guide's name, city, languages, price, photo, ratings, verification badges, and licence number. Community posts, replies, their display names, and photos added by their authors may also be shown.
 
-Article 5: Who we share with
+If you send a request to a specific guide, that guide can see the request details and your contact method. For an open request, approved guides can see the trip details available to them, but your contact method is not shown to them until one of them accepts. After the request is accepted, each person's phone number is shown to the other.
 
-- Supabase: database hosting, and its servers are outside Egypt.
-- Google AdMob: advertising.
-- OpenFreeMap: map tiles.
-- Google ML Kit: translation happens on the device, and the text is not sent. But the first time it downloads the translation models from Google servers, so the request reaches Google.
-- GitHub: we ask api.github.com whether there is a newer version, and we download the update from the repository releases, so GitHub sees your device's internet address and the app version.
-- Pages that open in the browser, with nothing sent to them from the app: the terms page, the YouTube channel, and Wikipedia search.
-- We also share if the law requires it or there is a court order.
+People operating the app who manage the service can access stored data to review profiles, operate features, and handle reports.
 
-Article 6: Transfer of data outside Egypt
+Clause 4: Storage locations and other services
 
-The database is on Supabase outside Egypt, and that means your data is transferred and stored outside Egypt. That is why we take your consent to the transfer, and we are bound by a cross-border data transfer permit from the Centre.
+The database, photos, and files uploaded by users are hosted by Supabase on servers outside Egypt. When you submit data to the app, it is transferred to those servers. The consent gate shows this and asks you to agree to the transfer and storage of data outside Egypt before continuing.
 
-Article 7: Retention period
+For information from the Personal Data Protection Center about transfers of data outside Egypt: https://pdpc.gov.eg/laws
 
-- A refused or cancelled request: 6 months.
-- A completed booking: 3 years, for disputes and accounting.
-- The intro video and references: for as long as the account is active plus one year, and 30 days if the request is refused.
-- Complaints: two years. Place requests: one year.
-- Reviews: for as long as the account exists, and you can remove them yourself.
-- After the period we erase the data or make it anonymous.
+The app connects to other services to operate its features:
 
-Article 8: Your rights
+- Google AdMob displays and measures ads. Google may receive the advertising ID, device information, and internet address.
+- OpenFreeMap loads map tiles. The map server can see your internet address when map tiles are requested.
+- Google ML Kit downloads translation models when needed. Translation is performed on the device, and translation text is not sent to Google under the way this feature operates.
+- GitHub is used to check for a newer version and download update files. GitHub can see the internet address and app version.
+- When you open the terms page, the YouTube channel, or a Wikipedia search in your browser, the browser sends a request to the site you opened.
 
-- To know what data we hold and to see it.
-- To correct, amend or delete.
-- To withdraw your consent at any time.
-- To object to processing or to restrict it to a certain scope.
-- To know if your data is breached.
-- We reply to your request within 6 working days, and a deletion request is made from inside the app or at omegasong9@gmail.com, and we carry it out after reviewing it.
+Clause 5: Deleting data
 
-Article 9: Security
+You can delete posts you created from inside the app. To request deletion of your other data, use the deletion feature in the app or email us at omegasong9@gmail.com. Include the profile name or contact method you used so we can identify the data involved. We review the request and follow up with you. Some accepted trips may need to be closed before a guide profile can be deleted.
 
-All connections are encrypted, and access to the verification record is limited. If a breach happens, we notify the Centre within 72 hours, and we notify you within 3 working days.
+Clause 6: Ads and age
 
-Article 10: Children
+The app is intended for adults aged 18 or older. The app shows ads from Google AdMob. You can change personalized ad settings in your device settings.
 
-The app is for 18 and over. If we learn there is a child's data, we delete it.
+Clause 7: Changes to this page
 
-Article 11: Advertising
+If we change this page, we update its version number and date. The app's consent gate shows the version of the privacy policy you are agreeing to.
 
-We use Google AdMob, and Google may use the advertising identifier to show ads. You can turn off personalised ads from your phone's settings.
-
-Article 12: Changes and complaints
-
-If we change the policy, we publish a new version with a number and a date, and we ask for your agreement again if the change matters.
-
-If you are not satisfied with our answer, you can complain to the Personal Data Protection Centre at pdpc.gov.eg.
-
-Last updated: 9 December 2026. Version 1.1."""
+Contact: omegasong9@gmail.com"""
 
 // The documents follow the app's language, like every other screen.
 fun termsText(): String = if (I18n.lang == "ar") TERMS_TEXT_AR else TERMS_TEXT_EN
