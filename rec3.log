@@ -1,0 +1,22 @@
+APK app/build/outputs/apk/debug/app-debug.apk sha=760bd83943ec8f13ad4b031c6a5f66fac40638f01e89e467bf0557ccb5eb5965
+DEVICE-LOCALE 
+SIZE Physical size: 1080x2400
+Override size: 1080x1920
+INSTALL exit=0
+MISS Don't allow
+TAP Allow -> 540 843
+FRAME a-01-followed bytes=444739
+ARABIC-TAB 0
+LANG-TEXTS text="" text="" text="" text="" text="" text="" text="" text="" 
+TEXTS text="" text="" text="" text="" text="" text="" text="" text="" text="" text="Allow Egypt Guide to send you notifications?" text="" text="Allow" text="Don’t allow" 
+MISS الخريطة
+FRAME a-05-map bytes=444739
+FRAME a-06-place bytes=1230427
+PLACE text="" text="" text="" text="" text="" text="" text="" text="" 
+FRAME a-07-place2 bytes=30170
+PLACE2 text="" text="" text="" text="" text="" text="" text="" text="" 
+MISS المجتمع
+MISS رحلاتي
+MISS الخريطة
+VIDEO 1124031
+ci/rec3-eg.sh: line 87: ffprobe: command not found
