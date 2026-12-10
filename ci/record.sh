@@ -63,6 +63,17 @@ hits.sort(key=lambda c: c[1])
 print('%d %d'%hits[-1] if hits else '')
 PY
 }
+# The app owns the window, or nothing below means anything: a dump of the launcher is not a screen of
+# the app, and the first run of this script read one as "the gate is still up" (2026-12-10).
+waitapp() {
+  local i p
+  for i in $(seq 1 20); do
+    p=$($ADB shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus' | tr -d '\r')
+    case "$p" in *$PKG*) say "FOREGROUND ok: $p"; return 0;; esac
+    sleep 3
+  done
+  say "FOREGROUND never the app, last: $p"; return 1
+}
 tapw() { local i c; for i in 1 2 3 4; do dumpf; c=$(findnode "$1" text); if [ -n "$c" ]; then say "TAP $1 -> $c"; $ADB shell input tap $c; sleep 2; return 0; fi; sleep 2; done; say "MISS $1"; return 1; }
 shot() { $ADB exec-out screencap -p > $OUT/$1; say "FRAME $1 bytes=$(stat -c%s $OUT/$1 2>/dev/null)"; }
 zoomnow() { dumpf; python3 - <<'PY'
@@ -110,7 +121,8 @@ $ADB shell "chown $UID_APP:$UID_APP /data/data/$PKG/shared_prefs/eg.xml" >/dev/n
 $ADB shell "chmod 660 /data/data/$PKG/shared_prefs/eg.xml" >/dev/null 2>&1
 say "PREFS uid=$UID_APP consent=$($ADB shell cat /data/data/$PKG/shared_prefs/eg.xml 2>/dev/null | grep -c 'legal-v1.1')"
 
-$ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 12
+$ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 10
+waitapp || true
 shot after-launch.png
 for i in 1 2 3 4 5 6; do dumpf; grep -q "المرشدين" /tmp/r.xml && break; sleep 3; done
 if grep -q "المرشدين" /tmp/r.xml; then say "GATE passed"; else say "GATE still on the consent screen"; fi
@@ -119,8 +131,9 @@ if grep -q "المرشدين" /tmp/r.xml; then say "GATE passed"; else say "GATE
 curl -sL -o /tmp/ADBKeyboard.apk https://github.com/senzhk/ADBKeyBoard/raw/master/ADBKeyboard.apk
 say "IME APK bytes=$(stat -c%s /tmp/ADBKeyboard.apk 2>/dev/null)"
 $ADB install -r /tmp/ADBKeyboard.apk >> $LOG 2>&1; say "IME INSTALL exit=$?"
-$ADB shell ime enable com.android.adbkeyboard/.AdbIME >> $LOG 2>&1
-$ADB shell ime set com.android.adbkeyboard/.AdbIME >> $LOG 2>&1
+IME=$($ADB shell ime list -a -s 2>/dev/null | tr -d '\r' | grep -i adbkeyboard | head -1)
+say "IME COMPONENT [$IME]"
+[ -n "$IME" ] && $ADB shell ime enable "$IME" >> $LOG 2>&1 && $ADB shell ime set "$IME" >> $LOG 2>&1
 say "IME NOW $($ADB shell settings get secure default_input_method | tr -d '\r')"
 
 # --- the clip ---------------------------------------------------------------
@@ -130,9 +143,13 @@ $ADB shell screenrecord --size 1080x1920 --bit-rate 8000000 --time-limit 60 /sdc
 sleep 1
 say "REC START"
 $ADB shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1
+sleep 8
+waitapp || true
+sleep 3
+# the tab is at these bounds on this 1080x1920 display (measured from a dump of this screen); the text
+# lookup is tried first because it survives a layout change, the coordinates are the fallback
+tapw "الخريطة" || { say "MAP TAB by coords"; $ADB shell input tap 756 1799; }
 sleep 5
-tapw "الخريطة" || true
-sleep 4
 say "ZOOM BEFORE $(zoomnow)"
 shot rec-map.png
 
