@@ -26,6 +26,13 @@ const val SUPPORT_EMAIL = "omegasong9@gmail.com"
 @Composable
 fun HelpCard(onComplaint: () -> Unit, onDelete: () -> Unit = {}) {
   val ctx = LocalContext.current
+  // The documents themselves, not a web page: the same text the gate shows, in the app's language.
+  var docTitle by remember { mutableStateOf("") }
+  var docBody by remember { mutableStateOf("") }
+  if (docBody.isNotBlank()) {
+    DocScreen(docBody, docTitle, t("Back", "رجوع"), onClose = { docBody = ""; docTitle = "" })
+    return
+  }
   Card(Modifier.fillMaxWidth().padding(12.dp, 0.dp),
     colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBF2)), elevation = CardDefaults.cardElevation(0.dp)) {
     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -46,6 +53,16 @@ fun HelpCard(onComplaint: () -> Unit, onDelete: () -> Unit = {}) {
           } catch (e: Exception) { }
         }, modifier = Modifier.weight(1f).clip2()) {
           Text(t("Customer service", "خدمة العملاء"), fontSize = 14.sp, color = GoldDark)
+        }
+      }
+      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(onClick = { docTitle = t("Terms of Use", "شروط الاستخدام"); docBody = termsText() },
+          contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+          Text(t("Terms of Use", "شروط الاستخدام"), fontSize = 13.sp, color = GoldDark)
+        }
+        TextButton(onClick = { docTitle = t("Privacy Policy", "سياسة الخصوصية"); docBody = privacyText() },
+          contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+          Text(t("Privacy Policy", "سياسة الخصوصية"), fontSize = 13.sp, color = GoldDark)
         }
       }
       Row(Modifier.fillMaxWidth()) {

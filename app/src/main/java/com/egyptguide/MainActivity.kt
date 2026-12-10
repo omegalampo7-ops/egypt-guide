@@ -83,6 +83,9 @@ class Prefs(ctx: Context) {
   // The terms version this phone agreed to. A new version asks again.
   var consentVersion: String get() = p.getString("consent", "") ?: ""; set(v) { p.edit().putString("consent", v).apply() }
   var consentPending: Boolean get() = p.getBoolean("consentPending", false); set(v) { p.edit().putBoolean("consentPending", v).apply() }
+  // The language the gate was read in when it was accepted: "ar" or "en". Empty on records made before
+  // the gate followed the device language; those were Arabic.
+  var consentLang: String get() = p.getString("consentLang", "") ?: ""; set(v) { p.edit().putString("consentLang", v).apply() }
   var consentAt: Long get() = p.getLong("consentAt", 0L); set(v) { p.edit().putLong("consentAt", v).apply() }
   var consentRecord: String get() = p.getString("consentRecord", "") ?: ""; set(v) { p.edit().putString("consentRecord", v).apply() }
   var notifAsked: Boolean get() = p.getBoolean("notifAsked", false); set(v) { p.edit().putBoolean("notifAsked", v).apply() }
@@ -125,7 +128,7 @@ fun App(prefs: Prefs, onConsent: () -> Unit = {}) {
     if (!consented) return@LaunchedEffect
     try { Api.pingInstall(prefs.installId) } catch (e: Exception) {}
     // An agreement made without a signal is sent the next time the app opens.
-    if (prefs.consentPending) try { Api.recordConsentFull(prefs.installId, "tourist", TERMS_VERSION, PRIVACY_VER, GATE_VER, null, gateTextSha256(), appVersion(ctx), android.os.Build.MODEL, prefs.consentAt); prefs.consentPending = false } catch (e: Exception) {}
+    if (prefs.consentPending) try { Api.recordConsentFull(prefs.installId, "tourist", TERMS_VERSION, PRIVACY_VER, GATE_VER, null, gateTextSha256(prefs.consentLang != "en"), appVersion(ctx), android.os.Build.MODEL, prefs.consentAt); prefs.consentPending = false } catch (e: Exception) {}
     InterstitialAds.preload(ctx)
   }
   val ar = I18n.lang in I18n.rtl

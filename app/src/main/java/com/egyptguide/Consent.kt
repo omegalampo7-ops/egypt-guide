@@ -25,6 +25,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -322,8 +325,8 @@ If we change this page, we update its version number and date. The app's consent
 Contact: omegasong9@gmail.com"""
 
 // The documents follow the app's language, like every other screen.
-fun termsText(): String = if (I18n.lang == "ar") TERMS_TEXT_AR else TERMS_TEXT_EN
-fun privacyText(): String = if (I18n.lang == "ar") PRIVACY_TEXT_AR else PRIVACY_TEXT_EN
+fun termsText(arabic: Boolean = I18n.lang == "ar"): String = if (arabic) TERMS_TEXT_AR else TERMS_TEXT_EN
+fun privacyText(arabic: Boolean = I18n.lang == "ar"): String = if (arabic) PRIVACY_TEXT_AR else PRIVACY_TEXT_EN
 
 fun appVersion(ctx: Context): String =
   try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
@@ -336,6 +339,19 @@ const val GUIDE_VER = "guide-1.0"
 // string is stored with every acceptance, so the record points at what the person actually read.
 const val GATE_TEXT_AR = "«مرشد مصر» يوصلك بمرشدين سياحيين مرخّصين. ولكي نتمكن من ذلك نجمع اسمك ورقم هاتفك وتفاصيل رحلتك، ويراها المرشد بعد قبول طلبك. وتُخزَّن البيانات خارج مصر، على خدمة استضافة Supabase. ولا نخزّن صور بطاقة الرقم القومي ولا صور الرخصة."
 
+// The same four sentences in English, for a device whose language is English. Written here, not
+// machine-translated, because a consent screen is the one place a wrong word is a legal problem.
+const val GATE_TEXT_EN = "Egypt Guide connects you with tourist guides. To do that we collect your name, your phone number and your trip details, and the guide sees them after accepting your request. The data is stored outside Egypt, on Supabase hosting. We do not store national ID card images or licence images."
+
+// The gate follows the device language until the person picks one, then follows the pick. The rest of
+// the app keeps its own default: this decides the gate only.
+fun gateArabic(prefs: Prefs): Boolean {
+  val lang = if (prefs.langPicked) prefs.lang else java.util.Locale.getDefault().language
+  return lang == "ar"
+}
+
+fun gateText(arabic: Boolean): String = if (arabic) GATE_TEXT_AR else GATE_TEXT_EN
+
 fun openUrl(ctx: Context, url: String) {
   try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) } catch (e: Exception) { }
 }
@@ -347,9 +363,9 @@ fun openUrl(ctx: Context, url: String) {
 fun bidiSafe(s: String): String =
   Regex("[A-Za-z][A-Za-z0-9@:/_+]*(?:\\.[A-Za-z0-9@:/_+]+)*").replace(s) { m -> "\u2068" + m.value + "\u2069" }
 
-fun gateTextSha256(): String {
+fun gateTextSha256(arabic: Boolean = true): String {
   val md = java.security.MessageDigest.getInstance("SHA-256")
-  return md.digest(GATE_TEXT_AR.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+  return md.digest(gateText(arabic).toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 }
 
 @Composable
@@ -360,40 +376,59 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
   var agreePrivacy by remember { mutableStateOf(false) }
   var agreeTransfer by remember { mutableStateOf(false) }
   var refused by remember { mutableStateOf(false) }
-  var doc by remember { mutableStateOf("") }
+  // The document open on top of the gate, in the gate's own language, read from the app itself.
+  var docTitle by remember { mutableStateOf("") }
+  var docBody by remember { mutableStateOf("") }
 
-  if (doc.isNotBlank()) { DocScreen(doc, onClose = { doc = "" }); return }
-  if (refused) { RefusedScreen(onBack = { refused = false }); return }
+  val arabic = gateArabic(prefs)
+  // One line per language, chosen once: every string on this screen follows it, so the gate is never
+  // half Arabic and half English.
+  fun g(en: String, ar: String): String = if (arabic) ar else en
+
+  if (docBody.isNotBlank()) {
+    CompositionLocalProvider(LocalLayoutDirection provides if (arabic) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+      DocScreen(docBody, docTitle, g("Back", "رجوع"), onClose = { docBody = ""; docTitle = "" })
+    }
+    return
+  }
+  if (refused) { RefusedScreen(arabic, onBack = { refused = false }); return }
 
   val allThree = agreeTerms && agreePrivacy && agreeTransfer
 
+  CompositionLocalProvider(LocalLayoutDirection provides if (arabic) LayoutDirection.Rtl else LayoutDirection.Ltr) {
   Column(Modifier.fillMaxSize().background(Sand).statusBarsPadding().navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    Text("قبل ما تبدأ", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = GoldDark)
+    Text(g("Before you start", "قبل ما تبدأ"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = GoldDark)
     // Sized to the words: a box that fills the screen under four lines reads like the text failed to load.
     Box(
       Modifier.fillMaxWidth().heightIn(max = 260.dp)
         .border(1.dp, Color(0xFFD9D2C0), RoundedCornerShape(10.dp))
         .verticalScroll(rememberScrollState()).padding(12.dp)
     ) {
-      Text(bidiSafe(GATE_TEXT_AR), fontSize = 15.sp, color = Color(0xFF2E2E2E))
+      Text(bidiSafe(gateText(arabic)), fontSize = 15.sp, color = Color(0xFF2E2E2E))
     }
     // Three consents, each given on its own. None is ticked for anybody, and the cross-border transfer
     // is never folded into the other two.
-    ConsentRow(agreeTerms, { agreeTerms = it }, "أوافق على شروط الاستخدام (نسخة ١٫٢).")
-    ConsentRow(agreePrivacy, { agreePrivacy = it }, "أوافق على سياسة الخصوصية (نسخة ١٫٢).")
-    ConsentRow(agreeTransfer, { agreeTransfer = it }, "أوافق على نقل بياناتي وتخزينها خارج مصر، والاستضافة على خدمة Supabase، والإعلانات عبر خدمة Google AdMob.")
+    ConsentRow(agreeTerms, { agreeTerms = it }, g("I agree to the Terms of Use (version 1.2).", "أوافق على شروط الاستخدام (نسخة ١٫٢)."))
+    ConsentRow(agreePrivacy, { agreePrivacy = it }, g("I agree to the Privacy Policy (version 1.2).", "أوافق على سياسة الخصوصية (نسخة ١٫٢)."))
+    ConsentRow(agreeTransfer, { agreeTransfer = it },
+      g("I agree that my data is transferred and stored outside Egypt, hosted on Supabase, and that the app shows ads through Google AdMob.",
+        "أوافق على نقل بياناتي وتخزينها خارج مصر، والاستضافة على خدمة Supabase، والإعلانات عبر خدمة Google AdMob."))
     Button(
       onClick = {
         val at = System.currentTimeMillis()
         prefs.consentVersion = TERMS_VERSION
         prefs.consentAt = at
+        // The language the person actually read the gate in. The same version numbers apply in both
+        // languages; this says which words they agreed to.
+        prefs.consentLang = if (arabic) "ar" else "en"
         // Everything the record has to carry, written on the phone first so a lost signal never loses it.
         prefs.consentRecord = org.json.JSONObject()
           .put("device_key", prefs.installId)
           .put("role", "tourist")
           .put("terms", TERMS_VERSION).put("privacy", PRIVACY_VER).put("gate", GATE_VER)
+          .put("lang", if (arabic) "ar" else "en")
           .put("choice_terms", agreeTerms).put("choice_privacy", agreePrivacy).put("choice_transfer", agreeTransfer)
-          .put("gate_sha256", gateTextSha256())
+          .put("gate_sha256", gateTextSha256(arabic))
           .put("accepted_utc", at).put("app_version", appVersion(ctx))
           .put("device", android.os.Build.MODEL).toString()
         prefs.consentPending = true
@@ -401,7 +436,7 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
         scope.launch {
           try {
             Api.recordConsentFull(prefs.installId, "tourist", TERMS_VERSION, PRIVACY_VER, GATE_VER, null,
-              gateTextSha256(), appVersion(ctx), android.os.Build.MODEL, at)
+              gateTextSha256(arabic), appVersion(ctx), android.os.Build.MODEL, at)
             prefs.consentPending = false
           } catch (e: Exception) { }
         }
@@ -409,13 +444,24 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
       enabled = allThree,
       colors = ButtonDefaults.buttonColors(containerColor = Gold, disabledContainerColor = Color(0xFFD9D2C0)),
       modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-    ) { Text("أوافق وأبدأ", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+    ) { Text(g("I agree and start", "أوافق وأبدأ"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+    // The documents themselves, inside the app, in the language on screen. The public copy stays for
+    // anyone who wants to send it to someone else.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      TextButton(onClick = { docTitle = g("Terms of Use", "شروط الاستخدام"); docBody = termsText(arabic) }, modifier = Modifier.weight(1f)) {
+        Text(g("Terms of Use", "شروط الاستخدام"), color = GoldDark, fontSize = 13.sp)
+      }
+      TextButton(onClick = { docTitle = g("Privacy Policy", "سياسة الخصوصية"); docBody = privacyText(arabic) }, modifier = Modifier.weight(1f)) {
+        Text(g("Privacy Policy", "سياسة الخصوصية"), color = GoldDark, fontSize = 13.sp)
+      }
+    }
     TextButton(onClick = { openUrl(ctx, PUBLIC_TERMS_URL) }, modifier = Modifier.fillMaxWidth()) {
-      Text("الشروط وسياسة الخصوصية (نسخة عامة)", color = GoldDark, fontSize = 13.sp)
+      Text(g("Terms and privacy (public copy)", "الشروط وسياسة الخصوصية (نسخة عامة)"), color = GoldDark, fontSize = 13.sp)
     }
     TextButton(onClick = { refused = true }, modifier = Modifier.fillMaxWidth()) {
-      Text("غير موافق", color = Color(0xFF8B0000), fontSize = 15.sp)
+      Text(g("I do not agree", "غير موافق"), color = Color(0xFF8B0000), fontSize = 15.sp)
     }
+  }
   }
 }
 
@@ -428,30 +474,38 @@ private fun ConsentRow(checked: Boolean, onChange: (Boolean) -> Unit, label: Str
 }
 
 @Composable
-fun RefusedScreen(onBack: () -> Unit) {
+fun RefusedScreen(arabic: Boolean, onBack: () -> Unit) {
   val ctx = LocalContext.current
-  Column(
-    Modifier.fillMaxSize().background(Sand).statusBarsPadding().navigationBarsPadding().padding(24.dp),
-    verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
-  ) {
-    // The legal document's sentence, word for word. The gate runs before a language is chosen, so this
-    // screen cannot follow the app language: it is Arabic, like the gate.
-    Text("بدون موافقة لا يمكن تشغيل التطبيق، ولا نجمع أي بيانات. ويمكنك قراءة الشروط وسياسة الخصوصية في أي وقت.",
-      fontSize = 17.sp, fontWeight = FontWeight.Bold, color = GoldDark)
-    Spacer(Modifier.height(20.dp))
-    Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = Gold), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))) {
-      Text("اقرأ الشروط", color = Color.White)
-    }
-    Spacer(Modifier.height(8.dp))
-    TextButton(onClick = { (ctx as? Activity)?.finish() }, modifier = Modifier.fillMaxWidth()) {
-      Text("اقفل التطبيق", color = Color(0xFF8B0000))
+  fun g(en: String, ar: String): String = if (arabic) ar else en
+  CompositionLocalProvider(LocalLayoutDirection provides if (arabic) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+    Column(
+      Modifier.fillMaxSize().background(Sand).statusBarsPadding().navigationBarsPadding().padding(24.dp),
+      verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+      // The same sentence the gate carries, in the gate's language. The app is not usable without it, so
+      // this screen never leaves the person without something to read.
+      Text(g("Without your agreement the app cannot run, and we collect no data. You can read the terms and the privacy policy at any time.",
+             "بدون موافقة لا يمكن تشغيل التطبيق، ولا نجمع أي بيانات. ويمكنك قراءة الشروط وسياسة الخصوصية في أي وقت."),
+        fontSize = 17.sp, fontWeight = FontWeight.Bold, color = GoldDark)
+      Spacer(Modifier.height(20.dp))
+      Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = Gold), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))) {
+        Text(g("Read the terms", "اقرأ الشروط"), color = Color.White)
+      }
+      Spacer(Modifier.height(8.dp))
+      TextButton(onClick = { (ctx as? Activity)?.finish() }, modifier = Modifier.fillMaxWidth()) {
+        Text(g("Close the app", "اقفل التطبيق"), color = Color(0xFF8B0000))
+      }
     }
   }
 }
 
 @Composable
-fun DocScreen(body: String, onClose: () -> Unit) {
+fun DocScreen(body: String, title: String = "", backLabel: String = "", onClose: () -> Unit) {
   Column(Modifier.fillMaxSize().background(Sand).statusBarsPadding().navigationBarsPadding().padding(18.dp)) {
+    if (title.isNotBlank()) {
+      Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = GoldDark)
+      Spacer(Modifier.height(10.dp))
+    }
     Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
       Text(bidiSafe(body), fontSize = 14.sp, lineHeight = 22.sp)
       Spacer(Modifier.height(14.dp))
@@ -459,7 +513,7 @@ fun DocScreen(body: String, onClose: () -> Unit) {
     }
     Spacer(Modifier.height(8.dp))
     Button(onClick = onClose, colors = ButtonDefaults.buttonColors(containerColor = Gold), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))) {
-      Text(t("Back", "رجوع"), color = Color.White)
+      Text(if (backLabel.isNotBlank()) backLabel else t("Back", "رجوع"), color = Color.White)
     }
   }
 }
