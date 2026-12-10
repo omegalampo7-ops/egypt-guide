@@ -5,13 +5,14 @@ set +e
 # The update proof runs first and on its own: it needs a clean install of the previous version, and
 # the tour that follows leaves the app in a state that would confuse it.
 if [ -f ci/run-update-test ]; then bash ci/update-test.sh; echo "UPDATE TEST DONE" >&3; exit 0; fi
-# The consent-gate check runs before every other tour: it needs a fresh install with no stored consent,
-# and the tiny-apps marker that the branch inherits would otherwise take the slot.
-if [ -f ci/consent-check ]; then bash ci/consent-check.sh; echo "CONSENT CHECK DONE" >&3; exit 0; fi
 PKG=com.egyptguide.app
 OUT=/tmp/shots; mkdir -p $OUT
 exec 3>&1
 exec > $OUT/script.log 2>&1
+# The consent-gate check runs before every other tour: it needs a fresh install with no stored consent,
+# and the tiny-apps marker that the branch inherits would otherwise take the slot. It sits after the
+# log/OUT setup on purpose: before it, say() has no file descriptor 3 and every line is lost.
+if [ -f ci/consent-check ]; then bash ci/consent-check.sh; echo "CONSENT CHECK DONE" >&3; exit 0; fi
 sudo apt-get install -y libpulse0 libnss3 libxkbfile1 libgl1 >/dev/null 2>&1
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
 sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
