@@ -351,10 +351,12 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
           }
         }
       } else {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // One height for all three boxes. With only weight(1f) each box sized itself, so the two steps
+        // whose text wrapped onto a second line stood taller than "Pick a guide" and the row looked broken.
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           steps.forEach { (n, txt) ->
             val step = I18n.num(n)
-            Row(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0x99FFFFFF)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(10.dp)).background(Color(0x99FFFFFF)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
               Text(step, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp,
                 modifier = Modifier.clip(CircleShape).background(Gold).padding(7.dp, 1.dp))
               Spacer(Modifier.width(6.dp))
@@ -382,15 +384,15 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
         Text(t("Could not load guides. Check your internet.", "مش قادر أحمّل المرشدين. اتأكد من الإنترنت."), color = Color.Red)
         Button(onClick = { reload++ }, Modifier.padding(top = 12.dp)) { Text(t("Try again", "حاول تاني")) }
       } }
-      list.isEmpty() -> item { Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+      list.isEmpty() -> item { Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(t("Guides are registering now", "المرشدين بيسجلوا دلوقتي"), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = GoldDark)
         // Two short lines. The old paragraph ran to six lines and its last line sat under the Terms row,
         // so on a phone it read as a sentence that had been cut in half.
         Text(t("Every guide is read by a person before appearing, so the list fills one at a time. Leave your trip request below.", "كل مرشد بيتراجع من شخص قبل ما يظهر، فالليستة بتكبر واحد ورا واحد. سيب طلب رحلتك تحت."),
           Modifier.padding(top = 8.dp), color = Color.DarkGray, fontSize = 14.sp)
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         OutlinedButton(onClick = onMap) { Text(t("See the map", "شوف الخريطة")) }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(8.dp))
         OpenRequestForm(prefs)
       } }
       else -> items(list, key = { it.id }) { g ->
