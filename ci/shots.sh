@@ -35,6 +35,17 @@ timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
 
+# Lampo Note: install the APK a visitor downloads from itch and look at its first screen.
+if [ -f ci/lampo-check ]; then
+  bash ci/lampo-check.sh
+  cd $GITHUB_WORKSPACE
+  git config user.name "ci"; git config user.email "ci@example.com"
+  git checkout --orphan lampo-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+  cp /tmp/shots/lampo-*.png /tmp/shots/lampo.log . 2>/dev/null
+  git add -A; git commit -qm lampo; git push -f origin lampo-out > /tmp/shots/push.log 2>&1
+  echo "LAMPO CHECK DONE" >&3
+  exit 0
+fi
 # The Mindustry Arabic menu pass: install, open, read the menu, one frame.
 if [ -f ci/mind-only ]; then
   bash ci/mind.sh
@@ -216,16 +227,6 @@ if [ -f ci/final-check ]; then
   exit 0
 fi
 
-if [ -f ci/lampo-check ]; then
-  bash ci/lampo-check.sh
-  cd $GITHUB_WORKSPACE
-  git config user.name "ci"; git config user.email "ci@example.com"
-  git checkout --orphan lampo-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-  cp $OUT/lampo-*.png $OUT/lampo.log . 2>/dev/null
-  git add -A; git commit -qm lampo; git push -f origin lampo-out > $OUT/push.log 2>&1
-  echo "LAMPO CHECK DONE" >&3
-  exit 0
-fi
 
 if [ -f ci/gate-check ]; then
   bash ci/release-gate.sh
