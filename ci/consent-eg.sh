@@ -40,7 +40,10 @@ $ADB shell run-as $PKG mkdir -p shared_prefs >/dev/null 2>&1
 $ADB shell run-as $PKG cp /data/local/tmp/eg.xml shared_prefs/eg.xml >/dev/null 2>&1
 say "PREFS $($ADB shell run-as $PKG cat shared_prefs/eg.xml 2>/dev/null | tr -d '\r' | tr '\n' ' ')"
 $ADB shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1
-sleep 25; shot c-01-main
+sleep 25
+tap "Don't allow" || tap "Allow" || true
+sleep 3; shot c-01-main
+dumpf; say "BAR $(grep -o 'text="[^"]*"' /tmp/v.xml | tail -8 | tr '\n' ' ')"
 tap 'أنا مرشد'
 sleep 6; shot c-02-register-top
 for i in 1 2 3 4 5 6 7; do $ADB shell input swipe 540 1700 540 500 300; sleep 2; done
