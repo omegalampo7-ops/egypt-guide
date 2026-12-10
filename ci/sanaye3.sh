@@ -58,6 +58,12 @@ $ADB shell pm uninstall $PKG >/dev/null 2>&1
 $ADB install -r /tmp/s3.apk >> $LOG 2>&1; say "INSTALL exit=$?"
 say "VERSION $($ADB shell dumpsys package $PKG 2>/dev/null | grep -m1 versionName | tr -d '\r')"
 $ADB shell cmd package resolve-activity --brief $PKG 2>/dev/null | tail -1 | tr -d '\r' | sed 's/^/ACTIVITY /' >> $LOG
+# granted up front, the way the Egypt Guide clip does it: the notification window in front of the app is
+# a system step, not the app's first screen (measured 2026-12-10: two Allow taps did nothing).
+$ADB root >/dev/null 2>&1; sleep 3; $ADB wait-for-device
+for perm in android.permission.POST_NOTIFICATIONS; do
+  if $ADB shell pm grant $PKG $perm >/dev/null 2>&1; then say "GRANT ok $perm"; else say "GRANT skip $perm"; fi
+done
 
 # --- with the network on ----------------------------------------------------
 $ADB shell am start -n $PKG/.Main >/dev/null 2>&1; sleep 10

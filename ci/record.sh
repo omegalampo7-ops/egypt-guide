@@ -195,48 +195,38 @@ sleep 5
 say "ZOOM BEFORE $(zoomnow)"
 shot rec-map.png
 
-# the search line, then the name, typed in three pieces so the field fills on camera
-dumpf; FIELD=$(findnode "EditText" class); say "FIELD $FIELD"
-[ -n "$FIELD" ] && $ADB shell input tap $FIELD
-sleep 2
-say "FIELD BEFORE $(fieldtext)"
-for chunk in "معبد" " حتشب" "سوت"; do
-  B64=$(printf '%s' "$chunk" | base64 -w0)
-  $ADB shell am broadcast -a ADB_INPUT_B64 --es msg "$B64" >> $LOG 2>&1
-  sleep 0.7
-done
-sleep 2
-T2=$(fieldtext); say "FIELD AFTER IME $T2"
-# The IME did not register on API 34 (ime list -a came back empty for it), so the same words are tried
-# through the plain input command, and a Latin spelling is the last resort because the search matches
-# names in both scripts. Which one worked is written to the log; nothing is assumed.
-case "$T2" in
-  *حتشبسوت*) say "TYPING via IME ok" ;;
-  *)
-    $ADB shell input text "معبد حتشبسوت" >/dev/null 2>&1; sleep 2
-    T3=$(fieldtext); say "FIELD AFTER INPUT $T3"
-    case "$T3" in
-      *حتشبسوت*) say "TYPING via input text ok" ;;
-      *)
-        $ADB shell input text "hatshepsut" >/dev/null 2>&1; sleep 2
-        say "FIELD AFTER LATIN $(fieldtext)"; say "TYPING fell back to Latin" ;;
-    esac ;;
-esac
-shot rec-typed.png
-$ADB shell input keyevent 4; sleep 2   # the keyboard goes away, the results stay
+# No typing in the store clip (owner, 2026-12-10): the Arabic keyboard does not register on API 34 and
+# `input text` drops Arabic, so the only thing that could be typed was a Latin spelling, and a Latin
+# query has no place in an Arabic app's promo. Instead the clip uses the category chips, which are Arabic
+# text on the screen, then opens a place from a marker on the map.
+tapw "آثار" || say "CHIP MISS آثار"
+sleep 4
 shot rec-results.png
-say "RESULTS $(dumpf; python3 - <<'PY'
-import xml.etree.ElementTree as ET
+say "FILTER chips=$(dumpf; grep -c 'آثار' /tmp/r.xml) places=$(dumpf; python3 - <<'PY'
+import re, xml.etree.ElementTree as ET
 try: root=ET.parse('/tmp/r.xml').getroot()
 except Exception: print('unreadable'); raise SystemExit
-print(' | '.join((n.get('text') or '') for n in root.iter('node') if 'حتشبسوت' in (n.get('text') or '')))
+for n in root.iter('node'):
+    t=(n.get('text') or '')
+    if 'مكان على الخريطة' in t: print(t.strip()[:60]); raise SystemExit
+print('no counter')
 PY
 )"
 
-# the first result: the row carrying the name, lowest on the screen
-dumpf; ROW=$(lowest "حتشبسوت"); say "RESULT ROW $ROW"
-[ -n "$ROW" ] && $ADB shell input tap $ROW
-sleep 4
+# The markers are painted on the map canvas, so they are not in the dump. A few points inside the map
+# band are tapped until the card's own close button appears; the point that worked goes to the log.
+opencard() {
+  local p
+  for p in "540 900" "320 1020" "760 1120" "540 1250" "220 820" "860 820" "540 700" "420 1150"; do
+    $ADB shell input tap $p; sleep 3
+    dumpf
+    if grep -q "إغلاق" /tmp/r.xml; then say "CARD opened at $p"; return 0; fi
+  done
+  say "CARD never opened"
+  return 1
+}
+opencard || true
+sleep 1
 shot rec-place.png
 say "CARD $(dumpf; python3 - <<'PY'
 import xml.etree.ElementTree as ET
@@ -307,7 +297,7 @@ tail -6 $LOG
 # --- the frames and the clip leave the runner on their own branch -----------
 git checkout -q -B record-out
 cp $OUT/rec.mp4 ./record-map-1080x1920.mp4 2>/dev/null
-for f in rec-map rec-typed rec-results rec-place rec-pinch reopen; do cp $OUT/$f.png ./record-frame-$f.png 2>/dev/null; done
+for f in rec-map rec-results rec-place rec-pinch reopen; do cp $OUT/$f.png ./record-frame-$f.png 2>/dev/null; done
 cp /tmp/r.xml ./record-screen.xml 2>/dev/null
 cp $OUT/record.log ./record.log 2>/dev/null
 git add -A
