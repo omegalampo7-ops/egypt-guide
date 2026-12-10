@@ -99,21 +99,32 @@ notchrome() {
 }
 zoomtill0() {
   # Press the cluster the map itself reports until it says there are none left, so the frame that gets
-  # shot holds single pins only. The old loop shot the frame before the last press, which left bubbles.
-  local n=${1:-6} i cl t
+  # shot holds single pins only. A single tap at the reported point did nothing when the bubble sat at the
+  # very top of the map, under the counter band: the tap landed on the band, not the map. So tap a little
+  # below the bubble and double-tap, which zooms toward the spot; if the zoom still does not move, fall
+  # back to a double-tap at the middle of the map.
+  local n=${1:-6} i cl t z z2 y
   for i in $(seq 1 $n); do
     mapdesc
     cl=$(grep -o 'clusters=[0-9]*' /tmp/md.txt | tail -1 | cut -d= -f2)
-    say "clusters=$cl try=$i"
-    [ "$cl" = "0" ] && return 0
     z=$(grep -o 'zoom=[0-9.]*' /tmp/md.txt | tail -1 | cut -d= -f2)
+    say "clusters=$cl zoom=$z try=$i"
+    [ "$cl" = "0" ] && return 0
     if [ -n "$z" ] && [ "$(python3 -c "print(1 if float('$z')>=15.0 else 0)")" = "1" ]; then
       say "zoom $z is too deep, shooting what is there"; return 0
     fi
     t=$(nexttap); say "zoom tap: $t"
-    [ -z "$t" ] && return 1
-    set -- $t
-    adb_ shell input tap $1 $2; sleep 5
+    if [ -n "$t" ]; then
+      set -- $t
+      y=$2; [ "$y" -lt 900 ] && y=960
+      adb_ shell input tap $1 $y; sleep 1; adb_ shell input tap $1 $y; sleep 4
+    fi
+    mapdesc
+    z2=$(grep -o 'zoom=[0-9.]*' /tmp/md.txt | tail -1 | cut -d= -f2)
+    if [ "$z2" = "$z" ]; then
+      say "no zoom from the bubble, double-tapping the map middle"
+      adb_ shell input tap 540 1400; sleep 1; adb_ shell input tap 540 1400; sleep 5
+    fi
   done
   return 1
 }
