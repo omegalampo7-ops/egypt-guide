@@ -541,16 +541,19 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               var biggest = 0f
               var bx = 0f
               var by = 0f
+              // The pins and clusters the tour drives its zoom on keep counting every bucket the
+              // camera produced. What the sentence over the map reads is narrower: only the markers
+              // whose centre falls inside the visible rectangle, because a pin off the screen is not
+              // something the user can see or press, and naming it made the number and the map disagree.
               var rectPlaces = 0
               var rectDoc = 0
               for (b in bs) {
+                if (b[2] >= 2f) { clusters++; if (b[2] > biggest) { biggest = b[2]; bx = b[0] / b[2]; by = b[1] / b[2] } } else pins++
                 val mx = b[0] / b[2]
                 val my = b[1] / b[2]
-                // Off the visible rectangle: drawn nowhere the user can look, so never counted.
                 if (mx < 0f || my < 0f || mx > wF || my > hF) continue
                 rectPlaces += b[2].toInt()
                 if (b.size > 4) rectDoc += b[4].toInt()
-                if (b[2] >= 2f) { clusters++; if (b[2] > biggest) { biggest = b[2]; bx = mx; by = my } } else pins++
               }
               onScreenPlaces = rectPlaces
               onScreenDocumented = rectDoc
