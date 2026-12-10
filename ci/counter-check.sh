@@ -54,7 +54,7 @@ PYG
   for c in $coords; do
     $ADB shell input tap ${c/,/ }; sleep 2
   done
-  tap "موافق، يلا نبدأ" || say "MISS the consent button"
+  tap "أوافق وأبدأ" || tap "موافق، يلا نبدأ" || say "MISS the consent button"
   sleep 4
 }
 setlang() {
@@ -64,7 +64,7 @@ setlang() {
     <string name="lang">$1</string>
     <boolean name="lp" value="true" />
     <string name="tkey">CITESTTOURISTKEY1234</string>
-    <string name="consent">gate-1.0</string>
+    <string name="consent">2026-12-09-legal-v1.1</string>
 </map>
 XML
   $ADB push /tmp/eg.xml /data/local/tmp/eg.xml >/dev/null 2>&1
