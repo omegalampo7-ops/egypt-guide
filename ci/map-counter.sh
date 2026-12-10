@@ -82,3 +82,18 @@ dumpf; echo "MAP $(grep -o 'text="[^"]*"' /tmp/v.xml | head -20 | tr '\n' ' ')"
 echo "MAP-DESC $(grep -o 'content-desc="[^"]*"' /tmp/v.xml | head -5 | tr '\n' ' ')"
 echo "CRASH fatals=$($ADB logcat -d | grep -c 'FATAL EXCEPTION')"
 echo DONE
+
+# publish the frames to a branch (the workflow has no artifact step)
+cd "$GITHUB_WORKSPACE" || exit 0
+git config user.name ci; git config user.email ci@example.com
+: > /tmp/entries.txt
+for f in $OUT/mc-*.png $OUT/*.log; do
+  [ -f "$f" ] || continue
+  H=$(git hash-object -w "$f") || continue
+  printf '100644 blob %s\t%s\n' "$H" "$(basename "$f")" >> /tmp/entries.txt
+done
+TREE=$(git mktree < /tmp/entries.txt) || exit 0
+COMMIT=$(git commit-tree "$TREE" -m "map counter frames") || exit 0
+git push -f origin "$COMMIT:refs/heads/mc-out" > $OUT/push.log 2>&1
+echo "PUBLISH $(tail -2 $OUT/push.log | tr '\n' ' ')"
+exit 0
