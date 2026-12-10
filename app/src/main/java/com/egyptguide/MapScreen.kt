@@ -417,11 +417,35 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
           // and pressing it zooms in until the places inside are single pins. A fixed 48-pixel cell was
           // the problem: at country zoom nearly every place landed in a cell of its own, so the map drew
           // around a thousand separate pins and every pan carried all of them.
+          // Two markers whose centres sit closer than a marker is wide read as one blob: the one
+          // underneath cannot be seen or pressed, so that place does not exist for the user even
+          // though the counter still names it. Alexandria's national and Graeco-Roman museums are
+          // 700 m apart, which at city zoom is under a marker's width, so the grid kept them in two
+          // cells and drew them on top of each other. Anything inside that distance is merged into
+          // the same numbered bubble a cluster draws, and pressing it zooms until they separate.
+          fun mergeClose(bs: List<FloatArray>, minDist: Float): List<FloatArray> {
+            val out = ArrayList<FloatArray>(bs.size)
+            for (b in bs.sortedByDescending { it[2] }) {
+              var merged = false
+              for (o in out) {
+                val ox = o[0] / o[2]; val oy = o[1] / o[2]
+                val bx = b[0] / b[2]; val by = b[1] / b[2]
+                if (Math.hypot((ox - bx).toDouble(), (oy - by).toDouble()) < minDist) {
+                  o[0] += b[0]; o[1] += b[1]; o[2] += b[2]
+                  if (o.size > 4 && b.size > 4) o[4] += b[4]
+                  merged = true; break
+                }
+              }
+              if (!merged) out.add(b.copyOf())
+            }
+            return out
+          }
           fun buckets(pts: List<FloatArray>): List<FloatArray> {
             var cell = 48f
             var bs = bucketsOf(pts, cell)
             var rounds = 0
             while (bs.size > 120 && cell < 1536f && rounds < 10) { cell *= 2f; bs = bucketsOf(pts, cell); rounds++ }
+            bs = mergeClose(bs, 84f)
             lastBuckets = bs
             return bs
           }
