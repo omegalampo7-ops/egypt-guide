@@ -105,7 +105,9 @@ c=[]
 for n in root.iter('node'):
     if n.get('checkable')=='true' and n.get('checked')!='true':
         b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
-        c.append(((b[0]+b[2])//2,(b[1]+b[3])//2))
+        # the square sits at the start of the row, not at its centre: a tap on the centre lands on the
+        # sentence, which does not toggle it (measured twice on the emulator)
+        c.append((b[0]+34,(b[1]+b[3])//2))
 print(' '.join('%d,%d'%q for q in c))
 PY
 )
