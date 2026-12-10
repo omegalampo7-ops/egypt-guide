@@ -59,10 +59,20 @@ sleep 3
 tap "العربية" || tapr 0.5 0.24
 sleep 8
 say "FOCUS2 $($ADB shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r')"
-shot lampo-02-home.png
-dumpf; say "HOME $(grep -o 'text="[^"]*"' /tmp/v.xml | head -30 | tr '\n' ' ')"
-sleep 3
+shot lampo-02-first.png
+dumpf; say "FIRST $(grep -o 'text="[^"]*"' /tmp/v.xml | head -30 | tr '\n' ' ')"
+
+# clear the onboarding card so the real home is what the frames show
+tap "Skip" || tap "تخطي" || tap "Next" || tapr 0.5 0.60
+sleep 2
+tap "Next" || true
+sleep 4
+say "FOCUS3 $($ADB shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r')"
 shot lampo-03-home.png
+dumpf; say "HOME $(grep -o 'text="[^"]*"' /tmp/v.xml | head -40 | tr '\n' ' ')"
+$ADB shell input swipe 540 1600 540 900 300 >/dev/null 2>&1; sleep 3
+shot lampo-04-home-scrolled.png
+dumpf; say "HOME2 $(grep -o 'text="[^"]*"' /tmp/v.xml | head -40 | tr '\n' ' ')"
 say "CRASH fatals=$($ADB logcat -d | grep -c 'FATAL EXCEPTION')"
 $ADB logcat -d | grep -A6 "FATAL EXCEPTION" | head -20 >> $N
 say DONE
