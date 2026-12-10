@@ -133,6 +133,8 @@ if [ -f ci/qf-build ]; then
   exit 0
 fi
 if [ -f ci/qf-shots ]; then bash ci/qfshots.sh; exit 0; fi
+# One frame of the map header only: the counters read off the loaded data. Cheapest way to see them.
+if [ -f ci/counter ]; then bash ci/counter-check.sh; exit 0; fi
 if [ -f ci/cards ]; then
   bash ci/cards.sh
   echo "CARDS DONE" >&3
