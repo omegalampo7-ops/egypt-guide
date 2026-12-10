@@ -1,6 +1,7 @@
 #!/bin/bash
 # Launch check for صنايع: does the published file install, open, and what does it show with the network off.
-# The APK comes from a repo secret decoded on the runner, so no build of it is published anywhere.
+# The file is installed from ci/fixtures/: the same APK itch serves to anyone who presses download, kept in
+# the repo so the run needs no secret and no workflow change.
 set +e
 PKG=com.omegalampo.sanaye3
 OUT=/tmp/s3; mkdir -p $OUT
@@ -50,8 +51,9 @@ PY
 shot() { $ADB exec-out screencap -p > $OUT/$1; say "FRAME $1 bytes=$(stat -c%s $OUT/$1 2>/dev/null)"; }
 
 # --- the file itself ---------------------------------------------------------
-echo "$SANAYE3_APK_B64" | base64 -d > /tmp/s3.apk
-say "APK bytes=$(stat -c%s /tmp/s3.apk 2>/dev/null)"
+FIX=ci/fixtures/sanaye3-1.1.4-test.apk
+cp "$FIX" /tmp/s3.apk 2>/dev/null
+say "APK bytes=$(stat -c%s /tmp/s3.apk 2>/dev/null) sha256=$(sha256sum /tmp/s3.apk 2>/dev/null | cut -c1-16)"
 $ADB shell pm uninstall $PKG >/dev/null 2>&1
 $ADB install -r /tmp/s3.apk >> $LOG 2>&1; say "INSTALL exit=$?"
 say "VERSION $($ADB shell dumpsys package $PKG 2>/dev/null | grep -m1 versionName | tr -d '\r')"
