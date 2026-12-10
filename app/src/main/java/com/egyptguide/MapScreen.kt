@@ -500,8 +500,9 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
                 km = res[0] / 1000.0
               } catch (e: Exception) { }
               val kmS = String.format(java.util.Locale.US, "%.1f", km)
+              val sampleBubble = bs.firstOrNull { it[2] >= 2f }?.let { I18n.num(it[2].toInt()) + "/" + it[2].toInt() } ?: "none"
               mapView.contentDescription = "zoom=" + z + " km=" + kmS + " w=" + w + " h=" + h +
-                " pins=" + pins + " clusters=" + clusters + " biggest=" + biggest.toInt() +
+                " pins=" + pins + " clusters=" + clusters + " biggest=" + biggest.toInt() + " sample=" + sampleBubble +
                 " c0=" + c0 + " drawn=" + bs.size + " ar=" + visArabic + "/" + visPlaces + " total=" + all.size + " p1=" + p1
             } catch (e: Exception) { }
           }
@@ -522,7 +523,9 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
       android.graphics.Paint().apply {
         isAntiAlias = true
         textAlign = android.graphics.Paint.Align.CENTER
-        typeface = android.graphics.Typeface.DEFAULT_BOLD
+        // sans-serif resolves through the system font fallback, which is what carries Arabic-Indic
+        // digits on Android. DEFAULT_BOLD does not always, and a bubble with no number says nothing.
+        typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         color = android.graphics.Color.WHITE
       }
     }
@@ -535,7 +538,11 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
           drawCircle(Color(0xFFFFF3CC), radius = r + 3f, center = Offset(cx, cy))
           drawCircle(Color(0xFF7A5A06), radius = r, center = Offset(cx, cy))
           bubbleText.textSize = r * 0.95f
-          drawContext.canvas.nativeCanvas.drawText(I18n.num(n.toInt()), cx, cy + r * 0.34f, bubbleText)
+          val label = I18n.num(n.toInt())
+          // A soft dark ring keeps the digits legible on the brown disc at small radii.
+          val ring = android.graphics.Paint(bubbleText).apply { style = android.graphics.Paint.Style.STROKE; strokeWidth = 3f; color = android.graphics.Color.argb(90, 0, 0, 0) }
+          drawContext.canvas.nativeCanvas.drawText(label, cx, cy + r * 0.34f, ring)
+          drawContext.canvas.nativeCanvas.drawText(label, cx, cy + r * 0.34f, bubbleText)
         } else {
           // A single place.
           drawCircle(Color(0xFFFFF3FA), radius = 8f, center = Offset(cx, cy))
