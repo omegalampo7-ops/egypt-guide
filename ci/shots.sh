@@ -41,6 +41,12 @@ if [ -f ci/mind-only ]; then
   echo "MIND RUN DONE" >&3
   exit 0
 fi
+# صنايع registration: send the code, and confirm it when the code is supplied.
+if [ -f ci/s3code-only ]; then
+  bash ci/s3code.sh
+  echo "S3CODE RUN DONE" >&3
+  exit 0
+fi
 # A recording pass: one short clip of the release build, nothing else in it.
 if [ -f ci/record-only ]; then
   bash ci/record.sh
