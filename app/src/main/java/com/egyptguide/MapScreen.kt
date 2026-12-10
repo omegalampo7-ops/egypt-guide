@@ -283,7 +283,9 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     // actually loaded from the bundled extract, the categories present in them, and how many guide
     // profiles the database returned. Nothing here is typed into the source. When the guide call does
     // not answer the documented half is left out, rather than shown as a zero it cannot back up.
-    val docText = if (guideCount == null)
+    // A zero never goes on the line: "0 documented" tells the reader the app has nothing ready.
+    // The documented half appears only once the database actually returns a guide.
+    val docText = if (guideCount == null || guideCount!! <= 0)
       t("$shown map points" + shownLabel, "${arDigits(shown)} مكان على الخريطة" + shownLabel)
     else t("$shown map points, $guideCount documented" + shownLabel,
            "${arDigits(shown)} مكان على الخريطة، منها ${arDigits(guideCount!!)} موثّق" + shownLabel)
