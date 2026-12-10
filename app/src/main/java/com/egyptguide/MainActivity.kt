@@ -384,7 +384,9 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
       } }
       list.isEmpty() -> item { Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(t("Guides are registering now", "المرشدين بيسجلوا دلوقتي"), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = GoldDark)
-        Text(t("Every guide is read by a person before they appear, so this list fills one guide at a time. Leave your trip request below and the first approved guide who takes it gets your name and number. You can look at the map while you wait.", "كل مرشد بيتراجع من شخص قبل ما يظهر، فالليستة بتكبر مرشد ورا مرشد. سيب طلب رحلتك تحت، وأول مرشد معتمد يقبله هياخد اسمك ورقمك. وتقدر تبص على الخريطة في الوقت ده."),
+        // Two short lines. The old paragraph ran to six lines and its last line sat under the Terms row,
+        // so on a phone it read as a sentence that had been cut in half.
+        Text(t("Every guide is read by a person before appearing, so the list fills one at a time. Leave your trip request below.", "كل مرشد بيتراجع من شخص قبل ما يظهر، فالليستة بتكبر واحد ورا واحد. سيب طلب رحلتك تحت."),
           Modifier.padding(top = 8.dp), color = Color.DarkGray, fontSize = 14.sp)
         Spacer(Modifier.height(12.dp))
         OutlinedButton(onClick = onMap) { Text(t("See the map", "شوف الخريطة")) }
@@ -428,10 +430,11 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
         Text(t("Privacy", "الخصوصية"), fontSize = 12.sp, color = Color.Gray)
       }
     }
-    UnlockRow()
-    // No banner. The only unit this build can show is Google's test banner, and "Test Ad" on the first
-    // screen reads as an unfinished app to anyone who is not the owner. The ad code path stays here and
-    // comes back the moment a real unit exists on a store that permits ads.
+    // No banner and no unlock row. The only unit this build can show is Google's test banner, and
+    // "Test Ad" on the first screen reads as an unfinished app. With the banner off, a line offering to
+    // "remove the ads for 24 hours" removes nothing, so the row goes with it. Both come back the moment
+    // a real unit exists on a store that permits ads.
+    if (false) UnlockRow()
     if (false) BannerAd()
   }
 }
