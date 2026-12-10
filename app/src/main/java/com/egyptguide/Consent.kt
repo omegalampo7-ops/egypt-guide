@@ -211,7 +211,7 @@ const val PRIVACY_TEXT_AR = """سياسة الخصوصية
 مكان تخزين البيانات
 
 بياناتك محفوظة في قاعدة بيانات Supabase، والاستضافة في أيرلندا (منطقة الاتحاد الأوروبي، eu-west-1)، أي خارج مصر.
-لطلب حذف بياناتك: من داخل التطبيق، الإعدادات ← «حذف بياناتي»؛ أو على omegasong9@gmail.com بعنوان «طلب حذف بيانات». نراجع الطلب وننفّذه، ويبقى سطر واحد في سجل طلبات الحذف يفيد بأن الطلب نُفّذ وتاريخه، دون أي بيانات عنك.
+لطلب حذف بياناتك، الطريقان موجودان في التطبيق: السايح من الإعدادات ← «حذف بياناتي»، وده بيسجّل طلب في سجل طلبات الحذف وننفّذه بعد المراجعة. المرشد من منطقة المرشد ← «امسح ملف المرشد»، وده بيمسح ملفه من قاعدة البيانات فورًا بعد تأكيد الخادم، مش طلب مستني؛ ولو مش قادر تدخل على ملفك، الإعدادات ← «حذف بياناتي» بتسجّل طلب حذف نراجعه. ويمكن كذلك المراسلة على omegasong9@gmail.com بعنوان «طلب حذف بيانات». ويبقى سطر واحد في سجل طلبات الحذف يفيد بأن الطلب نُفّذ وتاريخه، دون أي بيانات عنك.
 
 بند ٧: مدة الاحتفاظ
 
@@ -398,7 +398,7 @@ The database is on Supabase outside Egypt, and that means your data is transferr
 Where your data is stored
 
 Your data is kept in a Supabase database hosted in Ireland (European Union region, eu-west-1), which is outside Egypt.
-To ask for your data to be deleted: in the app, Settings > "Delete my data"; or by email to omegasong9@gmail.com with the subject "data deletion request". We review the request and carry it out, and one line stays in the deletion request log saying that a request was carried out and when, with no data about you.
+To ask for your data to be deleted, both routes exist in the app. A tourist: Settings > "Delete my data", which records a request in the deletion request log and we carry it out after review. A guide: in the guide area > "Delete my guide profile", which removes the profile from the database immediately once the server confirms it, not a request waiting for review; and if you cannot get into your profile, Settings > "Delete my data" records a request we review. You can also write to omegasong9@gmail.com with the subject "data deletion request". One line stays in the deletion request log saying that a request was carried out and when, with no data about you.
 
 Article 7: Retention period
 
