@@ -137,3 +137,11 @@ gate_phase en "Before you start" "I agree and start" "Terms of Use" "Privacy Pol
 # the public copy link, from the English gate, leaves the app for a browser
 say "PUBLIC-LINK foreground=$(fgline)"
 say DONE
+
+# publish the frames and the log so they survive the job: the console keeps only what say() prints
+git checkout -q -B consent-out
+cp $OUT/*.png ./ 2>/dev/null
+cp $N ./consent.log
+git add -A; git -c user.name=ci -c user.email=ci@local commit -qm "consent gate frames" >/dev/null 2>&1
+git push -f origin consent-out > $OUT/push.log 2>&1
+say "PUSH $(tail -2 $OUT/push.log | tr '\n' ' ')"
