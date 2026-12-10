@@ -46,6 +46,12 @@ if [ -f ci/lampo-check ]; then
   echo "LAMPO CHECK DONE" >&3
   exit 0
 fi
+# The four 21 KB itch "apps": install each, open it, record the screen.
+if [ -f ci/tiny-apps ]; then
+  bash ci/tinyapps.sh
+  echo "TINY RUN DONE" >&3
+  exit 0
+fi
 # The Mindustry Arabic menu pass: install, open, read the menu, one frame.
 if [ -f ci/mind-only ]; then
   bash ci/mind.sh
