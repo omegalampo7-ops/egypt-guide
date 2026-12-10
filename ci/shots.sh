@@ -47,6 +47,12 @@ if [ -f ci/s3code-only ]; then
   echo "S3CODE RUN DONE" >&3
   exit 0
 fi
+# صنايع: build the app from sanaye3/ and drive it end to end on this emulator.
+if [ -f ci/s3app-only ]; then
+  bash ci/s3build.sh
+  echo "S3APP RUN DONE" >&3
+  exit 0
+fi
 # A recording pass: one short clip of the release build, nothing else in it.
 if [ -f ci/record-only ]; then
   bash ci/record.sh
