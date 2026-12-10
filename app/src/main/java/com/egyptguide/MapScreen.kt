@@ -47,7 +47,11 @@ data class Place(val name: String, val nameAr: String, val city: String, val lat
 /** One place from the OpenStreetMap extract shipped in assets. */
 data class MapPlace(val lat: Double, val lon: Double, val name: String, val nameAr: String, val cat: String,
   /** A description that comes from Wikipedia or Wikidata and was matched to this exact place. Empty when there is none. */
-  val desc: String = "", val descAr: String = "")
+  val desc: String = "", val descAr: String = "",
+  /** The governorate this point falls in, taken from Egypt's ADM1 boundaries. */
+  val gov: String = "",
+  /** True when the point was outside every boundary polygon and the governorate is the nearest one, not a match. */
+  val govDerived: Boolean = false)
 
 /** The hand-written places that were on the map before the OSM extract, kept as they were. */
 val PLACES = listOf(
@@ -90,24 +94,8 @@ fun mapCatLabel(c: String): String = when (c) {
   else -> c
 }
 
-/** Arabic agreement for the curated count: 2 takes the dual, 3-10 the plural, 11+ the singular. */
-private fun curatedPlacesWord(n: Int): String =
-  if (I18n.lang != "ar") (if (n == 1) "curated place" else "curated places") else when {
-    n == 2 -> "مكانين منسّقين"
-    n in 3..10 -> "أماكن منسّقة"
-    else -> "مكان منسّق"
-  }
-
 /** Arabic-Indic digits for the Arabic strings, so the counters match the markers. */
 private fun arDigits(n: Int): String = n.toString().map { if (it in '0'..'9') ('\u0660' + (it - '0')) else it }.joinToString("")
-
-/** Same rule for the city count: "9 مدن", not "9 مدينة". */
-private fun citiesWord(n: Int): String =
-  if (I18n.lang != "ar") (if (n == 1) "city" else "cities") else when {
-    n == 2 -> "مدينتين"
-    n in 3..10 -> "مدن"
-    else -> "مدينة"
-  }
 
 /** Reads the OSM extract once. 5,575 rows, about 370 KB, so it is on the phone before the map opens. */
 private fun loadMapPlaces(ctx: android.content.Context): List<MapPlace> {
@@ -130,7 +118,11 @@ private fun loadMapPlaces(ctx: android.content.Context): List<MapPlace> {
       // name matched a Wikipedia/Wikidata item exactly at the same spot. Older rows end at the category.
       val dEn = if (r.length() > 5) r.optString(5, "") else ""
       val dAr = if (r.length() > 6) r.optString(6, "") else ""
-      out.add(MapPlace(r.getDouble(0), r.getDouble(1), nm, ar, r.getString(4), dEn, dAr))
+      // Row 8 is the governorate, row 9 is "1" when that governorate is the nearest one rather than a
+      // boundary match. Both are written by the asset build script, never guessed on the phone.
+      val gov = if (r.length() > 7) r.optString(7, "") else ""
+      val govDerived = r.length() > 8 && r.optString(8, "0") == "1"
+      out.add(MapPlace(r.getDouble(0), r.getDouble(1), nm, ar, r.getString(4), dEn, dAr, gov, govDerived))
     }
   } catch (e: Exception) { }
   return out
@@ -143,6 +135,12 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
   var sel by remember { mutableStateOf<Place?>(null) }
   var selOsm by remember { mutableStateOf<MapPlace?>(null) }
   var all by remember { mutableStateOf<List<MapPlace>>(emptyList()) }
+  // How many guide profiles the database has right now. Null means the call has not answered, and the
+  // screen then shows the map count alone rather than a zero it cannot back up.
+  var guideCount by remember { mutableStateOf<Int?>(null) }
+  LaunchedEffect(Unit) {
+    guideCount = try { Api.guides(null).size } catch (e: Exception) { null }
+  }
   var cat by remember { mutableStateOf<String?>(null) }
   var openMs by remember { mutableStateOf(0L) }
   var pickMode by remember { mutableStateOf(false) }
@@ -281,20 +279,17 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     val catCount = MAP_CATS.count { c -> all.any { it.cat == c } }
     val shown = if (cat == null) all.size else all.count { it.cat == cat }
     val shownLabel = if (cat == null) "" else " · " + mapCatLabel(cat!!)
-    // Two different things used to share one sentence: the points the map draws from the OSM extract,
-    // and the places this app wrote by hand. "2431 places" read as 2431 curated places, which is false.
-    // Each number now carries its own noun, and the curated count comes first.
-    val curatedCount = PLACES.size
-    val curatedCities = PLACES.map { it.city }.distinct().size
-    // Latin digits on purpose: the Arabic-Indic 1 in "٢٤٣١" was read as 4 and reported as 2434.
-    Text(t("$curatedCount " + curatedPlacesWord(curatedCount) + " in $curatedCities " + citiesWord(curatedCities),
-           "${arDigits(curatedCount)} " + curatedPlacesWord(curatedCount) + " في ${arDigits(curatedCities)} " + citiesWord(curatedCities)),
+    // One line, and every number on it is read off the data when the screen draws: the points the map
+    // actually loaded from the bundled extract, the categories present in them, and how many guide
+    // profiles the database returned. Nothing here is typed into the source. When the guide call does
+    // not answer the documented half is left out, rather than shown as a zero it cannot back up.
+    val docText = if (guideCount == null)
+      t("$shown map points" + shownLabel, "${arDigits(shown)} مكان على الخريطة" + shownLabel)
+    else t("$shown map points, $guideCount documented" + shownLabel,
+           "${arDigits(shown)} مكان على الخريطة، منها ${arDigits(guideCount!!)} موثّق" + shownLabel)
+    Text(docText + t(" · $catCount categories", " · ${arDigits(catCount)} فئة"),
       Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp),
       fontSize = 10.sp, color = Color(0xFF555555))
-    Text(t("$shown map points" + shownLabel + " · $catCount categories",
-           "${arDigits(shown)} نقطة على الخريطة" + shownLabel + " · ${arDigits(catCount)} فئة"),
-      Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp),
-      fontSize = 10.sp, color = Color.Gray)
 
     // The map's own band: nothing is drawn over it, so no marker can cover a word.
     Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -568,6 +563,12 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
         Text(qTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
         if (q.name != qTitle) Text(q.name, color = Color.Gray, fontSize = 13.sp)
         if (qTitle != mapCatLabel(q.cat)) Text(mapCatLabel(q.cat), color = GoldDark, fontSize = 13.sp)
+        // The governorate comes from Egypt's ADM1 boundaries. When the point sat outside every polygon
+        // the nearest governorate was used, and the card says so instead of passing it off as a match.
+        if (q.gov.isNotBlank()) Text(
+          if (q.govDerived) t("Governorate (nearest): " + q.gov, "المحافظة (بالأقرب): " + q.gov)
+          else t("Governorate: " + q.gov, "المحافظة: " + q.gov),
+          color = if (q.govDerived) Color.Gray else GoldDark, fontSize = 13.sp)
         // A place card must never open as an empty box. 312 of the 2,434 places carry a description that
         // was matched to the exact place name from Wikipedia or Wikidata; the rest say plainly that there
         // is no verified information, show the coordinates so the card is still useful, and offer a
