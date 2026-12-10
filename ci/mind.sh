@@ -1,0 +1,54 @@
+#!/bin/bash
+# The Mindustry Arabic 0.3.1 main menu, on a real screen: the four buttons read out of the dump, and a
+# frame of the menu. Nothing else runs in this pass.
+set +e
+OUT=/tmp/mind; mkdir -p $OUT
+ADB=${ADB:-$ANDROID_HOME/platform-tools/adb}
+LOG=$OUT/mind.log
+say() { echo "$@" >> $LOG; echo "$@" >&3; }
+focus() { $ADB shell dumpsys window 2>/dev/null | grep -m1 'mCurrentFocus' | tr -d '\r'; }
+dumpf() { $ADB shell uiautomator dump /sdcard/m.xml >/dev/null 2>&1; $ADB shell cat /sdcard/m.xml > /tmp/m.xml 2>&1; }
+texts() { dumpf; python3 - <<'PYX'
+import xml.etree.ElementTree as ET
+try: root=ET.parse('/tmp/m.xml').getroot()
+except Exception: print('unreadable'); raise SystemExit
+out=[]
+for n in root.iter('node'):
+    t=(n.get('text') or '').strip() or (n.get('content-desc') or '').strip()
+    if t: out.append(t)
+print(' | '.join(out)[:600] or 'EMPTY SCREEN')
+PYX
+}
+
+APK_URL=https://github.com/omegalampo7-ops/Arabicization-Games/releases/download/mindustry-ar-0.3.1/mindustry-ar-0.3.1.apk
+curl -sL -o /tmp/mind.apk "$APK_URL"
+say "APK bytes=$(stat -c%s /tmp/mind.apk 2>/dev/null) sha256=$(sha256sum /tmp/mind.apk 2>/dev/null | cut -c1-16)"
+$ADB install -r /tmp/mind.apk >> $LOG 2>&1; say "INSTALL exit=$?"
+PKG=$($ADB shell pm list packages 2>/dev/null | grep -i -E 'mindustry|anuke' | head -1 | sed 's/package://' | tr -d '\r')
+say "PKG $PKG"
+ACT=$($ADB shell cmd package resolve-activity --brief "$PKG" 2>/dev/null | tail -1 | tr -d '\r')
+say "ACTIVITY $ACT"
+$ADB root >/dev/null 2>&1; sleep 3; $ADB wait-for-device
+$ADB shell am start -n "$ACT" >/dev/null 2>&1; sleep 25
+say "FOCUS $(focus)"
+# a system window in front is a step, not the end
+for i in 1 2 3; do
+  f=$(focus)
+  case "$f" in
+    *permissioncontroller*|*GrantPermissions*) $ADB shell input keyevent 66; sleep 3;;
+    *) break;;
+  esac
+done
+sleep 8
+say "FOCUS2 $(focus)"
+$ADB exec-out screencap -p > $OUT/mind-menu.png; say "FRAME bytes=$(stat -c%s $OUT/mind-menu.png 2>/dev/null)"
+say "TEXTS $(texts)"
+$ADB logcat -d 2>/dev/null | grep -i -m8 -E "FATAL|AndroidRuntime|Exception" | tr '\n' ' ' | sed 's/^/LOGCAT /' >> $LOG
+
+git checkout -q -B mind-out
+cp $OUT/mind-menu.png ./mind-menu.png 2>/dev/null
+cp /tmp/m.xml ./mind-screen.xml 2>/dev/null
+cp $LOG ./mind.log 2>/dev/null
+git add -A; git -c user.name=ci -c user.email=ci@local commit -qm mind
+git push -f origin mind-out > $OUT/push.log 2>&1
+say "PUSH $(tail -2 $OUT/push.log | tr '\n' ' ')"

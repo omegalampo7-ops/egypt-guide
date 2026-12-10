@@ -35,6 +35,12 @@ timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
 
+# The Mindustry Arabic menu pass: install, open, read the menu, one frame.
+if [ -f ci/mind-only ]; then
+  bash ci/mind.sh
+  echo "MIND RUN DONE" >&3
+  exit 0
+fi
 # A recording pass: one short clip of the release build, nothing else in it.
 if [ -f ci/record-only ]; then
   bash ci/record.sh
