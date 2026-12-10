@@ -1,5 +1,6 @@
 #!/bin/bash
-# Lampo Note: get past the notification prompt and the language picker, then take a frame from inside.
+# Lampo Note: download exactly the APK a visitor gets from itch (no cookies, no login), install it, open it,
+# and record the first screen. This only looks; it never edits the app or the page.
 set +e
 OUT=/tmp/shots; mkdir -p $OUT /tmp/apps
 ADB=${ADB:-$ANDROID_HOME/platform-tools/adb}
@@ -28,9 +29,22 @@ PY
 tap() { local i c; for i in 1 2 3; do dumpf; c=$(findtext "$1"); if [ -n "$c" ]; then say "TAP $1 -> $c"; $ADB shell input tap $c; sleep 3; return 0; fi; sleep 2; done; say "MISS $1"; return 1; }
 shot() { $ADB exec-out screencap -p > $OUT/$1; if [ "$(stat -c%s $OUT/$1 2>/dev/null || echo 0)" -lt 20000 ]; then $ADB shell screencap -p /sdcard/s.png >/dev/null 2>&1; $ADB pull /sdcard/s.png $OUT/$1 >/dev/null 2>&1; fi; say "FRAME $1 bytes=$(stat -c%s $OUT/$1 2>/dev/null)"; }
 
-curl -sL -o /tmp/apps/lamponote.apk "https://github.com/omegalampo7-ops/lampo-note/releases/download/store-apk/lampo-note-release.apk"
+# --- what a visitor downloads ------------------------------------------------
+curl -s -o /tmp/apps/page.html "https://omegalampo.itch.io/lampo-note"
+say "PAGE bytes=$(stat -c%s /tmp/apps/page.html 2>/dev/null)"
+TOK=$(grep -oE 'name="csrf_token" value="[^"]+"' /tmp/apps/page.html | head -1 | sed 's/.*value="//;s/"$//')
+say "CSRF $([ -n "$TOK" ] && echo present || echo missing)"
+curl -s -c /tmp/apps/ck -b /tmp/apps/ck -o /tmp/apps/dl.json -X POST --data-urlencode "csrf_token=$TOK" "https://omegalampo.itch.io/lampo-note/file/21279796"
+URL=$(python3 -c "import json;print(json.load(open('/tmp/apps/dl.json'))['url'])" 2>/dev/null)
+say "DL host=$(echo "$URL" | cut -d/ -f3)"
+curl -sL -o /tmp/apps/lamponote.apk "$URL"
+B=$(stat -c%s /tmp/apps/lamponote.apk 2>/dev/null)
+say "APK bytes=$B sha256=$(sha256sum /tmp/apps/lamponote.apk 2>/dev/null | cut -c1-64) expect_bytes=9275621 match=$([ "$B" = "9275621" ] && echo YES || echo NO)"
 PKG=$($AAPT dump packagename /tmp/apps/lamponote.apk 2>/dev/null | tr -d '\r')
-say "APP lamponote package=$PKG bytes=$(stat -c%s /tmp/apps/lamponote.apk)"
+say "PACKAGE $PKG"
+say "BADGING $($AAPT dump badging /tmp/apps/lamponote.apk 2>/dev/null | grep -E "^package:|application-label" | tr '\n' ' ')"
+
+# --- install and look -------------------------------------------------------
 $ADB shell input keyevent 3 >/dev/null 2>&1
 $ADB shell am force-stop com.egyptguide.app >/dev/null 2>&1
 $ADB install -r /tmp/apps/lamponote.apk >> $N 2>&1
@@ -38,16 +52,17 @@ say "INSTALL exit=$?"
 $ADB logcat -c
 $ADB shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >> $N 2>&1
 sleep 14
+say "FOCUS $($ADB shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r')"
+shot lampo-01-first.png
 tap "Allow" || tapr 0.5 0.542
 sleep 3
 tap "العربية" || tapr 0.5 0.24
 sleep 8
-shot lampo-01-home.png
-dumpf
-grep -o 'text="[^"]*"' /tmp/v.xml | head -25 >> $N
-$ADB shell input tap $(px 0.5 0.75) >/dev/null 2>&1
-sleep 4
-shot lampo-02-after-tap.png
+say "FOCUS2 $($ADB shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r')"
+shot lampo-02-home.png
+dumpf; say "HOME $(grep -o 'text="[^"]*"' /tmp/v.xml | head -30 | tr '\n' ' ')"
+sleep 3
+shot lampo-03-home.png
 say "CRASH fatals=$($ADB logcat -d | grep -c 'FATAL EXCEPTION')"
 $ADB logcat -d | grep -A6 "FATAL EXCEPTION" | head -20 >> $N
 say DONE
