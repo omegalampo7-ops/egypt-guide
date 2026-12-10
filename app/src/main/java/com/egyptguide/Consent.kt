@@ -337,7 +337,7 @@ const val GUIDE_VER = "guide-1.0"
 
 // The exact words the gate shows, copied from the legal document the owner delivered. The sha256 of this
 // string is stored with every acceptance, so the record points at what the person actually read.
-const val GATE_TEXT_AR = "«مرشد مصر» يوصلك بمرشدين سياحيين مرخّصين. ولكي نتمكن من ذلك نجمع اسمك ورقم هاتفك وتفاصيل رحلتك، ويراها المرشد بعد قبول طلبك. وتُخزَّن البيانات خارج مصر، على خدمة استضافة Supabase. ولا نخزّن صور بطاقة الرقم القومي ولا صور الرخصة."
+const val GATE_TEXT_AR = "«مرشد مصر» يوصلك بمرشدين سياحيين. ولكي نتمكن من ذلك نجمع اسمك ورقم هاتفك وتفاصيل رحلتك، ويراها المرشد بعد قبول طلبك. وتُخزَّن البيانات خارج مصر، على خدمة استضافة Supabase. ولا نخزّن صور بطاقة الرقم القومي ولا صور الرخصة."
 
 // The same four sentences in English, for a device whose language is English. Written here, not
 // machine-translated, because a consent screen is the one place a wrong word is a legal problem.
