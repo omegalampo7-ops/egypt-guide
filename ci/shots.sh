@@ -35,6 +35,12 @@ timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
 
+# The guide registration storage consent line and the privacy section.
+if [ -f ci/consent-eg ]; then
+  bash ci/consent-eg.sh
+  echo "CONSENT RUN DONE" >&3
+  exit 0
+fi
 # Lampo Note: install the APK a visitor downloads from itch and look at its first screen.
 if [ -f ci/lampo-check ]; then
   bash ci/lampo-check.sh

@@ -418,7 +418,7 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
       TextButton(onClick = { openUrl(termsCtx, PUBLIC_TERMS_URL) }) {
         Text(t("Terms of use", "شروط الاستخدام"), fontSize = 12.sp, color = Color.Gray)
       }
-      TextButton(onClick = { openUrl(termsCtx, PUBLIC_TERMS_URL) }) {
+      TextButton(onClick = { openUrl(termsCtx, PUBLIC_PRIVACY_URL) }) {
         Text(t("Privacy", "الخصوصية"), fontSize = 12.sp, color = Color.Gray)
       }
     }
@@ -855,6 +855,14 @@ fun GuideRegister(prefs: Prefs, onDone: (String, String) -> Unit) {
       Checkbox(gShown, { gShown = it })
       Text(t("I agree that my name, city, languages, price, bio and photo appear to tourists.",
              "موافق إن اسمي ومدينتي ولغاتي وسعري ونبذتي وصورتي تظهر للسايحين."), fontSize = 13.sp)
+    }
+    // Where the data goes, said plainly before the send button, with the policy one tap away.
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Text(t("Your data is stored on servers outside Egypt so we can run the service. By registering you agree to that. You can ask us to delete your data at any time.",
+             "بياناتك بتتخزن على سيرفرات خارج مصر عشان نقدر نشغّل الخدمة. لما تسجل، انت موافق على كده. تقدر تطلب حذف بياناتك في أي وقت."), fontSize = 13.sp, color = Color.DarkGray)
+      TextButton(onClick = { openUrl(ctx, PUBLIC_PRIVACY_URL) }, contentPadding = PaddingValues(0.dp)) {
+        Text(t("Privacy policy", "سياسة الخصوصية"), fontSize = 13.sp, color = GoldDark)
+      }
     }
     err?.let { Text(it, color = Color.Red) }
     Button(

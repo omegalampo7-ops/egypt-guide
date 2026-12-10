@@ -49,6 +49,7 @@ const val TERMS_SUPPORT_EMAIL = "omegasong9@gmail.com"
 // The public copy of the terms, served without a sign-in, and the same link the store listing and the
 // data-deletion entry use. The gate and the settings both open this one, never a private file.
 const val PUBLIC_TERMS_URL = "https://omegalampo7-ops.github.io/egypt-guide/terms.html"
+const val PUBLIC_PRIVACY_URL = "https://omegalampo7-ops.github.io/egypt-guide/privacy.html"
 
 // Copied word for word from the legal document the owner delivered. It is here, in the app, and it is
 // the same text the gate shows and the links open. A new version of the document means a new version
@@ -155,13 +156,13 @@ const val TERMS_TEXT_AR = """شروط الاستخدام
 
 ما يبقى بعد الحذف: سطر واحد في سجل طلبات الحذف يفيد بأن طلبًا نُفّذ وتاريخه، دون أي بيانات عنك. وإذا نصّت سياسة الخصوصية على احتفاظ ببعض البيانات لمدة معينة (البند ٧)، فإن طلب الحذف يلغي هذه المدة: نحذف حتى لو لم تنته المدة. أما الحجوزات والشكاوى وطلبات الأماكن المرسلة من جهاز آخر فتبقى على ذلك الجهاز حتى يطلب صاحبها حذفها.
 
-آخر تحديث: ٩ ديسمبر ٢٠٢٦. الإصدار ١٫١.
+آخر تحديث: ١٠ ديسمبر ٢٠٢٦. الإصدار ١٫٢.
 
 الجهة المسؤولة: يشغّل التطبيق «مرشد مصر». للتواصل: omegasong9@gmail.com، وخدمة العملاء عبر البريد الإلكتروني فقط."""
 
 const val PRIVACY_TEXT_AR = """سياسة الخصوصية
 
-النسخة ١٫١ — سارية من ٩ ديسمبر ٢٠٢٦.
+النسخة ١٫٢ — سارية من ١٠ ديسمبر ٢٠٢٦.
 
 بند ١: الجهة المسؤولة عن بياناتك
 
@@ -206,6 +207,11 @@ const val PRIVACY_TEXT_AR = """سياسة الخصوصية
 بند ٦: نقل البيانات خارج مصر
 
 قاعدة البيانات على Supabase خارج مصر، وهذا يعني نقل بياناتك وتخزينها خارج مصر. لذلك نأخذ موافقتك على النقل، ونلتزم بتصريح نقل البيانات عبر الحدود من المركز.
+
+مكان تخزين البيانات
+
+بياناتك محفوظة في قاعدة بيانات Supabase، والاستضافة في أيرلندا (منطقة الاتحاد الأوروبي، eu-west-1)، أي خارج مصر.
+لطلب حذف بياناتك: من داخل التطبيق، الإعدادات ← «حذف بياناتي»؛ أو على omegasong9@gmail.com بعنوان «طلب حذف بيانات». نراجع الطلب وننفّذه، ويبقى سطر واحد في سجل طلبات الحذف يفيد بأن الطلب نُفّذ وتاريخه، دون أي بيانات عنك.
 
 بند ٧: مدة الاحتفاظ
 
@@ -337,13 +343,13 @@ Article 13: Law and courts
 
 Egyptian law governs these terms. The Egyptian courts have jurisdiction over any dispute.
 
-Last updated: 9 December 2026. Version 1.1.
+Last updated: 10 December 2026. Version 1.2.
 
 Responsible party: the app is operated by "Egypt Guide". Contact: omegasong9@gmail.com, and customer service is email only."""
 
 const val PRIVACY_TEXT_EN = """Privacy Policy
 
-Version 1.1 - in force from 9 December 2026.
+Version 1.2 - in force from 10 December 2026.
 
 Article 1: Who is responsible for your data
 
@@ -388,6 +394,11 @@ Article 5: Who we share with
 Article 6: Transfer of data outside Egypt
 
 The database is on Supabase outside Egypt, and that means your data is transferred and stored outside Egypt. That is why we take your consent to the transfer, and we are bound by a cross-border data transfer permit from the Centre.
+
+Where your data is stored
+
+Your data is kept in a Supabase database hosted in Ireland (European Union region, eu-west-1), which is outside Egypt.
+To ask for your data to be deleted: in the app, Settings > "Delete my data"; or by email to omegasong9@gmail.com with the subject "data deletion request". We review the request and carry it out, and one line stays in the deletion request log saying that a request was carried out and when, with no data about you.
 
 Article 7: Retention period
 
@@ -434,7 +445,7 @@ fun privacyText(): String = if (I18n.lang == "ar") PRIVACY_TEXT_AR else PRIVACY_
 fun appVersion(ctx: Context): String =
   try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
 
-const val PRIVACY_VER = "privacy-1.1"
+const val PRIVACY_VER = "privacy-1.2"
 const val GATE_VER = "gate-1.2"
 const val GUIDE_VER = "guide-1.0"
 
