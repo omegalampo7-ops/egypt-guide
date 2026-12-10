@@ -1,0 +1,20 @@
+APK bytes=33412 sha256=4e9e715278dfc510
+Performing Streamed Install
+Success
+INSTALL exit=0
+VERSION     versionName=1.1.4
+GRANT ok POST_NOTIFICATIONS
+NET ping: 1 packets transmitted, 0 received, 100% packet loss, time 0ms  
+FOREGROUND ok:   mCurrentFocus=Window{bbe8e26 u0 com.omegalampo.sanaye3/com.omegalampo.sanaye3.Main}
+TAP أنا زبون -> 540 658
+FRAME s3-code-0.png bytes=71957
+STEP0 صنايع | صنايع | سجل بإيميلك، وهنبعتلك كود تحقق من السيرفر. | الإيميل | كود التحقق (٦ أرقام) | ابعت الكود | تأكيد الكود
+FIELD 0 -> 540 640
+FRAME s3-code-1.png bytes=75724
+STEP1 صنايع | صنايع | سجل بإيميلك، وهنبعتلك كود تحقق من السيرفر. | omegasong9@gmail.com | كود التحقق (٦ أرقام) | ابعت الكود | تأكيد الكود
+TAP ابعت الكود -> 540 944
+FRAME s3-code-2.png bytes=82868
+STEP2 صنايع | صنايع | سجل بإيميلك، وهنبعتلك كود تحقق من السيرفر. | omegasong9@gmail.com | كود التحقق (٦ أرقام) | ابعت الكود | تأكيد الكود | تم
+STEP2 focus:   mCurrentFocus=Window{bbe8e26 u0 com.omegalampo.sanaye3/com.omegalampo.sanaye3.Main}
+LOGCAT 12-10 13:15:18.717  5620  5735 I NearbyFastPair: TSS cancel footprints recon sync [CONTEXT service_id=265 ] 12-10 13:15:18.717  5620  5735 I NearbyFastPair: TaskSchedulerUtils cancelTask TAG_FOOTPRINTS_RECON_SYNC_SCHEDULE success. [CONTEXT service_id=265 ] 12-10 13:15:20.779   522   573 I AppsFilter: interaction: PackageSetting{7be312d com.omegalampo.sanaye3/10192} -> PackageSetting{71b542 com.google.android.contacts/10153} BLOCKED 12-10 13:15:21.241  5599  6211 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.libraries.personalization.footprints#com.google.android.gms [CONTEXT service_id=204 ] 12-10 13:15:21.241  5599  6211 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.libraries.personalization.footprints#com.google.android.gms 12-10 13:15:24.562  5620  6185 I NearbyFastPair: TaskSchedulerUtils cancelTask TAG_FOOTPRINTS_PERIODIC_SCHEDULE success. [CONTEXT service_id=265 ] 12-10 13:15:24.562  5620  6185 I NearbyFastPair: TSS cancel footprints recon sync [CONTEXT service_id=265 ] 12-10 13:15:24.563  5620  6185 I NearbyFastPair: TaskSchedulerUtils cancelTask TAG_FOOTPRINTS_RECON_SYNC_SCHEDULE success. [CONTEXT service_id=265 ] 12-10 13:15:24.860  6284  6284 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@a926; boundsInParent: Rect(0, 0 - 0, 147); boundsInScreen: Rect(1080, 128 - 1080, 275); boundsInWindow: Rect(1080, 128 - 1080, 275); packageName: com.omegalampo.sanaye3; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false 12-10 13:15:25.098  5620  5735 I NearbyFastPair: TaskSchedulerUtils cancelTask TAG_FOOTPRINTS_PERIODIC_SCHEDULE success. [CONTEXT service_id=265 ] 12-10 13:15:25.098  5620  5735 I NearbyFastPair: TSS cancel footprints recon sync [CONTEXT service_id=265 ] 12-10 13:15:25.099  5620  5735 I NearbyFastPair: TaskSchedulerUtils cancelTask TAG_FOOTPRINTS_RECON_SYNC_SCHEDULE success. [CONTEXT service_id=265 ] 
+NO OTP FILE: send-only pass
