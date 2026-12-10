@@ -103,6 +103,16 @@ waitapp() {
 }
 tapw() { local i c; for i in 1 2 3 4; do dumpf; c=$(findnode "$1" text); if [ -n "$c" ]; then say "TAP $1 -> $c"; $ADB shell input tap $c; sleep 2; return 0; fi; sleep 2; done; say "MISS $1"; return 1; }
 shot() { $ADB exec-out screencap -p > $OUT/$1; say "FRAME $1 bytes=$(stat -c%s $OUT/$1 2>/dev/null)"; }
+fieldtext() { dumpf; python3 - <<'PYX'
+import xml.etree.ElementTree as ET
+try: root=ET.parse('/tmp/r.xml').getroot()
+except Exception: print('unreadable'); raise SystemExit
+for n in root.iter('node'):
+    if 'EditText' in (n.get('class') or ''):
+        print(repr(n.get('text') or '')); raise SystemExit
+print('no field')
+PYX
+}
 zoomnow() { dumpf; python3 - <<'PY'
 import re, xml.etree.ElementTree as ET
 try: root=ET.parse('/tmp/r.xml').getroot()
@@ -189,12 +199,29 @@ shot rec-map.png
 dumpf; FIELD=$(findnode "EditText" class); say "FIELD $FIELD"
 [ -n "$FIELD" ] && $ADB shell input tap $FIELD
 sleep 2
+say "FIELD BEFORE $(fieldtext)"
 for chunk in "معبد" " حتشب" "سوت"; do
   B64=$(printf '%s' "$chunk" | base64 -w0)
   $ADB shell am broadcast -a ADB_INPUT_B64 --es msg "$B64" >> $LOG 2>&1
   sleep 0.7
 done
 sleep 2
+T2=$(fieldtext); say "FIELD AFTER IME $T2"
+# The IME did not register on API 34 (ime list -a came back empty for it), so the same words are tried
+# through the plain input command, and a Latin spelling is the last resort because the search matches
+# names in both scripts. Which one worked is written to the log; nothing is assumed.
+case "$T2" in
+  *حتشبسوت*) say "TYPING via IME ok" ;;
+  *)
+    $ADB shell input text "معبد حتشبسوت" >/dev/null 2>&1; sleep 2
+    T3=$(fieldtext); say "FIELD AFTER INPUT $T3"
+    case "$T3" in
+      *حتشبسوت*) say "TYPING via input text ok" ;;
+      *)
+        $ADB shell input text "hatshepsut" >/dev/null 2>&1; sleep 2
+        say "FIELD AFTER LATIN $(fieldtext)"; say "TYPING fell back to Latin" ;;
+    esac ;;
+esac
 shot rec-typed.png
 $ADB shell input keyevent 4; sleep 2   # the keyboard goes away, the results stay
 shot rec-results.png
@@ -235,9 +262,15 @@ pinch() {
   done
   $ADB shell "sendevent $d 3 47 0; sendevent $d 3 57 -1; sendevent $d 3 47 1; sendevent $d 3 57 -1; sendevent $d 1 330 0; sendevent $d 0 0 0"
 }
+ZBEFORE=$(zoomnow)
 if [ -n "$DEV" ]; then pinch 540 700 120 380; else say "PINCH skipped: no touch device"; fi
-sleep 3
-say "ZOOM AFTER $(zoomnow)"
+sleep 4
+ZAFTER=$(zoomnow); say "ZOOM AFTER $ZAFTER"
+if [ "$ZAFTER" = "$ZBEFORE" ]; then
+  # the map takes a double tap to zoom too; if the multi-touch write was ignored, this still shows a zoom
+  $ADB shell input tap 540 700; sleep 0.25; $ADB shell input tap 540 700; sleep 5
+  say "ZOOM AFTER DOUBLE TAP $(zoomnow)"
+fi
 shot rec-pinch.png
 sleep 2
 # close the app, which is the last frame the clip needs

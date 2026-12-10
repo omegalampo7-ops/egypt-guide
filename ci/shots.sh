@@ -39,6 +39,8 @@ sleep 5
 if [ -f ci/record-only ]; then
   bash ci/record.sh
   echo "RECORD RUN DONE" >&3
+  # the launch check for صنايع rides along on the emulator this run already booted
+  if [ -f ci/fixtures/sanaye3-1.1.4-test.apk ]; then bash ci/sanaye3.sh; else echo "sanaye3 fixture missing" >&3; fi
   exit 0
 fi
 # Can we run the game ourselves? This run answers that and nothing else.
@@ -1646,7 +1648,3 @@ if [ -s "$FAILS" ]; then
   echo "FAILED STEPS:" >&3; cat "$FAILS" >&3
   exit 1
 fi
-
-# --- صنايع: the file installs, opens, and what it shows with the network off
-# It is a WebView shell, so the offline frame is the honest answer to what a person sees without data.
-if [ -f ci/fixtures/sanaye3-1.1.4-test.apk ]; then bash ci/sanaye3.sh; else echo "sanaye3 fixture missing"; fi
