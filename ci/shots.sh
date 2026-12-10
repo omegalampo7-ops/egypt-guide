@@ -1,4 +1,6 @@
 #!/bin/bash
+# Map counter lane: the tour below is skipped, ci/map-counter.sh runs instead.
+exec bash "$(dirname "$0")/map-counter.sh"
 # Launch check for the RELEASE build type: build it for the emulator's ABI, install it fresh,
 # cold start it, and watch first launch through the language picker and the location prompt.
 set +e

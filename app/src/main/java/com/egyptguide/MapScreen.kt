@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
@@ -327,8 +328,10 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
       Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 2.dp),
       fontSize = 10.sp, color = Color(0xFF555555))
 
-    // The map's own band: nothing is drawn over it, so no marker can cover a word.
-    Box(Modifier.weight(1f).fillMaxWidth()) {
+    // The map's own band: nothing is drawn over it, so no marker can cover a word. clipToBounds is
+    // what makes that true for the Compose-drawn markers too: without it a marker near the top edge
+    // was painted above the band, over the count line, because Compose does not clip by default.
+    Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
     AndroidView(factory = {
       mapView.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
       mapView.getMapAsync { map: MapLibreMap ->
