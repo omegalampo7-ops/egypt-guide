@@ -135,6 +135,11 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
   var sel by remember { mutableStateOf<Place?>(null) }
   var selOsm by remember { mutableStateOf<MapPlace?>(null) }
   var all by remember { mutableStateOf<List<MapPlace>>(emptyList()) }
+  // Search by name. The places are already in memory, so a query filters that list: no request, no
+  // database call, and only the two names each place carries, never the description.
+  var query by remember { mutableStateOf("") }
+  // The live map, so a search result can move the camera and not only open a card.
+  var mapRef by remember { mutableStateOf<MapLibreMap?>(null) }
   // How many guide profiles the database has right now. Null means the call has not answered, and the
   // screen then shows the map count alone rather than a zero it cannot back up.
   var guideCount by remember { mutableStateOf<Int?>(null) }
@@ -237,7 +242,35 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
   // A chip changes which places are shown, and the markers have to follow it.
   LaunchedEffect(cat) { refreshMarks.value?.invoke() }
 
+  // A name typed in either script finds the place: the 1,802 places with an Arabic name are matched on
+  // it, and the 629 that only have a Latin name are matched on that, so nothing on the map is
+  // unreachable by search. Diacritics are dropped and the alef, yeh and teh-marbuta variants are folded
+  // together, because a phone keyboard writes them in several ways for the same word.
+  fun fold(s: String): String = s
+    .replace(Regex("[\u064B-\u0652\u0670\u0640\u0651]"), "")
+    .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ٱ', 'ا')
+    .replace('ى', 'ي').replace('ئ', 'ي').replace('ة', 'ه')
+    .trim().lowercase()
+  val qfold = fold(query)
+  val hits = remember(qfold, all) {
+    if (qfold.length < 2) emptyList()
+    else all.filter { fold(it.name).contains(qfold) || fold(it.nameAr).contains(qfold) }.take(30)
+  }
+
   Column(Modifier.fillMaxSize()) {
+    // Search sits above the map, in its own band. It used to be missing entirely: a tourist with 2,431
+    // places had to drag the map by hand to reach one he already knew the name of.
+    OutlinedTextField(
+      value = query,
+      onValueChange = { query = it },
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+      singleLine = true,
+      textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp),
+      placeholder = { Text(t("Search a place by name", "ابحث عن مكان بالاسم"), fontSize = 14.sp) },
+      trailingIcon = {
+        if (query.isNotBlank()) TextButton(onClick = { query = "" }) { Text("\u2715", fontSize = 16.sp, color = GoldDark) }
+      }
+    )
     Row(Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
       Text(t("Tap a pin to see the place. Tap a cluster to zoom in.", "اضغط على علامة لتشوف المكان. اضغط على مجموعة لتكبّرها."),
@@ -298,6 +331,7 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     AndroidView(factory = {
       mapView.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
       mapView.getMapAsync { map: MapLibreMap ->
+        mapRef = map
         map.setStyle("https://tiles.openfreemap.org/styles/liberty") { style ->
           // The hand-written places stay, drawn on top and never clustered: they are the ones with a guide button.
           val curated = org.maplibre.geojson.FeatureCollection.fromFeatures(PLACES.map {
@@ -547,6 +581,33 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
           // A single place.
           drawCircle(Color(0xFFFFF3FA), radius = 8f, center = Offset(cx, cy))
           drawCircle(Color(0xFFB8860B), radius = 7f, center = Offset(cx, cy))
+        }
+      }
+    }
+
+    // The results, over the map and only while something is typed. A tap opens the place's own card
+    // and moves the camera to it, which is the whole point of typing a name.
+    if (qfold.length >= 2) {
+      Card(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal = 8.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(6.dp)) {
+        if (hits.isEmpty()) {
+          Text(t("No place with that name. Try another name, or look for it on the map.",
+                 "مفيش مكان بالاسم ده. جرّب اسم تاني، أو دوّر عليه على الخريطة."),
+            Modifier.padding(12.dp), fontSize = 13.sp, color = Color(0xFF555555))
+        } else {
+          Column(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState())) {
+            hits.forEach { h ->
+              Column(Modifier.fillMaxWidth().clickable {
+                selOsm = h; sel = null; query = ""
+                mapRef?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(h.lat, h.lon), 13.0))
+              }.padding(horizontal = 12.dp, vertical = 9.dp)) {
+                Text(if (h.nameAr.isNotBlank()) h.nameAr else h.name, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                val sub = listOf(h.name, mapCatLabel(h.cat), h.gov).filter { it.isNotBlank() }.joinToString(" · ")
+                if (sub.isNotBlank()) Text(sub, fontSize = 12.sp, color = Color.Gray)
+              }
+              HorizontalDivider(color = Color(0x22000000))
+            }
+          }
         }
       }
     }
