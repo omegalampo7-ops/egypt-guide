@@ -1,0 +1,19 @@
+APK bytes=33412 sha256=4e9e715278dfc510
+Performing Streamed Install
+Success
+INSTALL exit=0
+VERSION     versionName=1.1.4
+ACTIVITY com.omegalampo.sanaye3/.Main
+GRANT ok android.permission.POST_NOTIFICATIONS
+FOREGROUND ok:   mCurrentFocus=Window{ddb2f6b u0 com.omegalampo.sanaye3/com.omegalampo.sanaye3.Main}
+FRAME s3-online.png bytes=55985
+ONLINE texts: صنايع | صنايع | اختار إنت مين | أنا زبون — عايز صنايعي | أنا صنايعي — عايز طلبات
+NET ping: connect: Network is unreachable 
+FOREGROUND ok:   mCurrentFocus=Window{8d0050e u0 com.omegalampo.sanaye3/com.omegalampo.sanaye3.Main}
+FRAME s3-offline.png bytes=55748
+OFFLINE texts: صنايع | صنايع | اختار إنت مين | أنا زبون — عايز صنايعي | أنا صنايعي — عايز طلبات
+OFFLINE focus:   mCurrentFocus=Window{8d0050e u0 com.omegalampo.sanaye3/com.omegalampo.sanaye3.Main}
+TAP أنا زبون -> 540 658
+FRAME s3-offline-2.png bytes=72333
+OFFLINE2 texts: صنايع | صنايع | سجل بإيميلك، وهنبعتلك كود تحقق من السيرفر. | الإيميل | كود التحقق (٦ أرقام) | ابعت الكود | تأكيد الكود
+OFFLINE2 focus:   mCurrentFocus=Window{8d0050e u0 com.omegalampo.sanaye3/com.omegalampo.sanaye3.Main}
