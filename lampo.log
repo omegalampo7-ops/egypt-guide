@@ -1,0 +1,42 @@
+SCREEN 1080 x 2400
+PAGE bytes=166
+CSRF missing
+DL host=itchio-mirror.cb031a832f44726753d6267436f3b414.r2.cloudflarestorage.com
+APK bytes=9275621 sha256=031b00a1454302f1ceb11230b2c54ccc26d3b4311c038b7d06e62622beffac94 expect_bytes=9275621 match=YES
+PACKAGE com.aistudio.spaceocean.rvmpxq
+BADGING package: name='com.aistudio.spaceocean.rvmpxq' versionCode='8' versionName='1.0.6' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16' application-label:'LAMPO Note' application-label-af:'LAMPO Note' application-label-am:'LAMPO Note' application-label-ar:'ملاحظات لامبو' application-label-as:'LAMPO Note' application-label-az:'LAMPO Note' application-label-be:'LAMPO Note' application-label-bg:'LAMPO Note' application-label-bn:'LAMPO Note' application-label-bs:'LAMPO Note' application-label-ca:'LAMPO Note' application-label-cs:'LAMPO Note' application-label-da:'LAMPO Note' application-label-de:'LAMPO Note' application-label-el:'LAMPO Note' application-label-en-AU:'LAMPO Note' application-label-en-CA:'LAMPO Note' application-label-en-GB:'LAMPO Note' application-label-en-IN:'LAMPO Note' application-label-en-XC:'LAMPO Note' application-label-es:'LAMPO Note' application-label-es-US:'LAMPO Note' application-label-et:'LAMPO Note' application-label-eu:'LAMPO Note' application-label-fa:'LAMPO Note' application-label-fi:'LAMPO Note' application-label-fr:'LAMPO Note' application-label-fr-CA:'LAMPO Note' application-label-gl:'LAMPO Note' application-label-gu:'LAMPO Note' application-label-hi:'LAMPO Note' application-label-hr:'LAMPO Note' application-label-hu:'LAMPO Note' application-label-hy:'LAMPO Note' application-label-in:'LAMPO Note' application-label-is:'LAMPO Note' application-label-it:'LAMPO Note' application-label-iw:'LAMPO Note' application-label-ja:'LAMPO Note' application-label-ka:'LAMPO Note' application-label-kk:'LAMPO Note' application-label-km:'LAMPO Note' application-label-kn:'LAMPO Note' application-label-ko:'LAMPO Note' application-label-ky:'LAMPO Note' application-label-lo:'LAMPO Note' application-label-lt:'LAMPO Note' application-label-lv:'LAMPO Note' application-label-mk:'LAMPO Note' application-label-ml:'LAMPO Note' application-label-mn:'LAMPO Note' application-label-mr:'LAMPO Note' application-label-ms:'LAMPO Note' application-label-my:'LAMPO Note' application-label-nb:'LAMPO Note' application-label-ne:'LAMPO Note' application-label-nl:'LAMPO Note' application-label-or:'LAMPO Note' application-label-pa:'LAMPO Note' application-label-pl:'LAMPO Note' application-label-pt:'LAMPO Note' application-label-pt-BR:'LAMPO Note' application-label-pt-PT:'LAMPO Note' application-label-ro:'LAMPO Note' application-label-ru:'LAMPO Note' application-label-si:'LAMPO Note' application-label-sk:'LAMPO Note' application-label-sl:'LAMPO Note' application-label-sq:'LAMPO Note' application-label-sr:'LAMPO Note' application-label-sr-Latn:'LAMPO Note' application-label-sv:'LAMPO Note' application-label-sw:'LAMPO Note' application-label-ta:'LAMPO Note' application-label-te:'LAMPO Note' application-label-th:'LAMPO Note' application-label-tl:'LAMPO Note' application-label-tr:'LAMPO Note' application-label-uk:'LAMPO Note' application-label-ur:'LAMPO Note' application-label-uz:'LAMPO Note' application-label-vi:'LAMPO Note' application-label-zh-CN:'LAMPO Note' application-label-zh-HK:'LAMPO Note' application-label-zh-TW:'LAMPO Note' application-label-zu:'LAMPO Note' 
+Performing Streamed Install
+Success
+INSTALL exit=0
+  bash arg: -p
+  bash arg: com.aistudio.spaceocean.rvmpxq
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, com.aistudio.spaceocean.rvmpxq, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.aistudio.spaceocean.rvmpxq"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.aistudio.spaceocean.rvmpxq"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=54ms (0ms mobile, 0ms wifi, 54ms not connected)
+FOCUS   mCurrentFocus=Window{bdd6101 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+FRAME lampo-01-first.png bytes=150062
+TAP Allow -> 540 1096
+MISS العربية
+TAPR 0.5 0.24 -> 540 576
+FOCUS2   mCurrentFocus=Window{18a005c u0 com.aistudio.spaceocean.rvmpxq/com.example.IconDefault}
+FRAME lampo-02-first.png bytes=232740
+FIRST text="" text="" text="" text="" text="" text="" text="" text="" text="" text="Skip" text="" text="Welcome to Lampo Note" text="Your personal notebook: notes, stickers, paper themes, and story videos made from your words." text="" text="Next" text="" 
+TAP Skip -> 887 837
+MISS Next
+FOCUS3   mCurrentFocus=Window{4e64348 u0 com.aistudio.spaceocean.rvmpxq/com.example.IconDefault}
+FRAME lampo-03-home.png bytes=302460
+HOME text="" text="" text="" text="" text="" text="" text="" text="Thursday 10 December" text="Good morning" text="0" text="day streak" text="0" text="notes" text="—" text="Not yet today" text="Today's line" text="Share" text="The house" text="Write what you want to change about the way you talk." text="" text="" text="" text="" text="The butterfly's mission" text="Today: not yet" text="Role" text="Write today's note and open the butterfly" text="Reward" text="24 hours ad-free" text="" text="Start Writing" text="One page a day" text="LAMPO Note" text="" text="" text="" text="" text="" text="" text="" 
+FRAME lampo-04-home-scrolled.png bytes=553259
+HOME2 text="" text="" text="" text="" text="" text="" text="" text="Thursday 10 December" text="Good morning" text="0" text="day streak" text="0" text="notes" text="—" text="Not yet today" text="Today's line" text="Share" text="The house" text="Write what you want to change about the way you talk." text="" text="" text="" text="" text="The butterfly's mission" text="Today: not yet" text="Role" text="Write today's note and open the butterfly" text="Reward" text="24 hours ad-free" text="" text="Start Writing" text="One page a day" text="LAMPO Note" text="" text="" text="" text="" text="" text="" text="" 
+CRASH fatals=0
+DONE
