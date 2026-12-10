@@ -20,7 +20,7 @@ android {
     // Ads are off by default: a build that anyone can download must never show an ad, and Google's
     // test units are not something to ship. Turn them on deliberately with NO_ADS=0 only once the
     // app sits on a store whose policy allows ads.
-    buildConfigField("boolean", "NO_ADS", (System.getenv("NO_ADS") ?: "1") == "1")
+    buildConfigField("boolean", "NO_ADS", ((System.getenv("NO_ADS") ?: "1") == "1").toString())
     // Monetag interstitial: off until the owner's zone exists. With the flag off nothing is
     // initialised or shown, so the shipped behaviour is unchanged.
     buildConfigField("boolean", "MONETAG_ENABLED", (System.getenv("MONETAG_ENABLED") == "1").toString())
