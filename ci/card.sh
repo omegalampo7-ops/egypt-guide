@@ -237,4 +237,12 @@ if [ -n "$T" ]; then
   adb_ shell input tap $1 $2; sleep 5
 fi
 inventory cleancard; shot card-09-clean-card.png; mapdesc
+# The owner asked for the same check on a governorate with many more pins. Cairo is the dense one:
+# 12 documented places packed into the city, which is where a count that disagrees with the screen
+# shows up first. Clear the row, pick Cairo, zoom until nothing is clustered, then shoot it.
+tapw "All governorates"; sleep 3
+tapw "القاهرة" || tapw "Cairo"; sleep 5
+inventory cairo; shot card-10-cairo.png; mapdesc
+zoomtill0 6
+inventory cairoclean; shot card-11-cairo-clean.png; mapdesc
 say DONE
