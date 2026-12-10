@@ -1,0 +1,114 @@
+APK app/build/outputs/apk/debug/app-debug.apk
+PREFS before anything: run-as: unknown package: com.egyptguide.app 
+Failed to set property 'persist.sys.locale' to 'ar-EG'.
+See dmesg for error reason.
+LOCALE now 
+=== PHASE ar
+LOCALE-ACTIVE-ar  / ar-EG
+Failure [DELETE_FAILED_INTERNAL_ERROR]
+Performing Streamed Install
+Success
+INSTALL-ar exit=0
+Starting: Intent { cmp=com.egyptguide.app/com.egyptguide.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.egyptguide.app/com.egyptguide.MainActivity
+TotalTime: 5717
+WaitTime: 5735
+Complete
+GATE-ar present=yes
+CHECK1-ar boxes/ticked: 3 0
+CHECK1-ar screen text: text="قبل ما تبدأ" text="«مرشد مصر» يوصلك بمرشدين سياحيين. ولكي نتمكن من ذلك نجمع اسمك ورقم هاتفك وتفاصيل رحلتك، ويراها المرشد بعد قبول طلبك. وتُخزَّن البيانات خارج مصر، على خدمة استضافة Supabase. ولا نخزّن صور بطاقة الرقم القومي ولا صور الرخصة." text="أوافق على شروط الاستخدام (نسخة ١٫٢)." text="أوافق على سياسة الخصوصية (نسخة ١٫٢)." text="أوافق على نقل بياناتي وتخزينها خارج مصر، والاستضافة على خدمة Supabase، والإعلانات عبر خدمة Google AdMob." text="أوافق وأبدأ" 
+FRAME consent-ar-01-gate.png bytes=173545
+TAP شروط الاستخدام -> 630 760
+FRAME consent-ar-02-terms.png bytes=173493
+TERMS-ar first line: text="قبل ما تبدأ" text="«مرشد مصر» يوصلك بمرشدين سياحيين. ولكي نتمكن من ذلك نجمع اسمك ورقم هاتفك وتفاصيل رحلتك، ويراها المرشد بعد قبول طلبك. وتُخزَّن البيانات خارج مصر، على خدمة استضافة Supabase. ولا نخزّن صور بطاقة الرقم القومي ولا صور الرخصة." text="أوافق على شروط الاستخدام (نسخة ١٫٢)." text="أوافق على سياسة الخصوصية (نسخة ١٫٢)." text="أوافق على نقل بياناتي وتخزينها خارج مصر، والاستضافة على خدمة Supabase، والإعلانات عبر خدمة Google AdMob." text="أوافق وأبدأ" 
+FRAME consent-ar-03-terms-scrolled.png bytes=173493
+MISS رجوع
+TAP سياسة الخصوصية -> 622 912
+FRAME consent-ar-04-privacy.png bytes=173493
+FRAME consent-ar-05-privacy-scrolled.png bytes=173493
+MISS رجوع
+CHECK2-ar button: enabled=true clickable=false bounds=[451,1188][630,1245]
+CHECK2-ar tapping disabled button at 540 1216
+CHECK2-ar after tap: gate=1 boxes/ticked=3 0
+FRAME consent-ar-06-blocked.png bytes=173417
+CHECK3-ar tick box 0 at 965 761
+CHECK3-ar tick box 1 at 965 913
+CHECK3-ar tick box 2 at 965 1065
+CHECK3-ar boxes/ticked: 3 3
+FRAME consent-ar-07-ticked.png bytes=174518
+TAP أوافق وأبدأ -> 540 1216
+CHECK3-ar gate after agree=0 foreground=  mCurrentFocus=Window{fd93476 u0 com.egyptguide.app/com.egyptguide.MainActivity}
+FRAME consent-ar-08-accepted.png bytes=168185
+Starting: Intent { cmp=com.egyptguide.app/com.egyptguide.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.egyptguide.app/com.egyptguide.MainActivity
+TotalTime: 5747
+WaitTime: 6001
+Complete
+CHECK4-ar gate after relaunch=0 foreground=  mCurrentFocus=Window{b9511e1 u0 com.egyptguide.app/com.egyptguide.MainActivity}
+FRAME consent-ar-09-relaunch.png bytes=168134
+PREFS-ar AwOriginVisitLoggerPrefs.xml: 
+PREFS-ar WebViewChromiumPrefs.xml: 
+PREFS-ar admob.xml: 
+PREFS-ar com.google.android.gms.measurement.prefs.xml: consent_settings">G100</string> 
+PREFS-ar eg.xml: consentLang">ar</string> consent">2026-12-10-legal-v1.2</string> consentRecord">{&quot;device_key&quot;:&quot;b79335fde7714c62908fcba104f5304c&quot;,&quot;role&quot;:&quot;tourist&quot;,&quot;terms&quot;:&quot;2026-12-10-legal-v1.2&quot;,&quot;privacy&quot;:&quot;privacy-1.2&quot;,&quot;gate&quot;:&quot;gate-1.2&quot;,&quot;lang&quot;:&quot;ar&quot;,&quot;choice_terms&quot;:true,&quot;choice_privacy&quot;:true,&quot;choice_transfer&quot;:true,&quot;gate_sha256&quot;:&quot;dba640c9a1771f7828b440a7eaf794057299fb0f08cbd6ac7a0a0918dffc527c&quot;,&quot;accepted_utc&quot;:1796937926693,&quot;app_version&quot;:&quot;0.3.9&quot;,&quot;device&quot;:&quot;sdk_gphone64_x86_64&quot;}</string> 
+Failed to set property 'persist.sys.locale' to 'en-US'.
+See dmesg for error reason.
+LOCALE now 
+=== PHASE en
+LOCALE-ACTIVE-en  / en-US
+Success
+Performing Streamed Install
+Success
+INSTALL-en exit=0
+Starting: Intent { cmp=com.egyptguide.app/com.egyptguide.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.egyptguide.app/com.egyptguide.MainActivity
+TotalTime: 5998
+WaitTime: 6053
+Complete
+GATE-en present=yes
+CHECK1-en boxes/ticked: 3 0
+CHECK1-en screen text: text="Before you start" text="Egypt Guide connects you with tourist guides. To do that we collect your name, your phone number and your trip details, and the guide sees them after accepting your request. The data is stored outside Egypt, on Supabase hosting. We do not store national ID card images or licence images." text="I agree to the Terms of Use (version 1.2)." text="I agree to the Privacy Policy (version 1.2)." text="I agree that my data is transferred and stored outside Egypt, hosted on Supabase, and that the app shows ads through Google AdMob." text="I agree and start" 
+FRAME consent-en-01-gate.png bytes=168033
+TAP Terms of Use -> 543 874
+FRAME consent-en-02-terms.png bytes=168033
+TERMS-en first line: text="Before you start" text="Egypt Guide connects you with tourist guides. To do that we collect your name, your phone number and your trip details, and the guide sees them after accepting your request. The data is stored outside Egypt, on Supabase hosting. We do not store national ID card images or licence images." text="I agree to the Terms of Use (version 1.2)." text="I agree to the Privacy Policy (version 1.2)." text="I agree that my data is transferred and stored outside Egypt, hosted on Supabase, and that the app shows ads through Google AdMob." text="I agree and start" 
+FRAME consent-en-03-terms-scrolled.png bytes=168033
+MISS Back
+TAP Privacy Policy -> 548 1026
+FRAME consent-en-04-privacy.png bytes=168033
+FRAME consent-en-05-privacy-scrolled.png bytes=168033
+MISS Back
+CHECK2-en button: enabled=true clickable=false bounds=[384,1367][697,1420]
+CHECK2-en tapping disabled button at 540 1393
+CHECK2-en after tap: gate=1 boxes/ticked=3 0
+FRAME consent-en-06-blocked.png bytes=168414
+CHECK3-en tick box 0 at 117 875
+CHECK3-en tick box 1 at 117 1027
+CHECK3-en tick box 2 at 116 1211
+CHECK3-en boxes/ticked: 3 3
+FRAME consent-en-07-ticked.png bytes=169821
+TAP I agree and start -> 540 1393
+CHECK3-en gate after agree=0 foreground=  mCurrentFocus=Window{f89a598 u0 com.egyptguide.app/com.egyptguide.MainActivity}
+FRAME consent-en-08-accepted.png bytes=169223
+Starting: Intent { cmp=com.egyptguide.app/com.egyptguide.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.egyptguide.app/com.egyptguide.MainActivity
+TotalTime: 5193
+WaitTime: 5213
+Complete
+CHECK4-en gate after relaunch=0 foreground=  mCurrentFocus=Window{802f417 u0 com.egyptguide.app/com.egyptguide.MainActivity}
+FRAME consent-en-09-relaunch.png bytes=168398
+PREFS-en AwOriginVisitLoggerPrefs.xml: 
+PREFS-en WebViewChromiumPrefs.xml: 
+PREFS-en admob.xml: 
+PREFS-en com.google.android.gms.measurement.prefs.xml: consent_settings">G100</string> 
+PREFS-en eg.xml: consentLang">en</string> consent">2026-12-10-legal-v1.2</string> consentRecord">{&quot;device_key&quot;:&quot;fdcd568272b44e93ac0eb4eb422caffb&quot;,&quot;role&quot;:&quot;tourist&quot;,&quot;terms&quot;:&quot;2026-12-10-legal-v1.2&quot;,&quot;privacy&quot;:&quot;privacy-1.2&quot;,&quot;gate&quot;:&quot;gate-1.2&quot;,&quot;lang&quot;:&quot;en&quot;,&quot;choice_terms&quot;:true,&quot;choice_privacy&quot;:true,&quot;choice_transfer&quot;:true,&quot;gate_sha256&quot;:&quot;2c1f6931bdbc6874f048fa7749a8e169142dc677558ebd9c4b4e044dd8ca1ab9&quot;,&quot;accepted_utc&quot;:1796938108972,&quot;app_version&quot;:&quot;0.3.9&quot;,&quot;device&quot;:&quot;sdk_gphone64_x86_64&quot;}</string> 
+PUBLIC-LINK foreground=  mCurrentFocus=Window{802f417 u0 com.egyptguide.app/com.egyptguide.MainActivity}
+DONE
