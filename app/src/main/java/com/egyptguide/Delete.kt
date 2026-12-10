@@ -50,8 +50,10 @@ fun DeleteDataScreen(prefs: Prefs, onClose: () -> Unit) {
     Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
       Text(t("Delete my data", "حذف بياناتي"), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = GoldDark)
       if (sent) {
-        Text(t("We have your request. We review it and carry it out within 30 days at most; after that everything about you is deleted.",
-               "تم استلام طلبك. بنراجعه وبننفّذه في مدة أقصاها ٣٠ يوم، وبعدها بيتمسح كل حاجة عنك."),
+        // No date here. Nothing in the system deletes a request on a schedule: the owner reads the
+        // request and runs the delete, so a promised number of days would be a promise nothing keeps.
+        Text(t("We have your request. We carry it out, and then the things listed above are deleted.",
+               "تم استلام طلبك. بننفّذه، وبعدها بيتمسح اللي مكتوب فوق."),
           fontSize = 15.sp, color = Color(0xFF1B7F3B), fontWeight = FontWeight.Bold)
       } else {
         Text(t("When you send this, we delete what is held for this phone: the bookings you made, the complaints you sent, your place requests and your consent record.",
