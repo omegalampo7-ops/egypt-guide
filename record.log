@@ -1,0 +1,45 @@
+DISPLAY Physical size: 1080x1920 density Physical density: 420
+APK bytes=60207572
+Performing Streamed Install
+Success
+INSTALL exit=0
+VERSION     versionName=0.3.9
+GRANT ok android.permission.ACCESS_FINE_LOCATION
+GRANT ok android.permission.ACCESS_COARSE_LOCATION
+GRANT ok android.permission.POST_NOTIFICATIONS
+GRANT skip android.permission.READ_PHONE_STATE
+PREFS uid=10192 consent=1
+FOREGROUND ok:   mCurrentFocus=Window{59ce78c u0 com.egyptguide.app/com.egyptguide.MainActivity}
+FRAME after-launch.png bytes=204827
+GATE passed
+IME APK bytes=17374
+Performing Streamed Install
+Success
+IME INSTALL exit=0
+IME PACKAGES 1
+IME COMPONENT []
+IME NOW com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+REC START
+FOREGROUND ok:   mCurrentFocus=Window{12535a0 u0 com.egyptguide.app/com.egyptguide.MainActivity}
+TAP الخريطة -> 756 1799
+ZOOM BEFORE 5.20
+FRAME rec-map.png bytes=622415
+TAP آثار -> 852 628
+FRAME rec-results.png bytes=587249
+FILTER chips=1 places=٩٥٨ مكان على الخريطة · آثار · ١١ فئة
+CARD opened at 860 820
+FRAME rec-place.png bytes=302672
+CARD ابحث عن مكان بالاسم | اضغط على علامة لتشوف المكان. اضغط على مجموعة لتكبّرها. | مش لاقي مكان؟ | الكل | آثار | أماكن جذب | متاحف | تاريخية | قِلاع وقصور | ٩٥٨ مكان على الخريطة · آثار · ١١ فئة | سرابيط الخادم | Temple of Hator | آثار | المحافظة: جنوب سيناء | سرابيط الخادم تقع في جنوب غرب شبه جزيرة سيناء بجوار مدينة أبو زنيمة، وتبعد منطقة أبو زنيمة بنحو 80 كيلو متراً عن رأس سدر. | إغلاق | © OpenFreeMa
+TOUCH DEV /dev/input/event12
+ZOOM AFTER 5.20
+ZOOM AFTER DOUBLE TAP 5.20
+FRAME rec-pinch.png bytes=302672
+/sdcard/rec.mp4: 1 file pulled, 0 skipped. 149.7 MB/s (2552934 bytes in 0.016s)
+VIDEO bytes=2552934
+VIDEO SIZE 0x0
+Reset current and enabled IMEs for user #0
+  Selected: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+   Enabled: com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+   Enabled: com.google.android.tts/com.google.android.apps.speech.tts.googletts.settings.asr.voiceime.VoiceInputMethodService
+FRAME reopen.png bytes=205427
+REOPEN consent_button=0 guides=1
