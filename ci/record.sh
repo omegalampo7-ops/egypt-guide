@@ -118,7 +118,29 @@ PY
   say "CONSENT boxes still off"
   return 1
 }
-tick_all || true
+# If tapping the boxes did not take, use the focus ring instead of the coordinates: TAB moves the
+# selection from one control to the next, SPACE ticks the one it is on, and ENTER presses the button.
+# Focus does not care where the square is drawn, which is why it is the fallback.
+kbd_tick() {
+  local i
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    $ADB shell input keyevent KEYCODE_TAB; sleep 0.6
+    $ADB shell input keyevent KEYCODE_SPACE; sleep 0.6
+  done
+  dumpf
+  python3 - <<'PY'
+import re, xml.etree.ElementTree as ET
+try: root=ET.parse('/tmp/r.xml').getroot()
+except Exception: raise SystemExit
+on=off=0
+for n in root.iter('node'):
+    if n.get('checkable')=='true':
+        if n.get('checked')=='true': on+=1
+        else: off+=1
+print('BOXES on=%d off=%d'%(on,off))
+PY
+}
+if tick_all; then say "CONSENT by tap"; else say "CONSENT tap failed, trying the keyboard"; kbd_tick; sleep 2; fi
 tapw "أوافق وأبدأ" || true; sleep 8
 tapw "Allow" || tapw "السماح" || true; sleep 3
 tapw "OK" || true; sleep 2
