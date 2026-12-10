@@ -311,7 +311,10 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
       0f to Color(0xFFFFFBF2), 0.05f to Color(0x00FFFBF2), 0.95f to Color(0x00FFFBF2), 1f to Color(0xFFFFFBF2))))
     }
     val catCount = MAP_CATS.count { c -> all.any { it.cat == c } }
-    val shown = if (cat == null) all.size else all.count { it.cat == cat }
+    // The hand-written places are drawn as their own layer, so they are on the map in front of the
+    // reader but were never in `all`. The number has to be the pins the map draws: asset rows, plus
+    // approved database places (already inside `all`), plus the curated layer.
+    val shown = (if (cat == null) all.size else all.count { it.cat == cat }) + PLACES.size
     val shownLabel = if (cat == null) "" else " · " + mapCatLabel(cat!!)
     // One line, and every number on it is read off the data when the screen draws: the points the map
     // actually loaded from the bundled extract, the categories present in them, and how many guide

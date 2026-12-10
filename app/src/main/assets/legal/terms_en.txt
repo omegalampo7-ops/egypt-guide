@@ -1,75 +1,73 @@
-Egypt Guide — Terms of Use
+Terms of Use
 
-App: Egypt Guide (دليل مصر) · Package: com.egyptguide.app · Last updated: 5 December 2026
+Version 1.2. Last updated: 10 December 2026.
 
-These terms are the agreement between you and the maker of Egypt Guide for using the app. By using the app you accept them. If you do not accept them, do not use the app.
+Clause 1: About the app
 
-Who may use the app
+Egypt Guide is an Android app that lets tourists view guide profiles and send trip requests, and lets guides review and respond to requests. Contact: omegasong9@gmail.com.
 
-The app is for adults. You must be 18 or older to use it, whether as a tourist or as a guide. It is not intended for anyone under 18, and accounts and profiles that belong to someone under 18 can be removed.
+Clause 2: What the app does
 
-What the app does
+The app displays guide profiles and makes it easier to send trip requests. A request sent to a specific guide reaches that guide, and an open request can be viewed by approved guides with the details available in the app. A request is marked as accepted in the app when the guide accepts it. After acceptance, each person's phone number is shown to the other.
 
-Egypt Guide introduces tourists to local guides in Egypt. A guide registers a profile and is reviewed before it is listed. A tourist can look at listed guides, send a trip request to one guide or post it for guides in a city to accept, and can use the community feed.
+The tourist and guide agree directly on the trip details and final price. They pay each other in cash, and the app does not receive any payment or add a commission to the price. The app does not manage the trip.
 
-The app is an introduction service. It is not a travel agency, it does not employ the guides, and it is not a party to the trip you agree with a guide. The guide provides the tour; you agree the details with them.
+The map and places are based on OpenStreetMap data and are not official data.
 
-Your access key
+Clause 3: Who can use the app
 
-Your guide profile and your requests are opened by a random key stored on your device. Anyone with that key can open them, and if you lose the device or uninstall the app the key is gone. Keep it to yourself and do not share screenshots that show it.
+The app is intended for adults aged 18 or older.
 
-If you register as a guide
+The app requires a guide to be Egyptian and to have a valid tourism licence. We do not display a profile if the licence has expired or been suspended. A guide can contact us to update their profile information.
 
- • You must be a licensed guide in Egypt and the licence number you enter must be your own and current.
+Clause 4: Guide profiles and review
 
- • The name, city, languages, price and description you enter must be accurate. A profile that is misleading, or that belongs to someone else, can be rejected or removed.
+Enter information about yourself that describes your profile, such as your name, city, languages, price, bio, licence number and issuing authority, and your photo. We review registration requests before displaying a profile, and may reject one or stop displaying it if the information does not match or cannot be verified. We may ask for updated licence information or additional information to review the profile.
 
- • You are responsible for the tour you provide, for the safety of the people with you, and for any permission or ticket the tour needs.
+The app does not ask for or store national ID card images or licence images. We record the result of the licence number check and the date of review.
 
- • You may remove your own profile at any time from the guide area. Trips already accepted must be finished or cancelled first.
+Clause 5: Requests and bookings
 
-If you book a trip
+Sending a trip request does not mean the guide has accepted it. The app shows the request as accepted when the guide responds with acceptance. After acceptance, the two parties contact each other directly to arrange the details. If the guide declines or the tourist cancels the request, the app shows that in the request status.
 
- • Give a contact detail that actually reaches you. A guide cannot confirm a trip without one.
+Clause 6: Price and payment
 
- • Payment is cash, directly to the guide, at the price you agree. The app takes no payment, holds no money, and does not process refunds. Whatever you agree with the guide about price, cancellation or a deposit is between you and the guide.
+The guide sets the daily price shown in their profile. The tourist and guide agree directly on the final price before the trip. They pay each other in cash. The app does not receive payment or a commission.
 
- • Be where you said you would be. Repeatedly accepting trips and not showing up can get a request refused.
+The app does not allow shops or traders to add commissions to the guide's service.
 
-The community feed
+Clause 7: Cancellation
 
-You are responsible for what you post. These are not allowed: spam, advertising or selling, offers of money-changing or loans, sexual content, threats, hate, personal data about other people without their consent, and posts that pretend to be someone else.
+You can cancel a request in the app before the guide accepts it. After acceptance, notify the other person in the app or through the contact method shown after acceptance. If the tourist paid the guide directly, the guide returns that payment directly to the tourist, because the app does not receive payments.
 
-Any user can report a post. A report never removes a post by itself. A reported post goes to the owner of the app, who looks at it and either keeps it or hides it, and a hide always carries a written reason that is recorded. Reports that are used to silence someone are themselves a breach of these terms.
+Clause 8: Use and content rules
 
-Ratings and references
+- Do not impersonate someone else or use a licence that does not belong to you.
+- Do not write a fake rating or rate a trip that did not happen.
+- Write content describing a real experience, and do not post abuse, threats, or another person's personal information.
+- Do not post content that breaks the app's rules. Content may be hidden or removed from the app.
+- Do not include a shop's or trader's commission in the guide's service in the app.
 
-Rate a guide only after a trip you actually took. A reference should come from someone who really dealt with that guide. Fake ratings and fake references can be removed.
+Clause 9: Content you submit
 
-What we may do
+You remain responsible for the text and photos you choose to submit. You give the app permission to display them within the app features you submitted them to, such as a guide profile or community post. We may remove content from the app if it breaks the use rules above.
 
-We may reject, suspend or remove a profile, a post or a request that breaks these terms or the law, and we may refuse service to someone who keeps breaking them. Where a decision is made about a post, the reason is recorded.
+Clause 10: Complaints and contact
 
-Availability and changes
+You can submit a complaint in the app or email omegasong9@gmail.com. Include your name, request number, and what happened so we can review it. We reply within 7 business days and take action inside the app if a violation of its rules is confirmed, such as issuing a warning, stopping a profile from being shown, or removing content.
 
-The app is provided as it is. It can be unavailable, can lose data, and can change or stop. Nothing in the app is a guarantee of a guide's availability, of a trip's outcome, or of uninterrupted service.
+Clause 11: The app's role
 
-Limits
+The app displays guide profiles and makes it easier to send contact requests. The tourist and guide agree directly on trip details, and the trip is carried out between them outside the app's management. We review guide profiles before displaying them, but a displayed profile does not mean the app manages the trip.
 
-To the extent the law allows, the maker of the app is not liable for what happens on a trip, for what a guide or a tourist does, or for indirect loss. Nothing here removes a right you have under the law that cannot be waived.
+Clause 12: Changes
 
-Your data
+If we change the terms, we publish a new version number and date. The app's consent gate shows the version you are agreeing to before you use the app.
 
-What the app stores, and how to have it deleted, is in the privacy policy.
+Clause 13: Deleting data
 
-Changes to these terms
+You can request deletion of your data using the deletion feature in the app or by emailing omegasong9@gmail.com. We review the request and follow up with you. If you have an accepted trip that has not ended, you may need to close it before your guide profile can be deleted.
 
-If these terms change, the date at the top of this page changes with them. Continuing to use the app after a change means you accept the new version.
+Last updated: 10 December 2026. Version 1.2.
 
-Governing law
-
-These terms are governed by the laws of the Arab Republic of Egypt, and any dispute about them is for the Egyptian courts. If you use the app from another country, the law of your own country may give you rights that these terms cannot take away.
-
-Contact
-
-omegasong9@gmail.com
+The app operator: Egypt Guide. Contact: omegasong9@gmail.com.

@@ -1,0 +1,59 @@
+Privacy Policy
+
+Version 1.2. Last updated: 10 December 2026.
+
+Clause 1: About the app and contact
+
+Egypt Guide is an app that lets tourists view guide profiles and send trip requests. To contact us about your data or use of the app: omegasong9@gmail.com.
+
+Clause 2: Data the app uses
+
+The app processes information you enter when using it, including:
+
+- Tourist information: name, phone number or other contact method, and trip request details such as city, date, number of days, number of people, and notes.
+- Guide information: name, city, bio, languages, price, licence number and issuing authority, any photo you choose to add, and profile review status. A guide may choose to add an introduction video or references.
+- Community content: display name, text, optional photo and city, replies, ratings, reports, and place-addition requests you submit.
+- A random key created by the app on your device to use some app features without creating an account with a password.
+- Consent record: the versions of the terms, privacy policy and consent gate selected, the time of consent, the app version, and some device information needed to record it.
+- Advertising information, such as the advertising ID and device information, when Google AdMob ads are shown.
+- An aggregated install counter used to measure the number of app installs.
+
+The app does not store national ID card images or licence images. You may choose to upload a profile photo, video, or post photo.
+
+Clause 3: How data is used and shown
+
+Data is used to operate app features, such as displaying guide profiles, reviewing profiles before they are shown, sending trip requests, operating the community and reports, saving preferences and consent records, and showing ads.
+
+Information from a guide profile that the app displays to others may include the guide's name, city, languages, price, photo, ratings, verification badges, and licence number. Community posts, replies, their display names, and photos added by their authors may also be shown.
+
+If you send a request to a specific guide, that guide can see the request details and your contact method. For an open request, approved guides can see the trip details available to them, but your contact method is not shown to them until one of them accepts. After the request is accepted, each person's phone number is shown to the other.
+
+People operating the app who manage the service can access stored data to review profiles, operate features, and handle reports.
+
+Clause 4: Storage locations and other services
+
+The database, photos, and files uploaded by users are hosted by Supabase on servers outside Egypt. When you submit data to the app, it is transferred to those servers. The consent gate shows this and asks you to agree to the transfer and storage of data outside Egypt before continuing.
+
+For information from the Personal Data Protection Center about transfers of data outside Egypt: https://pdpc.gov.eg/laws
+
+The app connects to other services to operate its features:
+
+- Google AdMob displays and measures ads. Google may receive the advertising ID, device information, and internet address.
+- OpenFreeMap loads map tiles. The map server can see your internet address when map tiles are requested.
+- Google ML Kit downloads translation models when needed. Translation is performed on the device, and translation text is not sent to Google under the way this feature operates.
+- GitHub is used to check for a newer version and download update files. GitHub can see the internet address and app version.
+- When you open the terms page, the YouTube channel, or a Wikipedia search in your browser, the browser sends a request to the site you opened.
+
+Clause 5: Deleting data
+
+You can delete posts you created from inside the app. To request deletion of your other data, use the deletion feature in the app or email us at omegasong9@gmail.com. Include the profile name or contact method you used so we can identify the data involved. We review the request and follow up with you. Some accepted trips may need to be closed before a guide profile can be deleted.
+
+Clause 6: Ads and age
+
+The app is intended for adults aged 18 or older. The app shows ads from Google AdMob. You can change personalized ad settings in your device settings.
+
+Clause 7: Changes to this page
+
+If we change this page, we update its version number and date. The app's consent gate shows the version of the privacy policy you are agreeing to.
+
+Contact: omegasong9@gmail.com

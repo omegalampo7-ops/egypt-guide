@@ -25,6 +25,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,7 +47,7 @@ import kotlinx.coroutines.launch
  * The terms and the privacy notice. The legal study's final wording replaces these two strings and
  * the version below moves with it: a new version means everyone is asked again.
  */
-const val TERMS_VERSION = "2026-12-09-legal-v1.1"
+const val TERMS_VERSION = "2026-12-10-legal-v1.2"
 const val TERMS_SUPPORT_EMAIL = "omegasong9@gmail.com"
 // The public copy of the terms, served without a sign-in, and the same link the store listing and the
 // data-deletion entry use. The gate and the settings both open this one, never a private file.
@@ -55,392 +58,299 @@ const val PUBLIC_TERMS_URL = "https://omegalampo7-ops.github.io/egypt-guide/term
 // string above, and everyone is asked again.
 const val TERMS_TEXT_AR = """شروط الاستخدام
 
-النسخة ١٫١ — سارية من ٩ ديسمبر ٢٠٢٦. استخدامك للتطبيق يعني موافقتك على هذه الشروط.
+النسخة ١٫٢ — آخر تحديث: ١٠ ديسمبر ٢٠٢٦.
 
-بند ١: من نحن
+بند ١: عن التطبيق
 
-«مرشد مصر» تطبيق أندرويد يصل السائح بمرشدين سياحيين مصريين مرخّصين. يشغّل التطبيق «مرشد مصر»، ونشير إليه بـ«نحن».
+«مرشد مصر» تطبيق أندرويد يتيح للسائحين الاطلاع على ملفات المرشدين وإرسال طلبات الرحلات، ويتيح للمرشدين مراجعة الطلبات والرد عليها. للتواصل: omegasong9@gmail.com.
 
-للتواصل: omegasong9@gmail.com
+بند ٢: ما يقدمه التطبيق
 
-نحن لسنا شركة سياحية، ولا منظّمي رحلات، ولا طرفًا في أي اتفاق بينك وبين المرشد.
+يعرض التطبيق ملفات المرشدين ويسهّل إرسال طلبات الرحلات. الطلب المرسل إلى مرشد محدد يصل إليه، والطلب المفتوح يمكن للمرشدين المعتمدين الاطلاع على تفاصيله المتاحة في التطبيق. يصبح الطلب مؤكداً داخل التطبيق عندما يقبله المرشد. بعد القبول يظهر رقم كل طرف للطرف الآخر.
 
-بند ٢: ما يقدّمه التطبيق وما لا يقدّمه
+يتفق السائح والمرشد مباشرة على تفاصيل الرحلة والسعر النهائي. الدفع نقداً بينهما، والتطبيق لا يستلم أي مبلغ ولا يضيف عمولة إلى السعر. التطبيق لا يدير تنفيذ الرحلة.
 
-- يعرض مرشدين مرخّصين، ويصل السائح بأحدهم.
-- يرسل السائح طلب حجز: المدينة، والتاريخ، وعدد الأيام، وعدد الأفراد.
-- يقبل المرشد الطلب أو يعتذر، ويظهر رقم هاتفه للسائح بعد القبول فقط.
-- الدفع نقدًا بين السائح والمرشد. نحن لا نحصّل ولا نستلم أي مبلغ.
-- لا نضمن جودة العمل ولا سلوك أي طرف، ولا نتحمّل مسؤولية اتفاق أو خلاف بينهما، في حدود ما يسمح به القانون المصري.
-- الخريطة والأماكن مصدرها OpenStreetMap، وليست بيانات رسمية.
+الخريطة والأماكن مبنية على بيانات OpenStreetMap، وهي ليست بيانات رسمية.
 
-بند ٣: من يحق له الاستخدام
+بند ٣: من يمكنه استخدام التطبيق
 
-- يجب أن يكون عمرك ١٨ سنة أو أكثر.
-- يجب أن يكون المرشد مصريًا، حاصلًا على ترخيص سارٍ من وزارة السياحة والآثار، ومقيّدًا في نقابة المرشدين السياحيين.
-- إذا فقد المرشد ترخيصه أو أُوقف، وجب عليه إبلاغنا، ونحن نزيل حسابه من العرض.
+التطبيق مخصص للبالغين بعمر ١٨ سنة أو أكثر.
 
-بند ٤: تسجيل المرشد والتحقق
+يشترط التطبيق أن يكون المرشد مصرياً وحاصلاً على ترخيص سياحي سارٍ. لا نعرض ملفاً إذا انتهى الترخيص أو أوقف. يمكن للمرشد مراسلتنا لتحديث بيانات ملفه.
 
-- يجب أن تكون البيانات التي تدخلها صحيحة ومملوكة لك: الاسم، والمدينة، واللغات، والسعر، والنبذة، ورقم الرخصة، وجهة إصدارها، وصورتك الشخصية.
-- نراجع كل طلب تسجيل قبل ظهوره، ويحق لنا رفض أي حساب أو إيقافه.
-- لا نطلب صور بطاقة الرقم القومي ولا صور الرخصة ولا نخزّنها. نتحقق من رقم الرخصة من السجل الرسمي، ونسجّل أننا تحققنا ومتى.
-- أنت مسؤول عن بقاء رخصتك سارية طوال فترة ظهورك.
-- يحق لنا طلب تحديث الرخصة أو مستندات إضافية في أي وقت.
+بند ٤: ملف المرشد ومراجعته
 
-بند ٥: الحجز
+أدخل بيانات تخصك وتصف ملفك، مثل الاسم والمدينة واللغات والسعر والنبذة ورقم الترخيص وجهة إصداره وصورتك الشخصية. نراجع طلب التسجيل قبل عرض الملف، وقد نرفضه أو نوقف عرضه إذا لم تتطابق المعلومات أو تعذر التحقق منها. قد نطلب تحديث بيانات الترخيص أو معلومات إضافية لمراجعة الملف.
 
-- الطلب ليس حجزًا مؤكدًا. يصبح الحجز مؤكدًا عندما يقبل المرشد.
-- بعد القبول يرى السائح رقم المرشد، ويرى المرشد رقم السائح.
-- أي تعديل في الموعد يتم بالاتفاق بينهما، ونحاول تسجيله في التطبيق.
-- إذا اعتذر المرشد، يُغلق الطلب ولا يترتب على أي طرف التزام.
+لا يطلب التطبيق صور بطاقة الرقم القومي أو صور الترخيص ولا يخزنها. نسجل نتيجة التحقق من رقم الترخيص وتاريخ المراجعة.
+
+بند ٥: الطلبات والحجوزات
+
+إرسال طلب الرحلة لا يعني أن المرشد قبله. يظهر في التطبيق أن الطلب أصبح مقبولاً عندما يرد المرشد بالقبول. بعد القبول، يتواصل الطرفان مباشرة لترتيب التفاصيل. إذا اعتذر المرشد أو ألغى السائح الطلب، يظهر ذلك في حالة الطلب داخل التطبيق.
 
 بند ٦: السعر والدفع
 
-- يحدد المرشد سعره لليوم. السعر المعروض تقديري، والاتفاق النهائي بينه وبين السائح.
-- الدفع نقدًا. لا نأخذ عمولة حاليًا، وإذا تغيّر ذلك نعلنه مسبقًا في التطبيق.
-- يُحظر على المرشد أخذ عمولة من محلات أو تجّار، وهو محظور في قانون المرشدين السياحيين نفسه.
+يحدد المرشد السعر اليومي الذي يعرضه في ملفه. يتفق السائح والمرشد على السعر النهائي مباشرة قبل الرحلة. الدفع نقداً بينهما. لا يتلقى التطبيق دفعة ولا عمولة.
 
-بند ٧: الإلغاء وحق الرجوع
+لا يسمح التطبيق بإضافة عمولات من المتاجر أو التجار إلى خدمة المرشد.
 
-- قبل قبول المرشد: يمكنك الإلغاء دون أي التزام.
-- بعد القبول: أبلغ الطرف الآخر من التطبيق في أقرب وقت.
-- يمنحك قانون حماية المستهلك حق الرجوع في التعاقد عن بُعد خلال ١٤ يومًا من التعاقد، إذا لم تُنفَّذ الخدمة. وإذا نُفّذت بالكامل، يسقط هذا الحق.
-- أي مبلغ مدفوع يردّه المرشد مباشرة، لأننا لا نستلم أي مبلغ.
+بند ٧: الإلغاء
 
-بند ٨: المحظورات
+قبل قبول المرشد، يمكنك إلغاء الطلب من التطبيق. بعد القبول، أبلغ الطرف الآخر من التطبيق أو عبر وسيلة التواصل التي ظهرت بعد القبول. أي مبلغ دفعه السائح مباشرة إلى المرشد يعيده المرشد إليه مباشرة، لأن التطبيق لا يستلم أي مبالغ.
 
-- انتحال شخصية أي شخص، أو استخدام رخصة لا تخصّك.
-- التقييمات المزيفة، أو التقييم دون رحلة حقيقية.
-- الإساءة أو التحرش أو التهديد أو التمييز.
-- عرض خدماتك على السائح قبل قبول الطلب، أو محاولة الحصول على عمولة من خارج التطبيق.
-- أي استخدام مخالف للقانون المصري.
+بند ٨: قواعد الاستخدام والمحتوى
 
-بند ٩: المحتوى والتقييمات
+- لا تنتحل شخصية شخص آخر ولا تستخدم ترخيصاً لا يخصك.
+- لا تكتب تقييماً مزيفاً أو تقييماً عن رحلة لم تحدث.
+- اكتب محتوى يصف تجربة حقيقية، ولا تنشر إساءة أو تهديداً أو بيانات شخصية لشخص آخر.
+- لا تنشر محتوى يخالف قواعد التطبيق؛ يمكن إخفاء المحتوى أو إزالته من التطبيق.
+- لا تعرض عمولة متجر أو تاجر ضمن خدمة المرشد في التطبيق.
 
-- يجب أن يكون المحتوى الذي تكتبه حقيقيًا وغير مخالف للقانون.
-- تمنحنا حق عرضه في التطبيق فقط، ويحق لنا إزالته إذا خالف الشروط.
-- تُكتب المراجعة بعد رحلة مكتملة فقط.
-- يحق لنا تصحيح أو إزالة أي محتوى يتضمن بيانات شخصية لشخص آخر.
+بند ٩: المحتوى الذي ترسله
 
-بند ١٠: الشكاوى
+تظل مسؤولاً عن النصوص والصور التي تختار إرسالها. تمنح التطبيق إذناً بعرضها داخل وظائف التطبيق التي أرسلتها إليها، مثل ملف المرشد أو منشور المجتمع. قد نزيل محتوى من التطبيق إذا خالف قواعد الاستخدام أعلاه.
 
-تُقدَّم الشكوى من داخل التطبيق أو على omegasong9@gmail.com، مع ذكر اسمك ورقم الحجز وما حدث.
+بند ١٠: الشكاوى والتواصل
 
-نرد خلال ٧ أيام عمل، ونتخذ إجراءً إذا ثبتت المخالفة: تنبيه، أو إيقاف، أو إزالة الحساب.
+يمكنك إرسال شكوى من داخل التطبيق أو إلى omegasong9@gmail.com. أرسل اسمك ورقم الطلب وما حدث حتى نتمكن من مراجعته. نرد خلال ٧ أيام عمل، ونتخذ إجراءً داخل التطبيق إذا ثبتت مخالفة قواعده، مثل التنبيه أو إيقاف الملف أو إزالة المحتوى.
 
-خارج التطبيق: جهاز حماية المستهلك على 19588 أو info@cpa.gov.eg، ومركز حماية البيانات الشخصية لمسائل الخصوصية.
+بند ١١: دور التطبيق
 
-بند ١١: حدود المسؤولية
-
-- لا نتحمّل مسؤولية أفعال المرشد أو السائح، ولا أي خسارة أو إصابة أو ضرر يقع في الرحلة، في حدود القانون.
-- لا يتضمن هذا البند أي إخلال بحقوقك المقررة في قانون حماية المستهلك، وأي بند يخالف ذلك باطل.
-- نبذل ما نستطيعه في التحقق، لكن التحقق ليس ضمانًا.
+يعرض التطبيق ملفات المرشدين ويسهّل إرسال طلبات التواصل. يتفق السائح والمرشد مباشرة على تفاصيل الرحلة، ويجري تنفيذها بينهما خارج إدارة التطبيق. نراجع ملفات المرشدين قبل عرضها، لكن ظهور الملف لا يعني أن التطبيق يدير الرحلة.
 
 بند ١٢: التعديلات
 
-إذا عدّلنا الشروط، ننشر نسخة جديدة برقم وتاريخ، ونطلب موافقتك مرة أخرى قبل استخدام التطبيق. تبقى الموافقة السابقة محفوظة لدينا.
+إذا غيّرنا الشروط، ننشر نسخة جديدة برقم وتاريخ، وتعرض بوابة التطبيق رقم النسخة التي توافق عليها قبل استخدام التطبيق.
 
-بند ١٣: القانون والمحاكم
+بند ١٣: حذف البيانات
 
-يخضع تفسير هذه الشروط للقانون المصري، وتختص المحاكم المصرية بأي نزاع.
+يمكنك طلب حذف بياناتك من وظيفة الحذف في التطبيق أو بإرسال طلب إلى omegasong9@gmail.com. نراجع الطلب ونتابع معك. إذا كان لديك طلب رحلة مقبول لم ينته، قد تحتاج إلى إغلاقه قبل حذف ملف المرشد.
 
-بند ١٤: حذف بياناتك
+آخر تحديث: ١٠ ديسمبر ٢٠٢٦. الإصدار ١٫٢.
 
-يمكنك طلب حذف بياناتك من داخل التطبيق: «حذف بياناتي» في الإعدادات، أو «امسح ملف المرشد» في منطقة المرشد، أو بإرسال الطلب إلى omegasong9@gmail.com. ننفّذ الطلب بعد مراجعته، ثم تُمحى البيانات المذكورة أعلاه، والحذف نهائي.
-
-إذا كنت مرشدًا، يُحذف: ملفك بالكامل (الاسم، والمدينة، واللغات، والسعر، والنبذة، ورقم الرخصة وجهة إصدارها، وصورتك، وفيديو التعريف، والتوصيات)، والتقييمات والمراجعات المكتوبة عنك، ومنشوراتك في المجتمع، وسجل موافقتك على الشروط. تبقى حجوزات السائحين في حساباتهم، لكنها تُفصل عن اسمك ويُحذف منها التقييم والمراجعة، ويُلغى الطلب غير المقبول. وإذا كانت هناك رحلة مقبولة لم تنته، يجب إغلاقها أولًا.
-
-إذا كنت سائحًا، يُحذف: الحجوزات التي أجريتها، والشكاوى التي أرسلتها، وطلبات الأماكن، وسجل موافقتك على الشروط.
-
-ما يبقى بعد الحذف: سطر واحد في سجل طلبات الحذف يفيد بأن طلبًا نُفّذ وتاريخه، دون أي بيانات عنك. وإذا نصّت سياسة الخصوصية على احتفاظ ببعض البيانات لمدة معينة (البند ٧)، فإن طلب الحذف يلغي هذه المدة: نحذف حتى لو لم تنته المدة. أما الحجوزات والشكاوى وطلبات الأماكن المرسلة من جهاز آخر فتبقى على ذلك الجهاز حتى يطلب صاحبها حذفها.
-
-آخر تحديث: ٩ ديسمبر ٢٠٢٦. الإصدار ١٫١.
-
-الجهة المسؤولة: يشغّل التطبيق «مرشد مصر». للتواصل: omegasong9@gmail.com، وخدمة العملاء عبر البريد الإلكتروني فقط."""
+الجهة المسؤولة عن تشغيل التطبيق: «مرشد مصر». للتواصل: omegasong9@gmail.com."""
 
 const val PRIVACY_TEXT_AR = """سياسة الخصوصية
 
-النسخة ١٫١ — سارية من ٩ ديسمبر ٢٠٢٦.
+النسخة ١٫٢ — آخر تحديث: ١٠ ديسمبر ٢٠٢٦.
 
-بند ١: الجهة المسؤولة عن بياناتك
+بند ١: عن التطبيق والتواصل
 
-الجهة المسؤولة عن بياناتك هي «مرشد مصر»، ونشير إليها بـ«نحن». للتواصل في أي طلب متعلق ببياناتك: omegasong9@gmail.com
+«مرشد مصر» تطبيق يتيح للسائحين الاطلاع على ملفات المرشدين وإرسال طلبات الرحلات. للتواصل بشأن بياناتك أو استخدام التطبيق: omegasong9@gmail.com.
 
-بند ٢: البيانات التي نجمعها والغرض منها
+بند ٢: البيانات التي يستخدمها التطبيق
 
-- بيانات السائح: الاسم، ورقم الهاتف، وتفاصيل الحجز. الغرض: وصلك بالمرشد وإدارة الحجز.
-- مفتاح الجهاز: رقم عشوائي على هاتفك بدلًا من حساب، لتتمكن من الوصول إلى حجوزاتك.
-- بيانات المرشد: الاسم، والمدينة، واللغات، والسعر، والنبذة، والصورة، ورقم الرخصة، وجهة الإصدار، وحالة التحقق وتاريخه. الغرض: التحقق والعرض.
-- فيديو تعريفي ومراجع، إذا رغب المرشد في إضافتها. الغرض: طمأنة السائح.
-- لا تُخزَّن لدينا صور بطاقة الرقم القومي ولا صور الرخصة على الإطلاق.
-- التقييمات والمحتوى الذي تكتبه، والشكاوى، وطلبات إضافة الأماكن.
-- بيانات الإعلانات من Google AdMob، مثل معرّف الإعلان ومعلومات الجهاز.
-- عدّاد تثبيت مُجمَّع، دون أي هوية.
-- بلاطات الخريطة من OpenFreeMap: يرى الخادم عنوان الإنترنت الخاص بك، ولا نخزّنه.
+يعالج التطبيق البيانات التي تدخلها عند استخدامه، ومنها:
 
-الأساس القانوني: تنفيذ الخدمة التي طلبتها، وموافقتك الصريحة على جمع البيانات ونقلها خارج مصر.
+- بيانات السائح: الاسم، ورقم الهاتف أو وسيلة التواصل، وتفاصيل طلب الرحلة مثل المدينة والتاريخ وعدد الأيام وعدد الأشخاص والملاحظات.
+- بيانات المرشد: الاسم، والمدينة، والنبذة، واللغات، والسعر، ورقم الترخيص وجهة إصداره، والصورة التي تختار إضافتها، وحالة مراجعة الملف. يمكن إضافة فيديو تعريفي أو توصيات اختيارية.
+- محتوى المجتمع: الاسم الظاهر والنص والصورة الاختيارية والمدينة، والردود والتقييمات والبلاغات وطلبات إضافة الأماكن التي ترسلها.
+- مفتاح عشوائي ينشئه التطبيق على الجهاز لاستخدام بعض وظائف التطبيق دون إنشاء حساب بكلمة مرور.
+- سجل الموافقة: نسخ الشروط والخصوصية وبوابة الموافقة التي اختيرت، ووقت الموافقة، وإصدار التطبيق وبعض معلومات الجهاز اللازمة لتسجيلها.
+- معلومات إعلانية، مثل معرّف الإعلانات ومعلومات الجهاز، عند عرض إعلانات Google AdMob.
+- عدّاد تثبيت مجمّع لقياس عدد مرات تثبيت التطبيق.
 
-بند ٣: من يطّلع على ماذا
+لا يخزّن التطبيق صور بطاقة الرقم القومي أو صور الترخيص. وقد تختار رفع صورة ملف شخصي أو فيديو أو صورة لمنشور.
 
-- العلن: اسم المرشد، ومدينته، ولغاته، وسعره، وصورته، وتقييمه، وشارات التحقق، ورقم رخصته.
-- المرشد: طلب الحجز الخاص بك وتفاصيل الرحلة، ورقمك بعد القبول.
-- السائح: رقم المرشد بعد القبول.
-- نحن: جميع البيانات، لأغراض المراجعة والشكاوى، وبأقل عدد ممكن من الأشخاص.
-- لا يحصل أي طرف على بياناتك مقابل مال، ولا نبيعها.
+بند ٣: استخدام البيانات وإظهارها
 
-بند ٤: متى يظهر رقم المرشد
+تُستخدم البيانات لتشغيل وظائف التطبيق، مثل عرض ملفات المرشدين، ومراجعة الملفات قبل عرضها، وإرسال طلبات الرحلات، وتشغيل المجتمع والبلاغات، وحفظ التفضيلات وسجل الموافقة، وعرض الإعلانات.
 
-يبقى رقم المرشد مخفيًا عن السائح حتى يقبل الطلب. وإذا اعتذر، لا يظهر الرقم. ويرى المرشد رقم السائح بعد القبول للاتفاق على التفاصيل.
+تظهر بيانات ملف المرشد التي يعرضها التطبيق للآخرين، ومنها الاسم والمدينة واللغات والسعر والصورة والتقييمات وشارات التحقق ورقم الترخيص. يمكن أن تظهر منشورات المجتمع وردوده وأسماؤها الظاهرة والصور التي أضافها أصحابها.
 
-بند ٥: الجهات التي نشارك معها
+إذا أرسلت طلبًا إلى مرشد معيّن، يطّلع ذلك المرشد على بيانات الطلب ووسيلة تواصلك. في الطلب المفتوح، يرى المرشدون المعتمدون تفاصيل الرحلة المتاحة لهم، ولا تظهر وسيلة تواصلك لهم قبل قبول أحدهم. بعد قبول الطلب، يظهر رقم كل طرف للطرف الآخر.
 
-- Supabase: استضافة قاعدة البيانات، وخوادمها خارج مصر.
-- Google AdMob: الإعلانات.
-- OpenFreeMap: بلاطات الخريطة.
-- Google ML Kit: تجري الترجمة على الجهاز، ولا يُرسَل النص. لكن التطبيق ينزّل نماذج الترجمة من خوادم Google في المرة الأولى، فيصل الطلب إلى Google.
-- GitHub: نستعلم من api.github.com عن وجود إصدار أحدث، وننزّل التحديث من إصدارات المستودع، فيرى GitHub عنوان الإنترنت لجهازك وإصدار التطبيق.
-- صفحات تُفتح في المتصفح ولا يُرسَل إليها شيء من التطبيق: صفحة الشروط، وقناة يوتيوب، والبحث في ويكيبيديا.
-- نشارك كذلك إذا أوجب القانون ذلك أو صدر أمر قضائي.
+مشغّلو التطبيق الذين يديرون الخدمة يمكنهم الاطلاع على البيانات المخزنة لأغراض مراجعة الملفات وتشغيل الوظائف ومتابعة البلاغات.
 
-بند ٦: نقل البيانات خارج مصر
+بند ٤: أماكن التخزين والخدمات الأخرى
 
-قاعدة البيانات على Supabase خارج مصر، وهذا يعني نقل بياناتك وتخزينها خارج مصر. لذلك نأخذ موافقتك على النقل، ونلتزم بتصريح نقل البيانات عبر الحدود من المركز.
+قاعدة البيانات والصور والملفات التي يرفعها المستخدمون مستضافة لدى Supabase على خوادم خارج مصر. عند إرسال البيانات إلى التطبيق، تنتقل إلى تلك الخوادم. تعرض بوابة الموافقة هذا الأمر وتطلب موافقتك على نقل البيانات وتخزينها خارج مصر قبل المتابعة.
 
-بند ٧: مدة الاحتفاظ
+للاطلاع على معلومات مركز حماية البيانات الشخصية بشأن نقل البيانات خارج مصر: https://pdpc.gov.eg/laws
 
-- طلب مرفوض أو ملغى: ٦ أشهر.
-- حجز مكتمل: ٣ سنوات، لأغراض النزاعات والمحاسبة.
-- فيديو التعريف والمراجع: طوال عمل الحساب ثم سنة إضافية، و٣٠ يومًا إذا رُفض الطلب.
-- الشكاوى: سنتان. وطلبات إضافة الأماكن: سنة.
-- المراجعات: طوال وجود الحساب، ويمكنك إزالتها بنفسك.
-- بعد انتهاء المدة نمحو البيانات أو نجعلها مجهولة الهوية.
+يتصل التطبيق بخدمات أخرى لتشغيل وظائفه:
 
-بند ٨: حقوقك
+- Google AdMob لعرض الإعلانات وقياسها. قد تتلقى Google معرّف الإعلانات ومعلومات الجهاز وعنوان الإنترنت.
+- OpenFreeMap لتحميل بلاطات الخريطة. يرى خادم الخرائط عنوان الإنترنت عند طلب البلاطات.
+- Google ML Kit لتنزيل نماذج الترجمة عند الحاجة؛ تتم الترجمة على الجهاز ولا يُرسل نص الترجمة إلى Google وفق طريقة تشغيل هذه الوظيفة.
+- GitHub للتحقق من وجود إصدار أحدث وتنزيل ملفات التحديث؛ يرى GitHub عنوان الإنترنت وإصدار التطبيق.
+- عند فتح صفحة الشروط أو قناة يوتيوب أو بحث ويكيبيديا في المتصفح، يرسل المتصفح طلبًا إلى الموقع الذي فتحته.
 
-- معرفة البيانات التي نحتفظ بها والاطلاع عليها.
-- تصحيحها أو تعديلها أو حذفها.
-- سحب موافقتك في أي وقت.
-- الاعتراض على المعالجة أو تقييدها في نطاق معين.
-- العلم بأي اختراق لبياناتك.
-- نرد على طلبك خلال ٦ أيام عمل، ويُقدَّم طلب الحذف من داخل التطبيق أو على omegasong9@gmail.com، وننفّذه بعد مراجعته.
+بند ٥: حذف البيانات
 
-بند ٩: الأمان
+يمكنك حذف المنشورات التي أنشأتها من داخل التطبيق. لطلب حذف بياناتك الأخرى، استخدم وظيفة الحذف في التطبيق أو راسلنا على omegasong9@gmail.com. اذكر اسم الملف أو وسيلة التواصل التي استخدمتها حتى نعرف البيانات المقصودة. نراجع الطلب ونتابع معك. قد تحتاج بعض الرحلات المقبولة إلى إغلاقها قبل حذف ملف المرشد.
 
-جميع الاتصالات مشفّرة، والوصول إلى سجل التحقق محدود. وفي حال أي اختراق، نبلّغ المركز خلال ٧٢ ساعة، ونبلّغك خلال ٣ أيام عمل.
+بند ٦: الإعلانات والعمر
 
-بند ١٠: الأطفال
+التطبيق مخصص للبالغين بعمر ١٨ سنة أو أكثر. يعرض التطبيق إعلانات من Google AdMob. يمكنك تغيير إعدادات الإعلانات المخصصة من إعدادات جهازك.
 
-التطبيق لمن هم في الثامنة عشرة أو أكثر. وإذا علمنا بوجود بيانات لطفل، نحذفها.
+بند ٧: تغييرات هذه الصفحة
 
-بند ١١: الإعلانات
+إذا غيّرنا هذه الصفحة، نحدّث رقم النسخة وتاريخها. تعرض بوابة التطبيق رقم نسخة سياسة الخصوصية التي توافق عليها.
 
-نستخدم Google AdMob، وقد تستخدم Google معرّف الإعلان لعرض الإعلانات. ويمكنك إيقاف الإعلانات المخصّصة من إعدادات هاتفك.
-
-بند ١٢: التغييرات والشكاوى
-
-إذا عدّلنا السياسة، ننشر نسخة جديدة برقم وتاريخ، ونطلب موافقتك مرة أخرى إذا كان التغيير مهمًا.
-
-إذا لم تكن راضيًا عن ردّنا، يمكنك تقديم شكوى إلى مركز حماية البيانات الشخصية على pdpc.gov.eg.
-
-آخر تحديث: ٩ ديسمبر ٢٠٢٦. الإصدار ١٫١."""
+للتواصل: omegasong9@gmail.com"""
 
 const val TERMS_TEXT_EN = """Terms of Use
 
-Version 1.1 - in force from 9 December 2026. Using the app means you agree to these terms.
+Version 1.2. Last updated: 10 December 2026.
 
-Article 1: Who we are
+Clause 1: About the app
 
-"Egypt Guide" (مرشد مصر) is an Android app that connects a tourist with licensed Egyptian tour guides. The app is operated by "Egypt Guide", and we call it "we" and "us".
+Egypt Guide is an Android app that lets tourists view guide profiles and send trip requests, and lets guides review and respond to requests. Contact: omegasong9@gmail.com.
 
-Contact: omegasong9@gmail.com
+Clause 2: What the app does
 
-We are not a travel company, we do not organise trips, and we are not a party to any agreement between you and a guide.
+The app displays guide profiles and makes it easier to send trip requests. A request sent to a specific guide reaches that guide, and an open request can be viewed by approved guides with the details available in the app. A request is marked as accepted in the app when the guide accepts it. After acceptance, each person's phone number is shown to the other.
 
-Article 2: What the app is and is not
+The tourist and guide agree directly on the trip details and final price. They pay each other in cash, and the app does not receive any payment or add a commission to the price. The app does not manage the trip.
 
-- It shows licensed guides, and it connects a tourist with one of them.
-- The tourist sends a booking request: city, date, number of days, number of people.
-- The guide accepts or declines. Their phone number appears to the tourist only after acceptance.
-- Payment is cash between the tourist and the guide. We do not collect and do not receive money.
-- We do not guarantee the quality of work or the conduct of either party, and we are not responsible for an agreement or a dispute between them, within what Egyptian law allows.
-- The map and the places come from OpenStreetMap, and they are not official data.
+The map and places are based on OpenStreetMap data and are not official data.
 
-Article 3: Who can use it
+Clause 3: Who can use the app
 
-- You must be 18 or older.
-- A guide must be Egyptian, must hold a valid licence from the Ministry of Tourism and Antiquities, and must be registered with the Egyptian Tour Guides Syndicate.
-- If a guide loses their licence or is suspended, they must tell us, and we remove their account from display.
+The app is intended for adults aged 18 or older.
 
-Article 4: Guide registration and verification
+The app requires a guide to be Egyptian and to have a valid tourism licence. We do not display a profile if the licence has expired or been suspended. A guide can contact us to update their profile information.
 
-- The data you enter must be correct and your own: name, city, languages, price, bio, licence number, where it was issued, and your photo.
-- We review every registration request before it appears. We can refuse or suspend any account.
-- We do not ask for and do not store photos of national ID cards or licence photos. We verify the licence number against the official record, and we record that we verified it and when.
-- You are responsible for keeping your licence valid for as long as you appear.
-- We can ask for a licence update or extra documents at any time.
+Clause 4: Guide profiles and review
 
-Article 5: Booking
+Enter information about yourself that describes your profile, such as your name, city, languages, price, bio, licence number and issuing authority, and your photo. We review registration requests before displaying a profile, and may reject one or stop displaying it if the information does not match or cannot be verified. We may ask for updated licence information or additional information to review the profile.
 
-- A request is not a confirmed booking. The booking happens when the guide accepts.
-- After acceptance, the tourist sees the guide's number, and the guide sees the tourist's number.
-- Any change to the date is by agreement between them, and we try to record it in the app.
-- If the guide declines, the request closes and no one has any obligation.
+The app does not ask for or store national ID card images or licence images. We record the result of the licence number check and the date of review.
 
-Article 6: Price and payment
+Clause 5: Requests and bookings
 
-- The guide sets their price per day. The price shown is an estimate, and the final agreement is between them and the tourist.
-- Payment is cash. We take no commission at the moment, and if that changes we will announce it in the app first.
-- A guide is forbidden to take commission from shops or traders, and that is prohibited in the guides' law itself.
+Sending a trip request does not mean the guide has accepted it. The app shows the request as accepted when the guide responds with acceptance. After acceptance, the two parties contact each other directly to arrange the details. If the guide declines or the tourist cancels the request, the app shows that in the request status.
 
-Article 7: Cancellation and withdrawal
+Clause 6: Price and payment
 
-- Before the guide accepts: you can cancel with no obligation.
-- After acceptance: tell the other party from inside the app as soon as possible.
-- The consumer protection law gives you the right to withdraw from a distance contract within 14 days of contracting, if the service has not been performed. If it has been fully performed, the right falls away.
-- Any amount paid is refunded by the guide directly, because we do not receive money.
+The guide sets the daily price shown in their profile. The tourist and guide agree directly on the final price before the trip. They pay each other in cash. The app does not receive payment or a commission.
 
-Article 8: What is forbidden
+The app does not allow shops or traders to add commissions to the guide's service.
 
-- Impersonating anyone, or using a licence that is not yours.
-- Fake reviews, or a review without a real trip.
-- Abuse, harassment, threats or discrimination.
-- Offering your services to the tourist before they accept the request, or trying to take commission around the app.
-- Any use that breaks Egyptian law.
+Clause 7: Cancellation
 
-Article 9: Content and reviews
+You can cancel a request in the app before the guide accepts it. After acceptance, notify the other person in the app or through the contact method shown after acceptance. If the tourist paid the guide directly, the guide returns that payment directly to the tourist, because the app does not receive payments.
 
-- The content you write must be true and must not break the law.
-- You give us the right to display it in the app only, and we may remove it if it breaks the terms.
-- A review can only be written after a completed trip.
-- We can correct or remove content that contains another person's personal data.
+Clause 8: Use and content rules
 
-Article 10: Complaints
+- Do not impersonate someone else or use a licence that does not belong to you.
+- Do not write a fake rating or rate a trip that did not happen.
+- Write content describing a real experience, and do not post abuse, threats, or another person's personal information.
+- Do not post content that breaks the app's rules. Content may be hidden or removed from the app.
+- Do not include a shop's or trader's commission in the guide's service in the app.
 
-A complaint is made from inside the app or at omegasong9@gmail.com, and you write your name, the booking number, and what happened.
+Clause 9: Content you submit
 
-We reply within 7 working days, and we take action if the breach is established: a warning, a suspension, or removing the account.
+You remain responsible for the text and photos you choose to submit. You give the app permission to display them within the app features you submitted them to, such as a guide profile or community post. We may remove content from the app if it breaks the use rules above.
 
-Outside the app: the Consumer Protection Agency on 19588 or info@cpa.gov.eg, and the Personal Data Protection Centre for privacy matters.
+Clause 10: Complaints and contact
 
-Article 11: Limits of responsibility
+You can submit a complaint in the app or email omegasong9@gmail.com. Include your name, request number, and what happened so we can review it. We reply within 7 business days and take action inside the app if a violation of its rules is confirmed, such as issuing a warning, stopping a profile from being shown, or removing content.
 
-- We are not responsible for the actions of a guide or a tourist, nor for a loss, injury or damage that happens on the trip, within the limits of the law.
-- No clause here reduces your rights under the consumer protection law. Any such clause is void.
-- We do what we can on verification, but verification is not a guarantee.
+Clause 11: The app's role
 
-Article 12: Changes
+The app displays guide profiles and makes it easier to send contact requests. The tourist and guide agree directly on trip details, and the trip is carried out between them outside the app's management. We review guide profiles before displaying them, but a displayed profile does not mean the app manages the trip.
 
-If we change the terms, we publish a new version with a number and a date, and we ask for your agreement again before you use the app. The old agreement stays recorded with us.
+Clause 12: Changes
 
-Article 13: Law and courts
+If we change the terms, we publish a new version number and date. The app's consent gate shows the version you are agreeing to before you use the app.
 
-Egyptian law governs these terms. The Egyptian courts have jurisdiction over any dispute.
+Clause 13: Deleting data
 
-Last updated: 9 December 2026. Version 1.1.
+You can request deletion of your data using the deletion feature in the app or by emailing omegasong9@gmail.com. We review the request and follow up with you. If you have an accepted trip that has not ended, you may need to close it before your guide profile can be deleted.
 
-Responsible party: the app is operated by "Egypt Guide". Contact: omegasong9@gmail.com, and customer service is email only."""
+Last updated: 10 December 2026. Version 1.2.
+
+The app operator: Egypt Guide. Contact: omegasong9@gmail.com."""
 
 const val PRIVACY_TEXT_EN = """Privacy Policy
 
-Version 1.1 - in force from 9 December 2026.
+Version 1.2. Last updated: 10 December 2026.
 
-Article 1: Who is responsible for your data
+Clause 1: About the app and contact
 
-The party responsible for your data is "Egypt Guide" (مرشد مصر), and we call it "we" and "us". For any request about your data, contact omegasong9@gmail.com
+Egypt Guide is an app that lets tourists view guide profiles and send trip requests. To contact us about your data or use of the app: omegasong9@gmail.com.
 
-Article 2: What we collect and why
+Clause 2: Data the app uses
 
-- Tourist data: name, phone number, and booking details. Purpose: to connect you with the guide and to manage the booking.
-- Device key: a random number on your phone instead of an account, so you can find your bookings.
-- Guide data: name, city, languages, price, bio, photo, licence number, place of issue, and verification status and date. Purpose: verification and display.
-- An intro video and references, if the guide wants to add them. Purpose: to reassure the tourist.
-- No national ID card photos and no licence photos are stored with us at all.
-- Reviews and content you write, complaints, and place requests.
-- Advertising data from Google AdMob, such as the advertising identifier and device information.
-- An aggregate install counter, with no identity.
-- Map tiles from OpenFreeMap: the server sees your internet address, and we do not store it.
+The app processes information you enter when using it, including:
 
-Legal basis: performing the service you asked for, and your explicit consent to collecting data and transferring it outside Egypt.
+- Tourist information: name, phone number or other contact method, and trip request details such as city, date, number of days, number of people, and notes.
+- Guide information: name, city, bio, languages, price, licence number and issuing authority, any photo you choose to add, and profile review status. A guide may choose to add an introduction video or references.
+- Community content: display name, text, optional photo and city, replies, ratings, reports, and place-addition requests you submit.
+- A random key created by the app on your device to use some app features without creating an account with a password.
+- Consent record: the versions of the terms, privacy policy and consent gate selected, the time of consent, the app version, and some device information needed to record it.
+- Advertising information, such as the advertising ID and device information, when Google AdMob ads are shown.
+- An aggregated install counter used to measure the number of app installs.
 
-Article 3: Who sees what
+The app does not store national ID card images or licence images. You may choose to upload a profile photo, video, or post photo.
 
-- Public: the guide's name, city, languages, price, photo, rating, verification badges, and licence number.
-- Guide: your booking request and trip details, and your number after they accept.
-- Tourist: the guide's number after acceptance.
-- Us: everything, for review and complaints, and with the fewest people possible.
-- No one gets your data for money, and we do not sell it.
+Clause 3: How data is used and shown
 
-Article 4: When the guide's number appears
+Data is used to operate app features, such as displaying guide profiles, reviewing profiles before they are shown, sending trip requests, operating the community and reports, saving preferences and consent records, and showing ads.
 
-The guide's number is hidden from the tourist until the guide accepts the request. If they decline, the number does not appear. The guide sees the tourist's number after acceptance so they can agree the details.
+Information from a guide profile that the app displays to others may include the guide's name, city, languages, price, photo, ratings, verification badges, and licence number. Community posts, replies, their display names, and photos added by their authors may also be shown.
 
-Article 5: Who we share with
+If you send a request to a specific guide, that guide can see the request details and your contact method. For an open request, approved guides can see the trip details available to them, but your contact method is not shown to them until one of them accepts. After the request is accepted, each person's phone number is shown to the other.
 
-- Supabase: database hosting, and its servers are outside Egypt.
-- Google AdMob: advertising.
-- OpenFreeMap: map tiles.
-- Google ML Kit: translation happens on the device, and the text is not sent. But the first time it downloads the translation models from Google servers, so the request reaches Google.
-- GitHub: we ask api.github.com whether there is a newer version, and we download the update from the repository releases, so GitHub sees your device's internet address and the app version.
-- Pages that open in the browser, with nothing sent to them from the app: the terms page, the YouTube channel, and Wikipedia search.
-- We also share if the law requires it or there is a court order.
+People operating the app who manage the service can access stored data to review profiles, operate features, and handle reports.
 
-Article 6: Transfer of data outside Egypt
+Clause 4: Storage locations and other services
 
-The database is on Supabase outside Egypt, and that means your data is transferred and stored outside Egypt. That is why we take your consent to the transfer, and we are bound by a cross-border data transfer permit from the Centre.
+The database, photos, and files uploaded by users are hosted by Supabase on servers outside Egypt. When you submit data to the app, it is transferred to those servers. The consent gate shows this and asks you to agree to the transfer and storage of data outside Egypt before continuing.
 
-Article 7: Retention period
+For information from the Personal Data Protection Center about transfers of data outside Egypt: https://pdpc.gov.eg/laws
 
-- A refused or cancelled request: 6 months.
-- A completed booking: 3 years, for disputes and accounting.
-- The intro video and references: for as long as the account is active plus one year, and 30 days if the request is refused.
-- Complaints: two years. Place requests: one year.
-- Reviews: for as long as the account exists, and you can remove them yourself.
-- After the period we erase the data or make it anonymous.
+The app connects to other services to operate its features:
 
-Article 8: Your rights
+- Google AdMob displays and measures ads. Google may receive the advertising ID, device information, and internet address.
+- OpenFreeMap loads map tiles. The map server can see your internet address when map tiles are requested.
+- Google ML Kit downloads translation models when needed. Translation is performed on the device, and translation text is not sent to Google under the way this feature operates.
+- GitHub is used to check for a newer version and download update files. GitHub can see the internet address and app version.
+- When you open the terms page, the YouTube channel, or a Wikipedia search in your browser, the browser sends a request to the site you opened.
 
-- To know what data we hold and to see it.
-- To correct, amend or delete.
-- To withdraw your consent at any time.
-- To object to processing or to restrict it to a certain scope.
-- To know if your data is breached.
-- We reply to your request within 6 working days, and a deletion request is made from inside the app or at omegasong9@gmail.com, and we carry it out after reviewing it.
+Clause 5: Deleting data
 
-Article 9: Security
+You can delete posts you created from inside the app. To request deletion of your other data, use the deletion feature in the app or email us at omegasong9@gmail.com. Include the profile name or contact method you used so we can identify the data involved. We review the request and follow up with you. Some accepted trips may need to be closed before a guide profile can be deleted.
 
-All connections are encrypted, and access to the verification record is limited. If a breach happens, we notify the Centre within 72 hours, and we notify you within 3 working days.
+Clause 6: Ads and age
 
-Article 10: Children
+The app is intended for adults aged 18 or older. The app shows ads from Google AdMob. You can change personalized ad settings in your device settings.
 
-The app is for 18 and over. If we learn there is a child's data, we delete it.
+Clause 7: Changes to this page
 
-Article 11: Advertising
+If we change this page, we update its version number and date. The app's consent gate shows the version of the privacy policy you are agreeing to.
 
-We use Google AdMob, and Google may use the advertising identifier to show ads. You can turn off personalised ads from your phone's settings.
-
-Article 12: Changes and complaints
-
-If we change the policy, we publish a new version with a number and a date, and we ask for your agreement again if the change matters.
-
-If you are not satisfied with our answer, you can complain to the Personal Data Protection Centre at pdpc.gov.eg.
-
-Last updated: 9 December 2026. Version 1.1."""
+Contact: omegasong9@gmail.com"""
 
 // The documents follow the app's language, like every other screen.
-fun termsText(): String = if (I18n.lang == "ar") TERMS_TEXT_AR else TERMS_TEXT_EN
-fun privacyText(): String = if (I18n.lang == "ar") PRIVACY_TEXT_AR else PRIVACY_TEXT_EN
+fun termsText(arabic: Boolean = I18n.lang == "ar"): String = if (arabic) TERMS_TEXT_AR else TERMS_TEXT_EN
+fun privacyText(arabic: Boolean = I18n.lang == "ar"): String = if (arabic) PRIVACY_TEXT_AR else PRIVACY_TEXT_EN
 
 fun appVersion(ctx: Context): String =
   try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
 
-const val PRIVACY_VER = "privacy-1.1"
+const val PRIVACY_VER = "privacy-1.2"
 const val GATE_VER = "gate-1.2"
 const val GUIDE_VER = "guide-1.0"
 
 // The exact words the gate shows, copied from the legal document the owner delivered. The sha256 of this
 // string is stored with every acceptance, so the record points at what the person actually read.
-const val GATE_TEXT_AR = "«مرشد مصر» يوصلك بمرشدين سياحيين مرخّصين. ولكي نتمكن من ذلك نجمع اسمك ورقم هاتفك وتفاصيل رحلتك، ويراها المرشد بعد قبول طلبك. وتُخزَّن البيانات خارج مصر، على خدمة استضافة Supabase. ولا نخزّن صور بطاقة الرقم القومي ولا صور الرخصة."
+const val GATE_TEXT_AR = "«مرشد مصر» يوصلك بمرشدين سياحيين. ولكي نتمكن من ذلك نجمع اسمك ورقم هاتفك وتفاصيل رحلتك، ويراها المرشد بعد قبول طلبك. وتُخزَّن البيانات خارج مصر، على خدمة استضافة Supabase. ولا نخزّن صور بطاقة الرقم القومي ولا صور الرخصة."
+
+// The same four sentences in English, for a device whose language is English. Written here, not
+// machine-translated, because a consent screen is the one place a wrong word is a legal problem.
+const val GATE_TEXT_EN = "Egypt Guide connects you with tourist guides. To do that we collect your name, your phone number and your trip details, and the guide sees them after accepting your request. The data is stored outside Egypt, on Supabase hosting. We do not store national ID card images or licence images."
+
+// The gate follows the device language until the person picks one, then follows the pick. The rest of
+// the app keeps its own default: this decides the gate only.
+fun gateArabic(prefs: Prefs): Boolean {
+  val lang = if (prefs.langPicked) prefs.lang else java.util.Locale.getDefault().language
+  return lang == "ar"
+}
+
+fun gateText(arabic: Boolean): String = if (arabic) GATE_TEXT_AR else GATE_TEXT_EN
 
 fun openUrl(ctx: Context, url: String) {
   try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) } catch (e: Exception) { }
@@ -453,9 +363,9 @@ fun openUrl(ctx: Context, url: String) {
 fun bidiSafe(s: String): String =
   Regex("[A-Za-z][A-Za-z0-9@:/_+]*(?:\\.[A-Za-z0-9@:/_+]+)*").replace(s) { m -> "\u2068" + m.value + "\u2069" }
 
-fun gateTextSha256(): String {
+fun gateTextSha256(arabic: Boolean = true): String {
   val md = java.security.MessageDigest.getInstance("SHA-256")
-  return md.digest(GATE_TEXT_AR.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+  return md.digest(gateText(arabic).toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 }
 
 @Composable
@@ -466,40 +376,59 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
   var agreePrivacy by remember { mutableStateOf(false) }
   var agreeTransfer by remember { mutableStateOf(false) }
   var refused by remember { mutableStateOf(false) }
-  var doc by remember { mutableStateOf("") }
+  // The document open on top of the gate, in the gate's own language, read from the app itself.
+  var docTitle by remember { mutableStateOf("") }
+  var docBody by remember { mutableStateOf("") }
 
-  if (doc.isNotBlank()) { DocScreen(doc, onClose = { doc = "" }); return }
-  if (refused) { RefusedScreen(onBack = { refused = false }); return }
+  val arabic = gateArabic(prefs)
+  // One line per language, chosen once: every string on this screen follows it, so the gate is never
+  // half Arabic and half English.
+  fun g(en: String, ar: String): String = if (arabic) ar else en
+
+  if (docBody.isNotBlank()) {
+    CompositionLocalProvider(LocalLayoutDirection provides if (arabic) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+      DocScreen(docBody, docTitle, g("Back", "رجوع"), onClose = { docBody = ""; docTitle = "" })
+    }
+    return
+  }
+  if (refused) { RefusedScreen(arabic, onBack = { refused = false }); return }
 
   val allThree = agreeTerms && agreePrivacy && agreeTransfer
 
+  CompositionLocalProvider(LocalLayoutDirection provides if (arabic) LayoutDirection.Rtl else LayoutDirection.Ltr) {
   Column(Modifier.fillMaxSize().background(Sand).statusBarsPadding().navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    Text("قبل ما تبدأ", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = GoldDark)
+    Text(g("Before you start", "قبل ما تبدأ"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = GoldDark)
     // Sized to the words: a box that fills the screen under four lines reads like the text failed to load.
     Box(
       Modifier.fillMaxWidth().heightIn(max = 260.dp)
         .border(1.dp, Color(0xFFD9D2C0), RoundedCornerShape(10.dp))
         .verticalScroll(rememberScrollState()).padding(12.dp)
     ) {
-      Text(bidiSafe(GATE_TEXT_AR), fontSize = 15.sp, color = Color(0xFF2E2E2E))
+      Text(bidiSafe(gateText(arabic)), fontSize = 15.sp, color = Color(0xFF2E2E2E))
     }
     // Three consents, each given on its own. None is ticked for anybody, and the cross-border transfer
     // is never folded into the other two.
-    ConsentRow(agreeTerms, { agreeTerms = it }, "أوافق على شروط الاستخدام (نسخة ١٫١).")
-    ConsentRow(agreePrivacy, { agreePrivacy = it }, "أوافق على سياسة الخصوصية (نسخة ١٫١).")
-    ConsentRow(agreeTransfer, { agreeTransfer = it }, "أوافق على نقل بياناتي وتخزينها خارج مصر، والاستضافة على خدمة Supabase، والإعلانات عبر خدمة Google AdMob.")
+    ConsentRow(agreeTerms, { agreeTerms = it }, g("I agree to the Terms of Use (version 1.2).", "أوافق على شروط الاستخدام (نسخة ١٫٢)."))
+    ConsentRow(agreePrivacy, { agreePrivacy = it }, g("I agree to the Privacy Policy (version 1.2).", "أوافق على سياسة الخصوصية (نسخة ١٫٢)."))
+    ConsentRow(agreeTransfer, { agreeTransfer = it },
+      g("I agree that my data is transferred and stored outside Egypt, hosted on Supabase, and that the app shows ads through Google AdMob.",
+        "أوافق على نقل بياناتي وتخزينها خارج مصر، والاستضافة على خدمة Supabase، والإعلانات عبر خدمة Google AdMob."))
     Button(
       onClick = {
         val at = System.currentTimeMillis()
-        prefs.consentVersion = GATE_VER
+        prefs.consentVersion = TERMS_VERSION
         prefs.consentAt = at
+        // The language the person actually read the gate in. The same version numbers apply in both
+        // languages; this says which words they agreed to.
+        prefs.consentLang = if (arabic) "ar" else "en"
         // Everything the record has to carry, written on the phone first so a lost signal never loses it.
         prefs.consentRecord = org.json.JSONObject()
           .put("device_key", prefs.installId)
           .put("role", "tourist")
           .put("terms", TERMS_VERSION).put("privacy", PRIVACY_VER).put("gate", GATE_VER)
+          .put("lang", if (arabic) "ar" else "en")
           .put("choice_terms", agreeTerms).put("choice_privacy", agreePrivacy).put("choice_transfer", agreeTransfer)
-          .put("gate_sha256", gateTextSha256())
+          .put("gate_sha256", gateTextSha256(arabic))
           .put("accepted_utc", at).put("app_version", appVersion(ctx))
           .put("device", android.os.Build.MODEL).toString()
         prefs.consentPending = true
@@ -507,7 +436,7 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
         scope.launch {
           try {
             Api.recordConsentFull(prefs.installId, "tourist", TERMS_VERSION, PRIVACY_VER, GATE_VER, null,
-              gateTextSha256(), appVersion(ctx), android.os.Build.MODEL, at)
+              gateTextSha256(arabic), appVersion(ctx), android.os.Build.MODEL, at)
             prefs.consentPending = false
           } catch (e: Exception) { }
         }
@@ -515,13 +444,24 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
       enabled = allThree,
       colors = ButtonDefaults.buttonColors(containerColor = Gold, disabledContainerColor = Color(0xFFD9D2C0)),
       modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-    ) { Text("أوافق وأبدأ", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+    ) { Text(g("I agree and start", "أوافق وأبدأ"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+    // The documents themselves, inside the app, in the language on screen. The public copy stays for
+    // anyone who wants to send it to someone else.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      TextButton(onClick = { docTitle = g("Terms of Use", "شروط الاستخدام"); docBody = termsText(arabic) }, modifier = Modifier.weight(1f)) {
+        Text(g("Terms of Use", "شروط الاستخدام"), color = GoldDark, fontSize = 13.sp)
+      }
+      TextButton(onClick = { docTitle = g("Privacy Policy", "سياسة الخصوصية"); docBody = privacyText(arabic) }, modifier = Modifier.weight(1f)) {
+        Text(g("Privacy Policy", "سياسة الخصوصية"), color = GoldDark, fontSize = 13.sp)
+      }
+    }
     TextButton(onClick = { openUrl(ctx, PUBLIC_TERMS_URL) }, modifier = Modifier.fillMaxWidth()) {
-      Text("الشروط وسياسة الخصوصية (نسخة عامة)", color = GoldDark, fontSize = 13.sp)
+      Text(g("Terms and privacy (public copy)", "الشروط وسياسة الخصوصية (نسخة عامة)"), color = GoldDark, fontSize = 13.sp)
     }
     TextButton(onClick = { refused = true }, modifier = Modifier.fillMaxWidth()) {
-      Text("غير موافق", color = Color(0xFF8B0000), fontSize = 15.sp)
+      Text(g("I do not agree", "غير موافق"), color = Color(0xFF8B0000), fontSize = 15.sp)
     }
+  }
   }
 }
 
@@ -534,30 +474,38 @@ private fun ConsentRow(checked: Boolean, onChange: (Boolean) -> Unit, label: Str
 }
 
 @Composable
-fun RefusedScreen(onBack: () -> Unit) {
+fun RefusedScreen(arabic: Boolean, onBack: () -> Unit) {
   val ctx = LocalContext.current
-  Column(
-    Modifier.fillMaxSize().background(Sand).statusBarsPadding().navigationBarsPadding().padding(24.dp),
-    verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
-  ) {
-    // The legal document's sentence, word for word. The gate runs before a language is chosen, so this
-    // screen cannot follow the app language: it is Arabic, like the gate.
-    Text("بدون موافقة لا يمكن تشغيل التطبيق، ولا نجمع أي بيانات. ويمكنك قراءة الشروط وسياسة الخصوصية في أي وقت.",
-      fontSize = 17.sp, fontWeight = FontWeight.Bold, color = GoldDark)
-    Spacer(Modifier.height(20.dp))
-    Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = Gold), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))) {
-      Text("اقرأ الشروط", color = Color.White)
-    }
-    Spacer(Modifier.height(8.dp))
-    TextButton(onClick = { (ctx as? Activity)?.finish() }, modifier = Modifier.fillMaxWidth()) {
-      Text("اقفل التطبيق", color = Color(0xFF8B0000))
+  fun g(en: String, ar: String): String = if (arabic) ar else en
+  CompositionLocalProvider(LocalLayoutDirection provides if (arabic) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+    Column(
+      Modifier.fillMaxSize().background(Sand).statusBarsPadding().navigationBarsPadding().padding(24.dp),
+      verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+      // The same sentence the gate carries, in the gate's language. The app is not usable without it, so
+      // this screen never leaves the person without something to read.
+      Text(g("Without your agreement the app cannot run, and we collect no data. You can read the terms and the privacy policy at any time.",
+             "بدون موافقة لا يمكن تشغيل التطبيق، ولا نجمع أي بيانات. ويمكنك قراءة الشروط وسياسة الخصوصية في أي وقت."),
+        fontSize = 17.sp, fontWeight = FontWeight.Bold, color = GoldDark)
+      Spacer(Modifier.height(20.dp))
+      Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = Gold), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))) {
+        Text(g("Read the terms", "اقرأ الشروط"), color = Color.White)
+      }
+      Spacer(Modifier.height(8.dp))
+      TextButton(onClick = { (ctx as? Activity)?.finish() }, modifier = Modifier.fillMaxWidth()) {
+        Text(g("Close the app", "اقفل التطبيق"), color = Color(0xFF8B0000))
+      }
     }
   }
 }
 
 @Composable
-fun DocScreen(body: String, onClose: () -> Unit) {
+fun DocScreen(body: String, title: String = "", backLabel: String = "", onClose: () -> Unit) {
   Column(Modifier.fillMaxSize().background(Sand).statusBarsPadding().navigationBarsPadding().padding(18.dp)) {
+    if (title.isNotBlank()) {
+      Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = GoldDark)
+      Spacer(Modifier.height(10.dp))
+    }
     Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
       Text(bidiSafe(body), fontSize = 14.sp, lineHeight = 22.sp)
       Spacer(Modifier.height(14.dp))
@@ -565,7 +513,7 @@ fun DocScreen(body: String, onClose: () -> Unit) {
     }
     Spacer(Modifier.height(8.dp))
     Button(onClick = onClose, colors = ButtonDefaults.buttonColors(containerColor = Gold), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))) {
-      Text(t("Back", "رجوع"), color = Color.White)
+      Text(if (backLabel.isNotBlank()) backLabel else t("Back", "رجوع"), color = Color.White)
     }
   }
 }
