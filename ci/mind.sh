@@ -31,6 +31,36 @@ say "ACTIVITY $ACT"
 $ADB root >/dev/null 2>&1; sleep 3; $ADB wait-for-device
 $ADB shell am start -n "$ACT" >/dev/null 2>&1; sleep 25
 say "FOCUS $(focus)"
+# the fullscreen hint ("Viewing full screen / Got it") sits over the game until it is dismissed, and it
+# is what the first run photographed (2026-12-10). Tap its button, then wait for the game to own the window.
+tapword() {
+  local c
+  dumpf
+  c=$(python3 - "$1" <<'PYX'
+import sys, re, xml.etree.ElementTree as ET
+needle=sys.argv[1]
+try: root=ET.parse('/tmp/m.xml').getroot()
+except Exception: print(''); raise SystemExit
+for n in root.iter('node'):
+    for v in ((n.get('text') or ''), (n.get('content-desc') or '')):
+        if needle in v:
+            b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+            print((b[0]+b[2])//2, (b[1]+b[3])//2); raise SystemExit
+print('')
+PYX
+)
+  [ -n "$c" ] && { say "TAP $1 -> $c"; $ADB shell input tap $c; sleep 2; }
+}
+for i in 1 2 3 4; do
+  f=$(focus)
+  case "$f" in
+    *ImmersiveModeConfirmation*) say "HINT $f"; tapword "Got it"; sleep 3;;
+    *permissioncontroller*) say "PERM $f"; $ADB shell input keyevent 66; sleep 3;;
+    *) break;;
+  esac
+done
+say "FOCUS3 $(focus)"
+sleep 5
 # a system window in front is a step, not the end
 for i in 1 2 3; do
   f=$(focus)
