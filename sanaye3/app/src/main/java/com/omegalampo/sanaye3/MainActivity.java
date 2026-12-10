@@ -294,7 +294,7 @@ public class MainActivity extends Activity {
             card.addView(line(o.optString("description"), Color.parseColor("#FFFFFF")));
             card.addView(line(o.optString("address"), Color.parseColor("#C9CDD4")));
             final String rid = o.optString("id");
-            card.addView(button("استلم الطلب", v -> take(rid, out)));
+            card.addView(button("استلم الطلب", v -> take(rid, out, trade)));
             list.addView(card);
           }
         });
@@ -304,13 +304,21 @@ public class MainActivity extends Activity {
     });
   }
 
-  private void take(String rid, TextView out) {
+  private void take(String rid, TextView out, String trade) {
     pool.execute(() -> {
       try {
         String r = http("PATCH", BASE + "/rest/v1/requests?id=eq." + enc(rid), token,
             "{\"status\":\"taken\"}", "return=minimal");
         String code = r.split("\n", 2)[0];
-        ui.post(() -> out.setText(code.startsWith("2") ? "الطلب بقى معاك." : "مقدرتش: " + r));
+        // a taken request must leave the list: showing it again would tell the next craftsman it is free
+        ui.post(() -> {
+          if (code.startsWith("2")) {
+            Toast.makeText(this, "الطلب بقى معاك.", Toast.LENGTH_SHORT).show();
+            showCraftsman(trade);
+          } else {
+            out.setText("مقدرتش: " + r);
+          }
+        });
       } catch (Exception e) {
         ui.post(() -> out.setText("مقدرتش: " + e));
       }
