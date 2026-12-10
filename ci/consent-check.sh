@@ -12,7 +12,19 @@ ADB=${ADB:-$ANDROID_HOME/platform-tools/adb}
 N=$OUT/consent.log
 say() { echo "$@" >> $N; echo "$@" >&3; }
 
-dumpf() { $ADB shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; $ADB shell cat /sdcard/v.xml > /tmp/v.xml 2>&1; }
+# The English labels come out of Compose wrapped word by word in bidi isolate characters
+# (U+2066..U+2069), so a literal "I agree and start" never matches the dump. Strip the
+# controls once here and every matcher below sees the plain text.
+dumpf() { $ADB shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; $ADB shell cat /sdcard/v.xml > /tmp/v.xml 2>&1
+  python3 -c "
+import io
+p='/tmp/v.xml'
+try: s=io.open(p,encoding='utf-8',errors='replace').read()
+except OSError: raise SystemExit
+t=''.join(c for c in s if c not in '\u2066\u2067\u2068\u2069\u200e\u200f\u202a\u202b\u202c\u202d\u202e')
+if t!=s: io.open(p,'w',encoding='utf-8').write(t)
+"
+}
 shot() { $ADB exec-out screencap -p > $OUT/$1; if [ "$(stat -c%s $OUT/$1 2>/dev/null || echo 0)" -lt 20000 ]; then $ADB shell screencap -p /sdcard/s.png >/dev/null 2>&1; $ADB pull /sdcard/s.png $OUT/$1 >/dev/null 2>&1; fi; say "FRAME $1 bytes=$(stat -c%s $OUT/$1 2>/dev/null)"; }
 fgline() { $ADB shell dumpsys window 2>/dev/null | grep -E 'mCurrentFocus' | head -1 | tr -d '\r'; }
 fgpkg() { fgline | sed -n 's/.*u0 \([^ /]*\)\/.*/\1/p'; }
