@@ -340,11 +340,17 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     // The owner's wording: the number is documented places, and the second number is governorates.
     val govWord = if (I18n.lang != "ar") (if (curatedCities == 1) "governorate" else "governorates") else when {
       curatedCities == 2 -> "محافظتين"; curatedCities in 3..10 -> "محافظات"; else -> "محافظة" }
-    // One number on this screen, not two. The documented count is the one the app and the video both
-    // say; the size of the OpenStreetMap extract is a detail nobody reads a map for, and next to the
-    // real number it looked like a second, contradicting figure.
-    Text(t("$curatedCount documented " + (if (curatedCount == 1) "place" else "places") + " in $curatedCities " + govWord,
-           "${arDigits(curatedCount)} مكان موثّق في ${arDigits(curatedCities)} " + govWord),
+    // The sentence used to name only the documented places while the map drew every filtered point,
+    // so a governorate with four pins could read "3 documented places" over a map showing four. Both
+    // numbers are real, so both are said: the documented ones first, then the whole set they sit in.
+    val totalCount = all.count { (govSel == null || it.gov == govSel) && (cat == null || it.cat == cat) }
+    val headEn = if (curatedCount == totalCount)
+      "$curatedCount documented " + (if (curatedCount == 1) "place" else "places") + " in $curatedCities " + govWord
+    else "$curatedCount documented of $totalCount " + (if (totalCount == 1) "place" else "places") + " in $curatedCities " + govWord
+    val headAr = if (curatedCount == totalCount)
+      "${arDigits(curatedCount)} مكان موثّق في ${arDigits(curatedCities)} " + govWord
+    else "${arDigits(curatedCount)} مكان موثّق من ${arDigits(totalCount)} في ${arDigits(curatedCities)} " + govWord
+    Text(t(headEn, headAr),
       Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 4.dp),
       fontSize = 13.sp, fontWeight = FontWeight.Bold, color = GoldDark)
 
