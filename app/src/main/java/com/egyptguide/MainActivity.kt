@@ -72,7 +72,11 @@ val CITIES_AR = CITIES_ALL.toMap()
 
 class Prefs(ctx: Context) {
   private val p = ctx.getSharedPreferences("eg", Context.MODE_PRIVATE)
-  var lang: String get() = p.getString("lang", "en") ?: "en"; set(v) { p.edit().putString("lang", v).apply() }
+  // Until the person picks a language themselves, the app follows the phone: an Arabic phone opens
+  // the app in Arabic. A manual pick is stored and wins from then on, even if the phone changes.
+  private fun deviceLang(): String =
+    if (java.util.Locale.getDefault().language.equals("ar", true)) "ar" else "en"
+  var lang: String get() = p.getString("lang", null) ?: deviceLang(); set(v) { p.edit().putString("lang", v).apply() }
   val installId: String get() = p.getString("iid", null) ?: UUID.randomUUID().toString().replace("-", "").also { p.edit().putString("iid", it).apply() }
   val touristKey: String get() = p.getString("tkey", null) ?: UUID.randomUUID().toString().replace("-", "").also { p.edit().putString("tkey", it).apply() }
   var guideId: String get() = p.getString("gid", "") ?: ""; set(v) { p.edit().putString("gid", v).apply() }
@@ -121,6 +125,10 @@ fun App(prefs: Prefs, onConsent: () -> Unit = {}) {
   val ctx = LocalContext.current
   var consented by remember { mutableStateOf(prefs.consentVersion == TERMS_VERSION) }
   LaunchedEffect(consented) {
+    // A phone whose language changed since the last open is followed, unless the person chose one.
+    if (!prefs.langPicked && prefs.lang != (if (java.util.Locale.getDefault().language.equals("ar", true)) "ar" else "en")) {
+      prefs.lang = if (java.util.Locale.getDefault().language.equals("ar", true)) "ar" else "en"
+    }
     I18n.init(ctx, prefs.lang)
     if (!consented) return@LaunchedEffect
     try { Api.pingInstall(prefs.installId) } catch (e: Exception) {}
@@ -129,7 +137,9 @@ fun App(prefs: Prefs, onConsent: () -> Unit = {}) {
     InterstitialAds.preload(ctx)
   }
   val ar = I18n.lang in I18n.rtl
-  var pickLang by remember { mutableStateOf(!prefs.langPicked) }
+  // No language dialog on first launch: the phone already answers that question. The chip in the
+  // header opens the list for anyone who wants a different language.
+  var pickLang by remember { mutableStateOf(false) }
   // Asked once, after the person has chosen a language: never over the language dialog.
   LaunchedEffect(pickLang) {
     if (!pickLang && android.os.Build.VERSION.SDK_INT >= 33 && !prefs.notifAsked && !Notify.can(ctx)) {

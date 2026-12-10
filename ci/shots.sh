@@ -36,6 +36,11 @@ for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r'
 sleep 5
 
 # The Arabic tour recording, language switched from inside the app.
+if [ -f ci/rec3-eg ]; then
+  bash ci/rec3-eg.sh
+  echo "REC3 RUN DONE" >&3
+  exit 0
+fi
 if [ -f ci/rec2-eg ]; then
   bash ci/rec2-eg.sh
   echo "REC2 RUN DONE" >&3
