@@ -89,10 +89,18 @@ shot s3-offline.png
 say "OFFLINE texts: $(texts)"
 say "OFFLINE focus: $(focus)"
 
+# one step deeper with the network still off: the first screen working means little if the next one dies
+taptext "أنا زبون"; taptext "I am a customer"
+sleep 8
+shot s3-offline-2.png
+say "OFFLINE2 texts: $(texts)"
+say "OFFLINE2 focus: $(focus)"
+
 # --- the frames leave the runner on their own branch ------------------------
 git checkout -q -B s3-out
 cp $OUT/s3-online.png ./s3-online.png 2>/dev/null
 cp $OUT/s3-offline.png ./s3-offline.png 2>/dev/null
+cp $OUT/s3-offline-2.png ./s3-offline-2.png 2>/dev/null
 cp /tmp/s3.xml ./s3-screen.xml 2>/dev/null
 cp $LOG ./s3.log 2>/dev/null
 git add -A; git -c user.name=ci -c user.email=ci@local commit -qm s3
