@@ -66,7 +66,7 @@ over roughly 470 bytes. It is now a gated rule, not an absolute one:
   guide 1}, requested booking -> cancelled, completed booking kept with rating and review cleared,
   0 guide rows left, 0 posts left. db/check-20261208-no-test-rows.sql then returned
   {test_guides 0, test_bookings 0, test_posts 0}.
-- Terms: article 14 (ar/en) states what a deletion removes, what stays, and the 30 days. Privacy
+- Terms: article 14 (ar/en) states what a deletion removes, what stays, and that the owner carries it out after review (no promised number of days: nothing runs the purge on a schedule). Privacy
   article 7 says a deletion request overrides the retention period. Privacy article 8 says a guide's
   deletion covers the profile, its bookings' ratings and reviews, and its posts.
 - PUBLIC_TERMS_URL now points at https://omegalampo7-ops.github.io/egypt-guide/terms.html.

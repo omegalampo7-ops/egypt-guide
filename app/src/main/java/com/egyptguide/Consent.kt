@@ -147,7 +147,7 @@ const val TERMS_TEXT_AR = """شروط الاستخدام
 
 بند ١٤: حذف بياناتك
 
-يمكنك طلب حذف بياناتك من داخل التطبيق: «حذف بياناتي» في الإعدادات، أو «امسح ملف المرشد» في منطقة المرشد، أو بإرسال الطلب إلى omegasong9@gmail.com. ننفّذ الطلب خلال ٣٠ يومًا كحد أقصى من وصوله، والحذف نهائي.
+يمكنك طلب حذف بياناتك من داخل التطبيق: «حذف بياناتي» في الإعدادات، أو «امسح ملف المرشد» في منطقة المرشد، أو بإرسال الطلب إلى omegasong9@gmail.com. ننفّذ الطلب بعد مراجعته، ثم تُمحى البيانات المذكورة أعلاه، والحذف نهائي.
 
 إذا كنت مرشدًا، يُحذف: ملفك بالكامل (الاسم، والمدينة، واللغات، والسعر، والنبذة، ورقم الرخصة وجهة إصدارها، وصورتك، وفيديو التعريف، والتوصيات)، والتقييمات والمراجعات المكتوبة عنك، ومنشوراتك في المجتمع، وسجل موافقتك على الشروط. تبقى حجوزات السائحين في حساباتهم، لكنها تُفصل عن اسمك ويُحذف منها التقييم والمراجعة، ويُلغى الطلب غير المقبول. وإذا كانت هناك رحلة مقبولة لم تنته، يجب إغلاقها أولًا.
 
@@ -223,7 +223,7 @@ const val PRIVACY_TEXT_AR = """سياسة الخصوصية
 - سحب موافقتك في أي وقت.
 - الاعتراض على المعالجة أو تقييدها في نطاق معين.
 - العلم بأي اختراق لبياناتك.
-- نرد على طلبك خلال ٦ أيام عمل، ويُقدَّم طلب الحذف من داخل التطبيق أو على omegasong9@gmail.com، وننفّذه خلال ٣٠ يومًا.
+- نرد على طلبك خلال ٦ أيام عمل، ويُقدَّم طلب الحذف من داخل التطبيق أو على omegasong9@gmail.com، وننفّذه بعد مراجعته.
 
 بند ٩: الأمان
 
@@ -405,7 +405,7 @@ Article 8: Your rights
 - To withdraw your consent at any time.
 - To object to processing or to restrict it to a certain scope.
 - To know if your data is breached.
-- We reply to your request within 6 working days, and a deletion request is made from inside the app or at omegasong9@gmail.com, and we carry it out within 30 days.
+- We reply to your request within 6 working days, and a deletion request is made from inside the app or at omegasong9@gmail.com, and we carry it out after reviewing it.
 
 Article 9: Security
 
