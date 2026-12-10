@@ -1,4 +1,6 @@
 #!/bin/bash
+# Arabic recording lane: the tour below is skipped.
+exec bash "$(dirname "$0")/rec-arabic.sh"
 # Map counter lane: the tour below is skipped, ci/map-counter.sh runs instead.
 exec bash "$(dirname "$0")/map-counter.sh"
 # Launch check for the RELEASE build type: build it for the emulator's ABI, install it fresh,
