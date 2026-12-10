@@ -185,6 +185,11 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
   val prefs = remember { Prefs(ctx) }
   // What the map is actually drawing, in screen pixels: x, y, and how many places are in that spot.
   var marks by remember { mutableStateOf<List<FloatArray>>(emptyList()) }
+  // What the camera is actually showing, filled by the map on every camera move: the places whose
+  // marker sits inside the visible rectangle, and how many of them carry a full card. The sentence
+  // over the map reads these, so the number a user reads is the number of pins in front of them.
+  var onScreenPlaces by remember { mutableStateOf(0) }
+  var onScreenDocumented by remember { mutableStateOf(0) }
   // The grouping the last camera move produced: the tap test reuses it instead of re-projecting
   // every place three more times on the press.
   var lastBuckets by remember { mutableStateOf<List<FloatArray>>(emptyList()) }
@@ -343,13 +348,17 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
     // The sentence used to name only the documented places while the map drew every filtered point,
     // so a governorate with four pins could read "3 documented places" over a map showing four. Both
     // numbers are real, so both are said: the documented ones first, then the whole set they sit in.
-    val totalCount = all.count { (govSel == null || it.gov == govSel) && (cat == null || it.cat == cat) }
-    val headEn = if (curatedCount == totalCount)
-      "$curatedCount documented " + (if (curatedCount == 1) "place" else "places") + " in $curatedCities " + govWord
-    else "$curatedCount documented of $totalCount " + (if (totalCount == 1) "place" else "places") + " in $curatedCities " + govWord
-    val headAr = if (curatedCount == totalCount)
-      "${arDigits(curatedCount)} مكان موثّق في ${arDigits(curatedCities)} " + govWord
-    else "${arDigits(curatedCount)} مكان موثّق من ${arDigits(totalCount)} في ${arDigits(curatedCities)} " + govWord
+    // Counted inside the visible rectangle, not across the whole filter: a place whose pin is off
+    // the screen is not something the user can see or press, so naming it in the sentence made the
+    // number and the map disagree. Until the map reports its first camera move the filter counts stand in.
+    val totalCount = if (marks.isEmpty()) all.count { (govSel == null || it.gov == govSel) && (cat == null || it.cat == cat) } else onScreenPlaces
+    val docCount = if (marks.isEmpty()) curatedCount else onScreenDocumented
+    val headEn = if (docCount == totalCount)
+      "$docCount documented " + (if (docCount == 1) "place" else "places") + " in $curatedCities " + govWord
+    else "$docCount documented of $totalCount " + (if (totalCount == 1) "place" else "places") + " in $curatedCities " + govWord
+    val headAr = if (docCount == totalCount)
+      "${arDigits(docCount)} مكان موثّق في ${arDigits(curatedCities)} " + govWord
+    else "${arDigits(docCount)} مكان موثّق من ${arDigits(totalCount)} في ${arDigits(curatedCities)} " + govWord
     Text(t(headEn, headAr),
       Modifier.fillMaxWidth().background(Color(0xFFFFFBF2)).padding(horizontal = 8.dp, vertical = 4.dp),
       fontSize = 13.sp, fontWeight = FontWeight.Bold, color = GoldDark)
@@ -532,9 +541,19 @@ fun MapScreen(onFindGuides: (String) -> Unit) {
               var biggest = 0f
               var bx = 0f
               var by = 0f
+              var visPlaces = 0
+              var visDoc = 0
               for (b in bs) {
-                if (b[2] >= 2f) { clusters++; if (b[2] > biggest) { biggest = b[2]; bx = b[0] / b[2]; by = b[1] / b[2] } } else pins++
+                val mx = b[0] / b[2]
+                val my = b[1] / b[2]
+                // Off the visible rectangle: drawn nowhere the user can look, so never counted.
+                if (mx < 0f || my < 0f || mx > wF || my > hF) continue
+                visPlaces += b[2].toInt()
+                if (b.size > 4) visDoc += b[4].toInt()
+                if (b[2] >= 2f) { clusters++; if (b[2] > biggest) { biggest = b[2]; bx = mx; by = my } } else pins++
               }
+              onScreenPlaces = visPlaces
+              onScreenDocumented = visDoc
               val loc = IntArray(2)
               try { mapView.getLocationOnScreen(loc) } catch (e: Exception) { }
               var c0 = "none"
