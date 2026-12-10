@@ -98,12 +98,11 @@ notchrome() {
   esac
 }
 zoomtill0() {
-  # Press the cluster the map itself reports until it says there are none left, so the frame that gets
-  # shot holds single pins only. A single tap at the reported point did nothing when the bubble sat at the
-  # very top of the map, under the counter band: the tap landed on the band, not the map. So tap a little
-  # below the bubble and double-tap, which zooms toward the spot; if the zoom still does not move, fall
-  # back to a double-tap at the middle of the map.
-  local n=${1:-6} i cl t z z2 y
+  # The map only zooms when a press lands within 40 px of a cluster bubble's centre; a tap on empty map
+  # does nothing and the map has no double-tap zoom. When the only bubble sits at the very top edge of
+  # the map band (Alexandria at country zoom reports c0 y=815, the map starts around y=800), presses
+  # there do not zoom. So drag the map down first to bring the bubble into the middle, then press it.
+  local n=${1:-6} i cl t z z2 y d
   for i in $(seq 1 $n); do
     mapdesc
     cl=$(grep -o 'clusters=[0-9]*' /tmp/md.txt | tail -1 | cut -d= -f2)
@@ -114,17 +113,21 @@ zoomtill0() {
       say "zoom $z is too deep, shooting what is there"; return 0
     fi
     t=$(nexttap); say "zoom tap: $t"
-    if [ -n "$t" ]; then
+    [ -z "$t" ] && return 1
+    set -- $t
+    y=$2
+    if [ "$y" -lt 1050 ]; then
+      d=$((1200 - y))
+      say "bubble at y=$y is too close to the band, dragging the map down by $d"
+      adb_ shell input swipe 540 900 540 $((900 + d)) 500; sleep 3
+      t=$(nexttap); say "zoom tap after drag: $t"
+      [ -z "$t" ] && return 1
       set -- $t
-      y=$2; [ "$y" -lt 900 ] && y=960
-      adb_ shell input tap $1 $y; sleep 1; adb_ shell input tap $1 $y; sleep 4
     fi
+    adb_ shell input tap $1 $2; sleep 4
     mapdesc
     z2=$(grep -o 'zoom=[0-9.]*' /tmp/md.txt | tail -1 | cut -d= -f2)
-    if [ "$z2" = "$z" ]; then
-      say "no zoom from the bubble, double-tapping the map middle"
-      adb_ shell input tap 540 1400; sleep 1; adb_ shell input tap 540 1400; sleep 5
-    fi
+    [ "$z2" = "$z" ] && say "press at $1,$2 did not move the zoom"
   done
   return 1
 }
