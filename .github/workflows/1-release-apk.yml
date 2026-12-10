@@ -21,7 +21,6 @@ jobs:
       - run: chmod +x ./gradlew
       - name: Build signed release
         env:
-          NO_ADS: "1"
           RELEASE_KEYSTORE: ${{ runner.temp }}/release.p12
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
