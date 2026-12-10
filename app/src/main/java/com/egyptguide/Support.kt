@@ -29,6 +29,10 @@ fun HelpCard(onComplaint: () -> Unit, onDelete: () -> Unit = {}) {
   // The documents themselves, not a web page: the same text the gate shows, in the app's language.
   var docTitle by remember { mutableStateOf("") }
   var docBody by remember { mutableStateOf("") }
+  // Read here, in the composition: an onClick lambda is not a composable context, so t() cannot be
+  // called inside it.
+  val termsLabel = t("Terms of Use", "شروط الاستخدام")
+  val privacyLabel = t("Privacy Policy", "سياسة الخصوصية")
   if (docBody.isNotBlank()) {
     DocScreen(docBody, docTitle, t("Back", "رجوع"), onClose = { docBody = ""; docTitle = "" })
     return
@@ -56,13 +60,13 @@ fun HelpCard(onComplaint: () -> Unit, onDelete: () -> Unit = {}) {
         }
       }
       Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextButton(onClick = { docTitle = t("Terms of Use", "شروط الاستخدام"); docBody = termsText() },
+        TextButton(onClick = { docTitle = termsLabel; docBody = termsText() },
           contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
-          Text(t("Terms of Use", "شروط الاستخدام"), fontSize = 13.sp, color = GoldDark)
+          Text(termsLabel, fontSize = 13.sp, color = GoldDark)
         }
-        TextButton(onClick = { docTitle = t("Privacy Policy", "سياسة الخصوصية"); docBody = privacyText() },
+        TextButton(onClick = { docTitle = privacyLabel; docBody = privacyText() },
           contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
-          Text(t("Privacy Policy", "سياسة الخصوصية"), fontSize = 13.sp, color = GoldDark)
+          Text(privacyLabel, fontSize = 13.sp, color = GoldDark)
         }
       }
       Row(Modifier.fillMaxWidth()) {
