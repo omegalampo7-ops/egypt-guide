@@ -97,6 +97,22 @@ notchrome() {
     *chrome*|*browser*|*Chrome*) adb_ shell input keyevent 4; sleep 3; say "BACK from browser";;
   esac
 }
+zoomtill0() {
+  # Press the cluster the map itself reports until it says there are none left, so the frame that gets
+  # shot holds single pins only. The old loop shot the frame before the last press, which left bubbles.
+  local n=${1:-6} i cl t
+  for i in $(seq 1 $n); do
+    mapdesc
+    cl=$(grep -o 'clusters=[0-9]*' /tmp/md.txt | tail -1 | cut -d= -f2)
+    say "clusters=$cl try=$i"
+    [ "$cl" = "0" ] && return 0
+    t=$(nexttap); say "zoom tap: $t"
+    [ -z "$t" ] && return 1
+    set -- $t
+    adb_ shell input tap $1 $2; sleep 5
+  done
+  return 1
+}
 shot() { adb_ exec-out screencap -p > $OUT/$1; say "FRAME $1 bytes=$(stat -c%s $OUT/$1 2>/dev/null)"; }
 settle() { tapw "Don't allow" >/dev/null 2>&1; sleep 1; tapw "Allow" >/dev/null 2>&1; sleep 1; tapw "OK" >/dev/null 2>&1; sleep 2; tapw "OK" >/dev/null 2>&1; sleep 1; }
 inventory() { dumpf; python3 - /tmp/v.xml "$1" <<'PY'
@@ -186,17 +202,13 @@ fi
 # view), so the clean frame narrows to one category and one governorate first, then zooms onto the city.
 # Alexandria's cluster sits at the top edge of the map, under the counter band, which is why zooming
 # there never moved the camera.
-# Giza + Ancient sites is the one view that holds documented places and plain points together: 23
-# points, 7 of them documented. That is the frame the owner asked for, gold pins among faded dots.
-tapw "Ancient sites" || tapw "Museums"; sleep 3
-tapw "الجيزة" || tapw "Giza"; sleep 4
+# Giza + Ancient sites holds 23 points, which crowds the gold pins inside clusters. Alexandria + Museums
+# holds four points, three of them documented, spread a few km apart: zoomed in, three gold pins stand
+# alone among the plain dots, which is the frame the owner asked for.
+tapw "Museums"; sleep 3
+tapw "الإسكندرية" || tapw "Alexandria"; sleep 4
 inventory filtered; shot card-07-filtered.png; mapdesc
-for i in 1 2 3; do
-  T=$(nexttap); say "next tap: $T"
-  [ -z "$T" ] && break
-  set -- $T
-  adb_ shell input tap $1 $2; sleep 4
-done
+zoomtill0 6
 inventory clean; shot card-08-clean.png; mapdesc
 T=$(nexttap); say "card tap: $T"
 if [ -n "$T" ]; then
