@@ -1,0 +1,28 @@
+yes: standard output: Broken pipe
+
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+SIZE Physical size: 1080x2400
+APK app/build/outputs/apk/debug/app-debug.apk 121760109
+Performing Streamed Install
+Success
+FRAME mc-01-first bytes=166603
+FRAME mc-02-consent bytes=167534
+TAP أوافق وأبدأ -> 540 1216
+FRAME mc-03-after-consent bytes=177083
+FOCUS   mCurrentFocus=Window{1b54d87 u0 com.egyptguide.app/com.egyptguide.MainActivity}
+TAPX OK -> 821 1852
+FOCUS   mCurrentFocus=Window{5af6b64 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+MISSX OK
+TAPX Allow -> 540 1304
+FOCUS   mCurrentFocus=Window{34a6234 u0 com.egyptguide.app/com.egyptguide.MainActivity}
+MISSX OK
+MISSX Allow
+FRAME mc-04-main bytes=261453
+TAPX Map -> 324 2279
+FRAME mc-05-map bytes=840129
+MAP text="" text="" text="" text="" text="" text="" text="" text="Search a place by name" text="Tap a pin to see the place. Tap a cluster to zoom in." text="Can't find a place?" text="" text="" text="All" text="" text="" text="Ancient sites" text="" text="" text="Attractions" text="" 
+MAP-DESC content-desc="" content-desc="" content-desc="" content-desc="" content-desc="" 
+CRASH fatals=0
+DONE
