@@ -106,6 +106,10 @@ zoomtill0() {
     cl=$(grep -o 'clusters=[0-9]*' /tmp/md.txt | tail -1 | cut -d= -f2)
     say "clusters=$cl try=$i"
     [ "$cl" = "0" ] && return 0
+    z=$(grep -o 'zoom=[0-9.]*' /tmp/md.txt | tail -1 | cut -d= -f2)
+    if [ -n "$z" ] && [ "$(python3 -c "print(1 if float('$z')>=15.0 else 0)")" = "1" ]; then
+      say "zoom $z is too deep, shooting what is there"; return 0
+    fi
     t=$(nexttap); say "zoom tap: $t"
     [ -z "$t" ] && return 1
     set -- $t
@@ -206,6 +210,9 @@ fi
 # holds four points, three of them documented, spread a few km apart: zoomed in, three gold pins stand
 # alone among the plain dots, which is the frame the owner asked for.
 tapw "Museums"; sleep 3
+# The tour taps الإسكندرية earlier on, and a chip tapped a second time turns itself off, which left
+# this block showing all 66 museums in the country. Clear the row, then pick the governorate.
+tapw "All governorates"; sleep 3
 tapw "الإسكندرية" || tapw "Alexandria"; sleep 4
 inventory filtered; shot card-07-filtered.png; mapdesc
 zoomtill0 6
