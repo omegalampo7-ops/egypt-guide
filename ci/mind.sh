@@ -75,8 +75,35 @@ $ADB exec-out screencap -p > $OUT/mind-menu.png; say "FRAME bytes=$(stat -c%s $O
 say "TEXTS $(texts)"
 $ADB logcat -d 2>/dev/null | grep -i -m8 -E "FATAL|AndroidRuntime|Exception" | tr '\n' ' ' | sed 's/^/LOGCAT /' >> $LOG
 
+# The menu is English because the game follows the device language, and this emulator is en-US. A phone
+# set to Arabic should open it in Arabic; that is the question, so the device locale is switched and the
+# app is opened again. Both frames are kept: before and after.
+$ADB exec-out screencap -p > $OUT/menu-before.png; say "BEFORE bytes=$(stat -c%s $OUT/menu-before.png 2>/dev/null)"
+$ADB root >/dev/null 2>&1; sleep 3; $ADB wait-for-device
+say "LOCALE BEFORE $($ADB shell getprop persist.sys.locale | tr -d '\r') / $($ADB shell getprop ro.product.locale | tr -d '\r')"
+$ADB shell "setprop persist.sys.locale ar-EG; setprop persist.sys.language ar; setprop persist.sys.country EG" >/dev/null 2>&1
+$ADB reboot >/dev/null 2>&1; sleep 10
+timeout 200 $ADB wait-for-device
+for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 4; done
+sleep 12
+say "LOCALE AFTER $($ADB shell getprop persist.sys.locale | tr -d '\r')"
+$ADB shell input keyevent 82 >/dev/null 2>&1; sleep 2
+$ADB shell am start -n "$ACT" >/dev/null 2>&1; sleep 25
+for i in 1 2 3 4; do
+  f=$(focus)
+  case "$f" in
+    *ImmersiveModeConfirmation*) tapword "Got it"; sleep 3;;
+    *permissioncontroller*) $ADB shell input keyevent 66; sleep 3;;
+    *) break;;
+  esac
+done
+say "FOCUS4 $(focus)"
+$ADB exec-out screencap -p > $OUT/menu-arabic.png; say "AFTER bytes=$(stat -c%s $OUT/menu-arabic.png 2>/dev/null)"
+
 git checkout -q -B mind-out
 cp $OUT/mind-menu.png ./mind-menu.png 2>/dev/null
+cp $OUT/menu-before.png ./mind-menu-before.png 2>/dev/null
+cp $OUT/menu-arabic.png ./mind-menu-arabic.png 2>/dev/null
 cp /tmp/m.xml ./mind-screen.xml 2>/dev/null
 cp $LOG ./mind.log 2>/dev/null
 git add -A; git -c user.name=ci -c user.email=ci@local commit -qm mind
