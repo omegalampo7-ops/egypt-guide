@@ -1,0 +1,31 @@
+BUILD exit=0
+APK bytes=855738 sha256=77a1b1e85f5f9a0a
+Performing Streamed Install
+Success
+INSTALL exit=0
+VERSION     versionName=2.0.2
+NET ping: 
+FOCUS   mCurrentFocus=Window{8efb203 u0 com.omegalampo.sanaye3/com.omegalampo.sanaye3.MainActivity}
+FRAME s3app-1-start.png bytes=50430
+STEP1 صنايع | اختار إنت مين | أنا زبون — عايز صنايعي | أنا صنايعي — عايز طلبات
+TAP أنا زبون -> 540 480
+FRAME s3app-2-customer.png bytes=55438
+STEP2 صنايع | عايز صنايعي في إيه؟ | سباك | كهربائي | نجار | فني تكييف | رجوع
+TAP سباك -> 540 480
+FIELD 0 -> 540 1306
+FIELD 1 -> 540 1512
+FRAME s3app-3-filled.png bytes=87697
+STEP3 صنايع | عايز صنايعي في إيه؟ | سباك | كهربائي | نجار | فني تكييف | الصنعة: سباك | وصف المشكلة | sink is leaking under the basin | العنوان | street 5 building 12 | ابعت الطلب | رجوع
+TAP ابعت الطلب -> 540 1758
+FRAME s3app-4-sent.png bytes=110841
+STEP4 صنايع | عايز صنايعي في إيه؟ | سباك | كهربائي | نجار | فني تكييف | الصنعة: سباك | وصف المشكلة | مثال: حنفية في الحمام بتنقط | العنوان | مثال: شارع الجمهورية، المحلة | تم إرسال الطلب — رقم 10
+الصنايعية في سباك هيشوفوه. | ابعت الطلب | رجوع
+TAP رجوع -> 540 1988
+TAP أنا صنايعي -> 540 653
+TAP سباك -> 540 480
+FRAME s3app-5-craftsman.png bytes=96964
+STEP5 صنايع | إنت صنايعي في إيه؟ | سباك | كهربائي | نجار | فني تكييف | الطلبات في سباك | المشكلة: sink is leaking under the basin | العنوان: street 5 building 12 | استلم الطلب | 1 طلب في سباك | رجوع
+TAP استلم الطلب -> 540 1480
+FRAME s3app-6-taken.png bytes=75145
+STEP6 صنايع | إنت صنايعي في إيه؟ | سباك | كهربائي | نجار | فني تكييف | الطلبات في سباك | مفيش طلبات جديدة في سباك دلوقتي. | رجوع
+LOGCAT 12-10 14:01:40.499  6744  6744 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<< 12-10 14:01:40.503  6744  6744 I AndroidRuntime: Using default boot image 12-10 14:01:40.503  6744  6744 I AndroidRuntime: Leaving lock profiling enabled 12-10 14:01:40.574  6744  6744 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher 12-10 14:01:41.600  6744  6744 D AndroidRuntime: Shutting down VM 12-10 14:01:45.421   519  2415 W NotificationService: Toast already killed. pkg=com.omegalampo.sanaye3 token=android.os.BinderProxy@edcf731 12-10 14:01:50.769  6775  6775 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<< 12-10 14:01:50.772  6775  6775 I AndroidRuntime: Using default boot image 12-10 14:01:50.772  6775  6775 I AndroidRuntime: Leaving lock profiling enabled 12-10 14:01:50.842  6775  6775 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher 12-10 14:01:51.864  6775  6775 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@17f6f; boundsInParent: Rect(0, 0 - 976, 0); boundsInScreen: Rect(52, 1160 - 1028, 1160); boundsInWindow: Rect(52, 1160 - 1028, 1160); packageName: com.omegalampo.sanaye3; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false 12-10 14:01:51.873  6775  6775 D AndroidRuntime: Shutting down VM 
