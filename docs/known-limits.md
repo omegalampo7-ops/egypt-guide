@@ -33,3 +33,24 @@ through the same two calls the app and the panel make. Before the fix 4 of the 6
 install row and the post stayed. After `db/20261210-purge-coverage.sql`, 6 of 6 went, the reply under
 the post went with it, and a receipt row was written with the hashed install id and the counts. The
 test rows and the temporary admin key were removed in the same run.
+
+## Deleting a guide profile also deletes other people's replies (open, must be fixed before real users)
+
+Open item, 2026-12-11. Not a limit that was decided: a defect that was found and is being declared
+until it is fixed.
+
+`public.purge_guide_rows` runs `delete from public.posts where author_key = v_key`. Replies are rows
+in the same `posts` table, linked by `parent_id references public.posts(id) on delete cascade`, so:
+
+- the guide's own replies under other people's posts are deleted (intended), and
+- **other people's replies under the guide's posts are deleted too**, because they cascade with the
+  parent post. Those are words the guide never wrote, removed by the guide leaving.
+
+Fix to make: guide posts become a soft delete (hidden, identity stripped) instead of a hard delete, so
+replies by other people survive. To be done before any real user is on the app.
+
+Also measured at the same time: `purge_guide_rows` does not touch `public.consents`, so a guide who
+deletes their own profile keeps their consent row (install id, versions, accepted time). It is removed
+only through `admin_purge_install`, and only for the install id named in that request.
+
+Until the fix ships, the Terms of Use state the current behaviour in plain words.
