@@ -40,6 +40,11 @@ if [ -f ci/ENABLE_AD_PROOF ]; then
   exec bash "$(dirname "$0")/ad-request-proof.sh"
 fi
 
+# ci/RUN_WARSHA: ورشتك 1.1 first-run flow (sign up with email + password, post a request, see it as the workshop).
+if [ -f ci/RUN_WARSHA ]; then
+  exec bash "$(dirname "$0")/sana/warsha-flow.sh"
+fi
+
 # ci/RUN_SANA: صنايع 2.0.2 first-run flow (build, install, walk customer -> trade -> request).
 if [ -f ci/RUN_SANA ]; then
   exec bash "$(dirname "$0")/sana/sana-flow.sh"
