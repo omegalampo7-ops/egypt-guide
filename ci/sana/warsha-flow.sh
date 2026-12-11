@@ -68,6 +68,9 @@ PASS=$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 18)
 
 "$ADB" install -r ci/sana/warsha.apk 2>&1 | tail -2
 "$ADB" shell pm clear $PKG >/dev/null 2>&1
+# Run 48784618762: every frame was the system dialog "Allow ورشة to send you notifications?".
+# Grant it up front, and tap Allow anyway if a dialog still shows.
+"$ADB" shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 "$ADB" shell am start -n $PKG/.Main >/dev/null 2>&1
 sleep 10
 for i in $(seq 1 20); do
@@ -75,6 +78,12 @@ for i in $(seq 1 20); do
   case "$f" in *$PKG*) echo "FOREGROUND ok: $f"; break;; esac
   sleep 3
 done
+# dismiss any first-launch system dialog (notifications / battery)
+for dlg in "Allow" "Don’t allow" "OK"; do
+  c=$(coords "$dlg")
+  if [ -n "$c" ]; then echo "DIALOG '$dlg' -> $c"; "$ADB" shell input tap $c; sleep 3; break; fi
+done
+sleep 2
 echo "TEXTS 01: $(texts)"; shot 01-launch
 
 taptext "أنا صاحب سيارة" 5
