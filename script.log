@@ -1,0 +1,44 @@
+Performing Streamed Install
+Success
+FOREGROUND ok:   mCurrentFocus=Window{4d0f260 u0 com.omegalampo.moalem/com.omegalampo.moalem.Main}
+TEXTS 01: معلم | اختر نوع حسابك | أنا طالب أو وليّ أمر — أبحث عن مدرّس | أنا مدرّس — أريد طلبات الدروس
+SHOT 01-launch bytes=56668
+TAP 'أنا طالب أو وليّ أمر' -> 540 534
+TEXTS 02: معلم | سجل بإيميلك وكلمة سر (٦ حروف على الأقل). | الإيميل | كلمة السر | تسجيل جديد | دخول بكلمة السر
+SHOT 02-role-customer bytes=63583
+TAP field 0 -> 540 516
+TAP field 1 -> 540 659
+TEXTS 03: معلم | سجل بإيميلك وكلمة سر (٦ حروف على الأقل). | ci-moalem-twdwjvj3@example.com | •••••••••••••••••••• | تسجيل جديد | دخول بكلمة السر
+SHOT 03-signup-form bytes=130676
+TAP 'دخول بكلمة السر' -> 540 982
+TEXTS 04: معلم | اطلب مدرّسًا في دقيقة | المادة | رياضيات | لغة عربية | لغة إنجليزية | علوم | فيزياء | كيمياء | المادة المختارة: لم تُختر بعد | المرحلة والمطلوب (مثال: الصف الثالث الثانوي، مراجعة التفاضل) | المحافظة أو المنطقة | إرسال الطلب | تسجيل الخروج | تم
+SHOT 04-after-signup bytes=105279
+TAP 'رياضيات' -> 873 604
+TEXTS 05: معلم | اطلب مدرّسًا في دقيقة | المادة | ✓ رياضيات | لغة عربية | لغة إنجليزية | علوم | فيزياء | كيمياء | المادة المختارة: رياضيات | المرحلة والمطلوب (مثال: الصف الثالث الثانوي، مراجعة التفاضل) | المحافظة أو المنطقة | إرسال الطلب | تسجيل الخروج
+SHOT 05-service bytes=105012
+TAP field 0 -> 540 1001
+TAP field 1 -> 540 1144
+TEXTS 06: معلم | اطلب مدرّسًا في دقيقة | المادة | ✓ رياضيات | لغة عربية | لغة إنجليزية | علوم | فيزياء | كيمياء | المادة المختارة: رياضيات | El%athaleth%athanawi%arevision | Mahalla | إرسال الطلب | تسجيل الخروج
+SHOT 06-request-form bytes=154221
+TAP 'إرسال الطلب' -> 540 1305
+TEXTS 07: معلم | اطلب مدرّسًا في دقيقة | المادة | ✓ رياضيات | لغة عربية | لغة إنجليزية | علوم | فيزياء | كيمياء | المادة المختارة: رياضيات | المرحلة والمطلوب (مثال: الصف الثالث الثانوي، مراجعة التفاضل) | المحافظة أو المنطقة | إرسال الطلب | تسجيل الخروج | تم
+SHOT 07-sent bytes=106386
+TAP 'تسجيل الخروج' -> 540 1467
+TAP 'أنا مدرّس' -> 540 696
+TEXTS 08: معلم | سجل بإيميلك وكلمة سر (٦ حروف على الأقل). | الإيميل | كلمة السر | تسجيل جديد | دخول بكلمة السر
+SHOT 08-role-workshop bytes=64207
+MISS 'رياضيات'
+TEXTS 09: معلم | سجل بإيميلك وكلمة سر (٦ حروف على الأقل). | الإيميل | كلمة السر | تسجيل جديد | دخول بكلمة السر
+SHOT 09-workshop-requests bytes=64207
+TEXTS 10: معلم | سجل بإيميلك وكلمة سر (٦ حروف على الأقل). | الإيميل | كلمة السر | تسجيل جديد | دخول بكلمة السر
+SHOT 10-workshop-settled bytes=64207
+-rw-r--r-- 1 runner runner  56668 Dec 11 15:23 /tmp/moalem-shots/01-launch.png
+-rw-r--r-- 1 runner runner  63583 Dec 11 15:23 /tmp/moalem-shots/02-role-customer.png
+-rw-r--r-- 1 runner runner 130676 Dec 11 15:24 /tmp/moalem-shots/03-signup-form.png
+-rw-r--r-- 1 runner runner 105279 Dec 11 15:24 /tmp/moalem-shots/04-after-signup.png
+-rw-r--r-- 1 runner runner 105012 Dec 11 15:24 /tmp/moalem-shots/05-service.png
+-rw-r--r-- 1 runner runner 154221 Dec 11 15:25 /tmp/moalem-shots/06-request-form.png
+-rw-r--r-- 1 runner runner 106386 Dec 11 15:25 /tmp/moalem-shots/07-sent.png
+-rw-r--r-- 1 runner runner  64207 Dec 11 15:25 /tmp/moalem-shots/08-role-workshop.png
+-rw-r--r-- 1 runner runner  64207 Dec 11 15:25 /tmp/moalem-shots/09-workshop-requests.png
+-rw-r--r-- 1 runner runner  64207 Dec 11 15:25 /tmp/moalem-shots/10-workshop-settled.png
