@@ -1,0 +1,60 @@
+I/AccessibilityNodeInfoDumper( 6504): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ecc2; boundsInParent: Rect(0, 0 - 976, 147); boundsInScreen: Rect(52, 1664 - 1028, 1517); boundsInWindow: Rect(52, 1664 - 1028, 1517); packageName: com.omegalampo.sanaye3; className: android.widget.Button; text: رجوع; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+D/AndroidRuntime( 6504): Shutting down VM
+I/ImeTracker(  522): com.omegalampo.sanaye3:58ad8cd4: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SOFT_INPUT_BY_BACK_KEY
+D/CoreBackPreview(  522): Window{2351418 u0 com.omegalampo.sanaye3/com.omegalampo.sanaye3.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@5941c17, mPriority=0, mIsAnimationCallback=false}
+I/ImeTracker( 4877): com.omegalampo.sanaye3:60aa137e: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+I/ImeTracker(  522): com.omegalampo.sanaye3:60aa137e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/ImeTracker( 4877): com.omegalampo.sanaye3:58ad8cd4: onHidden
+D/AndroidRuntime( 6538): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6538): Using default boot image
+I/AndroidRuntime( 6538): Leaving lock profiling enabled
+D/AndroidRuntime( 6538): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 6538): Shutting down VM
+I/AppsFilter(  522): interaction: PackageSetting{28112ad com.omegalampo.sanaye3/10192} -> PackageSetting{323c4eb com.google.android.contacts/10155} BLOCKED
+E/FrameTracker( 4877): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@com.omegalampo.sanaye3>
+D/AndroidRuntime( 6571): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6571): Using default boot image
+I/AndroidRuntime( 6571): Leaving lock profiling enabled
+D/AndroidRuntime( 6571): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 6571): Shutting down VM
+D/AndroidRuntime( 6599): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6599): Using default boot image
+I/AndroidRuntime( 6599): Leaving lock profiling enabled
+D/AndroidRuntime( 6599): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 6599): Shutting down VM
+D/AndroidRuntime( 6705): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6705): Using default boot image
+I/AndroidRuntime( 6705): Leaving lock profiling enabled
+D/AndroidRuntime( 6705): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 6705): Shutting down VM
+I/ImeTracker( 4877): com.omegalampo.sanaye3:8044dc3a: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+I/ImeTracker(  522): com.omegalampo.sanaye3:8044dc3a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/AppsFilter(  522): interaction: PackageSetting{28112ad com.omegalampo.sanaye3/10192} -> PackageSetting{c6e62b2 com.google.android.contacts/10155} BLOCKED
+D/AndroidRuntime( 6736): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6736): Using default boot image
+I/AndroidRuntime( 6736): Leaving lock profiling enabled
+D/AndroidRuntime( 6736): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 6736): Shutting down VM
+I/AppsFilter(  522): interaction: PackageSetting{28112ad com.omegalampo.sanaye3/10192} -> PackageSetting{d124952 com.google.android.contacts/10155} BLOCKED
+D/AndroidRuntime( 6795): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6795): Using default boot image
+I/AndroidRuntime( 6795): Leaving lock profiling enabled
+D/AndroidRuntime( 6795): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 6795): Shutting down VM
+D/AndroidRuntime( 6817): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6817): Using default boot image
+I/AndroidRuntime( 6817): Leaving lock profiling enabled
+D/AndroidRuntime( 6817): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 6817): Shutting down VM
+D/AndroidRuntime( 6845): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6845): Using default boot image
+I/AndroidRuntime( 6845): Leaving lock profiling enabled
+D/AndroidRuntime( 6845): Calling main entry com.android.commands.uiautomator.Launcher
+I/AccessibilityNodeInfoDumper( 6845): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1437d; boundsInParent: Rect(0, 0 - 976, 0); boundsInScreen: Rect(52, 1160 - 1028, 1160); boundsInWindow: Rect(52, 1160 - 1028, 1160); packageName: com.omegalampo.sanaye3; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+D/AndroidRuntime( 6845): Shutting down VM
+D/AndroidRuntime( 6871): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6871): Using default boot image
+I/AndroidRuntime( 6871): Leaving lock profiling enabled
+D/AndroidRuntime( 6871): Calling main entry com.android.commands.uiautomator.Launcher
+I/AccessibilityNodeInfoDumper( 6871): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1438e; boundsInParent: Rect(0, 0 - 976, 0); boundsInScreen: Rect(52, 1160 - 1028, 1160); boundsInWindow: Rect(52, 1160 - 1028, 1160); packageName: com.omegalampo.sanaye3; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+D/AndroidRuntime( 6871): Shutting down VM
