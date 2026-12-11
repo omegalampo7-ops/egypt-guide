@@ -135,3 +135,10 @@ shot 07-after
 
 "$ADB" logcat -d -v brief | grep -iE "sanaye3|supabase|AndroidRuntime|FATAL" | tail -60 > "$OUT/logcat.txt"
 ls -l "$OUT"/*.png >&3
+# The workflow uploads no artifact, so publish the frames on a branch, like the gate shot does.
+cd "$GITHUB_WORKSPACE" || exit 0
+git config user.name "ci"; git config user.email "ci@example.com"
+git checkout --orphan sana-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp "$OUT"/*.png "$OUT"/script.log "$OUT"/logcat.txt . 2>/dev/null
+git add -A; git commit -qm "sanaye3 flow"; git push -f origin sana-out > "$OUT/push.log" 2>&1
+echo "PUSH SANA exit=$?" >&3
