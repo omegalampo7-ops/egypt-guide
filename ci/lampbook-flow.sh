@@ -32,13 +32,14 @@ shot 01-home
 say "FEED-LINE $($ADB logcat -d -s LAMPBOOK-FEED 2>/dev/null | tail -2 | tr '\n' ' ')"
 say "WEB-CONSOLE $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep -iE 'error|refused|blocked|cors' | tail -4 | tr '\n' ' ')"
 
-# the channel card is on the home screen at ~(840,1065) in 1080x2400; (960,2280) was a NASA source link
-$ADB shell input tap 840 1065 >/dev/null 2>&1; sleep 5
-say "FOCUS-AFTER-CHANNEL $(focus)"
+# «شاهد الآن» على كارت الفيديو في آخر الشاشة (735,2244 في 1080x2400) بيفتح المشغل جوّه التطبيق
+$ADB shell input tap 735 2244 >/dev/null 2>&1; sleep 6
+say "FOCUS-AFTER-OPEN $(focus)"
 shot 02-channel
 $ADB shell uiautomator dump /sdcard/l.xml >/dev/null 2>&1; $ADB shell cat /sdcard/l.xml > $OUT/panel.xml 2>/dev/null
-say "PANELNODES $(grep -o 'text=\"[^\"]*\"' $OUT/panel.xml 2>/dev/null | head -20 | tr '\n' ' ')"
-$ADB shell input tap 540 1206 >/dev/null 2>&1; sleep 12
+say "PANELNODES $(grep -o 'text=\"[^\"]*\"' $OUT/panel.xml 2>/dev/null | head -12 | tr '\n' ' ')"
+# وسط الإطار = زرار التشغيل بتاع يوتيوب
+$ADB shell input tap 540 1200 >/dev/null 2>&1; sleep 16
 say "FOCUS-AFTER-TAP $(focus)"
 shot 03-watch
 say "IFRAME $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep -iE 'youtube|embed|ytimg|nocookie' | tail -6 | tr '\n' ' ')"
