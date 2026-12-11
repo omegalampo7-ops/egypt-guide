@@ -45,20 +45,36 @@ fi
 # languages, then publishes only those frames.
 if [ -f ci/ENABLE_GATE_SHOT ]; then
   APK_DBG=$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)
-  adb install -r "$APK_DBG" >/dev/null 2>&1 || true
-  grab_gate() { # $1 = label
-    adb shell pm clear $PKG >/dev/null 2>&1
-    sleep 2
-    adb shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1
-    sleep 12; adb exec-out screencap -p > "/tmp/shots/gate-$1-12s.png"
-    sleep 6;  adb exec-out screencap -p > "/tmp/shots/gate-$1-18s.png"
-    echo "GATE $1 bytes $(stat -c%s "/tmp/shots/gate-$1-12s.png" 2>/dev/null) $(stat -c%s "/tmp/shots/gate-$1-18s.png" 2>/dev/null)" >&3
+  [ -s "$APK_DBG" ] || { echo "GATE no debug APK to install" >&3; exit 1; }
+  # $ADB, not a bare adb: on this runner adb is not on PATH here, and a bare call returned nothing,
+  # which is how the first attempt produced four zero-byte files and still reported success.
+  "$ADB" install -r "$APK_DBG" >/dev/null 2>&1 || { echo "GATE install failed" >&3; exit 1; }
+  grab_shot() { # $1 = label, $2 = wait seconds, $3 = suffix
+    sleep "$2"
+    "$ADB" exec-out screencap -p > "/tmp/shots/gate-$1-$3.png" 2>/dev/null
+    local n; n=$(stat -c%s "/tmp/shots/gate-$1-$3.png" 2>/dev/null || echo 0)
+    if [ "$n" -lt 50000 ]; then
+      sleep 4
+      "$ADB" exec-out screencap -p > "/tmp/shots/gate-$1-$3.png" 2>/dev/null
+      n=$(stat -c%s "/tmp/shots/gate-$1-$3.png" 2>/dev/null || echo 0)
+    fi
+    echo "GATE $1 $3 bytes=$n" >&3
   }
-  adb shell settings put system system_locales ar-EG >/dev/null 2>&1
+  grab_gate() { # $1 = label
+    "$ADB" shell pm clear $PKG >/dev/null 2>&1
+    sleep 2
+    "$ADB" shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1
+    grab_shot "$1" 12 12s
+    grab_shot "$1" 6 18s
+  }
+  "$ADB" shell settings put system system_locales ar-EG >/dev/null 2>&1
   grab_gate ar
-  adb shell settings put system system_locales en-US >/dev/null 2>&1
+  "$ADB" shell settings put system system_locales en-US >/dev/null 2>&1
   sleep 3
   grab_gate en
+  BIG=$(ls -l /tmp/shots/gate-*.png 2>/dev/null | awk '$5>50000' | wc -l)
+  echo "GATE usable frames=$BIG of 4" >&3
+  [ "$BIG" -ge 1 ] || { echo "GATE all frames empty" >&3; exit 1; }
   cd $GITHUB_WORKSPACE
   git config user.name "ci"; git config user.email "ci@example.com"
   git checkout --orphan gate-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
