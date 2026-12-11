@@ -52,6 +52,7 @@ const val TERMS_SUPPORT_EMAIL = "omegasong9@gmail.com"
 // The public copy of the terms, served without a sign-in, and the same link the store listing and the
 // data-deletion entry use. The gate and the settings both open this one, never a private file.
 const val PUBLIC_TERMS_URL = "https://omegalampo7-ops.github.io/egypt-guide/terms.html"
+const val PUBLIC_PRIVACY_URL = "https://omegalampo7-ops.github.io/egypt-guide/privacy.html"
 
 // Copied word for word from the legal document the owner delivered. It is here, in the app, and it is
 // the same text the gate shows and the links open. A new version of the document means a new version

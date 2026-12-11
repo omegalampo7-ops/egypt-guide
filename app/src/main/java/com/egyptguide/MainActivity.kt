@@ -485,6 +485,14 @@ fun OpenRequestForm(prefs: Prefs) {
     if (showCity) CityPickerDialog(t("City", "المدينة"), city, { city = it; showCity = false }, { showCity = false })
     OutlinedTextField(notes, { notes = it }, Modifier.fillMaxWidth(), label = { Text(t("Where do you want to go? Any notes", "عايز تروح فين؟ أي ملاحظات")) }, minLines = 2)
     Text(t("You agree the price with the guide directly, in cash.", "هتتفق على السعر مع المرشد مباشرة، كاش."), fontSize = 13.sp, color = Color.DarkGray)
+    // A guide hands over a name, a city, a photo and a licence number, and it leaves Egypt. That has
+    // to be said on the screen where it is collected, in the same size as the declarations above,
+    // with the policy one tap away. Not a checkbox: the publication consent above already exists.
+    Text(t("Your data — name, city, languages, price, bio and photo — is stored on Supabase servers outside Egypt, and appears to tourists after the profile is reviewed.",
+           "بياناتك — الاسم والمدينة واللغات والسعر والنبذة والصورة — بتتخزن على خوادم Supabase خارج مصر، وتظهر للسايحين بعد مراجعة الملف."), fontSize = 13.sp)
+    TextButton(onClick = { openUrl(ctx, PUBLIC_PRIVACY_URL) }) {
+      Text(t("Privacy Policy", "سياسة الخصوصية"), fontSize = 13.sp)
+    }
     err?.let { Text(it, color = Color.Red) }
     Button(
       onClick = {
