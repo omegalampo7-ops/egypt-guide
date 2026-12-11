@@ -129,18 +129,24 @@ def main():
     if not terms_const or not privacy_const:
         raise SystemExit("version constants are missing from Consent.kt")
 
+    # Terms and privacy move independently: the terms went to 1.3 on 2026-12-11 (deletion clause),
+    # the privacy policy stayed at 1.2. Each document is checked against the constant that owns it,
+    # and the terms must name the SAME version in both languages, so one language cannot quietly
+    # stay behind the other.
+    terms_want = terms_const.group(1).rsplit("v", 1)[-1]
+    privacy_want = privacy_const.group(1).rsplit("-", 1)[-1]
     for asset in ("terms_ar.txt", "terms_en.txt"):
         line = version_line(read(asset))
-        if "١٫٢" not in line and "1.2" not in line:
-            problems.append("%s does not say version 1.2: %r" % (asset, line))
+        if terms_want not in line:
+            problems.append("%s says %r but TERMS_VERSION is %s" % (asset, line, terms_want))
     for asset in ("privacy_ar.txt", "privacy_en.txt"):
         line = version_line(read(asset))
-        if "١٫٢" not in line and "1.2" not in line:
-            problems.append("%s does not say version 1.2: %r" % (asset, line))
-    if not terms_const.group(1).endswith("v1.2"):
-        problems.append("TERMS_VERSION is %s but the documents say 1.2" % terms_const.group(1))
-    if privacy_const.group(1) != "privacy-1.2":
-        problems.append("PRIVACY_VER is %s but the documents say 1.2" % privacy_const.group(1))
+        if privacy_want not in line:
+            problems.append("%s says %r but PRIVACY_VER is %s" % (asset, line, privacy_want))
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}-legal-v\d+\.\d+", terms_const.group(1)):
+        problems.append("TERMS_VERSION is not a dated legal version: %s" % terms_const.group(1))
+    if not re.fullmatch(r"privacy-\d+\.\d+", privacy_const.group(1)):
+        problems.append("PRIVACY_VER is not a privacy version: %s" % privacy_const.group(1))
 
     if check:
         if changed:
