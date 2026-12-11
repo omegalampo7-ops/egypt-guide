@@ -36,7 +36,8 @@ say "FEED-LINE2 $($ADB logcat -d -s LAMPBOOK-FEED 2>/dev/null | tail -1)"
 $ADB shell input tap 960 1200 >/dev/null 2>&1; sleep 8
 shot 03-watch
 say "FEED-LINE3 $($ADB logcat -d -s LAMPBOOK-FEED 2>/dev/null | tail -1)"
-say "WEB-CONSOLE2 $($ADB logcat -d -s LampBookWeb 2>/dev/null | tail -4 | tr '\n' ' ')"
+say "WEB-CONSOLE2 $($ADB logcat -d -s LampBookWeb 2>/dev/null | tail -6 | tr '\n' ' ')"
+say "PROBE $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep PROBE | tail -2 | tr '\n' ' ')"
 $ADB logcat -d 2>/dev/null | grep -i -m5 -E 'FATAL|ANR' | tr '\n' ' ' | sed 's/^/CRASH /' >> $LOG
 
 cd $GITHUB_WORKSPACE
