@@ -69,7 +69,9 @@ shot 01-menu
 tap gear 670 1346 7
 shot 02-settings
 same 01-menu 02-settings && say "MISS settings: frame identical to the menu"
-$ADB shell input keyevent 4 >/dev/null 2>&1; sleep 5
+# BACK leaves the game entirely (runs 48816346674 and 48818468183 both landed on the launcher here).
+# The settings screen has its own «رجوع» button at the bottom centre: (270,1160) half size.
+tap back 540 2320 6
 shot 02b-back-to-menu
 same 02-settings 02b-back-to-menu && say "MISS back: still on settings"
 
