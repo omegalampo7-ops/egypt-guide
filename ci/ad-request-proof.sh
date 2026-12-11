@@ -60,3 +60,15 @@ $ADB shell settings put global ump_debug_offline 1 >/dev/null 2>&1
 launch; report offline
 $ADB shell settings delete global ump_debug_offline >/dev/null 2>&1
 say "PROOF done $(date -u +%FT%TZ)"
+
+# Evidence has to leave the runner. shots.sh redirects stdout into /tmp/shots/script.log and never
+# uploads an artifact, so a green run with the PROOF lines buried in a temp file proves nothing.
+# Push the log itself to a branch, the same way the screenshot tour does.
+cd "$(git rev-parse --show-toplevel)" 2>/dev/null || exit 0
+cp "$LOG" ./ad-proof.log
+git checkout --orphan proof-out >/dev/null 2>&1 || git checkout -f proof-out >/dev/null 2>&1
+cp "$LOG" ./ad-proof.log
+git add -f ad-proof.log >/dev/null 2>&1
+git -c user.email=ci@lampo.local -c user.name=ci commit -qm "ad-request proof $(date -u +%FT%TZ)" >/dev/null 2>&1
+git push -f origin proof-out > "$OUT/push-proof.log" 2>&1
+echo "PROOF pushed proof-out rc=$?"
