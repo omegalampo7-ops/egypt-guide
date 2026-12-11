@@ -109,12 +109,19 @@ run_one() {
   say "SEARCHLINES $($ADB logcat -d -s DYD 2>/dev/null | grep -c 'search')"
 }
 
-say "PKG-ADBKEYBOARD $($ADB shell pm list packages 2>/dev/null | grep -i adbkeyboard | tr -d '\r')"
 $ADB install -r ci/sana/ADBKeyboard.apk >> $LOG 2>&1; say "ADBKB-INSTALL exit=$?"
+# run 1 ran `ime enable` the moment install returned and the package manager had not registered the
+# service yet: "Unknown input method". Wait for the package to appear before touching the IME list.
+for i in $(seq 1 15); do
+  P=$($ADB shell pm list packages 2>/dev/null | grep -c adbkeyboard)
+  [ "$P" != "0" ] && break
+  sleep 2
+done
+say "PKG-ADBKEYBOARD $($ADB shell pm list packages 2>/dev/null | grep -i adbkeyboard | tr -d '\r') after $i tries"
 say "IMES $($ADB shell ime list -s 2>/dev/null | tr '\n' ' ' | tr -d '\r')"
-$ADB shell ime enable com.android.adbkeyboard/.AdbIME 2>&1 | tr -d '\r' | sed 's/^/IME-ENABLE /' >> $LOG
-$ADB shell ime set com.android.adbkeyboard/.AdbIME 2>&1 | tr -d '\r' | sed 's/^/IME-SET /' >> $LOG
-sleep 3
+$ADB shell ime enable com.android.adbkeyboard/com.android.adbkeyboard.AdbIME 2>&1 | tr -d '\r' | sed 's/^/IME-ENABLE /' >> $LOG
+$ADB shell ime set com.android.adbkeyboard/com.android.adbkeyboard.AdbIME 2>&1 | tr -d '\r' | sed 's/^/IME-SET /' >> $LOG
+sleep 4
 say "IME-DEFAULT $($ADB shell settings get secure default_input_method 2>/dev/null | tr -d '\r')"
 
 run_one 2.14 https://github.com/omegalampo7-ops/discover-your-disease/releases/download/v2.14/discover-your-disease-2.14.apk
