@@ -67,10 +67,21 @@ if [ -f ci/ENABLE_GATE_SHOT ]; then
     grab_shot "$1" 12 12s
     grab_shot "$1" 6 18s
   }
-  "$ADB" shell settings put system system_locales ar-EG >/dev/null 2>&1
+  # Run 48760617586 captured the "ar" frames in English: `settings put system system_locales ar-EG`
+  # alone does not change what the app resolves at launch. Set the persisted system locale and
+  # restart zygote instead, then wait for boot before capturing.
+  set_locale() { # $1 = ar-EG | en-US
+    "$ADB" root >/dev/null 2>&1 || true; sleep 2
+    "$ADB" shell settings put system system_locales "$1" >/dev/null 2>&1
+    "$ADB" shell setprop persist.sys.locale "$1" >/dev/null 2>&1
+    "$ADB" shell 'setprop ctl.restart zygote' >/dev/null 2>&1
+    for i in $(seq 1 40); do [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 3; done
+    sleep 12
+    echo "GATE locale=$("$ADB" shell getprop persist.sys.locale | tr -d '\r') system_locales=$("$ADB" shell settings get system system_locales | tr -d '\r')" >&3
+  }
+  set_locale ar-EG
   grab_gate ar
-  "$ADB" shell settings put system system_locales en-US >/dev/null 2>&1
-  sleep 3
+  set_locale en-US
   grab_gate en
   BIG=$(ls -l /tmp/shots/gate-*.png 2>/dev/null | awk '$5>50000' | wc -l)
   echo "GATE usable frames=$BIG of 4" >&3
