@@ -38,7 +38,7 @@ say "FOCUS-AFTER-CHANNEL $(focus)"
 shot 02-channel
 $ADB shell uiautomator dump /sdcard/l.xml >/dev/null 2>&1; $ADB shell cat /sdcard/l.xml > $OUT/panel.xml 2>/dev/null
 say "PANELNODES $(grep -o 'text=\"[^\"]*\"' $OUT/panel.xml 2>/dev/null | head -20 | tr '\n' ' ')"
-$ADB shell input tap 540 900 >/dev/null 2>&1; sleep 10
+$ADB shell input tap 540 1206 >/dev/null 2>&1; sleep 12
 say "FOCUS-AFTER-TAP $(focus)"
 shot 03-watch
 say "IFRAME $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep -iE 'youtube|embed|ytimg|nocookie' | tail -6 | tr '\n' ' ')"
