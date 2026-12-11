@@ -42,6 +42,10 @@ $ADB logcat -d -s DYD 2>/dev/null | grep -E 'search "|dydbench' > $OUT/lines.txt
 say "SEARCHLINES $(grep -c 'search "' $OUT/lines.txt)"
 cat $OUT/lines.txt | sed 's/^/LINE /' >> $LOG
 $ADB logcat -d 2>/dev/null | grep -i -m5 -E 'FATAL|ANR' | tr '\n' ' ' | sed 's/^/CRASH /' >> $LOG
+# the app died right after the fourth string was set: keep the whole trace, not just the first line
+$ADB logcat -d 2>/dev/null | sed -n '/FATAL EXCEPTION/,/^$/p' | head -40 > $OUT/stack.txt
+say "STACKTRACE $(head -3 $OUT/stack.txt | tr '\n' ' ')"
+cp $OUT/stack.txt . 2>/dev/null
 
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
