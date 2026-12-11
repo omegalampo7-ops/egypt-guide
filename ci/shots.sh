@@ -1662,6 +1662,18 @@ LEFT=$(curl -s -X POST "$API/rest/v1/rpc/admin_test_bookings" -H "apikey: $ANONK
 echo "CI BOOKINGS after delete: $LEFT" >> $OUT/tour.log
 case "$LEFT" in *'"code"'*) fail "the post-delete booking read returned an error: $LEFT" ;; *'"status"'*) fail "a CI booking survived the delete: $LEFT" ;; *) echo "STEP test bookings gone (contact $GUCONTACT has no row)" >> $OUT/tour.log ;; esac
 
+# The consent gate only exists on a first launch: everything above runs after it was accepted, so the
+# one screen a new person actually meets was never captured. Clear the app data, launch, and shoot the
+# first frame before anything can be tapped.
+adb shell pm clear $PKG >/dev/null 2>&1
+sleep 2
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 12
+shot gate-01-first-launch
+sleep 4
+shot gate-02-settled
+echo "GATE-CAPTURED $(ls $OUT/gate-*.png 2>/dev/null | wc -l) files" >> $OUT/tour.log
+
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
 git checkout --orphan shots-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
