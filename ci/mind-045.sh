@@ -31,16 +31,28 @@ sleep 12
 say "LOCALE AFTER $($ADB shell getprop persist.sys.locale | tr -d '\r')"
 $ADB shell wm size | tr -d '\r' | sed 's/^/SIZE /' >> $LOG
 $ADB shell input keyevent 82 >/dev/null 2>&1; sleep 2
-$ADB shell am start -n "$ACT" >/dev/null 2>&1; sleep 30
-for i in 1 2 3 4; do
-  f=$(focus)
-  case "$f" in
-    *ImmersiveModeConfirmation*) $ADB shell input tap 960 620; sleep 3;;
-    *permissioncontroller*|*GrantPermissions*) $ADB shell input keyevent 66; sleep 3;;
-    *) break;;
-  esac
+# The first attempt (run 48812593752) went green with five frames of the launcher: the activity was
+# started too early after the locale reboot and never took the window. Wait for it, and refuse to
+# photograph anything that is not the game.
+GAME=0
+for attempt in 1 2 3 4 5 6; do
+  $ADB shell am start -n "$ACT" >/dev/null 2>&1
+  for i in $(seq 1 15); do
+    sleep 6
+    f=$(focus)
+    case "$f" in
+      *mindustry*) GAME=1; say "FOCUS GAME on attempt $attempt: $f"; break;;
+      *ImmersiveModeConfirmation*) $ADB shell input tap 960 620;;
+      *permissioncontroller*|*GrantPermissions*) $ADB shell input keyevent 66;;
+    esac
+  done
+  [ "$GAME" = "1" ] && break
+  say "NOT FOCUSED attempt $attempt: $(focus)"
 done
-say "FOCUS $(focus)"
+if [ "$GAME" != "1" ]; then
+  say "FAIL: the game never took the window after 6 attempts; the frames below are not the game"
+  $ADB logcat -d 2>/dev/null | grep -i -m20 -E 'anuke|mindustry|FATAL' | tr '\n' ' ' | sed 's/^/GAMELOGCAT /' >> $LOG
+fi
 sleep 6
 shot 01-menu
 
