@@ -10,6 +10,9 @@ shot() { $ADB exec-out screencap -p > $OUT/$1.png 2>/dev/null; say "SHOT $1 byte
 
 $ADB uninstall com.omegasong.lampbook >/dev/null 2>&1
 $ADB install -r ci/sana/lampbook.apk >> $LOG 2>&1; say "INSTALL exit=$?"
+say "PING-IP $($ADB shell ping -c 2 -W 2 8.8.8.8 2>&1 | tail -2 | tr '\n' ' ' | tr -d '\r')"
+say "PING-HOST $($ADB shell ping -c 2 -W 2 raw.githubusercontent.com 2>&1 | tail -2 | tr '\n' ' ' | tr -d '\r')"
+say "DNS $($ADB shell getprop net.dns1 2>/dev/null | tr -d '\r')"
 $ADB logcat -c >/dev/null 2>&1
 GAME=0
 for attempt in 1 2 3 4 5; do
