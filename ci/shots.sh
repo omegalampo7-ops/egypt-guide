@@ -41,6 +41,9 @@ if [ -f ci/ENABLE_AD_PROOF ]; then
 fi
 
 # ci/RUN_MOALEM: معلم 1.1 first-run flow (sign in, post a lesson request, see it as the teacher).
+if [ -f ci/RUN_DYDB ]; then
+  exec bash "$(dirname "$0")/dyd-bench2.sh"
+fi
 if [ -f ci/RUN_LAMP ]; then
   exec bash "$(dirname "$0")/lampbook-flow.sh"
 fi

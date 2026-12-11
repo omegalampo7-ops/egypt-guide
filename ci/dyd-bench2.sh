@@ -1,0 +1,35 @@
+#!/bin/bash
+# discover-your-disease: the same search function, driven with prepared Arabic text, letter by letter.
+# adb cannot type Arabic and the ADBKeyboard IME does not register on Android 14, so the app takes a
+# list in an intent extra and puts each string into the same EditText a person types into.
+set +e
+OUT=/tmp/dyd2; rm -rf $OUT; mkdir -p $OUT
+ADB=${ADB:-$ANDROID_HOME/platform-tools/adb}
+LOG=$OUT/bench.log
+say() { echo "$@" >> $LOG; echo "$@" >&3; }
+focus() { $ADB shell dumpsys window 2>/dev/null | grep -m1 'mCurrentFocus' | tr -d '\r'; }
+shot() { $ADB exec-out screencap -p > $OUT/$1.png 2>/dev/null; say "SHOT $1 bytes=$(stat -c%s $OUT/$1.png 2>/dev/null)"; }
+
+$ADB uninstall com.lampo.discoverdisease >/dev/null 2>&1
+$ADB install -r ci/sana/dyd-bench.apk >> $LOG 2>&1; say "INSTALL exit=$?"
+$ADB logcat -c >/dev/null 2>&1
+$ADB shell am start -n com.lampo.discoverdisease/.MainActivity --es dydbench "س,سن,سنا,سناب,سنابل,سخونية,كحة" >/dev/null 2>&1
+GAME=0
+for i in $(seq 1 12); do sleep 4; case "$(focus)" in *discoverdisease*) GAME=1; break;; esac; done
+say "FOCUS $GAME $(focus)"
+sleep 10
+$ADB shell input tap 540 1850 >/dev/null 2>&1; sleep 2   # «فهمت، يلا» sits low in the dialog
+shot 01-typed
+sleep 18
+shot 02-settled
+$ADB logcat -d -s DYD 2>/dev/null | grep -E 'search "|dydbench' > $OUT/lines.txt
+say "SEARCHLINES $(grep -c 'search "' $OUT/lines.txt)"
+cat $OUT/lines.txt | sed 's/^/LINE /' >> $LOG
+$ADB logcat -d 2>/dev/null | grep -i -m5 -E 'FATAL|ANR' | tr '\n' ' ' | sed 's/^/CRASH /' >> $LOG
+
+cd $GITHUB_WORKSPACE
+git config user.name "ci"; git config user.email "ci@example.com"
+git checkout --orphan dyd-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp $OUT/*.png . 2>/dev/null; cp $LOG ./bench.log 2>/dev/null; cp $OUT/lines.txt . 2>/dev/null
+git add -A; git commit -qm bench2; git push -f origin dyd-out > $OUT/push.log 2>&1
+say "PUSH $(tail -1 $OUT/push.log)"
