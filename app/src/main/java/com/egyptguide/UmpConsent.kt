@@ -74,7 +74,7 @@ object UmpConsent {
     val ds = ConsentDebugSettings.Builder(activity)
     if (!dev.isNullOrBlank()) ds.addTestDeviceHashedId(dev)
     if (geo == "eea") ds.setDebugGeography(ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA)
-    b.setDebugSettings(ds.build())
+    b.setConsentDebugSettings(ds.build())
   }
 
   private fun startAds(activity: Activity) {
