@@ -40,6 +40,34 @@ if [ -f ci/ENABLE_AD_PROOF ]; then
   exec bash "$(dirname "$0")/ad-request-proof.sh"
 fi
 
+# ci/ENABLE_GATE_SHOT: the consent gate only exists on a first launch, and the tour above always runs
+# after it was accepted. This branch clears the app data and shoots the first screen in both
+# languages, then publishes only those frames.
+if [ -f ci/ENABLE_GATE_SHOT ]; then
+  APK_DBG=$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)
+  adb install -r "$APK_DBG" >/dev/null 2>&1 || true
+  grab_gate() { # $1 = label
+    adb shell pm clear $PKG >/dev/null 2>&1
+    sleep 2
+    adb shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1
+    sleep 12; adb exec-out screencap -p > "/tmp/shots/gate-$1-12s.png"
+    sleep 6;  adb exec-out screencap -p > "/tmp/shots/gate-$1-18s.png"
+    echo "GATE $1 bytes $(stat -c%s "/tmp/shots/gate-$1-12s.png" 2>/dev/null) $(stat -c%s "/tmp/shots/gate-$1-18s.png" 2>/dev/null)" >&3
+  }
+  adb shell settings put system system_locales ar-EG >/dev/null 2>&1
+  grab_gate ar
+  adb shell settings put system system_locales en-US >/dev/null 2>&1
+  sleep 3
+  grab_gate en
+  cd $GITHUB_WORKSPACE
+  git config user.name "ci"; git config user.email "ci@example.com"
+  git checkout --orphan gate-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+  cp /tmp/shots/gate-*.png . 2>/dev/null
+  git add -A; git commit -qm gate; git push -f origin gate-out > /tmp/shots/push-gate.log 2>&1
+  echo "PUSH GATE exit=$?" >&3
+  exit 0
+fi
+
 # Lampo Note: install the APK a visitor downloads from itch and look at its first screen.
 if [ -f ci/lampo-check ]; then
   bash ci/lampo-check.sh
