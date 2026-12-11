@@ -43,14 +43,16 @@ say "SEARCHLINES $(grep -c 'search "' $OUT/lines.txt)"
 cat $OUT/lines.txt | sed 's/^/LINE /' >> $LOG
 $ADB logcat -d 2>/dev/null | grep -i -m5 -E 'FATAL|ANR' | tr '\n' ' ' | sed 's/^/CRASH /' >> $LOG
 # the app died right after the fourth string was set: keep the whole trace, not just the first line
-$ADB logcat -d -s AndroidRuntime 2>/dev/null | head -60 > $OUT/stack.txt
-$ADB logcat -d 2>/dev/null | grep -A40 'FATAL EXCEPTION' | head -50 >> $OUT/stack.txt
+$ADB logcat -d -s AndroidRuntime 2>/dev/null > $OUT/stack.txt
+$ADB logcat -d 2>/dev/null | grep -A60 'FATAL EXCEPTION' >> $OUT/stack.txt
+say "STACKBYTES $(stat -c%s $OUT/stack.txt 2>/dev/null)"
+say "STACKFRAMES $(grep -c 'at com.lampo' $OUT/stack.txt 2>/dev/null)"
 say "STACKTRACE $(head -3 $OUT/stack.txt | tr '\n' ' ')"
 cp $OUT/stack.txt . 2>/dev/null
 
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
 git checkout --orphan dyd-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-cp $OUT/*.png . 2>/dev/null; cp $LOG ./bench.log 2>/dev/null; cp $OUT/lines.txt . 2>/dev/null
+cp $OUT/*.png . 2>/dev/null; cp $LOG ./bench.log 2>/dev/null; cp $OUT/lines.txt . 2>/dev/null; cp $OUT/stack.txt . 2>/dev/null
 git add -A; git commit -qm bench2; git push -f origin dyd-out > $OUT/push.log 2>&1
 say "PUSH $(tail -1 $OUT/push.log)"
