@@ -47,7 +47,7 @@ import kotlinx.coroutines.launch
  * The terms and the privacy notice. The legal study's final wording replaces these two strings and
  * the version below moves with it: a new version means everyone is asked again.
  */
-const val TERMS_VERSION = "2026-12-10-legal-v1.2"
+const val TERMS_VERSION = "2026-12-11-legal-v1.3"
 const val TERMS_SUPPORT_EMAIL = "omegasong9@gmail.com"
 // The public copy of the terms, served without a sign-in, and the same link the store listing and the
 // data-deletion entry use. The gate and the settings both open this one, never a private file.
@@ -58,7 +58,7 @@ const val PUBLIC_TERMS_URL = "https://omegalampo7-ops.github.io/egypt-guide/term
 // string above, and everyone is asked again.
 const val TERMS_TEXT_AR = """شروط الاستخدام
 
-النسخة ١٫٢ — آخر تحديث: ١٠ ديسمبر ٢٠٢٦.
+النسخة ١٫٣ — آخر تحديث: ١١ ديسمبر ٢٠٢٦.
 
 بند ١: عن التطبيق
 
@@ -124,9 +124,13 @@ const val TERMS_TEXT_AR = """شروط الاستخدام
 
 بند ١٣: حذف البيانات
 
-يمكنك طلب حذف بياناتك من وظيفة الحذف في التطبيق أو بإرسال طلب إلى omegasong9@gmail.com. نراجع الطلب ونتابع معك. إذا كان لديك طلب رحلة مقبول لم ينته، قد تحتاج إلى إغلاقه قبل حذف ملف المرشد.
+يمكنك طلب حذف بياناتك من وظيفة الحذف في التطبيق أو بإرسال طلب إلى omegasong9@gmail.com. نراجع الطلب ونتابع معك.
 
-آخر تحديث: ١٠ ديسمبر ٢٠٢٦. الإصدار ١٫٢.
+إذا كنت مرشداً، لا يُحذف ملفك إذا كانت لديك رحلة مقبولة لم تنتهِ، إلى أن تنهيها أو تلغيها. عند حذف ملفك، يُحذف ملفك ومنشوراتك وردودك، وتُحذف معها ردود المستخدمين الآخرين على منشوراتك، لأن الردود مرتبطة بالمنشور نفسه. تتحول طلباتك التي حالتها «مطلوب» إلى «ملغى». تظل حجوزاتك ظاهرة في حسابات السائحين، لكن يُزال منها معرّف المرشد والتقييم والمراجعة. ويبقى سجل موافقتك على الشروط محفوظاً.
+
+إذا كنت سائحاً، تُحذف حجوزاتك وشكاواك وطلبات إضافة الأماكن ومنشوراتك وردودك وسجلات موافقتك وسجل تثبيت التطبيق. يبقى صف طلب الحذف من دون معرّف لك.
+
+آخر تحديث: ١١ ديسمبر ٢٠٢٦. الإصدار ١٫٣.
 
 الجهة المسؤولة عن تشغيل التطبيق: «مرشد مصر». للتواصل: omegasong9@gmail.com."""
 
@@ -192,7 +196,7 @@ const val PRIVACY_TEXT_AR = """سياسة الخصوصية
 
 const val TERMS_TEXT_EN = """Terms of Use
 
-Version 1.2. Last updated: 10 December 2026.
+Version 1.3. Last updated: 11 December 2026.
 
 Clause 1: About the app
 
@@ -258,9 +262,13 @@ If we change the terms, we publish a new version number and date. The app's cons
 
 Clause 13: Deleting data
 
-You can request deletion of your data using the deletion feature in the app or by emailing omegasong9@gmail.com. We review the request and follow up with you. If you have an accepted trip that has not ended, you may need to close it before your guide profile can be deleted.
+You can request deletion of your data using the deletion feature in the app or by emailing omegasong9@gmail.com. We review the request and follow up with you.
 
-Last updated: 10 December 2026. Version 1.2.
+If you are a guide, your profile is not deleted while you have an accepted trip that has not ended, until you finish or cancel it. When your profile is deleted, your profile and posts are deleted, along with your replies and other users' replies to your posts, because the replies are linked to the post itself. Your requests with the status "requested" are changed to "cancelled". Your bookings remain visible in tourists' accounts, but the guide ID, rating, and review are removed from them. Your terms consent record is retained.
+
+If you are a tourist, your bookings, complaints, place-addition requests, posts, replies, consent records, and install record are deleted. The deletion-request row remains without an identifier for you.
+
+Last updated: 11 December 2026. Version 1.3.
 
 The app operator: Egypt Guide. Contact: omegasong9@gmail.com."""
 
@@ -332,7 +340,7 @@ fun appVersion(ctx: Context): String =
   try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
 
 const val PRIVACY_VER = "privacy-1.2"
-const val GATE_VER = "gate-1.2"
+const val GATE_VER = "gate-1.3"
 const val GUIDE_VER = "guide-1.0"
 
 // The exact words the gate shows, copied from the legal document the owner delivered. The sha256 of this
@@ -408,7 +416,7 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
     }
     // Three consents, each given on its own. None is ticked for anybody, and the cross-border transfer
     // is never folded into the other two.
-    ConsentRow(agreeTerms, { agreeTerms = it }, g("I agree to the Terms of Use (version 1.2).", "أوافق على شروط الاستخدام (نسخة ١٫٢)."))
+    ConsentRow(agreeTerms, { agreeTerms = it }, g("I agree to the Terms of Use (version 1.3).", "أوافق على شروط الاستخدام (نسخة ١٫٣)."))
     ConsentRow(agreePrivacy, { agreePrivacy = it }, g("I agree to the Privacy Policy (version 1.2).", "أوافق على سياسة الخصوصية (نسخة ١٫٢)."))
     ConsentRow(agreeTransfer, { agreeTransfer = it },
       g("I agree that my data is transferred and stored outside Egypt, hosted on Supabase, and that the app shows ads through Google AdMob.",

@@ -92,11 +92,19 @@ def page(text, title, lang, direction):
     return head + page_body(text) + "\n</body>\n</html>\n"
 
 
+ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٫", "0123456789.")
+
+
 def version_line(text):
     for line in text.split("\n"):
         if "النسخة" in line or line.strip().startswith("Version "):
             return line.strip()
     return ""
+
+
+def version_line_ascii(text):
+    """The Arabic line writes its number as ١٫٣; the constants write 1.3. Compare the same number."""
+    return version_line(text).translate(ARABIC_DIGITS)
 
 
 def main():
@@ -136,11 +144,11 @@ def main():
     terms_want = terms_const.group(1).rsplit("v", 1)[-1]
     privacy_want = privacy_const.group(1).rsplit("-", 1)[-1]
     for asset in ("terms_ar.txt", "terms_en.txt"):
-        line = version_line(read(asset))
+        line = version_line_ascii(read(asset))
         if terms_want not in line:
             problems.append("%s says %r but TERMS_VERSION is %s" % (asset, line, terms_want))
     for asset in ("privacy_ar.txt", "privacy_en.txt"):
-        line = version_line(read(asset))
+        line = version_line_ascii(read(asset))
         if privacy_want not in line:
             problems.append("%s says %r but PRIVACY_VER is %s" % (asset, line, privacy_want))
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}-legal-v\d+\.\d+", terms_const.group(1)):
@@ -155,7 +163,7 @@ def main():
         if problems:
             print("version mismatch: " + "; ".join(problems))
             return 1
-        print("legal text in sync, four documents, version 1.2")
+        print("legal text in sync, four documents, terms %s, privacy %s" % (terms_want, privacy_want))
         return 0
 
     if problems:
