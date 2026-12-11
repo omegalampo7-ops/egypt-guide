@@ -18,9 +18,25 @@ GAME=0
 for i in $(seq 1 12); do sleep 4; case "$(focus)" in *discoverdisease*) GAME=1; break;; esac; done
 say "FOCUS $GAME $(focus)"
 sleep 10
-$ADB shell input tap 540 1850 >/dev/null 2>&1; sleep 2   # «فهمت، يلا» sits low in the dialog
+# the disclaimer button is found in the view tree, not guessed: a blind tap at 540,1850 in run
+# 48827071484 put the app in the background and the screenshot came out as the launcher
+$ADB shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1; $ADB shell cat /sdcard/d.xml > $OUT/d.xml 2>/dev/null
+BTN=$(python3 - <<'PYX'
+import re, xml.etree.ElementTree as ET
+try: root=ET.parse('/tmp/dyd2/d.xml').getroot()
+except Exception: raise SystemExit
+for n in root.iter('node'):
+    t=(n.get('text') or '')+(n.get('content-desc') or '')
+    if 'فهمت' in t:
+        b=[int(x) for x in re.findall(r'\d+', n.get('bounds','[0,0][0,0]'))]
+        print((b[0]+b[2])//2, (b[1]+b[3])//2); raise SystemExit
+PYX
+)
+say "DISCLAIMER-BTN ${BTN:-none}"
+[ -n "$BTN" ] && $ADB shell input tap $BTN
+sleep 3
 shot 01-typed
-sleep 18
+sleep 16
 shot 02-settled
 $ADB logcat -d -s DYD 2>/dev/null | grep -E 'search "|dydbench' > $OUT/lines.txt
 say "SEARCHLINES $(grep -c 'search "' $OUT/lines.txt)"
