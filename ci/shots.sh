@@ -40,6 +40,11 @@ if [ -f ci/ENABLE_AD_PROOF ]; then
   exec bash "$(dirname "$0")/ad-request-proof.sh"
 fi
 
+# ci/RUN_MOALEM: معلم 1.1 first-run flow (sign in, post a lesson request, see it as the teacher).
+if [ -f ci/RUN_MOALEM ]; then
+  exec bash "$(dirname "$0")/sana/moalem-flow.sh"
+fi
+
 # ci/RUN_WARSHA: ورشتك 1.1 first-run flow (sign up with email + password, post a request, see it as the workshop).
 if [ -f ci/RUN_WARSHA ]; then
   exec bash "$(dirname "$0")/sana/warsha-flow.sh"
