@@ -32,15 +32,15 @@ shot 01-home
 say "FEED-LINE $($ADB logcat -d -s LAMPBOOK-FEED 2>/dev/null | tail -2 | tr '\n' ' ')"
 say "WEB-CONSOLE $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep -iE 'error|refused|blocked|cors' | tail -4 | tr '\n' ' ')"
 
-# تبويب «الثقوب السوداء» (696,318) بيعرض مشهد تحته كارت فيديو فيه «شاهد الآن»
-$ADB shell input tap 696 318 >/dev/null 2>&1; sleep 5
+# كارت القناة في آخر الشاشة على اليمين: (795,2205) — من صورة lb10-02-channel
+$ADB shell input tap 795 2205 >/dev/null 2>&1; sleep 6
 shot 02-channel
-say "FOCUS-AFTER-TAB $(focus)"
-# «شاهد الآن» — الزرار العريض في النص الشمال من الكارت
-$ADB shell input tap 756 2244 >/dev/null 2>&1; sleep 16
-say "FOCUS-AFTER-TAP $(focus)"
+say "FOCUS-AFTER-CHANNEL $(focus)"
+# جوّه البانل: دايرة التشغيل على الكارت الكبير (531,1206) — من صورة lb9
+$ADB shell input tap 531 1206 >/dev/null 2>&1; sleep 16
+say "FOCUS-AFTER-PLAY $(focus)"
 shot 03-watch
-say "IFRAME $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep -iE 'youtube|embed|ytimg|nocookie' | tail -8 | tr '\n' ' ')"
+say "IFRAME $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep -iE 'youtube|embed|ytimg|nocookie|player' | tail -8 | tr '\n' ' ')"
 say "FEED-LINE3 $($ADB logcat -d -s LAMPBOOK-FEED 2>/dev/null | tail -1)"
 say "WEB-CONSOLE2 $($ADB logcat -d -s LampBookWeb 2>/dev/null | tail -6 | tr '\n' ' ')"
 say "PROBE $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep PROBE | tail -2 | tr '\n' ' ')"
