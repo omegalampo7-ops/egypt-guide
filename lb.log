@@ -1,0 +1,14 @@
+Performing Streamed Install
+Success
+INSTALL exit=0
+PING-IP 2 packets transmitted, 0 received, 100% packet loss, time 1023ms  
+PING-HOST 2 packets transmitted, 0 received, 100% packet loss, time 1019ms  
+DNS 
+FOCUS 1   mCurrentFocus=Window{ce89d03 u0 com.omegasong.lampbook/com.omegasong.lampbook.Main}
+FOCUS-AFTER-PLAY   mCurrentFocus=Window{f62cbbf u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+SHOT 03-watch bytes=1368997
+WATCHLINE 
+FEED-LINE 
+IFRAME 
+WEB-ERR 
+CRASH 12-11 18:28:37.981   525  3998 D ActivityManager: created ANR temporary file:/data/anr/temp_anr_1224511325546312613.txt 12-11 18:28:37.981   525  3998 I ActivityManager: Collecting stacks for pid 1402 into temporary file temp_anr_1224511325546312613.txt 12-11 18:28:38.546   525  3999 I ActivityManager: Dumping to /data/anr/anr_2026-12-11-18-28-38-443 12-11 18:28:38.835   525  3999 E ActivityManager: ANR in com.google.android.gms.persistent 12-11 18:28:39.084   525  4050 I DropBoxManagerService: add tag=system_app_anr isTagEnabled=true flags=0x6 
