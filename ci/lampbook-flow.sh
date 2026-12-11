@@ -34,10 +34,13 @@ say "WEB-CONSOLE $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep -iE 'error|r
 
 # the channel button floats over the simulator screen
 $ADB shell input tap 960 2280 >/dev/null 2>&1; sleep 5
+say "FOCUS-AFTER-CHANNEL $(focus)"
 shot 02-channel
 say "FEED-LINE2 $($ADB logcat -d -s LAMPBOOK-FEED 2>/dev/null | tail -1)"
-$ADB shell input tap 960 1200 >/dev/null 2>&1; sleep 8
+$ADB shell input tap 960 1200 >/dev/null 2>&1; sleep 10
+say "FOCUS-AFTER-TAP $(focus)"
 shot 03-watch
+say "IFRAME $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep -iE 'youtube|embed|ytimg' | tail -4 | tr '\n' ' ')"
 say "FEED-LINE3 $($ADB logcat -d -s LAMPBOOK-FEED 2>/dev/null | tail -1)"
 say "WEB-CONSOLE2 $($ADB logcat -d -s LampBookWeb 2>/dev/null | tail -6 | tr '\n' ' ')"
 say "PROBE $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep PROBE | tail -2 | tr '\n' ' ')"

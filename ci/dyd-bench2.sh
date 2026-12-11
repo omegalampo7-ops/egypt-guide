@@ -43,7 +43,8 @@ say "SEARCHLINES $(grep -c 'search "' $OUT/lines.txt)"
 cat $OUT/lines.txt | sed 's/^/LINE /' >> $LOG
 $ADB logcat -d 2>/dev/null | grep -i -m5 -E 'FATAL|ANR' | tr '\n' ' ' | sed 's/^/CRASH /' >> $LOG
 # the app died right after the fourth string was set: keep the whole trace, not just the first line
-$ADB logcat -d 2>/dev/null | sed -n '/FATAL EXCEPTION/,/^$/p' | head -40 > $OUT/stack.txt
+$ADB logcat -d -s AndroidRuntime 2>/dev/null | head -60 > $OUT/stack.txt
+$ADB logcat -d 2>/dev/null | grep -A40 'FATAL EXCEPTION' | head -50 >> $OUT/stack.txt
 say "STACKTRACE $(head -3 $OUT/stack.txt | tr '\n' ' ')"
 cp $OUT/stack.txt . 2>/dev/null
 
