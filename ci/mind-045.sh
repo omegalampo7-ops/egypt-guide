@@ -63,29 +63,32 @@ shot 00-after-hint
 same 00-before-hint 00-after-hint && say "MISS hint: the dismiss tap did not change the frame"
 shot 01-menu
 
-# settings: the gear sits top-right on the menu
-tap gear 1855 90 6
+# Coordinates come from the 01-menu frame of run 48816346674, not from the old script: the gear sits at
+# about (335,673) in the half-size frame, so (670,1346) full size. The earlier tap at (1855,90) missed and
+# photographed the menu twice.
+tap gear 670 1346 7
 shot 02-settings
 same 01-menu 02-settings && say "MISS settings: frame identical to the menu"
-$ADB shell input keyevent 4 >/dev/null 2>&1; sleep 4
+$ADB shell input keyevent 4 >/dev/null 2>&1; sleep 5
 shot 02b-back-to-menu
+same 02-settings 02b-back-to-menu && say "MISS back: still on settings"
 
-# campaign: the first menu button, left of centre
-tap play 300 540 10
+# campaign: the first menu button, "الحملة", at about (185,412) half size
+tap campaign 370 824 14
 shot 03-campaign
-same 02b-back-to-menu 03-campaign && say "MISS play: frame identical"
+same 02b-back-to-menu 03-campaign && say "MISS campaign: frame identical to the menu"
 
-# tech tree: opened from the campaign screen's tech button (top-right cluster)
-tap tech 1500 120 8
+# tech tree from inside the campaign screen, top-right cluster
+tap tech 1500 150 10
 shot 04-tech
 same 03-campaign 04-tech && say "MISS tech: frame identical"
 
-# into a sector, for the in-game HUD
-$ADB shell input keyevent 4 >/dev/null 2>&1; sleep 3
-tap sector 960 700 12
+# into a sector for the in-game HUD
+$ADB shell input keyevent 4 >/dev/null 2>&1; sleep 4
+tap sector 960 700 16
 shot 05-hud
-same 03-campaign 05-hud && say "MISS sector: frame identical"
-sleep 4
+same 04-tech 05-hud && say "MISS sector: frame identical"
+sleep 5
 shot 05b-hud-later
 
 say "TEXTS $( $ADB shell uiautomator dump /sdcard/m.xml >/dev/null 2>&1; $ADB shell cat /sdcard/m.xml 2>/dev/null | head -c 400 )"
