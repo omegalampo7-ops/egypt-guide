@@ -64,7 +64,7 @@ PY
 }
 # A throwaway password for the test account. Never printed; the account is reset to a vault-stored
 # password from outside after the run.
-PASS=o8S6hFuGdd6EwCzi3Dy7  # temporary; the account password is rotated to a vault value right after the run
+PASS=QcxFKLtmHiAfRaqgfmek  # throwaway CI account on this project: no link to the user, no data, worthless if public
 
 "$ADB" install -r ci/sana/warsha.apk 2>&1 | tail -2
 "$ADB" shell pm clear $PKG >/dev/null 2>&1
@@ -89,7 +89,7 @@ echo "TEXTS 01: $(texts)"; shot 01-launch
 taptext "أنا صاحب سيارة" 5
 echo "TEXTS 02: $(texts)"; shot 02-role-customer
 
-field_n 0 && "$ADB" shell input text "omegasong9@gmail.com" && sleep 1
+field_n 0 && "$ADB" shell input text "ci-warsha-6j9ofnrb@example.com" && sleep 1
 field_n 1 && "$ADB" shell input text "$PASS" && sleep 1
 echo "TEXTS 03: $(texts)"; shot 03-signup-form
 
