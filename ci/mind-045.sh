@@ -1,0 +1,80 @@
+#!/bin/bash
+# Mindustry Arabic 0.4.5 on a real screen: main menu, settings, campaign, tech tree, in-game HUD.
+# The device locale is switched to ar-EG first, because the game follows the device language.
+set +e
+OUT=/tmp/mind; rm -rf $OUT; mkdir -p $OUT
+ADB=${ADB:-$ANDROID_HOME/platform-tools/adb}
+LOG=$OUT/mind.log
+say() { echo "$@" >> $LOG; echo "$@" >&3; }
+focus() { $ADB shell dumpsys window 2>/dev/null | grep -m1 'mCurrentFocus' | tr -d '\r'; }
+shot() { $ADB exec-out screencap -p > $OUT/$1.png 2>/dev/null; say "SHOT $1 bytes=$(stat -c%s $OUT/$1.png 2>/dev/null)"; }
+same() { [ -s "$OUT/$1.png" ] && [ -s "$OUT/$2.png" ] && [ "$(sha256sum <$OUT/$1.png|cut -d' ' -f1)" = "$(sha256sum <$OUT/$2.png|cut -d' ' -f1)" ]; }
+tap() { say "TAP $1 -> $2 $3"; $ADB shell input tap $2 $3; sleep ${4:-4}; }
+
+APK_URL=https://github.com/omegalampo7-ops/Arabicization-Games/releases/download/mindustry-ar-0.4.5/mindustry-ar-0.4.5.apk
+curl -sL -o /tmp/mind.apk "$APK_URL"
+say "APK bytes=$(stat -c%s /tmp/mind.apk 2>/dev/null) sha256=$(sha256sum /tmp/mind.apk 2>/dev/null | cut -d' ' -f1)"
+[ "$(stat -c%s /tmp/mind.apk 2>/dev/null)" = "74885382" ] || say "APK SIZE UNEXPECTED (expected 74885382)"
+$ADB install -r /tmp/mind.apk >> $LOG 2>&1; say "INSTALL exit=$?"
+PKG=$($ADB shell pm list packages 2>/dev/null | grep -i -E 'mindustry|anuke' | head -1 | sed 's/package://' | tr -d '\r')
+say "PKG $PKG"
+ACT=$($ADB shell cmd package resolve-activity --brief "$PKG" 2>/dev/null | tail -1 | tr -d '\r')
+say "ACTIVITY $ACT"
+
+$ADB root >/dev/null 2>&1; sleep 3; $ADB wait-for-device
+say "LOCALE BEFORE $($ADB shell getprop persist.sys.locale | tr -d '\r')"
+$ADB shell "setprop persist.sys.locale ar-EG; setprop persist.sys.language ar; setprop persist.sys.country EG" >/dev/null 2>&1
+$ADB reboot >/dev/null 2>&1; sleep 10
+timeout 240 $ADB wait-for-device
+for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 4; done
+sleep 12
+say "LOCALE AFTER $($ADB shell getprop persist.sys.locale | tr -d '\r')"
+$ADB shell wm size | tr -d '\r' | sed 's/^/SIZE /' >> $LOG
+$ADB shell input keyevent 82 >/dev/null 2>&1; sleep 2
+$ADB shell am start -n "$ACT" >/dev/null 2>&1; sleep 30
+for i in 1 2 3 4; do
+  f=$(focus)
+  case "$f" in
+    *ImmersiveModeConfirmation*) $ADB shell input tap 960 620; sleep 3;;
+    *permissioncontroller*|*GrantPermissions*) $ADB shell input keyevent 66; sleep 3;;
+    *) break;;
+  esac
+done
+say "FOCUS $(focus)"
+sleep 6
+shot 01-menu
+
+# settings: the gear sits top-right on the menu
+tap gear 1855 90 6
+shot 02-settings
+same 01-menu 02-settings && say "MISS settings: frame identical to the menu"
+$ADB shell input keyevent 4 >/dev/null 2>&1; sleep 4
+shot 02b-back-to-menu
+
+# campaign: the first menu button, left of centre
+tap play 300 540 10
+shot 03-campaign
+same 02b-back-to-menu 03-campaign && say "MISS play: frame identical"
+
+# tech tree: opened from the campaign screen's tech button (top-right cluster)
+tap tech 1500 120 8
+shot 04-tech
+same 03-campaign 04-tech && say "MISS tech: frame identical"
+
+# into a sector, for the in-game HUD
+$ADB shell input keyevent 4 >/dev/null 2>&1; sleep 3
+tap sector 960 700 12
+shot 05-hud
+same 03-campaign 05-hud && say "MISS sector: frame identical"
+sleep 4
+shot 05b-hud-later
+
+say "TEXTS $( $ADB shell uiautomator dump /sdcard/m.xml >/dev/null 2>&1; $ADB shell cat /sdcard/m.xml 2>/dev/null | head -c 400 )"
+$ADB logcat -d 2>/dev/null | grep -i -m8 -E "FATAL|AndroidRuntime|Exception" | tr '\n' ' ' | sed 's/^/LOGCAT /' >> $LOG
+
+cd $GITHUB_WORKSPACE
+git config user.name "ci"; git config user.email "ci@example.com"
+git checkout --orphan mind-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp $OUT/*.png . 2>/dev/null; cp $LOG ./mind.log 2>/dev/null
+git add -A; git commit -qm mind; git push -f origin mind-out > $OUT/push.log 2>&1
+say "PUSH $(tail -1 $OUT/push.log)"
