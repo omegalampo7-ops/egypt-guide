@@ -14,36 +14,21 @@ say "PING-IP $($ADB shell ping -c 2 -W 2 8.8.8.8 2>&1 | tail -2 | tr '\n' ' ' | 
 say "PING-HOST $($ADB shell ping -c 2 -W 2 raw.githubusercontent.com 2>&1 | tail -2 | tr '\n' ' ' | tr -d '\r')"
 say "DNS $($ADB shell getprop net.dns1 2>/dev/null | tr -d '\r')"
 $ADB logcat -c >/dev/null 2>&1
+# أداة التشخيص: التطبيق يتفتح بـlampwatch فيفتح المشغل على الفيديو ده لوحده (من غير أي دوس بإحداثيات)
+$ADB shell am start -n com.omegasong.lampbook/.Main --es lampwatch 9TSBMaDim6A >/dev/null 2>&1
 GAME=0
-for attempt in 1 2 3 4 5; do
-  $ADB shell am start -n com.omegasong.lampbook/.Main >/dev/null 2>&1
-  for i in $(seq 1 10); do
-    sleep 4
-    case "$(focus)" in
-      *lampbook*) GAME=1; say "FOCUS APP on attempt $attempt"; break;;
-    esac
-  done
-  [ "$GAME" = "1" ] && break
-  say "NOT FOCUSED attempt $attempt: $(focus)"
+for i in $(seq 1 10); do
+  sleep 4
+  case "$(focus)" in *lampbook*) GAME=1; break;; esac
 done
-[ "$GAME" != "1" ] && say "FAIL: the app never took the window"
-sleep 20
-shot 01-home
-say "FEED-LINE $($ADB logcat -d -s LAMPBOOK-FEED 2>/dev/null | tail -2 | tr '\n' ' ')"
-say "WEB-CONSOLE $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep -iE 'error|refused|blocked|cors' | tail -4 | tr '\n' ' ')"
-
-# كارت القناة في آخر الشاشة على اليمين: (795,2205) — من صورة lb10-02-channel
-$ADB shell input tap 795 2205 >/dev/null 2>&1; sleep 6
-shot 02-channel
-say "FOCUS-AFTER-CHANNEL $(focus)"
-# جوّه البانل: دايرة التشغيل على الكارت الكبير (531,1206) — من صورة lb9
-$ADB shell input tap 531 1206 >/dev/null 2>&1; sleep 16
+say "FOCUS $GAME $(focus)"
+sleep 22
 say "FOCUS-AFTER-PLAY $(focus)"
 shot 03-watch
-say "IFRAME $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep -iE 'youtube|embed|ytimg|nocookie|player' | tail -8 | tr '\n' ' ')"
-say "FEED-LINE3 $($ADB logcat -d -s LAMPBOOK-FEED 2>/dev/null | tail -1)"
-say "WEB-CONSOLE2 $($ADB logcat -d -s LampBookWeb 2>/dev/null | tail -6 | tr '\n' ' ')"
-say "PROBE $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep PROBE | tail -2 | tr '\n' ' ')"
+say "WATCHLINE $($ADB logcat -d -s LAMPBOOK-WATCH 2>/dev/null | tail -2 | tr '\n' ' ')"
+say "FEED-LINE $($ADB logcat -d -s LAMPBOOK-FEED 2>/dev/null | tail -1)"
+say "IFRAME $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep -iE 'youtube|embed|ytimg|nocookie' | tail -8 | tr '\n' ' ')"
+say "WEB-ERR $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep -iE 'error|refused|blocked' | tail -4 | tr '\n' ' ')"
 $ADB logcat -d 2>/dev/null | grep -i -m5 -E 'FATAL|ANR' | tr '\n' ' ' | sed 's/^/CRASH /' >> $LOG
 
 cd $GITHUB_WORKSPACE
