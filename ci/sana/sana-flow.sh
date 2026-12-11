@@ -80,6 +80,14 @@ APK=$(ls sanaye3/app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)
 say "APK $APK $(stat -c%s "$APK") bytes"
 
 "$ADB" install -r "$APK" 2>&1 | tail -2 | tee -a "$OUT/install.txt" >&3
+# adb `input text` cannot type Arabic. ADBKeyboard (17 kB, open source) accepts a broadcast with any
+# Unicode text, so the request in the screenshots is real Arabic rather than Latin filler.
+if [ -f ci/sana/ADBKeyboard.apk ]; then
+  "$ADB" install -r ci/sana/ADBKeyboard.apk >/dev/null 2>&1
+  "$ADB" shell ime enable com.android.adbkeyboard/.AdbIME >/dev/null 2>&1
+  "$ADB" shell ime set com.android.adbkeyboard/.AdbIME >/dev/null 2>&1
+  say "IME now: $("$ADB" shell settings get secure default_input_method | tr -d '\r')"
+fi
 "$ADB" shell pm clear $PKG >/dev/null 2>&1
 "$ADB" shell am start -n $PKG/.MainActivity >/dev/null 2>&1
 sleep 12
@@ -99,7 +107,11 @@ taptext "سباك" 4
 say "TEXTS 03: $(texts)"
 shot 03-trade
 
-tapfield && "$ADB" shell input text "sink%sleaking%sin%sthe%sdownstairs%bathroom" && sleep 2
+type_arabic() { # $1 text
+  "$ADB" shell am broadcast -a ADB_INPUT_TEXT --es msg "$1" >/dev/null 2>&1
+  sleep 2
+}
+tapfield && type_arabic "حنفية في الحمام بتنقط من امبارح"
 say "TEXTS 04: $(texts)"
 shot 04-description
 
@@ -120,7 +132,7 @@ PY
 )
 if [ -n "$addr" ]; then
   say "TAP address field -> $addr"; "$ADB" shell input tap $addr; sleep 2
-  "$ADB" shell input text "12%sEl%sGomhoreya%sStreet%sMahalla" && sleep 2
+  type_arabic "شارع الجمهورية، المحلة الكبرى"
 fi
 say "TEXTS 05: $(texts)"
 shot 05-address
