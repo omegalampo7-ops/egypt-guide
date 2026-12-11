@@ -32,17 +32,15 @@ shot 01-home
 say "FEED-LINE $($ADB logcat -d -s LAMPBOOK-FEED 2>/dev/null | tail -2 | tr '\n' ' ')"
 say "WEB-CONSOLE $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep -iE 'error|refused|blocked|cors' | tail -4 | tr '\n' ' ')"
 
-# «شاهد الآن» على كارت الفيديو في آخر الشاشة (735,2244 في 1080x2400) بيفتح المشغل جوّه التطبيق
-$ADB shell input tap 735 2244 >/dev/null 2>&1; sleep 6
-say "FOCUS-AFTER-OPEN $(focus)"
+# تبويب «الثقوب السوداء» (696,318) بيعرض مشهد تحته كارت فيديو فيه «شاهد الآن»
+$ADB shell input tap 696 318 >/dev/null 2>&1; sleep 5
 shot 02-channel
-$ADB shell uiautomator dump /sdcard/l.xml >/dev/null 2>&1; $ADB shell cat /sdcard/l.xml > $OUT/panel.xml 2>/dev/null
-say "PANELNODES $(grep -o 'text=\"[^\"]*\"' $OUT/panel.xml 2>/dev/null | head -12 | tr '\n' ' ')"
-# وسط الإطار = زرار التشغيل بتاع يوتيوب
-$ADB shell input tap 540 1200 >/dev/null 2>&1; sleep 16
+say "FOCUS-AFTER-TAB $(focus)"
+# «شاهد الآن» — الزرار العريض في النص الشمال من الكارت
+$ADB shell input tap 756 2244 >/dev/null 2>&1; sleep 16
 say "FOCUS-AFTER-TAP $(focus)"
 shot 03-watch
-say "IFRAME $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep -iE 'youtube|embed|ytimg|nocookie' | tail -6 | tr '\n' ' ')"
+say "IFRAME $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep -iE 'youtube|embed|ytimg|nocookie' | tail -8 | tr '\n' ' ')"
 say "FEED-LINE3 $($ADB logcat -d -s LAMPBOOK-FEED 2>/dev/null | tail -1)"
 say "WEB-CONSOLE2 $($ADB logcat -d -s LampBookWeb 2>/dev/null | tail -6 | tr '\n' ' ')"
 say "PROBE $($ADB logcat -d -s LampBookWeb 2>/dev/null | grep PROBE | tail -2 | tr '\n' ' ')"
