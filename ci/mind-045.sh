@@ -53,7 +53,14 @@ if [ "$GAME" != "1" ]; then
   say "FAIL: the game never took the window after 6 attempts; the frames below are not the game"
   $ADB logcat -d 2>/dev/null | grep -i -m20 -E 'anuke|mindustry|FATAL' | tr '\n' ' ' | sed 's/^/GAMELOGCAT /' >> $LOG
 fi
-sleep 6
+# The Android full-screen hint ("جارٍ العرض بملء الشاشة" / "حسنا") sits over the top of the game and took
+# the first tap: run 48814319184 photographed it twice. It is a system window, so the focus check passes
+# while it is still on screen. Tap its button, then check the frame actually changed.
+shot 00-before-hint
+$ADB shell input tap 210 650 >/dev/null 2>&1; sleep 3
+$ADB shell input tap 210 650 >/dev/null 2>&1; sleep 5
+shot 00-after-hint
+same 00-before-hint 00-after-hint && say "MISS hint: the dismiss tap did not change the frame"
 shot 01-menu
 
 # settings: the gear sits top-right on the menu
