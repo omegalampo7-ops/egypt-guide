@@ -1,11 +1,6 @@
 #!/bin/bash
 # Launch check for the RELEASE build type: build it for the emulator's ABI, install it fresh,
 # cold start it, and watch first launch through the language picker and the location prompt.
-# ci/ENABLE_AD_PROOF switches this run to the ad-request proof.
-if [ -f ci/ENABLE_AD_PROOF ]; then
-  exec bash "$(dirname "$0")/ad-request-proof.sh"
-fi
-
 set +e
 # The update proof runs first and on its own: it needs a clean install of the previous version, and
 # the tour that follows leaves the app in a state that would confuse it.
@@ -39,6 +34,11 @@ shot() {  # a screenshot that came back empty is retried: a 14-byte file is a fa
 timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
+
+# ci/ENABLE_AD_PROOF: the emulator is up, so the ad-request proof can use it instead of the tour.
+if [ -f ci/ENABLE_AD_PROOF ]; then
+  exec bash "$(dirname "$0")/ad-request-proof.sh"
+fi
 
 # Lampo Note: install the APK a visitor downloads from itch and look at its first screen.
 if [ -f ci/lampo-check ]; then
