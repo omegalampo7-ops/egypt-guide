@@ -13,7 +13,7 @@ shot() { $ADB exec-out screencap -p > $OUT/$1.png 2>/dev/null; say "SHOT $1 byte
 $ADB uninstall com.lampo.discoverdisease >/dev/null 2>&1
 $ADB install -r ci/sana/dyd-bench.apk >> $LOG 2>&1; say "INSTALL exit=$?"
 $ADB logcat -c >/dev/null 2>&1
-$ADB shell am start -n com.lampo.discoverdisease/.MainActivity --es dydbench "س,سن,سنا,سناب,سنابل,سخونية,كحة" >/dev/null 2>&1
+$ADB shell am start -n com.lampo.discoverdisease/.MainActivity --es dydbench "س,سن,سنا,سناب,سنابل,سخونية,كحة,صداع,حرارة,بطن,سعال,طفح,دوخة,قيء,إسهال,ألم,تعب" >/dev/null 2>&1
 GAME=0
 for i in $(seq 1 12); do sleep 4; case "$(focus)" in *discoverdisease*) GAME=1; break;; esac; done
 say "FOCUS $GAME $(focus)"
@@ -36,8 +36,32 @@ say "DISCLAIMER-BTN ${BTN:-none}"
 [ -n "$BTN" ] && $ADB shell input tap $BTN
 sleep 3
 shot 01-typed
-sleep 16
+sleep 45
 shot 02-settled
+say "CRASH-LINE $(grep -c 'FATAL EXCEPTION' $LOG)"
+# a second and a third pass, one string each, so the screenshot after «سن» and «سناب» is the real result list
+for w in "سن:03-res-sen" "سناب:04-res-senab"; do
+  STR="${w%%:*}"; NAME="${w##*:}"
+  $ADB shell am force-stop com.lampo.discoverdisease >/dev/null 2>&1; sleep 2
+  $ADB shell am start -n com.lampo.discoverdisease/.MainActivity --es dydbench "$STR" >/dev/null 2>&1
+  sleep 14
+  $ADB shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1; $ADB shell cat /sdcard/d.xml > $OUT/d.xml 2>/dev/null
+  B2=$(python3 - <<PYX
+import re, xml.etree.ElementTree as ET
+try: root=ET.parse('$OUT/d.xml').getroot()
+except Exception: raise SystemExit
+for n in root.iter('node'):
+    t=(n.get('text') or '')+(n.get('content-desc') or '')
+    if 'فهمت' in t:
+        b=[int(x) for x in re.findall(r'\\d+', n.get('bounds','[0,0][0,0]'))]
+        print((b[0]+b[2])//2, (b[1]+b[3])//2); raise SystemExit
+PYX
+)
+  [ -n "$B2" ] && $ADB shell input tap $B2
+  sleep 8
+  shot $NAME
+  say "RESULT-$STR $(grep 'search "' $LOG | tail -1)"
+done
 $ADB logcat -d -s DYD 2>/dev/null | grep -E 'search "|dydbench' > $OUT/lines.txt
 say "SEARCHLINES $(grep -c 'search "' $OUT/lines.txt)"
 cat $OUT/lines.txt | sed 's/^/LINE /' >> $LOG
