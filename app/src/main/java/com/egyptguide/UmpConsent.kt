@@ -1,7 +1,9 @@
 package com.egyptguide
 
 import android.app.Activity
+import android.provider.Settings
 import com.google.android.gms.ads.MobileAds
+import com.google.android.ump.ConsentDebugSettings
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
@@ -32,7 +34,19 @@ object UmpConsent {
     if (started) return
     started = true
     val info: ConsentInformation = UserMessagingPlatform.getConsentInformation(activity)
-    val params = ConsentRequestParameters.Builder().build()
+    val builder = ConsentRequestParameters.Builder()
+    // Debug-only hooks so the consent behaviour can be proven on an emulator instead of asserted:
+    //   adb shell settings put global ump_debug_geo eea        (pretend the user is in the EEA)
+    //   adb shell settings put global ump_debug_device <hash>  (the hash UMP prints in logcat)
+    //   adb shell settings put global ump_debug_offline 1      (pretend UMP cannot reach the network)
+    if (BuildConfig.DEBUG) debugSettings(activity, builder)
+    if (BuildConfig.DEBUG && Settings.Global.getString(activity.contentResolver, "ump_debug_offline") == "1") {
+      canRequest = false
+      personalised = false
+      android.util.Log.i("EGADS", "UMP-OFFLINE simulated: no ad may be requested")
+      return
+    }
+    val params = builder.build()
     info.requestConsentInfoUpdate(
       activity,
       params,
@@ -52,7 +66,19 @@ object UmpConsent {
     )
   }
 
+  private fun debugSettings(activity: Activity, b: ConsentRequestParameters.Builder) {
+    val cr = activity.contentResolver
+    val geo = Settings.Global.getString(cr, "ump_debug_geo")
+    val dev = Settings.Global.getString(cr, "ump_debug_device")
+    if (geo == null && dev == null) return
+    val ds = ConsentDebugSettings.Builder(activity)
+    if (!dev.isNullOrBlank()) ds.addTestDeviceHashedId(dev)
+    if (geo == "eea") ds.setDebugGeography(ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA)
+    b.setDebugSettings(ds.build())
+  }
+
   private fun startAds(activity: Activity) {
+    android.util.Log.i("EGADS", "UMP canRequest=" + canRequest + " personalised=" + personalised)
     if (!canRequest) return
     try { MobileAds.initialize(activity) } catch (e: Exception) {}
     try { InterstitialAds.preload(activity) } catch (e: Exception) {}

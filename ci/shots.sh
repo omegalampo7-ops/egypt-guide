@@ -1,6 +1,11 @@
 #!/bin/bash
 # Launch check for the RELEASE build type: build it for the emulator's ABI, install it fresh,
 # cold start it, and watch first launch through the language picker and the location prompt.
+# ci/ENABLE_AD_PROOF switches this run to the ad-request proof.
+if [ -f ci/ENABLE_AD_PROOF ]; then
+  exec bash "$(dirname "$0")/ad-request-proof.sh"
+fi
+
 set +e
 # The update proof runs first and on its own: it needs a clean install of the previous version, and
 # the tour that follows leaves the app in a state that would confuse it.
@@ -1673,3 +1678,4 @@ if [ -s "$FAILS" ]; then
   echo "FAILED STEPS:" >&3; cat "$FAILS" >&3
   exit 1
 fi
+
