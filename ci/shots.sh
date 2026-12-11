@@ -40,6 +40,11 @@ if [ -f ci/ENABLE_AD_PROOF ]; then
   exec bash "$(dirname "$0")/ad-request-proof.sh"
 fi
 
+# ci/RUN_SANA: صنايع 2.0.2 first-run flow (build, install, walk customer -> trade -> request).
+if [ -f ci/RUN_SANA ]; then
+  exec bash "$(dirname "$0")/sana/sana-flow.sh"
+fi
+
 # ci/ENABLE_GATE_SHOT: the consent gate only exists on a first launch, and the tour above always runs
 # after it was accepted. This branch clears the app data and shoots the first screen in both
 # languages, then publishes only those frames.
