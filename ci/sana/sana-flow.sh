@@ -133,6 +133,20 @@ sleep 8
 say "TEXTS 07: $(texts)"
 shot 07-after
 
+# The form is cleared on success by design (MainActivity.send), so the confirmation frame shows empty
+# fields. Prove the request really carries the description and the address by opening the craftsman
+# side, which lists requests for the same trade.
+taptext "رجوع" 4
+taptext "أنا صنايعي" 6
+say "TEXTS 08: $(texts)"
+shot 08-craftsman-role
+taptext "سباك" 8
+say "TEXTS 09: $(texts)"
+shot 09-craftsman-requests
+sleep 8
+say "TEXTS 10: $(texts)"
+shot 10-requests-settled
+
 "$ADB" logcat -d -v brief | grep -iE "sanaye3|supabase|AndroidRuntime|FATAL" | tail -60 > "$OUT/logcat.txt"
 ls -l "$OUT"/*.png >&3
 # The workflow uploads no artifact, so publish the frames on a branch, like the gate shot does.
