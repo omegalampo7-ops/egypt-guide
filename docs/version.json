@@ -1,0 +1,7 @@
+{
+  "versionCode": 211,
+  "versionName": "0.4.0",
+  "apk": "https://github.com/omegalampo7-ops/egypt-guide/releases/download/store-apk/egypt-guide-release.apk",
+  "sha256": "f77cf22065ac4f6abb0d620ce357c157f4ed84c406e8ec472f2c7eb84e5bcc34",
+  "notes": "نسخة 0.4.0: الإعلانات بقت شغالة. كانت مقفولة في كل بناء من 0.3.0 لأن علم NO_ADS كان افتراضيًا بيقفلها، وتقرير AdMob أثبت إن كل الظهور جاي من نسخ قديمة قبل العلم. الإعلان مش بيظهر لمستخدم في أوروبا أو المملكة المتحدة قبل ما يوافق من رسالة الموافقة. باقي تحسينات 0.3.9 زي ما هي."
+}

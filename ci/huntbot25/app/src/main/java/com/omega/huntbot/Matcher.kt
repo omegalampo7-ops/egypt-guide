@@ -1,0 +1,65 @@
+package com.omega.huntbot
+
+import android.graphics.Bitmap
+import org.opencv.android.Utils
+import org.opencv.core.Core
+import org.opencv.core.Mat
+import org.opencv.core.Size
+import org.opencv.imgproc.Imgproc
+
+data class Hit(val name: String, val score: Double, val cx: Double, val cy: Double, val scale: Double)
+
+object Matcher {
+    const val WORK_W = 360
+    val SCALES = doubleArrayOf(0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.0, 1.05, 1.10, 1.15, 1.20, 1.25, 1.30)
+
+    fun toWork(bmp: Bitmap): Mat {
+        val full = Mat(); Utils.bitmapToMat(bmp, full)
+        val gray = Mat(); Imgproc.cvtColor(full, gray, Imgproc.COLOR_RGBA2GRAY); full.release()
+        val h = (gray.rows().toDouble() * WORK_W / gray.cols()).toInt()
+        val out = Mat()
+        Imgproc.resize(gray, out, Size(WORK_W.toDouble(), h.toDouble()), 0.0, 0.0, Imgproc.INTER_AREA)
+        gray.release()
+        return out
+    }
+
+    fun templateToWork(bmp: Bitmap, capturedScreenWidth: Int): Mat {
+        val full = Mat(); Utils.bitmapToMat(bmp, full)
+        val gray = Mat(); Imgproc.cvtColor(full, gray, Imgproc.COLOR_RGBA2GRAY); full.release()
+        val k = WORK_W.toDouble() / capturedScreenWidth
+        val out = Mat()
+        Imgproc.resize(gray, out, Size(gray.cols() * k, gray.rows() * k), 0.0, 0.0, Imgproc.INTER_AREA)
+        gray.release()
+        return out
+    }
+
+    fun find(screen: Mat, tpl: Mat, name: String, minScore: Double = 0.80): Hit? {
+        val b = best(screen, tpl, name) ?: return null
+        return if (b.score >= minScore) b else null
+    }
+
+    /** The best match anywhere on the frame, whatever its score. Callers decide the threshold. */
+    fun best(screen: Mat, tpl: Mat, name: String): Hit? {
+        var best: Hit? = null
+        for (s in SCALES) {
+            val t = Mat()
+            Imgproc.resize(tpl, t, Size(tpl.cols() * s, tpl.rows() * s), 0.0, 0.0, Imgproc.INTER_AREA)
+            if (t.cols() >= screen.cols() || t.rows() >= screen.rows()) { t.release(); continue }
+            val res = Mat()
+            Imgproc.matchTemplate(screen, t, res, Imgproc.TM_CCOEFF_NORMED)
+            val mm = Core.minMaxLoc(res); res.release()
+            val cx = mm.maxLoc.x + t.cols() / 2.0
+            val cy = mm.maxLoc.y + t.rows() / 2.0
+            val cur = best
+            if (cur == null || mm.maxVal > cur.score) best = Hit(name, mm.maxVal, cx, cy, s)
+            t.release()
+        }
+        return best
+    }
+
+    fun toScreen(h: Hit, screenWidth: Int, workHeight: Int, screenHeight: Int): Pair<Float, Float> {
+        val x = (h.cx * screenWidth / WORK_W).toFloat()
+        val y = (h.cy * screenHeight / workHeight).toFloat()
+        return x to y
+    }
+}

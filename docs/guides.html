@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script>(function(s){s.dataset.zone='12444888',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<script>(function(s){s.dataset.zone='12444895',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<script>(function(s){s.dataset.zone='12444897',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<meta charset="utf-8">
+<meta name="monetag" content="12c2c4ff1d073160e1f318eac3fa91db">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دليل المرشدين السياحيين — مرشد مصر</title>
+<meta name="description" content="دليل المرشدين السياحيين في تطبيق مرشد مصر: الاسم، المدينة، اللغات، وسعر اليوم.">
+<style>
+:root{--gold:#7a5a00;--gold-soft:#f6efdc;--ink:#1c1c1c;--muted:#5f5f5f;--line:#e6e1d5;--ok:#0f5132}
+*{box-sizing:border-box}
+body{margin:0;background:#fbf9f4;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.8}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header a{color:var(--gold);text-decoration:none;font-weight:600}
+main{max-width:760px;margin:0 auto;padding:22px 18px 60px}
+h1{font-size:24px;margin:0 0 6px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px}
+.name{font-size:18px;font-weight:700;margin:0}
+.badge{display:inline-block;background:#eaf5ee;color:var(--ok);border-radius:999px;padding:2px 10px;font-size:12px;margin-inline-start:8px;vertical-align:middle}
+.meta{color:var(--muted);font-size:14px;margin:6px 0 0}
+.bio{margin:10px 0 0;font-size:15px}
+.price{font-weight:700;color:var(--gold);margin-top:8px}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:26px 20px;text-align:center;color:var(--muted)}
+.err{background:#fff4f4;border:1px solid #f3d2d2;color:#8a1f1f;border-radius:12px;padding:12px 14px;font-size:14px}
+footer{max-width:760px;margin:0 auto;padding:0 18px 40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <strong>مرشد مصر</strong>
+  <a href="./">الصفحة الرئيسية</a>
+  <a href="guide-registration.html">أنا مرشد، سجّل ملفك</a>
+</header>
+<main>
+  <h1>المرشدين السياحيين</h1>
+  <p class="sub">كل مرشد هنا اتأكد رقم ترخيصه قبل ما يظهر. الأسماء والأسعار زي ما المرشد كتبها.</p>
+  <p><a href="guide-registration.html">مرشد سياحي؟ تعرّف على التسجيل المجاني</a></p>
+  <div id="list"><div class="empty">بنحمّل الدليل…</div></div>
+</main>
+<footer>يتحدّث الدليل تلقائيًا من قاعدة بيانات التطبيق. وإذا كنت مرشدًا ولم تسجّل بعد، فسجّل من داخل تطبيق مرشد مصر.</footer>
+<script>
+const SUPA = "https://wzntzpqnxgckuoortmze.supabase.co";
+const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind6bnR6cHFueGdja3Vvb3J0bXplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzEyMzgsImV4cCI6MjExMTg0NzIzOH0.IxDOyexmmUje_a6-Ri1pSzDpse2ZeWIBk-1kAPIhthc";
+const list = document.getElementById("list");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function load(){
+  try{
+    const q = "/rest/v1/guides?select=id,name,city,bio,languages,price_per_day,photo,rating_sum,rating_count,trips_count,verified_at&order=rating_count.desc,id";
+    const r = await fetch(SUPA + q, {headers:{apikey:KEY, Authorization:"Bearer "+KEY}});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    const rows = await r.json();
+    if(!rows.length){
+      list.innerHTML = '<div class="empty">لا يوجد مرشدون في الدليل حتى الآن.<br>بمجرد مراجعة أول ملف، سيظهر اسمه هنا.</div>';
+      return;
+    }
+    list.innerHTML = rows.map(g => {
+      const rating = g.rating_count > 0 ? (g.rating_sum / g.rating_count).toFixed(1) + " من ٥ (" + g.rating_count + " تقييم)" : "لا توجد تقييمات بعد";
+      const verified = g.verified_at ? '<span class="badge">تمت مراجعة الملف</span>' : "";
+      return '<div class="card">'
+        + '<p class="name">' + esc(g.name) + verified + '</p>'
+        + '<p class="meta">' + esc(g.city) + (g.languages ? ' · ' + esc(g.languages) : '') + '</p>'
+        + (g.bio ? '<p class="bio">' + esc(g.bio) + '</p>' : '')
+        + '<p class="price">' + esc(g.price_per_day) + ' جنيه / يوم</p>'
+        + '<p class="meta">' + esc(rating) + ' · ' + esc(g.trips_count) + ' رحلة</p>'
+        + '</div>';
+    }).join("");
+  }catch(e){
+    list.innerHTML = '<div class="err">تعذّر تحميل الدليل الآن. حاول تحديث الصفحة.</div>';
+  }
+}
+load();
+</script>
+</body>
+</html>

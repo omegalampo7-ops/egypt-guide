@@ -1,0 +1,52 @@
+# Proof run for HuntBot v2.5 on an x86_64 emulator.
+# Drop this in .github/workflows/ of huntbot-capture (the repo that already has the emulator runner).
+# It builds the debug APK from source, because the release APK is arm64-only and will not install
+# on an x86_64 emulator (adb says INSTALL_FAILED_NO_MATCHING_ABIS).
+name: huntbot-proof
+on: workflow_dispatch
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the debug APK (debug includes x86_64)
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          ls -l app/build/outputs/apk/debug/app-debug.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            set -x
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            mkdir -p out
+            # 1) the app's own screen: service state, screenshot support, templates
+            adb shell am start -n com.omega.huntbot/.MainActivity
+            sleep 4
+            adb exec-out screencap -p > out/01-app-screen.png
+            # 2) enable the accessibility service over adb (no touch needed)
+            adb shell settings put secure enabled_accessibility_services com.omega.huntbot/com.omega.huntbot.BotService
+            adb shell settings put secure accessibility_enabled 1
+            sleep 4
+            adb shell dumpsys accessibility | grep -i huntbot
+            # 3) the floating panel over the home screen
+            adb shell input keyevent KEYCODE_HOME
+            sleep 2
+            adb exec-out screencap -p > out/02-panel.png
+            # 4) learning + a DRY detection pass. Panel sits top-left; read the button coordinates
+            #    from out/02-panel.png and fill them in here (do not guess them).
+            # adb shell input tap X Y     # «تعلّم»
+            # adb shell input tap X Y     # START (DRY is on by default)
+            # sleep 10
+            # adb exec-out screencap -p > out/03-dry-run.png
+            adb logcat -d > out/logcat.txt
+            adb pull /sdcard/Download/HuntBot out/ || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: huntbot-proof
+          path: out/

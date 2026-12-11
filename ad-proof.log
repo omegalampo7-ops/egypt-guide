@@ -1,0 +1,19 @@
+PROOF apk d5cd78baee51872382fd3c81d7a6cc5cd12a62c7f4522ea2efa9608a5e81ce74 121779798
+PROOF start 2026-12-11T09:55:58Z
+PROOF normal  ads_loglines=21
+    12-11 09:56:15.698  1446  3412 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:231004600100000], [Cronetdynamite:231818190800], [Dynamiteloader:231818190000], [Dynamitemodulesa:231818190000], [Dynamitemodulesc:231818190000], [Googlecertificates:231818190000], [Mapsdynamite:231818190000], [Measurementdynamite:231818190000]]
+    12-11 09:56:15.757  1446  3412 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15
+    12-11 09:56:15.958  1446  3384 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:231004600100000], [Cronetdynamite:231818190800], [Dynamiteloader:231818190000], [Dynamitemodulesa:231818190000], [Dynamitemodulesc:231818190000], [Googlecertificates:231818190000], [Mapsdynamite:231818190000], [Measurementdynamite:231818190000]]
+    12-11 09:56:16.163  1446  3384 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15
+PROOF device_hash=none
+PROOF eea  ads_loglines=16
+    12-11 09:56:41.533  5316  5431 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
+    12-11 09:56:51.657  5316  5919 I AdservicesStatusTask: scheduling task by handle intent
+    12-11 09:56:54.642  5316  5465 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:231004600100000], [Cronetdynamite:231818190800], [Dynamiteloader:231818190000], [Dynamitemodulesa:231818190000], [Dynamitemodulesc:231818190000], [Googlecertificates:231818190000], [Mapsdynamite:231818190000], [Measurementdynamite:231818190000]]
+    12-11 09:56:54.650  5316  5465 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15
+PROOF offline  ads_loglines=6
+    12-11 09:57:03.861  6184  6224 I FA-Ads  : App measurement initialized, version: 77033
+    12-11 09:57:03.861  6184  6224 I FA-Ads  : To enable debug logging run: adb shell setprop log.tag.FA VERBOSE
+    12-11 09:57:03.976  6184  6224 I FA-Ads  : Tag Manager is not found and thus will not be used
+    12-11 09:57:04.535  6184  6224 W FA-Ads  : Analytics storage consent denied; will not get app instance id
+PROOF done 2026-12-11T09:57:31Z

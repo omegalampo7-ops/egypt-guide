@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://omegalampo7-ops.github.io/egypt-guide/sitemap.xml

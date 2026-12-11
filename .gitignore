@@ -1,0 +1,6 @@
+# Build output and local machine files. CI builds from source; nothing here belongs in the repo.
+app/build/
+build/
+.gradle/
+local.properties
+*.apk.bak
