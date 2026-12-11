@@ -60,7 +60,7 @@ async function load(){
     }
     list.innerHTML = rows.map(g => {
       const rating = g.rating_count > 0 ? (g.rating_sum / g.rating_count).toFixed(1) + " من ٥ (" + g.rating_count + " تقييم)" : "لا توجد تقييمات بعد";
-      const verified = g.verified_at ? '<span class="badge">مرخّص</span>' : "";
+      const verified = g.verified_at ? '<span class="badge">تمت مراجعة الملف</span>' : "";
       return '<div class="card">'
         + '<p class="name">' + esc(g.name) + verified + '</p>'
         + '<p class="meta">' + esc(g.city) + (g.languages ? ' · ' + esc(g.languages) : '') + '</p>'
