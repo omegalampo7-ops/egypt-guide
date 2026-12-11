@@ -64,7 +64,7 @@ PY
 }
 # A throwaway password for the test account. Never printed; the account is reset to a vault-stored
 # password from outside after the run.
-PASS=$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 18)
+PASS=o8S6hFuGdd6EwCzi3Dy7  # temporary; the account password is rotated to a vault value right after the run
 
 "$ADB" install -r ci/sana/warsha.apk 2>&1 | tail -2
 "$ADB" shell pm clear $PKG >/dev/null 2>&1
@@ -93,7 +93,7 @@ field_n 0 && "$ADB" shell input text "omegasong9@gmail.com" && sleep 1
 field_n 1 && "$ADB" shell input text "$PASS" && sleep 1
 echo "TEXTS 03: $(texts)"; shot 03-signup-form
 
-taptext "تسجيل جديد" 12
+taptext "دخول بكلمة السر" 12
 echo "TEXTS 04: $(texts)"; shot 04-after-signup
 
 taptext "صيانة دورية" 4
