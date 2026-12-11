@@ -42,6 +42,7 @@ object InterstitialAds {
   /** Load one ahead of time, so the first placement does not have to wait for a download. */
   fun preload(ctx: Context) {
     if (BuildConfig.NO_ADS) return
+    if (!UmpConsent.canRequest) return
     if (BuildConfig.INTERSTITIAL_UNIT.isBlank()) return
     if (NoAds.active(ctx)) return
     if (ad != null || loading) return
@@ -55,6 +56,7 @@ object InterstitialAds {
 
   fun maybeShow(ctx: Context, placement: String) {
     if (BuildConfig.NO_ADS) return
+    if (!UmpConsent.canRequest) return
     if (BuildConfig.INTERSTITIAL_UNIT.isBlank()) return
     if (NoAds.active(ctx)) return
     val now = System.currentTimeMillis()

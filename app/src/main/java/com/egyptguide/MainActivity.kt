@@ -104,7 +104,8 @@ class MainActivity : ComponentActivity() {
 
   // Everything that talks to the network or shows a notification. Called only after consent.
   fun startWork() {
-    try { com.google.android.gms.ads.MobileAds.initialize(this) } catch (e: Exception) {}
+    // UMP first: it decides whether this person may see an ad at all, and starts the ads SDK itself.
+    try { UmpConsent.gather(this) } catch (e: Exception) {}
     try {
       Notify.channel(this)
       // The prompt itself waits for the language choice, further down: it used to land on top of the

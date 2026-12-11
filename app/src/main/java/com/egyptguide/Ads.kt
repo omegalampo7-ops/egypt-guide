@@ -65,6 +65,7 @@ internal fun findActivity(c: Context?): Activity? {
 @Composable
 fun BannerAd() {
   if (BuildConfig.NO_ADS) return
+  if (!UmpConsent.canRequest) return
   val ctx = LocalContext.current
   if (NoAds.active(ctx)) return
   AndroidView(modifier = Modifier.fillMaxWidth(), factory = { c ->
@@ -81,6 +82,7 @@ fun UnlockRow(modifier: Modifier = Modifier) {
   // Nothing to unlock when the ads are off: the row promised to remove a banner that is not there,
   // and its button asked Google for a real rewarded ad and played it (found 2026-12-10).
   if (BuildConfig.NO_ADS) return
+  if (!UmpConsent.canRequest) return
   val ctx = LocalContext.current
   var busy by remember { mutableStateOf(false) }
   var msg by remember { mutableStateOf<String?>(null) }

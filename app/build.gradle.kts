@@ -17,10 +17,13 @@ android {
     val versionParts = if (versionFile.exists()) versionFile.readText().trim().split(Regex("\\s+")) else emptyList()
     versionCode = (System.getenv("VC") ?: versionParts.getOrNull(1) ?: "19").toInt()
     versionName = System.getenv("VN") ?: versionParts.getOrNull(0) ?: "0.2.17"
-    // Ads are off by default: a build that anyone can download must never show an ad, and Google's
-    // test units are not something to ship. Turn them on deliberately with NO_ADS=0 only once the
-    // app sits on a store whose policy allows ads.
-    buildConfigField("boolean", "NO_ADS", ((System.getenv("NO_ADS") ?: "1") == "1").toString())
+    // Ads are ON by default since 2026-12-11. The old default ("1") shipped every build with the ad
+    // code returning early, so a week of downloads produced zero ad requests; AdMob's own report
+    // showed impressions only from versions built before the flag existed. Pass NO_ADS=1 to build a
+    // deliberately ad-free binary (emulator runs, screenshots).
+    // REVIEW: any flag that switches off a revenue path carries a review date. This one: re-check
+    // after the first real impression lands on 0.3.x+ in AdMob.
+    buildConfigField("boolean", "NO_ADS", ((System.getenv("NO_ADS") ?: "0") == "1").toString())
     // Monetag interstitial: off until the owner's zone exists. With the flag off nothing is
     // initialised or shown, so the shipped behaviour is unchanged.
     buildConfigField("boolean", "MONETAG_ENABLED", (System.getenv("MONETAG_ENABLED") == "1").toString())
@@ -95,5 +98,6 @@ dependencies {
   implementation("com.google.mlkit:translate:17.0.3")
   implementation("org.maplibre.gl:android-sdk:11.8.0")
   implementation("com.google.android.gms:play-services-ads:23.6.0")
+  implementation("com.google.android.ump:user-messaging-platform:3.0.0")
   implementation("androidx.work:work-runtime-ktx:2.9.1")
 }
