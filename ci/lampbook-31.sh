@@ -2,6 +2,8 @@
 # LampBook: the four scheduled treasures are hidden in the release build (their videos are not in the
 # feed yet). This run proves the wiring with a test build whose bundled feed carries the four videos:
 # cabinet row -> card -> the video opens at the treasure's second.
+# Every tap is taken from the UI tree that was just dumped, never from a remembered coordinate:
+# the previous run tapped y=1612 and hit the mercury row above the octopus row.
 set +e
 PKG=com.omegasong.lampbook
 ADB="${ADB:-adb}"
@@ -16,13 +18,15 @@ for m in re.finditer(r'<node[^>]*>', x):
     b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',t)
     label=(tx.group(1) if tx else '') or (cd.group(1) if cd else '')
     if not label or not b: continue
-    print(label[:60].replace('\n',' '), (int(b.group(1))+int(b.group(3)))//2, (int(b.group(2))+int(b.group(4)))//2)
+    print(label[:80].replace('\n',' '), (int(b.group(1))+int(b.group(3)))//2, (int(b.group(2))+int(b.group(4)))//2)
 PY
 }
-tap_text(){ local hit; hit=$(labels "$2" | grep -F -- "$1" | head -1)
-  [ -z "$hit" ] && { echo "LB-NOTAP $1" >&3; return 1; }
-  local x y; x=$(echo "$hit"|awk '{print $(NF-1)}'); y=$(echo "$hit"|awk '{print $NF}')
-  echo "LB-TAP $1 at $x,$y" >&3; $ADB shell input tap "$x" "$y" >/dev/null 2>&1; sleep 6; return 0; }
+tap_match(){ local pat="$1" state="$2" hit x y
+  hit=$(labels "$state" | grep -F -- "$pat" | head -1)
+  [ -z "$hit" ] && { echo "LB-NOTAP $pat" >&3; return 1; }
+  x=$(echo "$hit"|awk '{print $(NF-1)}'); y=$(echo "$hit"|awk '{print $NF}')
+  echo "LB-TAP [$pat] at $x,$y :: $(echo "$hit"|sed 's/ [0-9]* [0-9]*$//')" >&3
+  $ADB shell input tap "$x" "$y" >/dev/null 2>&1; sleep 6; return 0; }
 tap_at(){ echo "LB-TAPAT $1 $2 $3" >&3; $ADB shell input tap "$2" "$3" >/dev/null 2>&1; sleep 6; }
 shot(){ $ADB exec-out screencap -p > "$OUT/$1" 2>/dev/null; echo "LB-SHOT $1 bytes=$(stat -c%s "$OUT/$1" 2>/dev/null||echo 0)" >&3; }
 
@@ -34,23 +38,44 @@ echo "LB-INSTALL $?" >&3
 $ADB logcat -c >/dev/null 2>&1
 $ADB shell am start -W -n $PKG/.Main >/dev/null 2>&1
 sleep 20
-shot lb7-01-home.png
-tap_text "الإنجازات" home || tap_at الإنجازات 1009 131
+shot lb8-01-home.png
+tap_match "الإنجازات" home || tap_at الإنجازات 1009 131
 sleep 3
-shot lb7-02-cab.png; dump cab; echo '--- cab'; labels cab >&3
+shot lb8-02-cab.png
 # the four new rows are at the end of the cabinet
 for i in 1 2 3; do $ADB shell input swipe 540 2000 540 1100 400 >/dev/null 2>&1; sleep 2; done
 dump cab2; echo '--- cab2'; labels cab2 >&3
-shot lb7-03-cab-scrolled.png
-tap_at "octopus-row" 540 1612
-shot lb7-04-card.png; dump card; echo '--- card'; labels card >&3
-tap_text "الفيديو" card || tap_at video-btn 443 2171
-sleep 8
-shot lb7-05-player.png; sleep 6; shot lb7-06-player-later.png
+shot lb8-03-cab-scrolled.png
+# the octopus row, picked by its own riddle text: the other ocean row is the dandelion colony
+tap_match "ثلاث قلوب" cab2
+sleep 2
+dump card; echo '--- card'; labels card >&3
+shot lb8-04-card.png
+# the play button, picked by its arrow: the plain sentence above it also starts with الفيديو
+tap_match "▶" card
+sleep 10
+dump player; echo '--- player'; labels player >&3
+shot lb8-05-player.png
+sleep 8; shot lb8-06-player-later.png
+# what the WebView actually loaded: the iframe carries the video id and the second
+SOCK=$($ADB shell cat /proc/net/unix 2>/dev/null | grep -o 'webview_devtools_remote_[0-9]*' | head -1 | tr -d '\r')
+echo "LB-DEVTOOLS sock=$SOCK" >&3
+if [ -n "$SOCK" ]; then
+  $ADB forward tcp:9222 localabstract:$SOCK >/dev/null 2>&1; sleep 2
+  curl -s --max-time 20 http://127.0.0.1:9222/json > "$OUT/lb8-targets.json" 2>&1
+  python3 - "$OUT/lb8-targets.json" <<'PY' >&3
+import json,sys
+try: t=json.load(open(sys.argv[1]))
+except Exception as e: print("LB-URLS unreadable:",e); raise SystemExit
+for x in t: print("LB-URL", x.get("url","")[:200])
+PY
+fi
+echo "LB-FOCUS $($ADB shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus)" >&3
 echo "LB-CRASH $($ADB logcat -d -b crash 2>/dev/null|grep -c 'FATAL EXCEPTION')" >&3
+$ADB logcat -d 2>/dev/null | grep -iE "chromium.*CONSOLE" | tail -15 >&3
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
-git checkout --orphan lb7-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-cp "$OUT"/lb7-0*.png "$OUT"/lb-cab*.xml "$OUT"/lb-card.xml . 2>/dev/null
-git add -A; git commit -qm lb6 >/dev/null 2>&1; git push -f origin lb7-out > "$OUT/push.txt" 2>&1
-echo "LB7-PUSH $?" >&3; tail -3 "$OUT/push.txt" >&3
+git checkout --orphan lb8-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp "$OUT"/lb8-0*.png "$OUT"/lb-cab2.xml "$OUT"/lb-card.xml "$OUT"/lb-player.xml "$OUT"/lb8-targets.json . 2>/dev/null
+git add -A; git commit -qm lb8 >/dev/null 2>&1; git push -f origin lb8-out > "$OUT/push.txt" 2>&1
+echo "LB8-PUSH $?" >&3; tail -3 "$OUT/push.txt" >&3
