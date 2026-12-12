@@ -3,6 +3,7 @@
 # adb cannot type Arabic and the ADBKeyboard IME does not register on Android 14, so the app takes a
 # list in an intent extra and puts each string into the same EditText a person types into.
 set +e
+exec bash "$(dirname "$0")/dyd-review.sh"
 OUT=/tmp/dyd2; rm -rf $OUT; mkdir -p $OUT
 ADB=${ADB:-$ANDROID_HOME/platform-tools/adb}
 LOG=$OUT/bench.log
