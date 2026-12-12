@@ -41,6 +41,9 @@ timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
 
+# ci/lampbook-tour: LampBook 2.9.2 visual tour from the published build.
+if [ -f ci/lampbook-tour ]; then ADB="$ADB" bash ci/lampbook-tour.sh; echo "LB-TOUR DONE" >&3; exit 0; fi
+
 # ci/spd-build: build Shattered Pixel Dungeon v4.0.3 + the Arabic properties and photograph it.
 if [ -f ci/spd-build ]; then ADB="$ADB" bash ci/spd-build.sh; echo "SPD-BUILD DONE" >&3; exit 0; fi
 
