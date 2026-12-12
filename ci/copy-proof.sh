@@ -39,6 +39,13 @@ sleep 25
 $ADB exec-out screencap -p > "$OUT/copy-04-guides.png" 2>/dev/null
 sleep 20
 $ADB exec-out screencap -p > "$OUT/copy-05-guides-later.png" 2>/dev/null
+# The empty-state paragraph and the request form sit under the fold; scroll once so the copy is readable.
+$ADB shell input swipe 540 1500 540 800 300 >/dev/null 2>&1
+sleep 3
+$ADB exec-out screencap -p > "$OUT/copy-06-copy-scrolled.png" 2>/dev/null
+$ADB shell input swipe 540 1500 540 800 300 >/dev/null 2>&1
+sleep 3
+$ADB exec-out screencap -p > "$OUT/copy-07-copy-scrolled2.png" 2>/dev/null
 echo "COPY-FOCUS $($ADB shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')" >&3
 echo "COPY-CRASH $($ADB logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
 echo "COPY-EGADS $($ADB logcat -d 2>/dev/null | grep -c EGADS)" >&3

@@ -57,11 +57,13 @@ object UmpConsent {
           startAds(activity)
         }
       },
-      {
-        // No answer from UMP: leave ads off rather than guess. The next launch retries.
+      { error ->
+        // No answer from UMP: leave ads off rather than guess. The next launch retries. The error code
+        // is logged because "no ad on the emulator" has to be explained by the SDK, not assumed.
         canRequest = false
         personalised = false
         started = false
+        android.util.Log.i("EGADS", "UMP-ERROR code=" + error.getErrorCode() + " msg=" + error.getMessage())
       }
     )
   }
