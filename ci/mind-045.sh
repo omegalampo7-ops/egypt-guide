@@ -80,20 +80,14 @@ tap campaign 370 824 14
 shot 03-campaign
 same 02b-back-to-menu 03-campaign && say "MISS campaign: frame identical to the menu"
 
-# الكوكب: من شاشة الحملة، «سيربول» في النص الشمال (585,1170)
-tap planet 585 1170 14
+# الكوكب: كارت «سيربول» على الشمال (300,1170) بعده «حسنًا» في النص السفلي (525,2325)
+tap planet 300 1170 6
+tap ok 525 2325 16
 shot 04-planet
-# شجرة التقنية: نجرب الزرار في الركن الأعلى يمين من شاشة الكوكب
-tap techtry 1500 200 10
+# نجرب زرار شجرة التقنية في الركن الأعلى يمين من شاشة الكوكب
+tap techtry 1500 200 8
 shot 04b-techtry
-$ADB shell input keyevent 4 >/dev/null 2>&1; sleep 4
-# قطاع جوّه الكوكب عشان الـHUD
-tap sector 540 1200 16
-shot 05-hud
-sleep 6
-shot 05b-hud-later
-say "FOCUS-END $(focus)"
-
+say "FOCUS-TECH $(focus)"
 say "TEXTS $( $ADB shell uiautomator dump /sdcard/m.xml >/dev/null 2>&1; $ADB shell cat /sdcard/m.xml 2>/dev/null | head -c 400 )"
 $ADB logcat -d 2>/dev/null | grep -i -m8 -E "FATAL|AndroidRuntime|Exception" | tr '\n' ' ' | sed 's/^/LOGCAT /' >> $LOG
 
