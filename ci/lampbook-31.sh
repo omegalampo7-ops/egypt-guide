@@ -6,8 +6,10 @@
 set +e
 PKG=com.omegasong.lampbook
 ADB="${ADB:-adb}"
+# كل نداء adb له سقف زمني: مرة علّق الـrun ٣٥ دقيقة على نداء واحد من غير سقف
+tadb(){ timeout 25 "$ADB" "$@"; }
 OUT=/tmp/shots; mkdir -p "$OUT"
-dump(){ rm -f "$OUT/lb-$1.xml"; $ADB shell rm -f /sdcard/lb.xml >/dev/null 2>&1; $ADB shell uiautomator dump /sdcard/lb.xml >/dev/null 2>&1; $ADB shell cat /sdcard/lb.xml > "$OUT/lb-$1.xml" 2>&1; }
+dump(){ rm -f "$OUT/lb-$1.xml"; tadb shell rm -f /sdcard/lb.xml >/dev/null 2>&1; tadb shell uiautomator dump /sdcard/lb.xml >/dev/null 2>&1; tadb shell cat /sdcard/lb.xml > "$OUT/lb-$1.xml" 2>&1; }
 dump_until(){ local state="$1" pat="$2" i; for i in 1 2 3 4 5 6; do dump "$state"; if grep -qF -- "$pat" "$OUT/lb-$state.xml" 2>/dev/null; then echo "LB-DUMP $state ok try=$i" >&3; return 0; fi; sleep 4; done; echo "LB-DUMP $state FAILED (no [$pat])" >&3; return 1; }
 labels(){ python3 - "$OUT/lb-$1.xml" <<'PY'
 import re,sys
@@ -32,6 +34,15 @@ shot(){ focus "$1"; $ADB exec-out screencap -p > "$OUT/$1" 2>/dev/null; echo "LB
 session(){ $ADB shell am force-stop $PKG >/dev/null 2>&1; sleep 2; $ADB shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 22; }
 open_cab(){ dump home; tap_match "الإنجازات" home || { echo "LB-NOTAP الإنجازات" >&3; }; sleep 3
   for i in 1 2 3; do $ADB shell input swipe 540 2000 540 1100 400 >/dev/null 2>&1; sleep 2; done; }
+
+# لا نبدأ قبل ما الجهاز يعلن إنه قام فعلًا
+tadb wait-for-device >/dev/null 2>&1
+for i in $(seq 1 48); do
+  B=$(tadb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+  [ "$B" = "1" ] && { echo "LB-BOOT ok try=$i" >&3; break; }
+  sleep 5
+done
+[ "$B" = "1" ] || { echo "LB-BOOT FAILED (never booted)" >&3; exit 1; }
 
 APK="$GITHUB_WORKSPACE/LampBook-test.apk"
 echo "LB-APK bytes=$(stat -c%s "$APK") sha=$(sha256sum "$APK"|cut -c1-16)" >&3
