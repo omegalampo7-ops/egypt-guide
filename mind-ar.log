@@ -1,0 +1,34 @@
+APK bytes=78201271 sha256=23dea806e8298d6f21c6e0f4fcdf432fbe85d8e33885f9b8d964046ec8315989
+Success
+Performing Streamed Install
+Success
+INSTALL exit=0 apk=/tmp/mind.apk
+PKG io.anuke.mindustry
+ACTIVITY io.anuke.mindustry/mindustry.android.AndroidLauncher
+LOCALE BEFORE en-US
+LOCALE AFTER ar-EG
+SIZE Physical size: 1080x2400
+FOCUS GAME on attempt 1:   mCurrentFocus=Window{4496109 u0 io.anuke.mindustry/mindustry.android.AndroidLauncher}
+SHOT 00-before-hint bytes=1125420
+SHOT 00-after-hint bytes=1391607
+SHOT 01-menu bytes=1393365
+TAP gear -> 670 1346
+SHOT 02-settings bytes=1393365
+MISS settings: frame identical to the menu
+TAP back -> 540 2320
+SHOT 02b-back-to-menu bytes=1393632
+TAP campaign -> 370 824
+SHOT 03-campaign bytes=1393374
+TAP planet -> 300 1170
+TAP ok -> 525 2325
+SHOT 04-planet bytes=1393121
+TAP tech -> 735 2325
+SHOT 04-tech bytes=1393121
+TAP sector -> 555 1260
+TAP launch -> 540 2220
+SHOT 05-hud bytes=138539
+SHOT 05c-hud-clean bytes=138866
+SHOT 05b-hud-later bytes=138866
+FOCUS-END   mCurrentFocus=Window{1dedb9 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+TEXTS <?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0"><node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="com.google.android.apps.nexuslauncher" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bound
+LOGCAT 12-12 02:18:43.094   332   332 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<< 12-12 02:18:43.098   332   332 I AndroidRuntime: Using default boot image 12-12 02:18:43.098   332   332 I AndroidRuntime: Leaving lock profiling enabled 12-12 02:18:46.200   515   540 W SystemConfig: java.io.FileNotFoundException: /vendor/etc/public.libraries.txt: open failed: ENOENT (No such file or directory) 12-12 02:18:46.200   515   540 W SystemConfig: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory) 12-12 02:18:47.563   515   515 E SoundTriggerMiddlewareImpl: java.util.NoSuchElementException 12-12 02:18:47.600   515   540 E UsbDeviceManager: java.util.NoSuchElementException 12-12 02:18:47.733   515   529 W Binder  : Caught a RuntimeException from the binder stub implementation. 
