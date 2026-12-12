@@ -21,7 +21,7 @@ Nothing here is marked done on the strength of a plan; the last column is what a
 | Privacy policy at a public URL | Yes | https://omegalampo7-ops.github.io/egypt-guide/privacy.html |
 | Terms of use at a public URL | Yes | https://omegalampo7-ops.github.io/egypt-guide/terms.html |
 | Both reachable from inside the app | Yes (in the build on the branch) | Footer links on the guides screen. Not yet on a screen I have photographed. |
-| A support contact | Yes | omegasong9@gmail.com on both pages. A separate support address can replace it later on Play, where the listing carries its own contact email; the free stores' forms are unverified. |
+| A support contact | Yes | omegalampo7@gmail.com on both pages. A separate support address can replace it later on Play, where the listing carries its own contact email; the free stores' forms are unverified. |
 | Data safety / data collection form | Missing | Not filled anywhere. Needs to list: name, contact, city, text, photos, licence number, install identifier, and AdMob's ad identifiers. |
 | Content rating questionnaire | Missing | Not filled anywhere. The app has a community feed with reporting, so the answers matter. |
 | 18+ declaration | Missing as a form field | The terms and the privacy policy both say 18+. The store form itself has not been answered. |

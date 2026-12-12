@@ -4,7 +4,7 @@ Version 1.2. Last updated: 10 December 2026.
 
 Clause 1: About the app and contact
 
-Egypt Guide is an app that lets tourists view guide profiles and send trip requests. To contact us about your data or use of the app: omegasong9@gmail.com.
+Egypt Guide is an app that lets tourists view guide profiles and send trip requests. To contact us about your data or use of the app: omegalampo7@gmail.com.
 
 Clause 2: Data the app uses
 
@@ -46,7 +46,7 @@ The app connects to other services to operate its features:
 
 Clause 5: Deleting data
 
-You can delete posts you created from inside the app. To request deletion of your other data, use the deletion feature in the app or email us at omegasong9@gmail.com. Include the profile name or contact method you used so we can identify the data involved. We review the request and follow up with you. Some accepted trips may need to be closed before a guide profile can be deleted.
+You can delete posts you created from inside the app. To request deletion of your other data, use the deletion feature in the app or email us at omegalampo7@gmail.com. Include the profile name or contact method you used so we can identify the data involved. We review the request and follow up with you. Some accepted trips may need to be closed before a guide profile can be deleted.
 
 Clause 6: Ads and age
 
@@ -56,4 +56,4 @@ Clause 7: Changes to this page
 
 If we change this page, we update its version number and date. The app's consent gate shows the version of the privacy policy you are agreeing to.
 
-Contact: omegasong9@gmail.com
+Contact: omegalampo7@gmail.com
