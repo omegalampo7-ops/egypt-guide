@@ -1,0 +1,9 @@
+[ {
+   "description": "{\"attached\":true,\"empty\":false,\"height\":2211,\"never_attached\":false,\"screenX\":0,\"screenY\":63,\"visible\":true,\"width\":1080}",
+   "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@ce7134bb3d95141cd18f1e65772a4247f282d950/inspector.html?ws=127.0.0.1:9222/devtools/page/3FC567912F5D06FDF710189446F8F391",
+   "id": "3FC567912F5D06FDF710189446F8F391",
+   "title": "LampBook — النظام الشمسي",
+   "type": "page",
+   "url": "file:///android_asset/index.html",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9222/devtools/page/3FC567912F5D06FDF710189446F8F391"
+} ]
