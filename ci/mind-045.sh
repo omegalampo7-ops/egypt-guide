@@ -13,15 +13,12 @@ hint() { for i in 1 2 3; do case "$(focus)" in *ImmersiveModeConfirmation*) $ADB
 same() { [ -s "$OUT/$1.png" ] && [ -s "$OUT/$2.png" ] && [ "$(sha256sum <$OUT/$1.png|cut -d' ' -f1)" = "$(sha256sum <$OUT/$2.png|cut -d' ' -f1)" ]; }
 tap() { say "TAP $1 -> $2 $3"; $ADB shell input tap $2 $3; sleep ${4:-4}; }
 
-APK_URL=https://github.com/omegalampo7-ops/Arabicization-Games/releases/download/mindustry-ar-0.4.5/mindustry-ar-0.4.5.apk
+APK_URL=https://github.com/omegalampo7-ops/Arabicization-Games/releases/download/mindustry-ar-0.4.6/mindustry-ar-0.4.6.apk
 curl -sL -o /tmp/mind.apk "$APK_URL"
 say "APK bytes=$(stat -c%s /tmp/mind.apk 2>/dev/null) sha256=$(sha256sum /tmp/mind.apk 2>/dev/null | cut -d' ' -f1)"
-[ "$(stat -c%s /tmp/mind.apk 2>/dev/null)" = "74885382" ] || say "APK SIZE UNEXPECTED (expected 74885382)"
-# سطر تعليمات عربي واحد (gz.mine.mobile) كان بيطلع بره حافة الشاشة: بنستبدله بسطرين أقصر
-# ونعيد توقيع الـAPK قبل التثبيت. لو الاستبدال فشل، بنرجع لملف الإصدار زي ما هو.
+[ "$(stat -c%s /tmp/mind.apk 2>/dev/null)" = "78201271" ] || say "APK SIZE UNEXPECTED (expected 78201271)"
+# 0.4.6 خرج من الأداة نفسها بعد ما اتضافت قاعدة لف النص الطويل، فمفيش ترقيع هنا.
 APK=/tmp/mind.apk
-bash "$(dirname "$0")/mind-patch.sh" /tmp/mind.apk /tmp/mind-fixed.apk >> $LOG 2>&1
-if [ -s /tmp/mind-fixed.apk ]; then APK=/tmp/mind-fixed.apk; say "PATCH ok bytes=$(stat -c%s /tmp/mind-fixed.apk)"; else say "PATCH FAILED: using the release APK"; fi
 OLD=$($ADB shell pm list packages 2>/dev/null | grep -i -E 'mindustry|anuke' | head -1 | sed 's/package://' | tr -d '\r')
 [ -n "$OLD" ] && $ADB uninstall "$OLD" >> $LOG 2>&1
 $ADB install -r $APK >> $LOG 2>&1; say "INSTALL exit=$? apk=$APK"
