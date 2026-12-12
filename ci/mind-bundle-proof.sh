@@ -13,6 +13,18 @@ echo "MB-STOCK bytes=$(stat -c%s /tmp/mind-stock.apk 2>/dev/null) sha=$(sha256su
 echo "$STOCK_SHA  /tmp/mind-stock.apk" | sha256sum --check - >/dev/null || { echo "MB-STOCK sha mismatch" >&3; exit 1; }
 rm -rf /tmp/mb && mkdir -p /tmp/mb && cd /tmp/mb && unzip -q /tmp/mind-stock.apk
 cp "$GITHUB_WORKSPACE/ci/bundle_ar-0.4.7.properties" assets/bundles/bundle_ar.properties
+# The bundle alone does not register the language: the game builds its list from assets/locales,
+# and upstream has 35 codes with no "ar". Without this line العربية never appears in the menu.
+if [ -f assets/locales ] && ! grep -qx 'ar' assets/locales; then
+  python3 - <<'PYEOF'
+p='assets/locales'
+lines=[l.strip() for l in open(p,encoding='utf-8') if l.strip()]
+lines.insert(1 if lines and lines[0]=='en' else 0,'ar')
+open(p,'w',encoding='utf-8').write('\n'.join(lines)+'\n')
+print('locales now', len(lines), 'ar at', lines.index('ar'))
+PYEOF
+fi
+echo "MB-LOCALES $(wc -l < assets/locales) ar=$(grep -cx ar assets/locales)" >&3
 echo "MB-BUNDLE lines=$(wc -l < assets/bundles/bundle_ar.properties) arabic=$(grep -cP '[\x{FE70}-\x{FEFF}]' assets/bundles/bundle_ar.properties 2>/dev/null || python3 -c "import re;t=open('assets/bundles/bundle_ar.properties',encoding='utf-8').read();print(len(re.findall(r'[\uFE70-\uFEFF]',t)))")" >&3
 zip -q -X -r /tmp/mb/u.apk . -x resources.arsc && zip -q -X -0 /tmp/mb/u.apk resources.arsc
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)
