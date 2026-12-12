@@ -41,20 +41,25 @@ echo "LB-INSTALL $?" >&3
 $ADB logcat -c >/dev/null 2>&1
 $ADB shell am start -W -n $PKG/.Main >/dev/null 2>&1
 sleep 20
-shot lb11-01-home.png
+shot lb12-01-home.png
 open_cab
-dump_until cab "أصغر كوكب"
-shot lb11-02-cab.png
-# the mercury-surface row: its riddle is the only one with أصغر كوكب
-tap_match "أصغر كوكب" cab
-dump_until card "سطح عطارد بالفوهات"
-echo '--- card mercury'; labels card >&3
-shot lb11-03-card-mercury.png
+dump_until cab "ثلاث قلوب"
+tap_match "ثلاث قلوب" cab
+dump_until card "الأخطبوط بثلاث قلوب"
+echo '--- card'; labels card >&3
+shot lb12-02-card.png
+tap_match "▶" card || tap_at video-btn 234 2174
+sleep 3
+shot lb12-03-player-3s.png
+dump player3; echo '--- player 3s'; labels player3 >&3
+sleep 6
+shot lb12-04-player-9s.png
+dump player9; echo '--- player 9s'; labels player9 >&3
 echo "LB-FOCUS $($ADB shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus)" >&3
 echo "LB-CRASH $($ADB logcat -d -b crash 2>/dev/null|grep -c 'FATAL EXCEPTION')" >&3
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
-git checkout --orphan lb11-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-cp "$OUT"/lb11-0*.png "$OUT"/lb-card.xml . 2>/dev/null
-git add -A; git commit -qm lb11 >/dev/null 2>&1; git push -f origin lb11-out > "$OUT/push.txt" 2>&1
-echo "LB11-PUSH $?" >&3; tail -3 "$OUT/push.txt" >&3
+git checkout --orphan lb12-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp "$OUT"/lb12-0*.png "$OUT"/lb-card.xml "$OUT"/lb-player3.xml "$OUT"/lb-player9.xml . 2>/dev/null
+git add -A; git commit -qm lb12 >/dev/null 2>&1; git push -f origin lb12-out > "$OUT/push.txt" 2>&1
+echo "LB12-PUSH $?" >&3; tail -3 "$OUT/push.txt" >&3
