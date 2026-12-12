@@ -26,7 +26,9 @@ $ADB shell input tap 540 1900 >/dev/null 2>&1 || true
 sleep 12
 $ADB exec-out screencap -p > "$OUT/release-03-after.png" 2>/dev/null || true
 
-echo "RELEASE-CRASH $(($ADB logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION'))"
+CRASHES=$($ADB logcat -d -b crash 2>/dev/null | grep -c "FATAL EXCEPTION")
+echo "RELEASE-CRASH $CRASHES"
+echo "RELEASE-PID $($ADB shell pidof $PKG | tr -d "\r")"
 echo "RELEASE-ADLINES $($ADB logcat -d 2>/dev/null | grep -icE 'onAdLoaded|onAdFailedToLoad|InterstitialAd|AdView')"
 $ADB logcat -d 2>/dev/null | grep -iE 'onAdLoaded|onAdFailedToLoad|AdMob|InterstitialAd' | tail -8
 ls -l "$OUT"/release-0*.png 2>/dev/null
