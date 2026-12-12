@@ -38,6 +38,11 @@ $ADB uninstall $PKG >/dev/null 2>&1
 $ADB install -r /tmp/mb/g.apk > "$OUT/mb-install.log" 2>&1
 echo "MB-INSTALL exit=$? $(tail -1 "$OUT/mb-install.log" | tr -d '\r')" >&3
 $ADB shell pm clear $PKG >/dev/null 2>&1
+# The game picks its language from the system locale on a fresh start, so ar-EG gets it into Arabic
+# without tapping a 400px button list.
+$ADB shell settings put system system_locales ar-EG >/dev/null 2>&1
+$ADB shell setprop persist.sys.locale ar-EG >/dev/null 2>&1
+echo "MB-LOCALE-SET $($ADB shell settings get system system_locales | tr -d '\r')" >&3
 $ADB logcat -c >/dev/null 2>&1
 $ADB shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 60
@@ -46,6 +51,7 @@ echo "MB-PID1 $($ADB shell pidof $PKG | tr -d '\r')" >&3
 $ADB exec-out screencap -p > "$OUT/mb-01-menu.png" 2>/dev/null
 sleep 20
 $ADB exec-out screencap -p > "$OUT/mb-02-menu2.png" 2>/dev/null
+echo "MB-LANG-IN-USE $($ADB shell settings get system system_locales | tr -d '\r')" >&3
 $ADB shell input tap 670 1346 >/dev/null 2>&1; sleep 10
 $ADB exec-out screencap -p > "$OUT/mb-03-settings.png" 2>/dev/null
 $ADB shell input tap 589 1264 >/dev/null 2>&1; sleep 10
