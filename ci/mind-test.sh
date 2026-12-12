@@ -38,16 +38,14 @@ shot mt2-06-campaign.png
 # so select the card first and only then press «حسنا».
 tap planet-card 743 1059 6
 shot mt2-07-planet-picked.png
-tap ok 539 2323 10
-shot mt2-08-after-ok.png
-tap ok2 294 2323 10
-shot mt2-09-after-ok2.png
-key enter 66 8
-shot mt2-10-after-enter.png
-tap sector 540 1150 10
-shot mt2-11-sector.png
-tap launch 900 1900 15
-shot mt2-12-launch.png
+# «حسنًا» — the sector map opens here (proved by mt2-08 in the previous run)
+tap ok 539 2323 12
+shot mt2-08-sector-map.png
+# «إطلاق» measured from that frame: image y 1470 of 1598 -> device y 2207, x 150..930 -> centre 540
+tap launch 540 2207 20
+shot mt2-09-after-launch.png
+sleep 45
+shot mt2-10-loading.png
 sleep 80
 shot mt2-14-ingame.png
 tap hud 120 2200 8
