@@ -16,8 +16,11 @@ export ANDROID_SDK_ROOT=$ANDROID_HOME
 export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
 SDKM=$ANDROID_HOME/cmdline-tools/latest/bin
 yes | $SDKM/sdkmanager --licenses >/dev/null 2>&1
-timeout 600 $SDKM/sdkmanager "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" 2>&1 | tail -2
-echo no | $SDKM/avdmanager create avd -n t -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
+# Play services only when a run asks for them (ci/playstore-image): the published APK carries the real
+# AdMob unit ids, and an ad request from an emulator is invalid traffic against the owner account.
+IMG=google_apis; [ -f ci/playstore-image ] && IMG=google_apis_playstore
+timeout 600 $SDKM/sdkmanager "emulator" "platform-tools" "system-images;android-34;$IMG;x86_64" 2>&1 | tail -2
+echo no | $SDKM/avdmanager create avd -n t -k "system-images;android-34;$IMG;x86_64" -d pixel_6 --force
 nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -gpu swiftshader_indirect -no-snapshot -no-boot-anim > $OUT/emu.log 2>&1 &
 ADB=$ANDROID_HOME/platform-tools/adb
 # Defined here, before anything uses it: a function defined further down the file is not there yet when
@@ -34,6 +37,13 @@ shot() {  # a screenshot that came back empty is retried: a 14-byte file is a fa
 timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
+
+# ci/copy-proof: the empty-guides copy and the banner slot, on a Play-services emulator.
+if [ -f ci/copy-proof ]; then
+  ADB="$ADB" bash ci/copy-proof.sh
+  echo "COPY-PROOF DONE" >&3
+  exit 0
+fi
 
 # Verify the PUBLISHED release APK on the booted emulator (installs, opens, shows an ad, no crash).
 # It runs here, not at the top of the file, because $ADB only exists once platform-tools are installed

@@ -380,8 +380,8 @@ fun GuidesScreen(city: String?, setCity: (String?) -> Unit, prefs: Prefs, onMap:
         Button(onClick = { reload++ }, Modifier.padding(top = 12.dp)) { Text(t("Try again", "حاول تاني")) }
       }
       list.isEmpty() -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(t("Guides are registering now", "المرشدين بيسجلوا دلوقتي"), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = GoldDark)
-        Text(t("Every guide is read by a person before they appear, so this list fills one guide at a time. Leave your trip request below and the first approved guide who takes it gets your name and number. You can look at the map while you wait.", "كل مرشد بيتراجع من شخص قبل ما يظهر، فالليستة بتكبر مرشد ورا مرشد. سيب طلب رحلتك تحت، وأول مرشد معتمد يقبله هياخد اسمك ورقمك. وتقدر تبص على الخريطة في الوقت ده."),
+        Text(t("No guides yet", "لسه مفيش مرشدين"), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = GoldDark)
+        Text(t("No guide has finished registration yet. Every guide is read by a person before they appear, so the list fills one guide at a time. Guides can register for free from «I am a guide». Leave your trip request below and the first approved guide who takes it gets your name and number.", "مفيش مرشد خلّص التسجيل لسه. كل مرشد بيتراجع من شخص قبل ما يظهر، فالليستة بتكبر مرشد ورا مرشد. وأي مرشد يقدر يسجّل مجانًا من «أنا مرشد». سيب طلب رحلتك تحت، وأول مرشد معتمد يقبله هياخد اسمك ورقمك."),
           Modifier.padding(top = 8.dp), color = Color.DarkGray, fontSize = 14.sp)
         Spacer(Modifier.height(12.dp))
         OutlinedButton(onClick = onMap) { Text(t("See the map", "شوف الخريطة")) }
