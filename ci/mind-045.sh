@@ -17,7 +17,14 @@ APK_URL=https://github.com/omegalampo7-ops/Arabicization-Games/releases/download
 curl -sL -o /tmp/mind.apk "$APK_URL"
 say "APK bytes=$(stat -c%s /tmp/mind.apk 2>/dev/null) sha256=$(sha256sum /tmp/mind.apk 2>/dev/null | cut -d' ' -f1)"
 [ "$(stat -c%s /tmp/mind.apk 2>/dev/null)" = "74885382" ] || say "APK SIZE UNEXPECTED (expected 74885382)"
-$ADB install -r /tmp/mind.apk >> $LOG 2>&1; say "INSTALL exit=$?"
+# سطر تعليمات عربي واحد (gz.mine.mobile) كان بيطلع بره حافة الشاشة: بنستبدله بسطرين أقصر
+# ونعيد توقيع الـAPK قبل التثبيت. لو الاستبدال فشل، بنرجع لملف الإصدار زي ما هو.
+APK=/tmp/mind.apk
+bash "$(dirname "$0")/mind-patch.sh" /tmp/mind.apk /tmp/mind-fixed.apk >> $LOG 2>&1
+if [ -s /tmp/mind-fixed.apk ]; then APK=/tmp/mind-fixed.apk; say "PATCH ok bytes=$(stat -c%s /tmp/mind-fixed.apk)"; else say "PATCH FAILED: using the release APK"; fi
+OLD=$($ADB shell pm list packages 2>/dev/null | grep -i -E 'mindustry|anuke' | head -1 | sed 's/package://' | tr -d '\r')
+[ -n "$OLD" ] && $ADB uninstall "$OLD" >> $LOG 2>&1
+$ADB install -r $APK >> $LOG 2>&1; say "INSTALL exit=$? apk=$APK"
 PKG=$($ADB shell pm list packages 2>/dev/null | grep -i -E 'mindustry|anuke' | head -1 | sed 's/package://' | tr -d '\r')
 say "PKG $PKG"
 ACT=$($ADB shell cmd package resolve-activity --brief "$PKG" 2>/dev/null | tail -1 | tr -d '\r')
