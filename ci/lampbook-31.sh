@@ -8,7 +8,10 @@ set +e
 PKG=com.omegasong.lampbook
 ADB="${ADB:-adb}"
 OUT=/tmp/shots; mkdir -p "$OUT"
-dump(){ $ADB shell uiautomator dump /sdcard/lb.xml >/dev/null 2>&1; $ADB shell cat /sdcard/lb.xml > "$OUT/lb-$1.xml" 2>&1; }
+dump(){ rm -f "$OUT/lb-$1.xml"; $ADB shell rm -f /sdcard/lb.xml >/dev/null 2>&1; $ADB shell uiautomator dump /sdcard/lb.xml >/dev/null 2>&1; $ADB shell cat /sdcard/lb.xml > "$OUT/lb-$1.xml" 2>&1; }
+# a dump can fail while the WebView is still moving, and the old /sdcard/lb.xml then comes back stale:
+# the previous run read the cabinet list as if it were the card and never found the play button.
+dump_until(){ local state="$1" pat="$2" i; for i in 1 2 3 4 5 6; do dump "$state"; if grep -qF -- "$pat" "$OUT/lb-$state.xml" 2>/dev/null; then echo "LB-DUMP $state ok try=$i" >&3; return 0; fi; sleep 4; done; echo "LB-DUMP $state FAILED (no [$pat])" >&3; return 1; }
 labels(){ python3 - "$OUT/lb-$1.xml" <<'PY'
 import re,sys
 x=open(sys.argv[1],encoding='utf-8',errors='replace').read()
@@ -38,32 +41,32 @@ echo "LB-INSTALL $?" >&3
 $ADB logcat -c >/dev/null 2>&1
 $ADB shell am start -W -n $PKG/.Main >/dev/null 2>&1
 sleep 20
-shot lb8-01-home.png
+shot lb9-01-home.png
 tap_match "الإنجازات" home || tap_at الإنجازات 1009 131
 sleep 3
-shot lb8-02-cab.png
+shot lb9-02-cab.png
 # the four new rows are at the end of the cabinet
 for i in 1 2 3; do $ADB shell input swipe 540 2000 540 1100 400 >/dev/null 2>&1; sleep 2; done
 dump cab2; echo '--- cab2'; labels cab2 >&3
-shot lb8-03-cab-scrolled.png
+shot lb9-03-cab-scrolled.png
 # the octopus row, picked by its own riddle text: the other ocean row is the dandelion colony
 tap_match "ثلاث قلوب" cab2
 sleep 2
-dump card; echo '--- card'; labels card >&3
-shot lb8-04-card.png
+dump_until card "الأخطبوط بثلاث قلوب"; echo '--- card'; labels card >&3
+shot lb9-04-card.png
 # the play button, picked by its arrow: the plain sentence above it also starts with الفيديو
-tap_match "▶" card
+tap_match "▶" card || tap_at video-btn 234 2174
 sleep 10
 dump player; echo '--- player'; labels player >&3
-shot lb8-05-player.png
-sleep 8; shot lb8-06-player-later.png
+shot lb9-05-player.png
+sleep 8; shot lb9-06-player-later.png
 # what the WebView actually loaded: the iframe carries the video id and the second
 SOCK=$($ADB shell cat /proc/net/unix 2>/dev/null | grep -o 'webview_devtools_remote_[0-9]*' | head -1 | tr -d '\r')
 echo "LB-DEVTOOLS sock=$SOCK" >&3
 if [ -n "$SOCK" ]; then
   $ADB forward tcp:9222 localabstract:$SOCK >/dev/null 2>&1; sleep 2
-  curl -s --max-time 20 http://127.0.0.1:9222/json > "$OUT/lb8-targets.json" 2>&1
-  python3 - "$OUT/lb8-targets.json" <<'PY' >&3
+  curl -s --max-time 20 http://127.0.0.1:9222/json > "$OUT/lb9-targets.json" 2>&1
+  python3 - "$OUT/lb9-targets.json" <<'PY' >&3
 import json,sys
 try: t=json.load(open(sys.argv[1]))
 except Exception as e: print("LB-URLS unreadable:",e); raise SystemExit
@@ -75,7 +78,7 @@ echo "LB-CRASH $($ADB logcat -d -b crash 2>/dev/null|grep -c 'FATAL EXCEPTION')"
 $ADB logcat -d 2>/dev/null | grep -iE "chromium.*CONSOLE" | tail -15 >&3
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
-git checkout --orphan lb8-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-cp "$OUT"/lb8-0*.png "$OUT"/lb-cab2.xml "$OUT"/lb-card.xml "$OUT"/lb-player.xml "$OUT"/lb8-targets.json . 2>/dev/null
-git add -A; git commit -qm lb8 >/dev/null 2>&1; git push -f origin lb8-out > "$OUT/push.txt" 2>&1
-echo "LB8-PUSH $?" >&3; tail -3 "$OUT/push.txt" >&3
+git checkout --orphan lb9-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp "$OUT"/lb9-0*.png "$OUT"/lb-cab2.xml "$OUT"/lb-card.xml "$OUT"/lb-player.xml "$OUT"/lb9-targets.json . 2>/dev/null
+git add -A; git commit -qm lb9 >/dev/null 2>&1; git push -f origin lb9-out > "$OUT/push.txt" 2>&1
+echo "LB9-PUSH $?" >&3; tail -3 "$OUT/push.txt" >&3
