@@ -96,7 +96,7 @@ if [ -f ci/ENABLE_GATE_SHOT ]; then
   git checkout --orphan gate-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
   cp /tmp/shots/gate-*.png . 2>/dev/null
   # The release-APK frames too: they are the proof that the published build opens and shows an ad.
-  cp /tmp/shots/release-0*.png /tmp/shots/release-01b-*.png /tmp/shots/release-01c-*.png . 2>/dev/null
+  cp /tmp/shots/release-0*.png /tmp/shots/release-01b-*.png /tmp/shots/release-01c-*.png /tmp/shots/release-01d-*.png . 2>/dev/null
   git add -A; git commit -qm gate; git push -f origin gate-out > /tmp/shots/push-gate.log 2>&1
   echo "PUSH GATE exit=$?" >&3
   exit 0

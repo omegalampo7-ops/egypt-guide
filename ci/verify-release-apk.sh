@@ -32,6 +32,11 @@ $ADB shell input tap 539 1401 >/dev/null 2>&1 || true
 sleep 8
 $ADB exec-out screencap -p > "$OUT/release-01c-after-consent.png" 2>/dev/null || true
 $ADB shell input tap 819 1791 >/dev/null 2>&1 || true
+# Next blocker: the notification-permission dialog. Tap Allow (539,1239) so the guides screen,
+# where the banner sits above the nav bar, is on screen before the ad frame.
+sleep 8
+$ADB exec-out screencap -p > "$OUT/release-01d-notif-dialog.png" 2>/dev/null || true
+$ADB shell input tap 539 1239 >/dev/null 2>&1 || true
 sleep 25
 $ADB exec-out screencap -p > "$OUT/release-02-ad.png" 2>/dev/null || true
 sleep 15
@@ -41,7 +46,7 @@ CRASHES=$($ADB logcat -d -b crash 2>/dev/null | grep -c "FATAL EXCEPTION")
 echo "RELEASE-CRASH $CRASHES"
 echo "RELEASE-PID $($ADB shell pidof $PKG | tr -d "\r")"
 echo "RELEASE-ADLINES $($ADB logcat -d 2>/dev/null | grep -icE 'onAdLoaded|onAdFailedToLoad|InterstitialAd|AdView')"
-$ADB logcat -d 2>/dev/null | grep -iE 'onAdLoaded|onAdFailedToLoad|AdMob|InterstitialAd| Ads ' | tail -12
+$ADB logcat -d 2>/dev/null | grep -iE 'onAdLoaded|onAdFailedToLoad|AdMob|InterstitialAd|Ads *:|ad response|ad request|Received ad' | tail -14
 ls -l "$OUT"/release-0*.png 2>/dev/null
 # Leave the device clean: the tour that follows installs a debug build with a different signature.
 $ADB uninstall "$PKG" >/dev/null 2>&1 || true
