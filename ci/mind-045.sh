@@ -84,10 +84,18 @@ same 02b-back-to-menu 03-campaign && say "MISS campaign: frame identical to the 
 tap planet 300 1170 6
 tap ok 525 2325 16
 shot 04-planet
-# نجرب زرار شجرة التقنية في الركن الأعلى يمين من شاشة الكوكب
-tap techtry 1500 200 8
-shot 04b-techtry
-say "FOCUS-TECH $(focus)"
+# شجرة التقنية: زرارها في الشريط السفلي على اليمين (735,2325) — من صورة 04-planet
+tap tech 735 2325 12
+shot 04-tech
+$ADB shell input keyevent 4 >/dev/null 2>&1; sleep 5
+# قطاع: المسدس في نص الكوكب (555,1260) وبعده «إطلاق» (540,2220)
+tap sector 555 1260 6
+tap launch 540 2220 25
+shot 05-hud
+sleep 8
+shot 05b-hud-later
+say "FOCUS-END $(focus)"
+
 say "TEXTS $( $ADB shell uiautomator dump /sdcard/m.xml >/dev/null 2>&1; $ADB shell cat /sdcard/m.xml 2>/dev/null | head -c 400 )"
 $ADB logcat -d 2>/dev/null | grep -i -m8 -E "FATAL|AndroidRuntime|Exception" | tr '\n' ' ' | sed 's/^/LOGCAT /' >> $LOG
 
