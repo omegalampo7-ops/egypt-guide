@@ -27,11 +27,19 @@ fi
 echo "MB-LOCALES $(wc -l < assets/locales) ar=$(grep -cx ar assets/locales)" >&3
 echo "MB-BUNDLE lines=$(wc -l < assets/bundles/bundle_ar.properties) arabic=$(grep -cP '[\x{FE70}-\x{FEFF}]' assets/bundles/bundle_ar.properties 2>/dev/null || python3 -c "import re;t=open('assets/bundles/bundle_ar.properties',encoding='utf-8').read();print(len(re.findall(r'[\uFE70-\uFEFF]',t)))")" >&3
 zip -q -X -r /tmp/mb/u.apk . -x resources.arsc && zip -q -X -0 /tmp/mb/u.apk resources.arsc
+REPO_BUNDLE_SHA=$(sha256sum "$GITHUB_WORKSPACE/ci/bundle_ar-0.4.7.properties" | cut -d" " -f1)
+echo "MB-REPO-BUNDLE sha256=$REPO_BUNDLE_SHA lines=$(wc -l < "$GITHUB_WORKSPACE/ci/bundle_ar-0.4.7.properties")" >&3
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)
 "$BT/zipalign" -p -f 4 /tmp/mb/u.apk /tmp/mb/a.apk
 KS="$GITHUB_WORKSPACE/debug.keystore"
 [ -s "$KS" ] || { keytool -genkeypair -keystore "$KS" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1; }
 "$BT/apksigner" sign --ks "$KS" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out /tmp/mb/g.apk /tmp/mb/a.apk > /tmp/shots/mb-sign.log 2>&1
+APK_SHA=$(sha256sum /tmp/mb/g.apk | cut -d" " -f1)
+IN_BUNDLE_SHA=$(unzip -p /tmp/mb/g.apk assets/bundles/bundle_ar.properties | sha256sum | cut -d" " -f1)
+echo "MB-APK bytes=$(stat -c%s /tmp/mb/g.apk) sha256=$APK_SHA" >&3
+echo "MB-APK-BUNDLE sha256=$IN_BUNDLE_SHA" >&3
+if [ "$IN_BUNDLE_SHA" = "$REPO_BUNDLE_SHA" ]; then echo "MB-GATE MATCH the APK carries the repo bundle" >&3; else echo "MB-GATE MISMATCH apk=$IN_BUNDLE_SHA repo=$REPO_BUNDLE_SHA" >&3; fi
+cp /tmp/mb/g.apk "$OUT/mindustry-ar-0.5.0-new.apk" 2>/dev/null
 echo "MB-SIGN exit=$? $(tail -2 /tmp/shots/mb-sign.log | tr '\n' ' ')" >&3
 echo "MB-APK bytes=$(stat -c%s /tmp/mb/g.apk)" >&3
 $ADB uninstall $PKG >/dev/null 2>&1
@@ -71,5 +79,6 @@ cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
 git checkout --orphan mb-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
 cp "$OUT"/mb-0*.png . 2>/dev/null
+cp "$OUT"/mindustry-ar-0.5.0-new.apk . 2>/dev/null
 git add -A; git commit -qm mb >/dev/null 2>&1; git push -f origin mb-out > "$OUT/push-mb.log" 2>&1
 echo "MB-PUSH exit=$?" >&3
