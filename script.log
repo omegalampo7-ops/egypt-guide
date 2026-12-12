@@ -1,0 +1,44 @@
+Performing Streamed Install
+Success
+FOREGROUND ok:   mCurrentFocus=Window{ed38382 u0 com.omegalampo.warsha/com.omegalampo.warsha.Main}
+TEXTS 01: ورشتك | اختر نوع حسابك | أنا صاحب سيارة — أبحث عن ورشة | أنا ورشة — أريد طلبات الصيانة
+SHOT 01-launch bytes=58255
+TAP 'أنا صاحب سيارة' -> 540 534
+TEXTS 02: ورشتك | سجل بإيميلك وكلمة سر (٦ حروف على الأقل). | الإيميل | كلمة السر | تسجيل جديد | دخول بكلمة السر
+SHOT 02-role-customer bytes=65354
+TAP field 0 -> 540 516
+TAP field 1 -> 540 659
+TEXTS 03: ورشتك | سجل بإيميلك وكلمة سر (٦ حروف على الأقل). | ci-warsha-6j9ofnrb@example.com | •••••••••••••••••••• | تسجيل جديد | دخول بكلمة السر
+SHOT 03-signup-form bytes=133931
+TAP 'دخول بكلمة السر' -> 540 982
+TEXTS 04: ورشتك | اطلب صيانة لسيارتك في دقيقة | نوع الخدمة | صيانة دورية | كهرباء سيارات | سمكرة ودهان | تكييف سيارات | فرامل وعفشة | بطارية وإطارات | الخدمة المختارة: لم تُختر بعد | نوع السيارة والعطل (مثال: كيا سيراتو 2016، صوت في الفرامل) | المحافظة أو المنطقة | تم | إرسال الطلب | تسجيل الخروج
+SHOT 04-after-signup bytes=124284
+TAP 'صيانة دورية' -> 873 604
+TEXTS 05: ورشتك | اطلب صيانة لسيارتك في دقيقة | نوع الخدمة | ✓ صيانة دورية | كهرباء سيارات | سمكرة ودهان | تكييف سيارات | فرامل وعفشة | بطارية وإطارات | الخدمة المختارة: صيانة دورية | نوع السيارة والعطل (مثال: كيا سيراتو 2016، صوت في الفرامل) | المحافظة أو المنطقة | إرسال الطلب | تسجيل الخروج
+SHOT 05-service bytes=124483
+TAP field 0 -> 540 1001
+TAP field 1 -> 540 1144
+TEXTS 06: ورشتك | اطلب صيانة لسيارتك في دقيقة | نوع الخدمة | ✓ صيانة دورية | كهرباء سيارات | سمكرة ودهان | تكييف سيارات | فرامل وعفشة | بطارية وإطارات | الخدمة المختارة: صيانة دورية | Kia%aCerato%a2016%anoise%ain%abrakes | Mahalla%aEl%aKubra | إرسال الطلب | تسجيل الخروج
+SHOT 06-request-form bytes=180102
+TAP 'إرسال الطلب' -> 540 1305
+TEXTS 07: ورشتك | اطلب صيانة لسيارتك في دقيقة | نوع الخدمة | ✓ صيانة دورية | كهرباء سيارات | سمكرة ودهان | تكييف سيارات | فرامل وعفشة | بطارية وإطارات | الخدمة المختارة: صيانة دورية | نوع السيارة والعطل (مثال: كيا سيراتو 2016، صوت في الفرامل) | المحافظة أو المنطقة | تم | إرسال الطلب | تسجيل الخروج
+SHOT 07-sent bytes=126041
+TAP 'تسجيل الخروج' -> 540 1592
+TAP 'أنا ورشة' -> 540 696
+TEXTS 08: ورشتك | سجل بإيميلك وكلمة سر (٦ حروف على الأقل). | الإيميل | كلمة السر | تسجيل جديد | دخول بكلمة السر
+SHOT 08-role-workshop bytes=64933
+MISS 'صيانة دورية'
+TEXTS 09: ورشتك | سجل بإيميلك وكلمة سر (٦ حروف على الأقل). | الإيميل | كلمة السر | تسجيل جديد | دخول بكلمة السر
+SHOT 09-workshop-requests bytes=64933
+TEXTS 10: ورشتك | سجل بإيميلك وكلمة سر (٦ حروف على الأقل). | الإيميل | كلمة السر | تسجيل جديد | دخول بكلمة السر
+SHOT 10-workshop-settled bytes=65434
+-rw-r--r-- 1 runner runner  58255 Dec 12 00:16 /tmp/warsha-shots/01-launch.png
+-rw-r--r-- 1 runner runner  65354 Dec 12 00:16 /tmp/warsha-shots/02-role-customer.png
+-rw-r--r-- 1 runner runner 133931 Dec 12 00:16 /tmp/warsha-shots/03-signup-form.png
+-rw-r--r-- 1 runner runner 124284 Dec 12 00:16 /tmp/warsha-shots/04-after-signup.png
+-rw-r--r-- 1 runner runner 124483 Dec 12 00:17 /tmp/warsha-shots/05-service.png
+-rw-r--r-- 1 runner runner 180102 Dec 12 00:17 /tmp/warsha-shots/06-request-form.png
+-rw-r--r-- 1 runner runner 126041 Dec 12 00:17 /tmp/warsha-shots/07-sent.png
+-rw-r--r-- 1 runner runner  64933 Dec 12 00:17 /tmp/warsha-shots/08-role-workshop.png
+-rw-r--r-- 1 runner runner  64933 Dec 12 00:17 /tmp/warsha-shots/09-workshop-requests.png
+-rw-r--r-- 1 runner runner  65434 Dec 12 00:18 /tmp/warsha-shots/10-workshop-settled.png
