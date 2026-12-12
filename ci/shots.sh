@@ -19,9 +19,12 @@ yes | $SDKM/sdkmanager --licenses >/dev/null 2>&1
 # Play services only when a run asks for them (ci/playstore-image): the published APK carries the real
 # AdMob unit ids, and an ad request from an emulator is invalid traffic against the owner account.
 IMG=google_apis; [ -f ci/playstore-image ] && IMG=google_apis_playstore
-timeout 600 $SDKM/sdkmanager "emulator" "platform-tools" "system-images;android-34;$IMG;x86_64" 2>&1 | tail -2
-echo no | $SDKM/avdmanager create avd -n t -k "system-images;android-34;$IMG;x86_64" -d pixel_6 --force
-nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -gpu swiftshader_indirect -no-snapshot -no-boot-anim > $OUT/emu.log 2>&1 &
+# A 3D game needs a lower bar than the default AVD gives it: ci/emu-api-35 picks the API level and the
+# memory below matches what the game's own CI uses.
+API_LEVEL=34; [ -f ci/emu-api-35 ] && API_LEVEL=35
+timeout 600 $SDKM/sdkmanager "emulator" "platform-tools" "system-images;android-$API_LEVEL;$IMG;x86_64" 2>&1 | tail -2
+echo no | $SDKM/avdmanager create avd -n t -k "system-images;android-$API_LEVEL;$IMG;x86_64" -d pixel_6 --force
+nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -gpu swiftshader_indirect -no-snapshot -no-boot-anim -memory 3072 > $OUT/emu.log 2>&1 &
 ADB=$ANDROID_HOME/platform-tools/adb
 # Defined here, before anything uses it: a function defined further down the file is not there yet when
 # the tour needs it, and the call fails silently in the middle of a run.

@@ -14,6 +14,10 @@ echo "MIND-INSTALL exit=$? $(tail -1 "$OUT/mind-install.log" | tr -d '\r')" >&3
 $ADB logcat -c >/dev/null 2>&1
 $ADB shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 45
+echo "MIND-LAUNCH-1 $($ADB shell pidof $PKG | tr -d '\r')" >&3
+sleep 45
+echo "MIND-LAUNCH-2 $($ADB shell pidof $PKG | tr -d '\r')" >&3
+$ADB logcat -d 2>/dev/null | grep -iE 'mindustry|FATAL|AndroidRuntime|libGLES|eglCreate|OutOfMemory' | tail -25 >&3
 echo "MIND-FOCUS $($ADB shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')" >&3
 $ADB exec-out screencap -p > "$OUT/mind-01-menu.png" 2>/dev/null
 # Settings, then the Language row: the coordinates are the ones that worked on this pixel_6 AVD.
