@@ -24,8 +24,7 @@ tap_label(){ local pat="$1"; dump; local hit x y
   echo "LB-TAP [$pat] $x,$y" >&3; tadb shell input tap "$x" "$y" >/dev/null 2>&1; sleep 5; return 0; }
 shot(){ echo "LB-FOCUS $1 $(tadb shell dumpsys window 2>/dev/null|grep -m1 mCurrentFocus|tr -d '\r')" >&3
         tadb exec-out screencap -p > "$OUT/$1" 2>/dev/null; echo "LB-SHOT $1 bytes=$(stat -c%s "$OUT/$1" 2>/dev/null||echo 0)" >&3; }
-APK=/tmp/LampBook.apk
-curl -sL --retry 3 -o "$APK" "https://github.com/omegalampo7-ops/lampbook/releases/download/v2.9.2/LampBook-2.9.2-release.apk"
+APK="$GITHUB_WORKSPACE/LampBook-2.9.2-release.apk"
 echo "LB-APK bytes=$(stat -c%s "$APK" 2>/dev/null) sha256=$(sha256sum "$APK"|cut -d' ' -f1)" >&3
 tadb wait-for-device >/dev/null 2>&1
 for i in $(seq 1 48); do B=$(tadb shell getprop sys.boot_completed 2>/dev/null|tr -d '\r'); [ "$B" = "1" ] && break; sleep 5; done
