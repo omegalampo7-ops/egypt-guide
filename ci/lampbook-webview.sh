@@ -17,6 +17,7 @@ $ADB install -r /tmp/lampbook-fix.apk > "$OUT/lb-install.log" 2>&1
 echo "LB-INSTALL exit=$? $(tail -1 "$OUT/lb-install.log" | tr -d '\r')" >&3
 echo "LB-BROWSERS $($ADB shell pm list packages 2>/dev/null | grep -iE 'chrome|browser|firefox' | tr -d '\r' | tr '\n' ' ')" >&3
 $ADB logcat -c >/dev/null 2>&1
+$ADB logcat -b crash -c >/dev/null 2>&1
 $ADB shell am start -W -n $PKG/.Main > "$OUT/lb-launch.log" 2>&1
 sleep 12
 $ADB exec-out screencap -p > "$OUT/lb-01-home.png" 2>/dev/null
@@ -60,7 +61,9 @@ echo "LB-APPS-SECTION found=$found" >&3
 dump apps
 node apps | head -30 >&3
 $ADB exec-out screencap -p > "$OUT/lb-02-apps.png" 2>/dev/null
-tap_text "مرشد مصر" apps || tap_text "لامبو نوت" apps
+# The home screen carries target="_blank" links of its own ("المصدر: NASA Science — Sun Facts"),
+# and uiautomator does see the WebView DOM, so this tap is the shortest honest test.
+tap_text "المصدر" home || tap_text "المصدر" apps
 sleep 6
 echo "LB-FOCUS-AFTER $($ADB shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')" >&3
 $ADB exec-out screencap -p > "$OUT/lb-03-after-tap.png" 2>/dev/null
@@ -68,6 +71,7 @@ sleep 8
 $ADB exec-out screencap -p > "$OUT/lb-04-after-tap-later.png" 2>/dev/null
 $ADB logcat -d 2>/dev/null | grep -iE 'ActivityTaskManager: START|act=android.intent.action.VIEW' | tail -8 >&3
 echo "LB-CRASH $($ADB logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
+$ADB logcat -d -b crash 2>/dev/null | grep -A6 'FATAL EXCEPTION' | head -20 >&3
 ls -l "$OUT"/lb-0*.png >&3
 
 cd $GITHUB_WORKSPACE
