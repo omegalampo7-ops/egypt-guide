@@ -19,9 +19,15 @@ APK="$GITHUB_WORKSPACE/spd-debug.apk"
 echo "SPD-APK bytes=$(stat -c%s "$APK") sha=$(sha256sum "$APK"|cut -c1-16)" >&3
 
 echo "SPD-LOCALE-BEFORE $(tadb shell getprop persist.sys.locale | tr -d '\r') / $(tadb shell getprop ro.product.locale | tr -d '\r')" >&3
+# The shell user cannot write persist.* properties, so adbd has to come up as root first (emulator
+# images are userdebug and allow it). Without this the setprop below silently does nothing.
+tadb root >/dev/null 2>&1; sleep 5; tadb wait-for-device >/dev/null 2>&1
+echo "SPD-WHOAMI $(tadb shell id 2>/dev/null | tr -d '\r')" >&3
 tadb shell setprop persist.sys.locale ar-EG >/dev/null 2>&1
 tadb shell setprop persist.sys.language ar >/dev/null 2>&1
 tadb shell setprop persist.sys.country EG >/dev/null 2>&1
+echo "SPD-SETPROP-RC $? / $(tadb shell getprop persist.sys.locale | tr -d '\r')" >&3
+tadb shell cmd locale set-app-locales $PKG --locales ar-EG >/dev/null 2>&1
 tadb shell setprop ctl.restart zygote >/dev/null 2>&1
 sleep 25
 for i in $(seq 1 12); do
@@ -36,8 +42,10 @@ tadb install -r "$APK" >&3 2>&1 | tail -1
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 45
 shot spd8-01-title.png
-tap play 540 2058 45
+tap play 540 2058 55
 shot spd8-02-hero.png
+sleep 10
+shot spd8-02b-hero.png
 tap hero1 112 2317 12
 shot spd8-03-detail.png
 tap start 985 2320 20
