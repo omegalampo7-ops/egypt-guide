@@ -7,8 +7,10 @@ PKG=com.omegasong.lampbook
 ADB="${ADB:-adb}"
 OUT=/tmp/shots; mkdir -p "$OUT"
 
-git fetch -q origin lampbook-test
-git show origin/lampbook-test/LampBook-webview-fix.apk > /tmp/lampbook-fix.apk
+# A bare `git fetch origin <branch>` only writes FETCH_HEAD; the remote-tracking ref is what git show
+# needs, and without it the APK came out 0 bytes and the install failed.
+git fetch -q origin lampbook-test:lampbook-test
+git show refs/remotes/origin/lampbook-test:LampBook-webview-fix.apk > /tmp/lampbook-fix.apk
 echo "LB-APK bytes=$(stat -c%s /tmp/lampbook-fix.apk)" >&3
 $ADB uninstall $PKG >/dev/null 2>&1
 $ADB install -r /tmp/lampbook-fix.apk > "$OUT/lb-install.log" 2>&1
