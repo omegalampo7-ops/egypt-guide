@@ -53,6 +53,16 @@ tap_match "شمعة على القمر" cab2
 dump_until card2 "شمعة على القمر"
 sleep 4
 shot lb13-02-moon.png
+tap_match "إغلاق" card2 || tap_at close 83 1867
+sleep 3
+open_cab
+dump_until cab3 "ثلاث قلوب"
+tap_match "ثلاث قلوب" cab3
+dump_until card3 "الأخطبوط بثلاث قلوب"
+tap_match "▶" card3 || tap_at video-btn 234 2174
+sleep 11
+shot lb13-03-player-panel.png
+echo '--- player'; dump player; labels player >&3
 echo "LB-CRASH $($ADB logcat -d -b crash 2>/dev/null|grep -c 'FATAL EXCEPTION')" >&3
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
