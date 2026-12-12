@@ -41,6 +41,9 @@ timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
 
+# ci/spd-build: build Shattered Pixel Dungeon v4.0.3 + the Arabic properties and photograph it.
+if [ -f ci/spd-build ]; then ADB="$ADB" bash ci/spd-build.sh; echo "SPD-BUILD DONE" >&3; exit 0; fi
+
 # ci/lampbook-31: the octopus / mercury / moon treasures and the player fallback panel.
 if [ -f ci/lampbook-31 ]; then ADB="$ADB" bash ci/lampbook-31.sh; echo "LAMPBOOK-31 DONE" >&3; exit 0; fi
 
