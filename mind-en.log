@@ -1,0 +1,32 @@
+APK bytes=78201271 sha256=23dea806e8298d6f21c6e0f4fcdf432fbe85d8e33885f9b8d964046ec8315989
+Performing Streamed Install
+Success
+INSTALL exit=0 apk=/tmp/mind.apk
+PKG io.anuke.mindustry
+ACTIVITY io.anuke.mindustry/mindustry.android.AndroidLauncher
+LOCALE BEFORE 
+LOCALE AFTER en-US
+SIZE Physical size: 1080x2400
+FOCUS GAME on attempt 1:   mCurrentFocus=Window{a7b588f u0 io.anuke.mindustry/mindustry.android.AndroidLauncher}
+SHOT 00-before-hint bytes=1603482
+SHOT 00-after-hint bytes=413931
+SHOT 01-menu bytes=418706
+TAP gear -> 670 1346
+SHOT 02-settings bytes=238034
+TAP back -> 540 2320
+SHOT 02b-back-to-menu bytes=413931
+TAP campaign -> 370 824
+SHOT 03-campaign bytes=422777
+TAP planet -> 300 1170
+TAP ok -> 525 2325
+SHOT 04-planet bytes=1063273
+TAP tech -> 735 2325
+SHOT 04-tech bytes=350017
+TAP sector -> 555 1260
+TAP launch -> 540 2220
+SHOT 05-hud bytes=289351
+SHOT 05c-hud-clean bytes=289333
+SHOT 05b-hud-later bytes=289245
+FOCUS-END   mCurrentFocus=Window{a7b588f u0 io.anuke.mindustry/mindustry.android.AndroidLauncher}
+TEXTS <?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0"><node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="io.anuke.mindustry" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,128][1080,240
+LOGCAT 12-12 02:15:05.139   330   330 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<< 12-12 02:15:05.144   330   330 I AndroidRuntime: Using default boot image 12-12 02:15:05.144   330   330 I AndroidRuntime: Leaving lock profiling enabled 12-12 02:15:08.729   516   540 W SystemConfig: java.io.FileNotFoundException: /vendor/etc/public.libraries.txt: open failed: ENOENT (No such file or directory) 12-12 02:15:08.729   516   540 W SystemConfig: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory) 12-12 02:15:09.330   516   516 E ArtService: java.io.FileNotFoundException: /data/system/package-dex-usage.pb: open failed: ENOENT (No such file or directory) 12-12 02:15:09.330   516   516 E ArtService: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory) 12-12 02:15:10.336   516   516 E SoundTriggerMiddlewareImpl: java.util.NoSuchElementException 
