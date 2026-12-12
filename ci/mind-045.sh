@@ -8,6 +8,8 @@ LOG=$OUT/mind.log
 say() { echo "$@" >> $LOG; echo "$@" >&3; }
 focus() { $ADB shell dumpsys window 2>/dev/null | grep -m1 'mCurrentFocus' | tr -d '\r'; }
 shot() { $ADB exec-out screencap -p > $OUT/$1.png 2>/dev/null; say "SHOT $1 bytes=$(stat -c%s $OUT/$1.png 2>/dev/null)"; }
+# تحذير «جارٍ العرض بملء الشاشة» بيظهر تاني كل ما اللعبة تدخل وضع ملء الشاشة، وبيغطي الصورة
+hint() { for i in 1 2 3; do case "$(focus)" in *ImmersiveModeConfirmation*) $ADB shell input tap 234 645; sleep 2;; *) return;; esac; done; }
 same() { [ -s "$OUT/$1.png" ] && [ -s "$OUT/$2.png" ] && [ "$(sha256sum <$OUT/$1.png|cut -d' ' -f1)" = "$(sha256sum <$OUT/$2.png|cut -d' ' -f1)" ]; }
 tap() { say "TAP $1 -> $2 $3"; $ADB shell input tap $2 $3; sleep ${4:-4}; }
 
@@ -86,12 +88,17 @@ tap ok 525 2325 16
 shot 04-planet
 # شجرة التقنية: زرارها في الشريط السفلي على اليمين (735,2325) — من صورة 04-planet
 tap tech 735 2325 12
+hint
 shot 04-tech
 $ADB shell input keyevent 4 >/dev/null 2>&1; sleep 5
 # قطاع: المسدس في نص الكوكب (555,1260) وبعده «إطلاق» (540,2220)
 tap sector 555 1260 6
 tap launch 540 2220 25
+hint
 shot 05-hud
+hint
+sleep 4
+shot 05c-hud-clean
 sleep 8
 shot 05b-hud-later
 say "FOCUS-END $(focus)"
