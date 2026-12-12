@@ -41,6 +41,13 @@ timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
 
+# ci/mind-bundle-proof: our Arabic bundle built into the stock game, on the emulator.
+if [ -f ci/mind-bundle-proof ]; then
+  ADB="$ADB" bash ci/mind-bundle-proof.sh
+  echo "MIND-BUNDLE DONE" >&3
+  exit 0
+fi
+
 # ci/mind-lang-proof: the in-game language list, scrolled to the end.
 if [ -f ci/mind-lang-proof ]; then
   ADB="$ADB" bash ci/mind-lang.sh

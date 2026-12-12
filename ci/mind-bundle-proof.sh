@@ -1,0 +1,49 @@
+#!/bin/bash
+# Mindustry: build the game from the F-Droid stock APK with our Arabic bundle and prove on the emulator
+# that it opens and that the in-game language list carries العربية. The bundle text is the only thing
+# this repo carries; no signed release APK is pushed anywhere public.
+set +e
+PKG=io.anuke.mindustry
+ADB="${ADB:-adb}"
+OUT=/tmp/shots; mkdir -p "$OUT"
+STOCK_URL="https://f-droid.org/repo/io.anuke.mindustry_1115.apk"
+STOCK_SHA="64bf33842d8f5495656c44868ea3d11ca5998bf6e36bbb428064dcc58c2e9f44"
+curl -sL --retry 3 -o /tmp/mind-stock.apk "$STOCK_URL"
+echo "MB-STOCK bytes=$(stat -c%s /tmp/mind-stock.apk 2>/dev/null) sha=$(sha256sum /tmp/mind-stock.apk 2>/dev/null | cut -d' ' -f1)" >&3
+echo "$STOCK_SHA  /tmp/mind-stock.apk" | sha256sum --check - >/dev/null || { echo "MB-STOCK sha mismatch" >&3; exit 1; }
+rm -rf /tmp/mb && mkdir -p /tmp/mb && cd /tmp/mb && unzip -q /tmp/mind-stock.apk
+cp "$GITHUB_WORKSPACE/ci/bundle_ar-0.4.7.properties" assets/bundles/bundle_ar.properties
+echo "MB-BUNDLE lines=$(wc -l < assets/bundles/bundle_ar.properties) arabic=$(grep -cP '[\x{FE70}-\x{FEFF}]' assets/bundles/bundle_ar.properties 2>/dev/null || python3 -c "import re;t=open('assets/bundles/bundle_ar.properties',encoding='utf-8').read();print(len(re.findall(r'[\uFE70-\uFEFF]',t)))")" >&3
+zip -q -X -r /tmp/mb/u.apk . -x resources.arsc && zip -q -X -0 /tmp/mb/u.apk resources.arsc
+BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)
+"$BT/zipalign" -p -f 4 /tmp/mb/u.apk /tmp/mb/a.apk
+"$BT/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out /tmp/mb/g.apk /tmp/mb/a.apk
+echo "MB-APK bytes=$(stat -c%s /tmp/mb/g.apk)" >&3
+$ADB uninstall $PKG >/dev/null 2>&1
+$ADB install -r /tmp/mb/g.apk > "$OUT/mb-install.log" 2>&1
+echo "MB-INSTALL exit=$? $(tail -1 "$OUT/mb-install.log" | tr -d '\r')" >&3
+$ADB shell pm clear $PKG >/dev/null 2>&1
+$ADB logcat -c >/dev/null 2>&1
+$ADB shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 60
+echo "MB-FOCUS1 $($ADB shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')" >&3
+echo "MB-PID1 $($ADB shell pidof $PKG | tr -d '\r')" >&3
+$ADB exec-out screencap -p > "$OUT/mb-01-menu.png" 2>/dev/null
+sleep 20
+$ADB exec-out screencap -p > "$OUT/mb-02-menu2.png" 2>/dev/null
+$ADB shell input tap 670 1346 >/dev/null 2>&1; sleep 10
+$ADB exec-out screencap -p > "$OUT/mb-03-settings.png" 2>/dev/null
+$ADB shell input tap 589 1264 >/dev/null 2>&1; sleep 10
+$ADB exec-out screencap -p > "$OUT/mb-04-lang-top.png" 2>/dev/null
+for i in 1 2 3 4 5 6 7; do $ADB shell input swipe 540 1700 540 500 250 >/dev/null 2>&1; sleep 2; done
+$ADB exec-out screencap -p > "$OUT/mb-05-lang-bottom.png" 2>/dev/null
+echo "MB-FOCUS2 $($ADB shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')" >&3
+echo "MB-CRASH $($ADB logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
+$ADB logcat -d 2>/dev/null | grep -iE 'mindustry|FATAL|AndroidRuntime|GLES|eglCreate' | tail -20 >&3
+ls -l "$OUT"/mb-0*.png >&3
+cd $GITHUB_WORKSPACE
+git config user.name "ci"; git config user.email "ci@example.com"
+git checkout --orphan mb-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp "$OUT"/mb-0*.png . 2>/dev/null
+git add -A; git commit -qm mb >/dev/null 2>&1; git push -f origin mb-out > "$OUT/push-mb.log" 2>&1
+echo "MB-PUSH exit=$?" >&3
