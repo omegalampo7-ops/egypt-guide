@@ -5,8 +5,6 @@ set +e
 # The update proof runs first and on its own: it needs a clean install of the previous version, and
 # the tour that follows leaves the app in a state that would confuse it.
 if [ -f ci/run-update-test ]; then bash ci/update-test.sh; echo "UPDATE TEST DONE" >&3; exit 0; fi
-# Verify the published release APK first (installs, opens, shows an ad, no crash).
-bash ci/verify-release-apk.sh
 PKG=com.egyptguide.app
 OUT=/tmp/shots; mkdir -p $OUT
 exec 3>&1
@@ -36,6 +34,11 @@ shot() {  # a screenshot that came back empty is retried: a 14-byte file is a fa
 timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
+
+# Verify the PUBLISHED release APK on the booted emulator (installs, opens, shows an ad, no crash).
+# It runs here, not at the top of the file, because $ADB only exists once platform-tools are installed
+# and the device is up: the first attempt called a bare adb and died with "adb: command not found".
+ADB="$ADB" bash ci/verify-release-apk.sh >&3
 
 # ci/ENABLE_AD_PROOF: the emulator is up, so the ad-request proof can use it instead of the tour.
 if [ -f ci/ENABLE_AD_PROOF ]; then

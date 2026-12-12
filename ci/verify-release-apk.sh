@@ -30,3 +30,5 @@ echo "RELEASE-CRASH $(($ADB logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCE
 echo "RELEASE-ADLINES $($ADB logcat -d 2>/dev/null | grep -icE 'onAdLoaded|onAdFailedToLoad|InterstitialAd|AdView')"
 $ADB logcat -d 2>/dev/null | grep -iE 'onAdLoaded|onAdFailedToLoad|AdMob|InterstitialAd' | tail -8
 ls -l "$OUT"/release-0*.png 2>/dev/null
+# Leave the device clean: the tour that follows installs a debug build with a different signature.
+$ADB uninstall "$PKG" >/dev/null 2>&1 || true
