@@ -34,7 +34,7 @@ Seller Portal home -> **Add New App** (top right). Then the tabs, in this order.
 | Screenshots | phone screenshots, 1080x2400 captures from the CI tour | branch `shots-out`, files `01-guides-ar.png` onward |
 | Feature graphic | 1024x500 | `/downloads/store-assets/apkpure/feature-1024x500-ar.png` |
 | Privacy policy URL | https://omegalampo7-ops.github.io/egypt-guide/privacy.html | published page |
-| Support email | omegalampo7@gmail.com | his operator identity |
+| Support email | omegasong9@gmail.com | his operator identity |
 | Support URL | https://omegalampo7-ops.github.io/egypt-guide/ | published page |
 
 ### 2. Binary
