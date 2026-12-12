@@ -1,0 +1,40 @@
+12-12 20:45:48.381  3418  3418 V GraphicsEnvironment: com.omegasong.lampbook is not listed in per-application setting
+12-12 20:45:48.592  3418  3418 W gasong.lampbook: Entry not found
+12-12 20:45:48.701  3418  3512 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.omegasong.lampbook/app_webview/variations_seed_new"
+12-12 20:45:48.701  3418  3512 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.omegasong.lampbook/app_webview/variations_seed"
+12-12 20:45:49.393  3418  3541 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-12 20:45:49.452   522   536 I ActivityManager: Start proc 3548:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.omegasong.lampbook/org.chromium.content.app.SandboxedProcessService0:0}
+12-12 20:45:49.587  3548  3548 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-12 20:45:49.777   522   551 I ActivityManager: Start proc 3586:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-12 20:45:50.044   522  2192 D CoreBackPreview: Window{cc2f053 u0 com.omegasong.lampbook/com.omegasong.lampbook.Main}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@afbc2ec, mPriority=0, mIsAnimationCallback=false}
+12-12 20:45:50.629   522   540 I ActivityTaskManager: Displayed com.omegasong.lampbook/.Main for user 0: +4s238ms
+12-12 20:45:50.728   522  1723 I ImeTracker: com.omegasong.lampbook:6513b98: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-12 20:45:50.728   522  1723 I ImeTracker: com.omegasong.lampbook:6513b98: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-12 20:45:50.838  1567  1567 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.omegasong.lampbook fieldId=0 fieldName=null extras=null}, false)
+12-12 20:45:51.798   522  2186 W InputManager-JNI: Input channel object '3cd848f Splash Screen com.omegasong.lampbook (client)' was disposed without first being removed with the input manager!
+12-12 20:45:51.799   522   591 D CoreBackPreview: Window{3cd848f u0 Splash Screen com.omegasong.lampbook EXITING}: Setting back callback null
+12-12 20:45:52.018  3418  3418 I chromium: [INFO:CONSOLE(116)] "Allow attribute will take precedence over 'allowfullscreen'.", source: file:///android_asset/index.html (116)
+12-12 20:45:53.627  3586  3690 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-12 20:45:58.677  1617  1617 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.omegasong.lampbook], userId:[0], reason:[package is added.].
+12-12 20:45:58.733  1617  1617 I AiAiEcho: AppFetcherImpl onPackageChanged com.omegasong.lampbook.
+12-12 20:45:58.735  1617  3132 I AiAiEcho: AppIndexer Package:[com.omegasong.lampbook] UserProfile:[0] Enabled:[true].
+12-12 20:45:58.735  1617  3132 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.omegasong.lampbook], userId:[0], reason:[package is updated.].
+12-12 20:46:00.610  3548  3584 E chromium: [ERROR:font_unique_name_lookup_android.cc(219)] Received platform font handle invalid, fd: -1
+12-12 20:46:00.714  3418  3418 I chromium: [INFO:CONSOLE(1)] "Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation", source: file:///android_asset/js/three.min.js (1)
+12-12 20:46:04.847  3418  3418 I chromium: [INFO:CONSOLE(320)] "LAMPBOOK_TEXTEST {"r":255,"g":255,"b":255,"a":255}", source: file:///android_asset/js/app.js (320)
+12-12 20:46:04.848  3418  3418 I chromium: [INFO:CONSOLE(325)] "LAMPBOOK_TEXTEST_RESULT textures_ok", source: file:///android_asset/js/app.js (325)
+12-12 20:46:08.468  4628  4628 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-12 20:46:12.370  3418  3418 I chromium: [INFO:CONSOLE(7)] "THREE.WebGLState: [object DOMException]", source: file:///android_asset/js/three.min.js (7)
+12-12 20:46:12.649  3418  3418 I chromium: [INFO:CONSOLE(7)] "THREE.WebGLState: [object DOMException]", source: file:///android_asset/js/three.min.js (7)
+12-12 20:46:13.191  1418  4682 I FontLog : Package com.omegasong.lampbook has no metadata [CONTEXT service_id=132 ]
+12-12 20:46:13.384  1499  4648 I BlockstoreStorage: Clearing Blockstore Data for package com.omegasong.lampbook [CONTEXT service_id=258 ]
+12-12 20:46:14.220  3418  3418 I chromium: [INFO:CONSOLE(7)] "THREE.WebGLState: [object DOMException]", source: file:///android_asset/js/three.min.js (7)
+12-12 20:46:14.528  3418  3418 I chromium: [INFO:CONSOLE(7)] "THREE.WebGLState: [object DOMException]", source: file:///android_asset/js/three.min.js (7)
+12-12 20:46:15.401  3418  3418 I chromium: [INFO:CONSOLE(7)] "THREE.WebGLState: [object DOMException]", source: file:///android_asset/js/three.min.js (7)
+12-12 20:46:15.774  3418  3418 I chromium: [INFO:CONSOLE(7)] "THREE.WebGLState: [object DOMException]", source: file:///android_asset/js/three.min.js (7)
+12-12 20:46:16.181  4778  4778 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-12 20:46:23.652  4886  4886 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-12 20:46:32.947  1567  1567 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.omegasong.lampbook fieldId=0 fieldName=null extras=null}, false)
+12-12 20:46:33.479  4452  4974 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@8837471
+12-12 20:46:52.557  5118  5118 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-12 20:46:58.140  3418  3418 I chromium: [INFO:CONSOLE(7)] "THREE.WebGLState: [object DOMException]", source: file:///android_asset/js/three.min.js (7)
