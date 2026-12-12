@@ -33,21 +33,19 @@ tadb uninstall $PKG >/dev/null 2>&1
 tadb install -r "$APK" >&3 2>&1 | tail -1
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 20
-shot lb21-01-home.png
-tap_label "الأحجام" && shot lb21-02-sizes.png
-tap_label "محاكيات" && shot lb21-03-sims.png
-tap_label "الفضاء السحيق" && shot lb21-04-deepsky.png
-tadb shell input tap 1010 105 >/dev/null 2>&1; sleep 5
-shot lb21-05-trophy.png
-tadb shell input keyevent 4 >/dev/null 2>&1; sleep 3
-dump; labels | head -60 > "$OUT/lb21-labels.txt"
-for t in "الإنجازات" "الكنوز" "تطبيقاتنا" "تطبيقات" "المزيد"; do
-  if tap_label "$t"; then shot "lb21-06-$(echo $t | tr -d ' ').png"; fi
-done
+shot lb22-01-home.png
+tadb shell input tap 108 322 >/dev/null 2>&1; sleep 6
+shot lb22-02-sizes.png
+tadb shell input tap 906 322 >/dev/null 2>&1; sleep 6
+tadb shell input tap 1010 120 >/dev/null 2>&1; sleep 7
+shot lb22-03-trophy.png
+tadb shell input keyevent 4 >/dev/null 2>&1; sleep 4
+tadb shell input tap 72 193 >/dev/null 2>&1; sleep 6
+shot lb22-04-menu.png
 echo "LB-CRASH $(tadb logcat -d -b crash 2>/dev/null|grep -c 'FATAL EXCEPTION')" >&3
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
-git checkout --orphan lb21-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-cp "$OUT"/lb21-*.png "$OUT"/lb21-labels.txt . 2>/dev/null
-git add -A; git commit -qm lb21 >/dev/null 2>&1; git push -f origin lb21-out > "$OUT/push.txt" 2>&1
-echo "LB21-PUSH $?" >&3; tail -3 "$OUT/push.txt" >&3
+git checkout --orphan lb22-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp "$OUT"/lb22-*.png . 2>/dev/null
+git add -A; git commit -qm lb22 >/dev/null 2>&1; git push -f origin lb22-out > "$OUT/push.txt" 2>&1
+echo "LB22-PUSH $?" >&3; tail -3 "$OUT/push.txt" >&3
