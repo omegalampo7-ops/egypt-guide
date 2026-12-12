@@ -27,9 +27,14 @@ $ADB exec-out screencap -p > "$OUT/release-01-open.png" 2>/dev/null || true
 for xy in "117 874" "117 1030" "117 1209"; do $ADB shell input tap $xy >/dev/null 2>&1; sleep 2; done
 $ADB exec-out screencap -p > "$OUT/release-01b-gate-accepted.png" 2>/dev/null || true
 $ADB shell input tap 539 1401 >/dev/null 2>&1 || true
-sleep 20
+# Right after consent the app opens its language dialog, which covers the screen and the ad slot.
+# Tap OK (819,1791 on the pixel_6) so the guides screen is visible before shooting.
+sleep 8
+$ADB exec-out screencap -p > "$OUT/release-01c-after-consent.png" 2>/dev/null || true
+$ADB shell input tap 819 1791 >/dev/null 2>&1 || true
+sleep 25
 $ADB exec-out screencap -p > "$OUT/release-02-ad.png" 2>/dev/null || true
-sleep 12
+sleep 15
 $ADB exec-out screencap -p > "$OUT/release-03-after.png" 2>/dev/null || true
 
 CRASHES=$($ADB logcat -d -b crash 2>/dev/null | grep -c "FATAL EXCEPTION")
