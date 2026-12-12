@@ -20,9 +20,15 @@ $ADB shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&
 sleep 25
 echo "RELEASE-FOCUS $($ADB shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
 $ADB exec-out screencap -p > "$OUT/release-01-open.png" 2>/dev/null || true
-sleep 15
+# The first screen is the consent gate. Accept it (three boxes, then the start button), otherwise the
+# app never leaves the gate and no ad is ever requested: that is how the first frames came back with
+# the gate on screen and 0 ad lines in the log. Coordinates are for the pixel_6 AVD (1080x2400),
+# scaled from the 719x1598 screenshot of the gate.
+for xy in "117 874" "117 1030" "117 1209"; do $ADB shell input tap $xy >/dev/null 2>&1; sleep 2; done
+$ADB exec-out screencap -p > "$OUT/release-01b-gate-accepted.png" 2>/dev/null || true
+$ADB shell input tap 539 1401 >/dev/null 2>&1 || true
+sleep 20
 $ADB exec-out screencap -p > "$OUT/release-02-ad.png" 2>/dev/null || true
-$ADB shell input tap 540 1900 >/dev/null 2>&1 || true
 sleep 12
 $ADB exec-out screencap -p > "$OUT/release-03-after.png" 2>/dev/null || true
 
@@ -30,7 +36,7 @@ CRASHES=$($ADB logcat -d -b crash 2>/dev/null | grep -c "FATAL EXCEPTION")
 echo "RELEASE-CRASH $CRASHES"
 echo "RELEASE-PID $($ADB shell pidof $PKG | tr -d "\r")"
 echo "RELEASE-ADLINES $($ADB logcat -d 2>/dev/null | grep -icE 'onAdLoaded|onAdFailedToLoad|InterstitialAd|AdView')"
-$ADB logcat -d 2>/dev/null | grep -iE 'onAdLoaded|onAdFailedToLoad|AdMob|InterstitialAd' | tail -8
+$ADB logcat -d 2>/dev/null | grep -iE 'onAdLoaded|onAdFailedToLoad|AdMob|InterstitialAd| Ads ' | tail -12
 ls -l "$OUT"/release-0*.png 2>/dev/null
 # Leave the device clean: the tour that follows installs a debug build with a different signature.
 $ADB uninstall "$PKG" >/dev/null 2>&1 || true
