@@ -5,6 +5,8 @@ set +e
 # The update proof runs first and on its own: it needs a clean install of the previous version, and
 # the tour that follows leaves the app in a state that would confuse it.
 if [ -f ci/run-update-test ]; then bash ci/update-test.sh; echo "UPDATE TEST DONE" >&3; exit 0; fi
+# ci/mind-test: run the other agent's 0.4.9 Arabic Mindustry build as-is and photograph it
+if [ -f ci/mind-test ]; then ADB="$ADB" bash ci/mind-test.sh; echo "MIND-TEST DONE" >&3; exit 0; fi
 PKG=com.egyptguide.app
 OUT=/tmp/shots; mkdir -p $OUT
 exec 3>&1
