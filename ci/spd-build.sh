@@ -18,17 +18,19 @@ git checkout -q origin/spd-out -- spd-debug.apk
 APK="$GITHUB_WORKSPACE/spd-debug.apk"
 echo "SPD-APK bytes=$(stat -c%s "$APK") sha=$(sha256sum "$APK"|cut -c1-16)" >&3
 
-tadb root >/dev/null 2>&1; sleep 3
+tadb shell settings put secure immersive_mode_confirmations confirmed >/dev/null 2>&1
 tadb shell setprop persist.sys.locale ar-EG >/dev/null 2>&1
 tadb shell setprop persist.sys.language ar >/dev/null 2>&1
 tadb shell setprop persist.sys.country EG >/dev/null 2>&1
-tadb shell settings put secure immersive_mode_confirmations confirmed >/dev/null 2>&1
 echo "SPD-LOCALE $(tadb shell getprop persist.sys.locale | tr -d '\r')" >&3
-tadb shell stop >/dev/null 2>&1; sleep 3; tadb shell start >/dev/null 2>&1
-for i in $(seq 1 30); do B=$(tadb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r'); [ "$B" = "1" ] && break; sleep 5; done
-echo "SPD-REBOOT boot=$B" >&3
-sleep 10
+tadb shell am restart >/dev/null 2>&1
+sleep 20
+tadb wait-for-device >/dev/null 2>&1
+for i in $(seq 1 24); do B=$(tadb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r'); [ "$B" = "1" ] && break; sleep 5; done
+echo "SPD-RESTART boot=$B" >&3
+sleep 15
 tadb shell settings put secure immersive_mode_confirmations confirmed >/dev/null 2>&1
+tadb shell getprop persist.sys.locale >&3
 
 tadb uninstall $PKG >/dev/null 2>&1
 tadb install -r "$APK" >&3 2>&1 | tail -2
