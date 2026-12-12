@@ -41,47 +41,20 @@ echo "LB-INSTALL $?" >&3
 $ADB logcat -c >/dev/null 2>&1
 $ADB shell am start -W -n $PKG/.Main >/dev/null 2>&1
 sleep 20
-shot lb10-01-home.png
+shot lb11-01-home.png
 open_cab
-dump_until cab2 "ثلاث قلوب"
-shot lb10-02-cab.png
-# the octopus row, picked by its own riddle text: the other ocean row is the dandelion colony
-tap_match "ثلاث قلوب" cab2
-dump_until card "الأخطبوط بثلاث قلوب"
-echo '--- card octopus'; labels card >&3
-shot lb10-03-card-octopus.png
-# the play button, picked by its arrow: the plain sentence above it also starts with الفيديو
-tap_match "▶" card || tap_at video-btn 234 2174
-sleep 12
-shot lb10-04-player.png
-SOCK=$($ADB shell cat /proc/net/unix 2>/dev/null | grep -o 'webview_devtools_remote_[0-9]*' | head -1 | tr -d '\r')
-echo "LB-DEVTOOLS sock=$SOCK" >&3
-if [ -n "$SOCK" ]; then
-  $ADB forward tcp:9222 localabstract:$SOCK >/dev/null 2>&1; sleep 2
-  curl -s --max-time 20 http://127.0.0.1:9222/json > "$OUT/lb10-targets.json" 2>&1
-  python3 - "$OUT/lb10-targets.json" <<'PY' >&3
-import json,sys
-try: t=json.load(open(sys.argv[1]))
-except Exception as e: print("LB-URLS unreadable:",e); raise SystemExit
-for x in t: print("LB-URL", str(x.get("url",""))[:220])
-PY
-  python3 "$GITHUB_WORKSPACE/ci/wseval.py" 9222 "(function(){var f=document.querySelector('iframe');return f?f.src:'NOIFRAME'})()" >&3 2>&1
-fi
-sleep 6; shot lb10-05-player-later.png
-# back out of the player, then the mercury card: its second is 1.5, so the card has to read ٠:٠١
-$ADB shell input keyevent 4 >/dev/null 2>&1; sleep 6
-shot lb10-06-after-back.png
-open_cab
-dump_until cab3 "أصغر كوكب"
-tap_match "أصغر كوكب" cab3
-dump_until card2 "سطح عطارد بالفوهات"
-echo '--- card mercury'; labels card2 >&3
-shot lb10-07-card-mercury.png
+dump_until cab "أصغر كوكب"
+shot lb11-02-cab.png
+# the mercury-surface row: its riddle is the only one with أصغر كوكب
+tap_match "أصغر كوكب" cab
+dump_until card "سطح عطارد بالفوهات"
+echo '--- card mercury'; labels card >&3
+shot lb11-03-card-mercury.png
 echo "LB-FOCUS $($ADB shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus)" >&3
 echo "LB-CRASH $($ADB logcat -d -b crash 2>/dev/null|grep -c 'FATAL EXCEPTION')" >&3
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
-git checkout --orphan lb10-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-cp "$OUT"/lb10-0*.png "$OUT"/lb-cab2.xml "$OUT"/lb-cab3.xml "$OUT"/lb-card.xml "$OUT"/lb-card2.xml "$OUT"/lb10-targets.json . 2>/dev/null
-git add -A; git commit -qm lb10 >/dev/null 2>&1; git push -f origin lb10-out > "$OUT/push.txt" 2>&1
-echo "LB10-PUSH $?" >&3; tail -3 "$OUT/push.txt" >&3
+git checkout --orphan lb11-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp "$OUT"/lb11-0*.png "$OUT"/lb-card.xml . 2>/dev/null
+git add -A; git commit -qm lb11 >/dev/null 2>&1; git push -f origin lb11-out > "$OUT/push.txt" 2>&1
+echo "LB11-PUSH $?" >&3; tail -3 "$OUT/push.txt" >&3
