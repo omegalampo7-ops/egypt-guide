@@ -1,7 +1,8 @@
 #!/bin/bash
-# LampBook: the polar "star" on every planet came from the equirectangular pole row being squeezed into
-# one vertex. patch/poles.py flattens the polar bands in the built textures; this run photographs
-# Mercury (the body the defect was reported on) and the Moon, so the fix is seen and not just claimed.
+# LampBook 2.9.2: Mercury and the Moon after the polar-band texture fix, and the player fallback panel.
+# Each body gets its own app session (the last run lost the app between two bodies), the camera is given
+# time to settle, and mCurrentFocus is printed before every shot so a frame from the launcher or another
+# app can never be read as the app.
 set +e
 PKG=com.omegasong.lampbook
 ADB="${ADB:-adb}"
@@ -26,9 +27,10 @@ tap_match(){ local pat="$1" state="$2" hit x y
   x=$(echo "$hit"|awk '{print $(NF-1)}'); y=$(echo "$hit"|awk '{print $NF}')
   echo "LB-TAP [$pat] at $x,$y" >&3
   $ADB shell input tap "$x" "$y" >/dev/null 2>&1; sleep 7; return 0; }
-tap_at(){ echo "LB-TAPAT $1 $2 $3" >&3; $ADB shell input tap "$2" "$3" >/dev/null 2>&1; sleep 6; }
-shot(){ $ADB exec-out screencap -p > "$OUT/$1" 2>/dev/null; echo "LB-SHOT $1 bytes=$(stat -c%s "$OUT/$1" 2>/dev/null||echo 0)" >&3; }
-open_cab(){ dump home; tap_match "الإنجازات" home || tap_at الإنجازات 1009 131; sleep 3
+focus(){ echo "LB-FOCUS $1 $($ADB shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')" >&3; }
+shot(){ focus "$1"; $ADB exec-out screencap -p > "$OUT/$1" 2>/dev/null; echo "LB-SHOT $1 bytes=$(stat -c%s "$OUT/$1" 2>/dev/null||echo 0)" >&3; }
+session(){ $ADB shell am force-stop $PKG >/dev/null 2>&1; sleep 2; $ADB shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 22; }
+open_cab(){ dump home; tap_match "الإنجازات" home || { echo "LB-NOTAP الإنجازات" >&3; }; sleep 3
   for i in 1 2 3; do $ADB shell input swipe 540 2000 540 1100 400 >/dev/null 2>&1; sleep 2; done; }
 
 APK="$GITHUB_WORKSPACE/LampBook-test.apk"
@@ -37,36 +39,43 @@ $ADB uninstall $PKG >/dev/null 2>&1
 $ADB install -r "$APK" >/dev/null 2>&1
 echo "LB-INSTALL $?" >&3
 $ADB logcat -c >/dev/null 2>&1
-$ADB shell am start -W -n $PKG/.Main >/dev/null 2>&1
-sleep 22
+
+session
 open_cab
 dump_until cab "أصغر كوكب"
 tap_match "أصغر كوكب" cab
 dump_until card "سطح عطارد بالفوهات"
-sleep 4
-shot lb13-01-mercury.png
-tap_match "إغلاق" card || tap_at close 83 1867
-sleep 3
+sleep 10
+shot lb14-01-mercury.png
+sleep 6
+shot lb14-02-mercury-b.png
+
+session
 open_cab
 dump_until cab2 "شمعة على القمر"
 tap_match "شمعة على القمر" cab2
 dump_until card2 "شمعة على القمر"
-sleep 4
-shot lb13-02-moon.png
-tap_match "إغلاق" card2 || tap_at close 83 1867
-sleep 3
+sleep 10
+shot lb14-03-moon.png
+sleep 6
+shot lb14-04-moon-b.png
+
+session
 open_cab
 dump_until cab3 "ثلاث قلوب"
 tap_match "ثلاث قلوب" cab3
 dump_until card3 "الأخطبوط بثلاث قلوب"
-tap_match "▶" card3 || tap_at video-btn 234 2174
-sleep 11
-shot lb13-03-player-panel.png
-echo '--- player'; dump player; labels player >&3
+tap_match "▶" card3
+sleep 2
+dump player2; echo '--- player at 2s'; labels player2 >&3
+shot lb14-05-player-2s.png
+sleep 8
+dump player10; echo '--- player at 10s'; labels player10 >&3
+shot lb14-06-player-10s.png
 echo "LB-CRASH $($ADB logcat -d -b crash 2>/dev/null|grep -c 'FATAL EXCEPTION')" >&3
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
-git checkout --orphan lb13-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-cp "$OUT"/lb13-0*.png . 2>/dev/null
-git add -A; git commit -qm lb13 >/dev/null 2>&1; git push -f origin lb13-out > "$OUT/push.txt" 2>&1
-echo "LB13-PUSH $?" >&3; tail -3 "$OUT/push.txt" >&3
+git checkout --orphan lb14-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp "$OUT"/lb14-0*.png "$OUT"/lb-card*.xml "$OUT"/lb-player2.xml "$OUT"/lb-player10.xml . 2>/dev/null
+git add -A; git commit -qm lb14 >/dev/null 2>&1; git push -f origin lb14-out > "$OUT/push.txt" 2>&1
+echo "LB14-PUSH $?" >&3; tail -3 "$OUT/push.txt" >&3
