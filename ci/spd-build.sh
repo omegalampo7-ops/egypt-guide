@@ -4,6 +4,7 @@
 # from inside the game: title -> Play -> hero -> start -> in-game "..." menu -> Settings -> Language.
 # The in-game menu also opens with the Android back button, so this run tries both and shoots after each
 # step; a wrong tap shows up in the next frame instead of costing another run.
+# The hero screen takes about 35s to load (last run shot it at 18s and got black, so every tap missed),
 set +e
 PKG=com.shatteredpixel.shatteredpixeldungeon.indev
 ADB="${ADB:-adb}"
@@ -24,17 +25,17 @@ tadb uninstall $PKG >/dev/null 2>&1
 tadb install -r "$APK" >&3 2>&1 | tail -1
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 45
-tap play 540 2058 18
+tap play 540 2058 45
 shot spd-01-hero.png
-tap hero1 112 2317 8
+tap hero1 112 2317 10
 shot spd-02-detail.png
-tap start 985 2320 10
+tap start 985 2320 14
 shot spd-03-after-start.png
-sleep 12
+sleep 15
 shot spd-04-ingame.png
-tap dots 1010 90 6
+tap dots 1010 90 7
 shot spd-05-menu-tap.png
-key back 4 5
+key back 4 6
 shot spd-06-menu-back.png
 echo "SPD-CRASH $(tadb logcat -d -b crash 2>/dev/null|grep -c 'FATAL EXCEPTION')" >&3
 cd $GITHUB_WORKSPACE
