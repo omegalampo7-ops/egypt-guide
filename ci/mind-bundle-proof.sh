@@ -17,7 +17,10 @@ echo "MB-BUNDLE lines=$(wc -l < assets/bundles/bundle_ar.properties) arabic=$(gr
 zip -q -X -r /tmp/mb/u.apk . -x resources.arsc && zip -q -X -0 /tmp/mb/u.apk resources.arsc
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)
 "$BT/zipalign" -p -f 4 /tmp/mb/u.apk /tmp/mb/a.apk
-"$BT/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out /tmp/mb/g.apk /tmp/mb/a.apk
+KS="$GITHUB_WORKSPACE/debug.keystore"
+[ -s "$KS" ] || { keytool -genkeypair -keystore "$KS" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1; }
+"$BT/apksigner" sign --ks "$KS" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out /tmp/mb/g.apk /tmp/mb/a.apk > /tmp/shots/mb-sign.log 2>&1
+echo "MB-SIGN exit=$? $(tail -2 /tmp/shots/mb-sign.log | tr '\n' ' ')" >&3
 echo "MB-APK bytes=$(stat -c%s /tmp/mb/g.apk)" >&3
 $ADB uninstall $PKG >/dev/null 2>&1
 $ADB install -r /tmp/mb/g.apk > "$OUT/mb-install.log" 2>&1
