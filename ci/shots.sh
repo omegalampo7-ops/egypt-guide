@@ -38,6 +38,13 @@ timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
 
+# ci/lampbook-proof: does a target="_blank" link leave the LampBook WebView?
+if [ -f ci/lampbook-proof ]; then
+  ADB="$ADB" bash ci/lampbook-webview.sh
+  echo "LAMPBOOK-PROOF DONE" >&3
+  exit 0
+fi
+
 # ci/copy-proof: the empty-guides copy and the banner slot, on a Play-services emulator.
 if [ -f ci/copy-proof ]; then
   ADB="$ADB" bash ci/copy-proof.sh
