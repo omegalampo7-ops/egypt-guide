@@ -39,6 +39,11 @@ for i in 1 2 3 4 5 6 7; do $ADB shell input swipe 540 1700 540 500 250 >/dev/nul
 $ADB exec-out screencap -p > "$OUT/mb-05-lang-bottom.png" 2>/dev/null
 echo "MB-FOCUS2 $($ADB shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')" >&3
 echo "MB-CRASH $($ADB logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
+# The exception text itself, not just a count: EGL/GLES points at the emulator, a game or bundle
+# exception points at us.
+$ADB logcat -d -b crash 2>/dev/null | grep -A20 -m2 'FATAL EXCEPTION' >&3
+echo "MB-GL $($ADB logcat -d 2>/dev/null | grep -icE 'EGL|GLES|eglCreate|vulkan|libGL')" >&3
+$ADB logcat -d 2>/dev/null | grep -iE 'EGL|GLES|eglCreate|vulkan|libGL|UnsatisfiedLink' | tail -15 >&3
 $ADB logcat -d 2>/dev/null | grep -iE 'mindustry|FATAL|AndroidRuntime|GLES|eglCreate' | tail -20 >&3
 ls -l "$OUT"/mb-0*.png >&3
 cd $GITHUB_WORKSPACE
