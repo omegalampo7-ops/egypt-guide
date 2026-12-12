@@ -38,25 +38,28 @@ done
 [ "$B" = "1" ] || { echo "LB-BOOT FAILED" >&3; exit 1; }
 
 APK="$GITHUB_WORKSPACE/LampBook-test.apk"
-echo "LB-APK bytes=$(stat -c%s "$APK") sha=$(sha256sum "$APK"|cut -c1-16)" >&3
+FULLSHA=$(sha256sum "$APK"|cut -d" " -f1)
+echo "LB-APK bytes=$(stat -c%s "$APK") sha256=$FULLSHA" >&3
+echo "$FULLSHA" > "$OUT/lb17-sha.txt"
 tadb shell settings put secure immersive_mode_confirmations confirmed >/dev/null 2>&1
 tadb uninstall $PKG >/dev/null 2>&1
 tadb install -r "$APK" >/dev/null 2>&1
 echo "LB-INSTALL $?" >&3
+echo "LB-VERSION $(tadb shell dumpsys package $PKG 2>/dev/null | grep -m1 versionName | tr -d '\r')" >&3
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 22
 for i in 1 2 3; do dump home; grep -qF "الأحجام" "$OUT/lb-home.xml" && break; sleep 4; done
 tap_match "الأحجام" home
 sleep 5
-shot lb16-01-sizes-top.png
+shot lb17-01-sizes-top.png
 for i in 1 2 3; do tadb shell input swipe 540 1900 540 700 350 >/dev/null 2>&1; sleep 2; done
-shot lb16-02-sizes-scrolled.png
+shot lb17-02-sizes-scrolled.png
 echo "LB-CRASH $(tadb logcat -d -b crash 2>/dev/null|grep -c 'FATAL EXCEPTION')" >&3
-tadb logcat -d 2>/dev/null | grep -iE "chromium|Uncaught|TypeError" | tail -15 > "$OUT/lb16-log.txt"
+tadb logcat -d 2>/dev/null | grep -iE "chromium|Uncaught|TypeError" | tail -15 > "$OUT/lb17-log.txt"
 
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
-git checkout --orphan lb16-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-cp "$OUT"/lb16-*.png "$OUT"/lb16-log.txt . 2>/dev/null
-git add -A; git commit -qm lb16 >/dev/null 2>&1; git push -f origin lb16-out > "$OUT/push.txt" 2>&1
+git checkout --orphan lb17-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp "$OUT"/lb17-*.png "$OUT"/lb17-log.txt "$OUT"/lb17-sha.txt . 2>/dev/null
+git add -A; git commit -qm lb17 >/dev/null 2>&1; git push -f origin lb17-out > "$OUT/push.txt" 2>&1
 echo "LB16-PUSH $?" >&3; tail -3 "$OUT/push.txt" >&3
