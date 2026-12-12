@@ -1,0 +1,10 @@
+12-12 21:59:05.909  4175  4175 I InputMethodEntryManager: InputMethodEntryManager$5.onFailure():869 Fail load entries [LanguageTagVariantTuple{languageTag=ar-EG, variant=arabic}, LanguageTagVariantTuple{languageTag=zz, variant=qwerty}]
+12-12 21:59:05.909  4175  4175 I InputMethodEntryManager: InputMethodEntryManager.startLoadingInputMethodEntrySettings():739 Start loading input method entry settings: [LanguageTagVariantTuple{languageTag=ar-EG, variant=arabic}, LanguageTagVariantTuple{languageTag=zz, variant=qwerty}]
+12-12 21:59:06.037  4175  4175 I InputMethodEntryManager: InputMethodEntryManager$5.onSuccess():845 Success load entries: [LanguageTagVariantTuple{languageTag=ar-EG, variant=arabic}, LanguageTagVariantTuple{languageTag=zz, variant=qwerty}], resetImplicitlyEnabledEntries=false
+12-12 21:59:11.949  4175  4444 I EmojiSlicingStrategy: EmojiSlicingStrategy.matchEnabledLocalesWithPackLocales():127 matchEnabledLocalesWithPackLocales() : User enabled 2 locales; returning 1 slices
+12-12 21:59:11.985  4175  4300 I SuperDelight: SuperDelightManager.lambda$syncDownloadableLanguageModels$8():568 SuperDelightManager#syncDownloadableLanguageModels(delight): [OnDevice] Syncing for version 2023020919
+12-12 21:59:13.761  4175  4444 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():68 DownloadSlicing#getSlices() : Locale = [ar, en_GB]
+12-12 21:59:20.219  4510  8014 I MlBenchmarkInstaller: COMMITTED Extra package name: com.google.android.gms.languageprofile [CONTEXT service_id=340 ]
+12-12 21:59:20.226  4097  7792 I PTCommittedOperation: Receive new configuration for com.google.android.gms.languageprofile
+12-12 21:59:20.250  4097  7936 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.languageprofile [CONTEXT service_id=204 ]
+12-12 21:59:20.250  4097  7936 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.languageprofile
