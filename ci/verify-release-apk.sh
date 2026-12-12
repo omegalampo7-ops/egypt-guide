@@ -46,6 +46,8 @@ CRASHES=$($ADB logcat -d -b crash 2>/dev/null | grep -c "FATAL EXCEPTION")
 echo "RELEASE-CRASH $CRASHES"
 echo "RELEASE-PID $($ADB shell pidof $PKG | tr -d "\r")"
 echo "RELEASE-ADLINES $($ADB logcat -d 2>/dev/null | grep -icE 'onAdLoaded|onAdFailedToLoad|InterstitialAd|AdView')"
+echo "RELEASE-EGADS $($ADB logcat -d 2>/dev/null | grep -c EGADS)"
+$ADB logcat -d 2>/dev/null | grep -E 'EGADS' | tail -6
 $ADB logcat -d 2>/dev/null | grep -iE 'onAdLoaded|onAdFailedToLoad|AdMob|InterstitialAd|Ads *:|ad response|ad request|Received ad' | tail -14
 ls -l "$OUT"/release-0*.png 2>/dev/null
 # Leave the device clean: the tour that follows installs a debug build with a different signature.
