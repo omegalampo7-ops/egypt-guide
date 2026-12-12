@@ -80,18 +80,19 @@ tap campaign 370 824 14
 shot 03-campaign
 same 02b-back-to-menu 03-campaign && say "MISS campaign: frame identical to the menu"
 
-# tech tree from inside the campaign screen, top-right cluster
-tap tech 1500 150 10
-shot 04-tech
-same 03-campaign 04-tech && say "MISS tech: frame identical"
-
-# into a sector for the in-game HUD
+# الكوكب: من شاشة الحملة، «سيربول» في النص الشمال (585,1170)
+tap planet 585 1170 14
+shot 04-planet
+# شجرة التقنية: نجرب الزرار في الركن الأعلى يمين من شاشة الكوكب
+tap techtry 1500 200 10
+shot 04b-techtry
 $ADB shell input keyevent 4 >/dev/null 2>&1; sleep 4
-tap sector 960 700 16
+# قطاع جوّه الكوكب عشان الـHUD
+tap sector 540 1200 16
 shot 05-hud
-same 04-tech 05-hud && say "MISS sector: frame identical"
-sleep 5
+sleep 6
 shot 05b-hud-later
+say "FOCUS-END $(focus)"
 
 say "TEXTS $( $ADB shell uiautomator dump /sdcard/m.xml >/dev/null 2>&1; $ADB shell cat /sdcard/m.xml 2>/dev/null | head -c 400 )"
 $ADB logcat -d 2>/dev/null | grep -i -m8 -E "FATAL|AndroidRuntime|Exception" | tr '\n' ' ' | sed 's/^/LOGCAT /' >> $LOG
