@@ -55,6 +55,13 @@ if [ -f ci/mind-lang-proof ]; then
   exit 0
 fi
 
+# ci/lampbook-28: the link fix and the treasure model in one run.
+if [ -f ci/lampbook-28 ]; then
+  ADB="$ADB" bash ci/lampbook-28.sh
+  echo "LAMPBOOK-28 DONE" >&3
+  exit 0
+fi
+
 # ci/lampbook-proof: does a target="_blank" link leave the LampBook WebView?
 if [ -f ci/lampbook-proof ]; then
   ADB="$ADB" bash ci/lampbook-webview.sh
