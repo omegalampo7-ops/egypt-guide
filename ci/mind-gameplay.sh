@@ -28,28 +28,25 @@ tadb shell input tap 540 1900 >/dev/null 2>&1; sleep 5
 tadb shell am force-stop $PKG >/dev/null 2>&1; sleep 3
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 30
-focus menu; shot mn5-01-menu-ar.png
-# الحملة (Campaign): image (272,548) on the 719-wide frame, x1.502 to device.
-tadb shell input tap 409 823 >/dev/null 2>&1
-sleep 12; shot mn5-02-planets.png
-sleep 12; shot mn5-03-planets-24s.png
-# سيربيول card: image (209,730) -> device (314,1097)
-tadb shell input tap 314 1097 >/dev/null 2>&1
-sleep 12; shot mn5-04-planetview.png
-sleep 12; shot mn5-05-planetview-24s.png
-# starting sector near the planet centre, then the sector panel's action button
-tadb shell input tap 540 1150 >/dev/null 2>&1
-sleep 8; shot mn5-06-sectorpanel.png
-tadb shell input tap 540 2280 >/dev/null 2>&1
-sleep 10; shot mn5-07-afterpanel.png
-sleep 30; shot mn5-08-game-40s.png
-sleep 25; shot mn5-09-game-65s.png
+focus menu; shot mn6-01-menu-ar.png
+tadb shell input tap 409 823 >/dev/null 2>&1     # الحملة
+sleep 12; shot mn6-02-planets.png
+tadb shell input tap 314 1097 >/dev/null 2>&1    # سيربيول
+sleep 15; shot mn6-03-planetview.png
+tadb shell input tap 540 1150 >/dev/null 2>&1    # select the starting sector -> panel
+sleep 8; shot mn6-04-sectorpanel.png
+tadb shell input tap 539 2226 >/dev/null 2>&1    # إطلاق (Launch) — measured on the 1080-wide frame
+sleep 15; shot mn6-05-launching.png
+sleep 20; shot mn6-06-game-20s.png
+sleep 20; shot mn6-07-game-40s.png
+sleep 20; shot mn6-08-game-60s.png
+sleep 20; shot mn6-09-game-80s.png
 focus end
 echo "MN-CRASH $(tadb logcat -d -b crash 2>/dev/null|grep -c 'FATAL EXCEPTION')" >&3
 echo "MN-MEM $($ADB shell dumpsys meminfo $PKG 2>/dev/null | grep -m1 TOTAL | tr -d '\r')" >&3
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
-git checkout --orphan mn5-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-cp "$OUT"/mn5-*.png . 2>/dev/null
-git add -A; git commit -qm mn5 >/dev/null 2>&1; git push -f origin mn5-out > "$OUT/push-mn5.log" 2>&1
-echo "MN5-PUSH $?" >&3; tail -2 "$OUT/push-mn5.log" >&3
+git checkout --orphan mn6-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp "$OUT"/mn6-*.png . 2>/dev/null
+git add -A; git commit -qm mn6 >/dev/null 2>&1; git push -f origin mn6-out > "$OUT/push-mn6.log" 2>&1
+echo "MN6-PUSH $?" >&3; tail -2 "$OUT/push-mn6.log" >&3
