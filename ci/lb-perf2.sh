@@ -14,21 +14,24 @@ tadb logcat -c >/dev/null 2>&1
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 10
 tadb shell input tap 540 1461 >/dev/null 2>&1
-sleep 30
+sleep 22
 tadb exec-out screencap -p > "$OUT/p2-1-base.png" 2>/dev/null
 echo "P2 1 $(stat -c%s "$OUT/p2-1-base.png" 2>/dev/null||echo 0)" >&3
-sleep 16
+sleep 20
 tadb exec-out screencap -p > "$OUT/p2-2-pr075.png" 2>/dev/null
 echo "P2 2 $(stat -c%s "$OUT/p2-2-pr075.png" 2>/dev/null||echo 0)" >&3
-sleep 16
+sleep 20
 tadb exec-out screencap -p > "$OUT/p2-3-pr050.png" 2>/dev/null
 echo "P2 3 $(stat -c%s "$OUT/p2-3-pr050.png" 2>/dev/null||echo 0)" >&3
-sleep 16
+sleep 20
 tadb exec-out screencap -p > "$OUT/p2-4-noglow.png" 2>/dev/null
 echo "P2 4 $(stat -c%s "$OUT/p2-4-noglow.png" 2>/dev/null||echo 0)" >&3
-sleep 16
+sleep 20
 tadb exec-out screencap -p > "$OUT/p2-5-nostars.png" 2>/dev/null
 echo "P2 5 $(stat -c%s "$OUT/p2-5-nostars.png" 2>/dev/null||echo 0)" >&3
+sleep 20
+tadb exec-out screencap -p > "$OUT/p2-6-norender.png" 2>/dev/null
+echo "P2 6 $(stat -c%s "$OUT/p2-6-norender.png" 2>/dev/null||echo 0)" >&3
 tadb logcat -d > "$OUT/p2-logcat.txt" 2>/dev/null
 grep -a "LBCON PHASE" "$OUT/p2-logcat.txt" | sed 's/.*LBCON *: //' > "$OUT/p2-phases.txt"
 grep -a "PROBE" "$OUT/p2-logcat.txt" | sed 's/.*\[PROBE\] //' > "$OUT/p2-probe.txt"
