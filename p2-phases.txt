@@ -1,0 +1,7 @@
+LBCON PHASE start calls=1 tris=2 t=18142 @1753 file:///android_asset/js/app.js
+LBCON PHASE base calls=21 tris=22840 t=44100 @1762 file:///android_asset/js/app.js
+LBCON PHASE pr075 calls=21 tris=22840 t=60322 @1762 file:///android_asset/js/app.js
+LBCON PHASE pr050 calls=21 tris=22840 t=75918 @1762 file:///android_asset/js/app.js
+LBCON PHASE noglow calls=21 tris=22840 t=91817 @1762 file:///android_asset/js/app.js
+LBCON PHASE nostars calls=15 tris=22828 t=107352 @1762 file:///android_asset/js/app.js
+LBCON PHASE norender calls=14 tris=18860 t=121640 @1762 file:///android_asset/js/app.js
