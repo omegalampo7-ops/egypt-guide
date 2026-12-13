@@ -10,6 +10,9 @@ OUT=/tmp/shots; mkdir -p "$OUT"
 tadb(){ timeout 60 "$ADB" "$@"; }
 shot(){ tadb exec-out screencap -p > "$OUT/$1" 2>/dev/null; echo "NB-SHOT $1 bytes=$(stat -c%s "$OUT/$1" 2>/dev/null||echo 0)" >&3; }
 cd $GITHUB_WORKSPACE
+# root on the emulator image: the receiver is android:exported="false", so a shell broadcast is
+# refused; as root the intent reaches it the same way the app's own alarm would.
+tadb root >/dev/null 2>&1; sleep 3; tadb wait-for-device >/dev/null 2>&1
 APK="$GITHUB_WORKSPACE/LampBook-2.9.8-notif.apk"
 echo "NB-APK bytes=$(stat -c%s "$APK") sha256=$(sha256sum "$APK"|cut -d' ' -f1)" >&3
 echo "NB-PERMS $(/opt/hostedtoolcache 2>/dev/null; $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/aapt2 dump permissions "$APK" | tr '\n' ';')" >&3
