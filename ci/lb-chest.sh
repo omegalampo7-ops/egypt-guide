@@ -15,13 +15,15 @@ tadb install -r "$APK" >&3 2>&1 | tail -1
 tadb shell dumpsys package $PKG | grep -m2 -E 'versionName|versionCode' >&3
 tadb logcat -c >/dev/null 2>&1
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-sleep 14; shot ch-01-home.png; dump ch-01
 tap_label(){ local pat="$1" st="$2" hit x y
   hit=$(python3 ci/uipick.py "$OUT/$st.xml" "$pat" 2>>$OUT/ui.log)
   [ -z "$hit" ] && { echo "CH-NOTAP $pat" >&3; return 1; }
   x=$(echo "$hit"|awk '{print $1}'); y=$(echo "$hit"|awk '{print $2}')
   echo "CH-TAP [$pat] $x,$y" >&3
   tadb shell input tap "$x" "$y" >/dev/null 2>&1; sleep 5; return 0; }
+sleep 12; dump ch-00
+tap_label "Allow" ch-00
+sleep 10; shot ch-01-home.png; dump ch-01
 tap_label "الكنوز" ch-01 && { sleep 4; shot ch-02-treasures.png; dump ch-02; }
 tap_label "خزانة" ch-02 && { sleep 4; shot ch-03-cabinet.png; dump ch-03; }
 tap_label "الإنجازات" ch-02 && { sleep 4; shot ch-03b-cabinet.png; dump ch-03b; }
