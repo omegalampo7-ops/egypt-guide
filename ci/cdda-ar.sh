@@ -10,7 +10,7 @@ focus(){ echo "CD-FOCUS $1 $($ADB shell dumpsys activity activities 2>/dev/null 
 booted(){ for i in $(seq 1 40); do [ "$(tadb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && return 0; sleep 4; done; return 1; }
 
 cd $GITHUB_WORKSPACE
-curl -sL https://api.github.com/repos/CleverRaven/Cataclysm-DDA/releases/latest -o /tmp/rel.json
+curl -sL -H "Authorization: token ${GITHUB_TOKEN:-}" https://api.github.com/repos/CleverRaven/Cataclysm-DDA/releases/latest -o /tmp/rel.json
 python3 - <<'PY' > /tmp/assets.txt
 import json
 d=json.load(open('/tmp/rel.json'))
@@ -22,6 +22,7 @@ for a in d.get('assets',[]):
 PY
 cat /tmp/assets.txt >&3
 URL=$(awk '/ASSET/ && /x64/ {print $4}' /tmp/assets.txt | head -1)
+[ -z "$URL" ] && URL="https://github.com/CleverRaven/Cataclysm-DDA/releases/download/0.I-1/cdda-android-x64-2026-09-19-2324.apk"
 echo "CD-URL $URL" >&3
 curl -sL "$URL" -o /tmp/cdda.apk
 echo "CD-APK bytes=$(stat -c%s /tmp/cdda.apk) sha256=$(sha256sum /tmp/cdda.apk|cut -d' ' -f1)" >&3
@@ -34,22 +35,25 @@ echo "CD-PRE $(tadb shell getprop persist.sys.locale | tr -d '\r')" >&3
 tadb reboot >/dev/null 2>&1; sleep 20; tadb wait-for-device >/dev/null 2>&1; booted; sleep 10
 echo "CD-POST locale=[$(tadb shell getprop persist.sys.locale | tr -d '\r')] config=[$(tadb shell am get-config 2>/dev/null | grep -m1 -o 'ar[^ ]*' | tr -d '\r')] $(tadb shell getprop ro.product.locale | tr -d '\r')" >&3
 
+[ "$(stat -c%s /tmp/cdda.apk)" -lt 1000000 ] && { echo "CD-APK-BAD $(stat -c%s /tmp/cdda.apk)" >&3; exit 0; }
 tadb install -r /tmp/cdda.apk >&3 2>&1 | tail -2
 PKG=com.cleverraven.cataclysmdda.experimental
 tadb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-sleep 25; focus 25s; shot cdda2-01-launcher.png
-# uncheck "Native Android UI menus" so the GAME's own renderer draws the menus (that is what we are testing)
-tadb shell input tap 529 664 >/dev/null 2>&1; sleep 4; shot cdda2-02-unchecked.png
-# START GAME
-tadb shell input tap 1658 861 >/dev/null 2>&1; sleep 25; focus 25s; shot cdda2-03-menu-25s.png
-sleep 20; shot cdda2-04-menu-45s.png
-sleep 20; shot cdda2-05-menu-65s.png
+sleep 30; focus 30s; shot cdda4-01-launcher.png
+# the launcher's own prefs, so the next step does not guess key names
+tadb shell su 0 cat /data/data/$PKG/shared_prefs/*.xml > "$OUT/cdda4-prefs.xml" 2>/dev/null
+echo "CD-PREFS bytes=$(stat -c%s "$OUT/cdda4-prefs.xml")" >&3
+# Arabic UI mirrors the dialog: the native-menus checkbox sits on the right
+tadb shell input tap 1871 664 >/dev/null 2>&1; sleep 5; shot cdda4-02-unchecked.png
+tadb shell input tap 742 861 >/dev/null 2>&1; sleep 25; focus 25s; shot cdda4-03-menu-25s.png
+sleep 20; shot cdda4-04-menu-45s.png
+sleep 20; shot cdda4-05-menu-65s.png
 focus end
 echo "CD-CRASH $(tadb logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
-tadb logcat -d > "$OUT/cdda2-logcat.txt" 2>/dev/null
+tadb logcat -d > "$OUT/cdda4-logcat.txt" 2>/dev/null
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
-git checkout --orphan cdda2-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-cp "$OUT"/cdda2-* . 2>/dev/null
-git add -A; git commit -qm cdda2 >/dev/null 2>&1; git push -f origin cdda2-out > "$OUT/push-cdda2.log" 2>&1
-echo "CDDA2-PUSH $?" >&3; tail -2 "$OUT/push-cdda2.log" >&3
+git checkout --orphan cdda4-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp "$OUT"/cdda4-* . 2>/dev/null
+git add -A; git commit -qm cdda4 >/dev/null 2>&1; git push -f origin cdda4-out > "$OUT/push-cdda4.log" 2>&1
+echo "CDDA4-PUSH $?" >&3; tail -2 "$OUT/push-cdda4.log" >&3
