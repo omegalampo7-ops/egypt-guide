@@ -24,7 +24,7 @@ IMG=google_apis; [ -f ci/playstore-image ] && IMG=google_apis_playstore
 API_LEVEL=34; [ -f ci/emu-api-35 ] && API_LEVEL=35; [ -f ci/emu-api-30 ] && API_LEVEL=30
 timeout 600 $SDKM/sdkmanager "emulator" "platform-tools" "system-images;android-$API_LEVEL;$IMG;x86_64" 2>&1 | tail -2
 echo no | $SDKM/avdmanager create avd -n t -k "system-images;android-$API_LEVEL;$IMG;x86_64" -d pixel_6 --force
-nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -gpu swiftshader_indirect -no-snapshot -no-boot-anim -memory 3072 > $OUT/emu.log 2>&1 &
+nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -gpu ${EMU_GPU:-swiftshader_indirect} -no-snapshot -no-boot-anim -memory 3072 > $OUT/emu.log 2>&1 &
 ADB=$ANDROID_HOME/platform-tools/adb
 # Defined here, before anything uses it: a function defined further down the file is not there yet when
 # the tour needs it, and the call fails silently in the middle of a run.
