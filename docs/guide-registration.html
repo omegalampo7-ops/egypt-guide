@@ -336,6 +336,7 @@ button.btn[disabled]{opacity:.6;cursor:default}
   // phone number at all (not just for a day), and caps new profiles at 20 an hour overall; these
   // two rules stop the cheap flood from one browser before it ever reaches that cap.
   var LOADED = Date.now();
+  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
   function tries() {
     try { return JSON.parse(localStorage.getItem("eg_guide_tries") || "{}"); } catch (e) { return {}; }
   }
@@ -343,7 +344,7 @@ button.btn[disabled]{opacity:.6;cursor:default}
     var now = Date.now(), t = tries(), last = t[phone] || 0;
     if (last && now - last < 86400000) {
       var hrs = Math.ceil((86400000 - (now - last)) / 3600000);
-      return "الرقم ده اتبعت منه ملف من الجهاز ده خلال آخر ٢٤ ساعة. جرّب تاني بعد " + hrs + " ساعة.";
+      return "الرقم ده اتبعت منه ملف من الجهاز ده خلال آخر ٢٤ ساعة. جرّب تاني بعد " + arNum(hrs) + " ساعة.";
     }
     var recent = (t._all || []).filter(function (x) { return now - x < 3600000; });
     if (recent.length >= 3) return "بعّتت ٣ ملفات من الجهاز ده في آخر ساعة. استنى شوية قبل أي محاولة تانية.";
