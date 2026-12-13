@@ -22,8 +22,8 @@ tap_label(){ local pat="$1" st="$2" hit x y
   echo "CH-TAP [$pat] $x,$y" >&3
   tadb shell input tap "$x" "$y" >/dev/null 2>&1; sleep 5; return 0; }
 sleep 12; dump ch-00
-tap_label "Allow" ch-00
-sleep 10; shot ch-01-home.png; dump ch-01
+tadb shell input tap 540 1461 >/dev/null 2>&1; echo "CH-TAP dontallow" >&3
+sleep 14; shot ch-01-home.png; dump ch-01
 tap_label "الكنوز" ch-01 && { sleep 4; shot ch-02-treasures.png; dump ch-02; }
 tap_label "خزانة" ch-02 && { sleep 4; shot ch-03-cabinet.png; dump ch-03; }
 tap_label "الإنجازات" ch-02 && { sleep 4; shot ch-03b-cabinet.png; dump ch-03b; }
