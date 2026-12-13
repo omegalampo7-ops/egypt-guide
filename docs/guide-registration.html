@@ -60,6 +60,33 @@ footer a{margin-inline-end:14px}
 .en .steps{counter-reset:steps}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.wrap{padding:0 16px}nav{padding:15px 0}.hero{border-radius:19px}.card{padding:17px}.btn{width:100%}.actions{gap:9px}.pill{font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+form#gf{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:var(--shadow)}
+.fld{display:block;margin:0 0 14px}
+.fld>span{display:block;font-size:14px;font-weight:700;margin-bottom:6px;color:var(--ink)}
+.fld input,.fld select,.fld textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #dcd5c4;border-radius:12px;background:#fff;color:var(--ink)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.fld textarea{resize:vertical;min-height:96px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.langs{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px}
+.langs label{display:inline-flex;align-items:center;gap:7px;border:1px solid #dcd5c4;background:#fff;border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer}
+.langs label:has(input:checked){background:var(--gold-soft);border-color:var(--gold);font-weight:700}
+.consent{display:grid;grid-template-columns:24px 1fr;gap:11px;align-items:start;background:#fff8f6;border:1px solid #f0d3cc;border-radius:14px;padding:14px;margin:6px 0 18px;font-size:14px;color:#4a3a35}
+.consent input{width:20px;height:20px;margin-top:3px}
+button.btn{cursor:pointer;font:inherit;font-weight:750;font-size:16px}
+button.btn[disabled]{opacity:.6;cursor:default}
+.msg{border-radius:12px;padding:12px 14px;font-size:15px;margin:14px 0 0}
+.msg.err{background:#fff4f2;border:1px solid #f0c9c0;color:#8c2f1d}
+.msg.ok{background:#f2f8f1;border:1px solid #cfe3cb;color:#1f4d2c}
+.done{background:#f2f8f1;border:1px solid #cfe3cb;border-radius:16px;padding:18px 20px;margin-top:16px}
+.done h3{margin:0 0 8px;color:var(--green);font-size:19px}
+.done dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0;font-size:14px}
+.done dt{color:var(--muted)}
+.done dd{margin:0;font-weight:700;word-break:break-all}
+.keybox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.keybox code{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;direction:ltr;word-break:break-all}
+.keybox button{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--gold);background:#fff;color:var(--gold-dark);border-radius:10px;padding:8px 12px;cursor:pointer}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -76,8 +103,92 @@ footer a{margin-inline-end:14px}
   <div class="pills" aria-label="مزايا التسجيل">
     <span class="pill">تسجيل مجاني</span><span class="pill">لا عمولة على رحلاتك</span><span class="pill">السائح يدفع لك مباشرة</span>
   </div>
-  <div class="actions"><a class="btn" href="https://github.com/omegalampo7-ops/egypt-guide/releases/download/store-apk/egypt-guide-release.apk">نزّل مرشد مصر (APK)</a><a class="btn secondary" href="#steps">شوف خطوات التسجيل</a></div>
+  <div class="actions"><a class="btn" href="#signup">سجّل ملفك دلوقتي</a><a class="btn secondary" href="https://github.com/omegalampo7-ops/egypt-guide/releases/download/store-apk/egypt-guide-release.apk">نزّل التطبيق (APK)</a></div>
   <p style="font-size:13px;color:var(--muted);margin:12px 0 0">لأندرويد ٧ فأحدث. التطبيق غير متاح حالياً على Google Play أو iOS.</p>
+</section>
+
+<section id="signup" aria-labelledby="signup-h">
+  <h2 id="signup-h">سجّل ملفك دلوقتي — من غير تحميل التطبيق</h2>
+  <p class="intro">املا الخانات وابعت. الملف بيتراجع من شخص قبل ما يظهر للسايحين في دليل المرشدين. التسجيل مجاني ومفيش عمولة على رحلاتك.</p>
+  <form id="gf" novalidate>
+    <div class="two">
+      <label class="fld"><span>الاسم زي ما هو مكتوب في الرخصة</span>
+        <input id="f-name" type="text" autocomplete="name" maxlength="60" placeholder="مثال: محمد أحمد علي" required>
+      </label>
+      <label class="fld"><span>رقم الموبايل (يفضّل واتساب)</span>
+        <input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="01xxxxxxxxx" required>
+      </label>
+    </div>
+    <div class="two">
+      <label class="fld"><span>المحافظة</span>
+        <select id="f-city" required>
+          <option value="">اختار المحافظة</option>
+          <option value="القاهرة">القاهرة</option>
+          <option value="الجيزة">الجيزة</option>
+          <option value="الإسكندرية">الإسكندرية</option>
+          <option value="القليوبية">القليوبية</option>
+          <option value="الشرقية">الشرقية</option>
+          <option value="الدقهلية">الدقهلية</option>
+          <option value="الغربية">الغربية</option>
+          <option value="المنوفية">المنوفية</option>
+          <option value="البحيرة">البحيرة</option>
+          <option value="كفر الشيخ">كفر الشيخ</option>
+          <option value="دمياط">دمياط</option>
+          <option value="بورسعيد">بورسعيد</option>
+          <option value="الإسماعيلية">الإسماعيلية</option>
+          <option value="السويس">السويس</option>
+          <option value="شمال سيناء">شمال سيناء</option>
+          <option value="جنوب سيناء">جنوب سيناء</option>
+          <option value="بني سويف">بني سويف</option>
+          <option value="الفيوم">الفيوم</option>
+          <option value="المنيا">المنيا</option>
+          <option value="أسيوط">أسيوط</option>
+          <option value="سوهاج">سوهاج</option>
+          <option value="قنا">قنا</option>
+          <option value="الأقصر">الأقصر</option>
+          <option value="أسوان">أسوان</option>
+          <option value="البحر الأحمر">البحر الأحمر</option>
+          <option value="الوادي الجديد">الوادي الجديد</option>
+          <option value="مطروح">مطروح</option>
+        </select>
+      </label>
+      <label class="fld"><span>رقم رخصة المرشد (من ٥ لـ ١٢ رقم)</span>
+        <input id="f-lic" type="text" inputmode="numeric" maxlength="12" placeholder="مثال: 11865" required>
+      </label>
+    </div>
+    <span class="fld" style="margin-bottom:6px"><span>اللغات اللي بتتكلمها</span></span>
+    <div class="langs" id="f-langs">
+        <label><input type="checkbox" value="العربية"> العربية</label>
+        <label><input type="checkbox" value="الإنجليزية"> الإنجليزية</label>
+        <label><input type="checkbox" value="الفرنسية"> الفرنسية</label>
+        <label><input type="checkbox" value="الألمانية"> الألمانية</label>
+        <label><input type="checkbox" value="الإسبانية"> الإسبانية</label>
+        <label><input type="checkbox" value="الإيطالية"> الإيطالية</label>
+        <label><input type="checkbox" value="الروسية"> الروسية</label>
+        <label><input type="checkbox" value="الصينية"> الصينية</label>
+        <label><input type="checkbox" value="اليابانية"> اليابانية</label>
+        <label><input type="checkbox" value="التركية"> التركية</label>
+        <label><input type="checkbox" value="البولندية"> البولندية</label>
+        <label><input type="checkbox" value="البرتغالية"> البرتغالية</label>
+        <label><input type="checkbox" value="الهولندية"> الهولندية</label>
+        <label><input type="checkbox" value="أخرى"> أخرى</label>
+    </div>
+    <div class="two">
+      <label class="fld"><span>سعرك في اليوم بالجنيه (اختياري)</span>
+        <input id="f-price" type="number" inputmode="numeric" min="0" step="50" placeholder="مثال: 800">
+      </label>
+      <label class="fld"><span>نبذة عنك (اختياري)</span>
+        <input id="f-bio" type="text" maxlength="300" placeholder="خبرتك ونوع الرحلات اللي بتعملها">
+      </label>
+    </div>
+    <label class="consent"><input id="f-consent" type="checkbox">
+      <span>أوافق على نقل بيانات ملفي (الاسم، الموبايل، المحافظة، اللغات، السعر، رقم الرخصة، النبذة) وتخزينها على خوادم Supabase خارج مصر، وأعرف إن ملفي مش هيظهر للسايحين غير بعد المراجعة، وإنني أقدر أطلب حذفه في أي وقت.</span>
+    </label>
+    <button class="btn" type="submit" id="gsub">ابعت ملفي للمراجعة</button>
+    <p id="gmsg" class="msg" role="status" aria-live="polite" hidden></p>
+    <div id="gdone" class="done" hidden></div>
+  </form>
+  <div id="gstate" class="note" hidden style="margin-top:16px"></div>
 </section>
 
 <section aria-labelledby="benefits">
@@ -113,8 +224,8 @@ footer a{margin-inline-end:14px}
 
 <section class="final">
   <h2>جاهز تبدأ بملفك؟</h2>
-  <p>نزّل التطبيق، افتح «أنا مرشد»، وراجع ما يظهر في ملفك قبل إرساله.</p>
-  <div class="actions"><a class="btn" href="https://github.com/omegalampo7-ops/egypt-guide/releases/download/store-apk/egypt-guide-release.apk">نزّل التطبيق وسجّل ملفك</a><a class="btn secondary" href="guides.html">شوف دليل المرشدين</a></div>
+  <p>سجّل من الفورم فوق في دقيقتين، أو نزّل التطبيق لو عايز تتابع ملفك من الموبايل.</p>
+  <div class="actions"><a class="btn" href="#signup">سجّل ملفك دلوقتي</a><a class="btn secondary" href="guides.html">شوف دليل المرشدين</a></div>
 </section>
 
 <section class="en" lang="en" dir="ltr" aria-labelledby="english-title">
@@ -144,5 +255,146 @@ footer a{margin-inline-end:14px}
 </main>
 <footer><a href="./">الصفحة الرئيسية</a><a href="guides.html">دليل المرشدين</a><a href="privacy.html">الخصوصية</a><a href="terms.html">الشروط</a><div style="margin-top:10px">مرشد مصر · omegasong9@gmail.com</div></footer>
 </div>
+
+<script>
+(function () {
+  var SUPA = "https://wzntzpqnxgckuoortmze.supabase.co";
+  var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind6bnR6cHFueGdja3Vvb3J0bXplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzEyMzgsImV4cCI6MjExMTg0NzIzOH0.IxDOyexmmUje_a6-Ri1pSzDpse2ZeWIBk-1kAPIhthc";
+  var STORE = "eg_guide_web";
+  function rpc(name, body) {
+    return fetch(SUPA + "/rest/v1/rpc/" + name, {
+      method: "POST",
+      headers: { "apikey": ANON, "Authorization": "Bearer " + ANON, "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        if (!r.ok) {
+          var m = t || ("HTTP " + r.status);
+          try { var j = JSON.parse(t); m = j.message || j.hint || j.details || m; } catch (e) {}
+          throw new Error(m);
+        }
+        if (!t) return null;
+        try { return JSON.parse(t); } catch (e) { return t; }
+      });
+    });
+  }
+  function friendly(m) {
+    if (/licence number must be 5 to 12 digits/i.test(m)) return "رقم الرخصة لازم يكون من ٥ لـ ١٢ رقم، أرقام إنجليزي بس.";
+    if (/too many sign-ups/i.test(m)) return "في تسجيل كتير دلوقتي. جرّب تاني بعد شوية.";
+    if (/already have a guide profile/i.test(m)) return "في ملف مسجّل بالمفتاح ده بالفعل.";
+    if (/permission denied|not authorized/i.test(m)) return "السيرفر رفض الطلب. جرّب تاني بعد شوية.";
+    return m;
+  }
+  function el(id) { return document.getElementById(id); }
+  function say(text, ok) { var m = el("gmsg"); m.hidden = false; m.className = "msg " + (ok ? "ok" : "err"); m.textContent = text; }
+  function hideMsg() { el("gmsg").hidden = true; }
+  function newKey() {
+    var a = new Uint8Array(16), c = window.crypto || window.msCrypto; c.getRandomValues(a);
+    var s = ""; for (var i = 0; i < a.length; i++) s += ("0" + a[i].toString(16)).slice(-2);
+    return s;
+  }
+  function pickedLangs() {
+    var out = [], b = document.querySelectorAll("#f-langs input:checked");
+    for (var i = 0; i < b.length; i++) out.push(b[i].value);
+    return out;
+  }
+  var STATUS = { pending: "قيد المراجعة — مش ظاهر للسايحين لسه", approved: "معتمد وظاهر في دليل المرشدين", rejected: "مرفوض", suspended: "موقوف" };
+  function statusText(s) { return STATUS[s] || s || "—"; }
+
+  function showDone(id, key, status) {
+    el("gf").querySelectorAll("input,select,textarea,button").forEach(function (n) { n.disabled = true; });
+    var d = el("gdone");
+    d.hidden = false;
+    d.innerHTML = "";
+    var h = document.createElement("h3"); h.textContent = "وصلنا ملفك ✓"; d.appendChild(h);
+    var p = document.createElement("p"); p.style.margin = "0"; p.style.fontSize = "15px";
+    p.textContent = "حالته دلوقتي: " + statusText(status) + ". هنراجعه، ولو محتاجين أي حاجة هنكلّمك على الرقم اللي كتبته.";
+    d.appendChild(p);
+    var dl = document.createElement("dl");
+    [["رقم الملف", id], ["الحالة", statusText(status)]].forEach(function (pair) {
+      var dt = document.createElement("dt"); dt.textContent = pair[0];
+      var dd = document.createElement("dd"); dd.textContent = pair[1];
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+    d.appendChild(dl);
+    var lab = document.createElement("p"); lab.style.margin = "14px 0 0"; lab.style.fontSize = "14px";
+    lab.textContent = "احفظ المفتاح ده — بيه تقدر تفتح ملفك من التطبيق أو تطلب حذفه:";
+    d.appendChild(lab);
+    var box = document.createElement("div"); box.className = "keybox";
+    var code = document.createElement("code"); code.textContent = key;
+    var btn = document.createElement("button"); btn.type = "button"; btn.textContent = "انسخ المفتاح";
+    btn.onclick = function () {
+      try { navigator.clipboard.writeText(key); btn.textContent = "اتنسخ ✓"; }
+      catch (e) { window.prompt("انسخ المفتاح:", key); }
+    };
+    box.appendChild(code); box.appendChild(btn); d.appendChild(box);
+  }
+
+  function submit(e) {
+    e.preventDefault();
+    hideMsg();
+    var name = el("f-name").value.trim();
+    var phone = el("f-phone").value.replace(/[^0-9+]/g, "");
+    var city = el("f-city").value;
+    var lic = el("f-lic").value.replace(/[^0-9]/g, "");
+    var price = parseInt(el("f-price").value, 10);
+    var bio = el("f-bio").value.trim();
+    var langs = pickedLangs();
+    if (name.length < 3) return say("اكتب اسمك كامل.", false);
+    if (phone.replace(/\D/g, "").length < 10) return say("رقم الموبايل ناقص.", false);
+    if (!city) return say("اختار المحافظة.", false);
+    if (!/^[0-9]{5,12}$/.test(lic)) return say("رقم الرخصة لازم يكون من ٥ لـ ١٢ رقم.", false);
+    if (!langs.length) return say("اختار لغة واحدة على الأقل.", false);
+    if (!el("f-consent").checked) return say("لازم توافق على نقل بيانات ملفك وتخزينها قبل الإرسال.", false);
+    if (!isFinite(price) || price < 0) price = 0;
+
+    var key = newKey();
+    var btn = el("gsub");
+    btn.disabled = true;
+    say("بنبعت ملفك…", true);
+    rpc("register_guide", {
+      p_name: name, p_city: city, p_bio: bio, p_languages: langs.join(", "),
+      p_price: price, p_license: lic, p_phone: phone, p_photo: null, p_key: key
+    }).then(function (id) {
+      id = String(id).replace(/^"|"$/g, "");
+      return rpc("guide_state", { p_guide: id, p_key: key }).then(function (rows) {
+        var st = (rows && rows[0] && rows[0].status) || "pending";
+        return { id: id, key: key, status: st };
+      });
+    }).then(function (r) {
+      hideMsg();
+      try { localStorage.setItem(STORE, JSON.stringify({ id: r.id, key: r.key, status: r.status, at: Date.now() })); } catch (e) {}
+      showDone(r.id, r.key, r.status);
+    }).catch(function (err) {
+      btn.disabled = false;
+      say(friendly(String(err.message || err)), false);
+    });
+  }
+
+  function saved() {
+    try { return JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { return null; }
+  }
+  function showSaved() {
+    var s = saved(); if (!s || !s.id || !s.key) return;
+    var box = el("gstate"); box.hidden = false;
+    box.innerHTML = "<strong>عندك ملف مرسل من الجهاز ده</strong><span id=\"gst-line\">بنتأكد من حالته…</span> <button type=\"button\" id=\"gst-refresh\" style=\"font:inherit;font-size:13px;font-weight:700;border:1px solid var(--gold);background:#fff;color:var(--gold-dark);border-radius:9px;padding:5px 10px;cursor:pointer\">حدّث</button>";
+    var line = el("gst-line");
+    var check = function () {
+      rpc("guide_state", { p_guide: s.id, p_key: s.key }).then(function (rows) {
+        if (!rows || !rows.length) { line.textContent = "الملف مش موجود على السيرفر (اتحذف)."; return; }
+        line.textContent = "حالته: " + statusText(rows[0].status) + ".";
+      }).catch(function () { line.textContent = "معرفناش نقرا الحالة دلوقتي."; });
+    };
+    el("gst-refresh").onclick = check;
+    check();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var f = el("gf"); if (!f) return;
+    f.addEventListener("submit", submit);
+    showSaved();
+  });
+})();
+</script>
 </body>
 </html>
