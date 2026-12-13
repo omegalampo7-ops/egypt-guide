@@ -41,6 +41,9 @@ timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
 
+# ci/mind-gameplay2: English control, then Arabic, both walking into the campaign.
+if [ -f ci/mind-gameplay2 ]; then ADB="$ADB" bash ci/mind-gameplay2.sh; echo "MN-GAME2 DONE" >&3; exit 0; fi
+
 # ci/mind-gameplay: Arabic UI, then actually play a campaign map and photograph it.
 if [ -f ci/mind-gameplay ]; then ADB="$ADB" bash ci/mind-gameplay.sh; echo "MN-GAME DONE" >&3; exit 0; fi
 
