@@ -36,7 +36,7 @@ tadb logcat -d > "$OUT/p2-logcat.txt" 2>/dev/null
 grep -a "LBCON PHASE" "$OUT/p2-logcat.txt" | sed 's/.*LBCON *: //' > "$OUT/p2-phases.txt"
 grep -a "PROBE" "$OUT/p2-logcat.txt" | sed 's/.*\[PROBE\] //' > "$OUT/p2-probe.txt"
 echo "--- PHASES" >&3; cat "$OUT/p2-phases.txt" >&3
-echo "--- FPS" >&3; grep -a "^FPS" "$OUT/p2-probe.txt" >&3
+echo "--- FPS" >&3; grep -a "LBCON FPS" "$OUT/p2-logcat.txt" | sed "s/.*LBCON *: //" >&3; grep -a "LBCON FPS" "$OUT/p2-logcat.txt" | tail -12 >&3
 echo "P2 CRASH $(tadb logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
 git config user.name "ci"; git config user.email "ci@example.com"
 git checkout --orphan p2-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
