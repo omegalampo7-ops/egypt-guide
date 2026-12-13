@@ -42,6 +42,7 @@ for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r'
 sleep 5
 
 # ci/lampbook-26: 2.9.4 theme + background music, on the emulator.
+if [ -f ci/lb-perf ]; then ADB="$ADB" bash ci/lb-perf.sh; echo "LB-PERF DONE" >&3; exit 0; fi
 if [ -f ci/lb-fix ]; then ADB="$ADB" bash ci/lb-fix.sh; echo "LB-FIX DONE" >&3; exit 0; fi
 if [ -f ci/lb-diag ]; then ADB="$ADB" bash ci/lb-diag.sh; echo "DIAG DONE" >&3; exit 0; fi
 if [ -f ci/lb-chest ]; then ADB="$ADB" bash ci/lb-chest.sh; echo "CHEST DONE" >&3; exit 0; fi
