@@ -27,6 +27,7 @@ sleep 10; shot nb-01-open.png
 echo "NB-FOCUS $(tadb shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r')" >&3
 
 # --- 1: no baseline yet -> baseline stored, zero notifications
+tadb shell am force-stop $PKG >/dev/null 2>&1; sleep 2
 tadb shell am broadcast -n $PKG/.NotifReceiver >/dev/null 2>&1
 sleep 8
 echo "NB-COUNT-AFTER-FIRST $(tadb shell dumpsys notification --noredact | grep -c "pkg=$PKG")" >&3
@@ -38,6 +39,7 @@ tadb push $OUT/lampbook.xml /data/local/tmp/lampbook.xml >/dev/null 2>&1
 tadb shell "run-as $PKG mkdir -p /data/data/$PKG/shared_prefs" >/dev/null 2>&1
 tadb shell "run-as $PKG cp /data/local/tmp/lampbook.xml /data/data/$PKG/shared_prefs/lampbook.xml" >/dev/null 2>&1
 echo "NB-PREF-B $(tadb shell "run-as $PKG cat /data/data/$PKG/shared_prefs/lampbook.xml" 2>&1 | tr -d '\r' | tr '\n' ' ')" >&3
+tadb shell am force-stop $PKG >/dev/null 2>&1; sleep 2
 tadb shell am broadcast -n $PKG/.NotifReceiver >/dev/null 2>&1
 sleep 10
 echo "NB-COUNT-AFTER-SECOND $(tadb shell dumpsys notification --noredact | grep -c "pkg=$PKG")" >&3
@@ -53,9 +55,11 @@ sleep 4
 printf '%s\n' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>' '<map>' '    <string name="lastVid">AAAAAAAAAAA</string>' '</map>' > $OUT/lampbook.xml
 tadb push $OUT/lampbook.xml /data/local/tmp/lampbook.xml >/dev/null 2>&1
 tadb shell "run-as $PKG cp /data/local/tmp/lampbook.xml /data/data/$PKG/shared_prefs/lampbook.xml" >/dev/null 2>&1
+tadb shell am force-stop $PKG >/dev/null 2>&1; sleep 2
 tadb shell am broadcast -n $PKG/.NotifReceiver >/dev/null 2>&1
 sleep 12
 echo "NB-OFFLINE-COUNT $(tadb shell dumpsys notification --noredact | grep -c "pkg=$PKG")" >&3
+tadb shell cmd statusbar collapse >/dev/null 2>&1; sleep 2
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 8; shot nb-04-offline-runs.png
 echo "NB-FOCUS-OFFLINE $(tadb shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r')" >&3
@@ -68,9 +72,11 @@ tadb shell pm revoke $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 printf '%s\n' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>' '<map>' '    <string name="lastVid">AAAAAAAAAAA</string>' '</map>' > $OUT/lampbook.xml
 tadb push $OUT/lampbook.xml /data/local/tmp/lampbook.xml >/dev/null 2>&1
 tadb shell "run-as $PKG cp /data/local/tmp/lampbook.xml /data/data/$PKG/shared_prefs/lampbook.xml" >/dev/null 2>&1
+tadb shell am force-stop $PKG >/dev/null 2>&1; sleep 2
 tadb shell am broadcast -n $PKG/.NotifReceiver >/dev/null 2>&1
 sleep 8
 echo "NB-COUNT-DENIED $(tadb shell dumpsys notification --noredact | grep -c "pkg=$PKG")" >&3
+tadb shell cmd statusbar collapse >/dev/null 2>&1; sleep 2
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 6; shot nb-03-denied-still-runs.png
 echo "NB-FOCUS-DENIED $(tadb shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r')" >&3
@@ -78,8 +84,8 @@ echo "NB-CRASH $(tadb logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION'
 tadb logcat -d > "$OUT/nb-logcat.txt" 2>/dev/null
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
-git checkout --orphan nb2-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+git checkout --orphan nb3-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
 cp "$OUT"/nb-* . 2>/dev/null
 git add -A; git commit -qm "lampbook 2.9.8 notification proof" >/dev/null 2>&1
-git push -f origin nb2-out > "$OUT/push-nb.log" 2>&1
+git push -f origin nb3-out > "$OUT/push-nb.log" 2>&1
 echo "NB-PUSH $?" >&3; tail -2 "$OUT/push-nb.log" >&3
