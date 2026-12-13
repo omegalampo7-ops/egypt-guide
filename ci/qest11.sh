@@ -29,7 +29,28 @@ if [ -n "$COORD" ]; then tadb shell input tap $COORD >/dev/null 2>&1; fi
 sleep 5
 tadb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
 sleep 4; shot q11-03-home-widget.png
-echo "Q11 APPWIDGET-ROWS $(tadb shell dumpsys appwidget 2>/dev/null | grep -c 'omegasong.qest')" >&3
+INST=$(tadb shell dumpsys appwidget 2>/dev/null | grep -c 'provider=ProviderId.*omegasong.qest')
+echo "Q11 INSTANCES-AFTER-PIN $INST" >&3
+# The launcher on this image may not support requestPinAppWidget; place it by hand instead.
+if [ "$INST" = "0" ]; then
+  tadb shell input swipe 540 1200 540 1200 1000 >/dev/null 2>&1; sleep 2
+  ui; C=$(python3 ci/uipick.py "$OUT/ui.xml" "Widgets" 2>>$OUT/ui.log)
+  echo "Q11 WIDGETS-BTN [$C]" >&3
+  if [ -n "$C" ]; then
+    tadb shell input tap $C >/dev/null 2>&1; sleep 3
+    for k in 1 2 3 4 5 6 7; do
+      ui; C=$(python3 ci/uipick.py "$OUT/ui.xml" "قسطك" 2>>$OUT/ui.log)
+      [ -n "$C" ] && break
+      tadb shell input swipe 540 1800 540 900 300 >/dev/null 2>&1; sleep 1
+    done
+    echo "Q11 WIDGET-ITEM [$C]" >&3
+    if [ -n "$C" ]; then
+      tadb shell input swipe $C 540 900 1400 >/dev/null 2>&1
+      sleep 3; shot q11-03b-widget-placed.png
+    fi
+  fi
+fi
+echo "Q11 INSTANCES-AFTER-PLACE $(tadb shell dumpsys appwidget 2>/dev/null | grep -c 'provider=ProviderId.*omegasong.qest')" >&3
 tadb shell dumpsys appwidget > $OUT/appwidget.txt 2>/dev/null
 
 # --- widget keeps up with the numbers: change the amount, go home ---
@@ -58,6 +79,8 @@ if [ -n "$PDFNAME" ]; then
   echo "Q11 PDFBYTES $(stat -c%s "$OUT/qest-schedule.pdf" 2>/dev/null||echo 0) HEAD $(head -c 5 "$OUT/qest-schedule.pdf" 2>/dev/null)" >&3
 fi
 echo "Q11 CRASH $(tadb logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
+tadb logcat -d -b crash > $OUT/crash.txt 2>/dev/null; head -60 $OUT/crash.txt >&3
+tadb logcat -d -s QEST:* > $OUT/qest-tags.txt 2>/dev/null; tail -20 $OUT/qest-tags.txt >&3
 tadb logcat -d > "$OUT/qest11-logcat.txt" 2>/dev/null
 
 cd $GITHUB_WORKSPACE
@@ -65,7 +88,7 @@ git config user.name "ci"; git config user.email "ci@example.com"
 git checkout --orphan qest11-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
 cp "$OUT"/q11-* . 2>/dev/null
 cp "$OUT"/qest-schedule.pdf . 2>/dev/null
-cp "$OUT"/appwidget.txt "$OUT"/downloads.txt "$OUT"/ui.xml "$OUT"/ui.log . 2>/dev/null
+cp "$OUT"/appwidget.txt "$OUT"/downloads.txt "$OUT"/ui.xml "$OUT"/ui.log "$OUT"/crash.txt "$OUT"/qest-tags.txt "$OUT"/qest11-logcat.txt . 2>/dev/null
 git add -A; git commit -qm "qest 1.1.0 widget + pdf" >/dev/null 2>&1
 git push -f origin qest11-out > "$OUT/push.log" 2>&1
 echo "Q11 PUSH $?" >&3
