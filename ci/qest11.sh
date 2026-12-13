@@ -8,7 +8,7 @@ tadb(){ timeout 90 "$ADB" "$@"; }
 shot(){ tadb exec-out screencap -p > "$OUT/$1" 2>/dev/null; echo "Q11 SHOT $1 bytes=$(stat -c%s "$OUT/$1" 2>/dev/null||echo 0)" >&3; }
 ui(){ tadb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; tadb shell cat /sdcard/ui.xml > "$OUT/ui.xml" 2>/dev/null; }
 cd $GITHUB_WORKSPACE
-APK="$GITHUB_WORKSPACE/Qest-1.1.0-release.apk"
+APK="$GITHUB_WORKSPACE/Qest-1.1.1-release.apk"
 BT=$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
 echo "Q11 APK bytes=$(stat -c%s "$APK") sha256=$(sha256sum "$APK"|cut -d' ' -f1)" >&3
 echo "Q11 PERMS $($ANDROID_HOME/build-tools/$BT/aapt2 dump permissions "$APK" | tr '\n' ';')" >&3
@@ -27,8 +27,10 @@ COORD=$(python3 ci/uipick.py "$OUT/ui.xml" "Add automatically" "إضافة" "Add
 echo "Q11 PINCOORD [$COORD]" >&3
 if [ -n "$COORD" ]; then tadb shell input tap $COORD >/dev/null 2>&1; fi
 sleep 5
-tadb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
-sleep 4; shot q11-03-home-widget.png
+tadb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 2
+tadb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 2
+tadb shell input swipe 300 1200 950 1200 300 >/dev/null 2>&1
+sleep 3; shot q11-03-home-widget.png
 INST=$(tadb shell dumpsys appwidget 2>/dev/null | grep -c 'provider=ProviderId.*omegasong.qest')
 echo "Q11 INSTANCES-AFTER-PIN $INST" >&3
 # The launcher on this image may not support requestPinAppWidget; place it by hand instead.
