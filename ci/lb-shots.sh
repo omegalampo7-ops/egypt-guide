@@ -38,7 +38,7 @@ sleep 5
 tadb exec-out screencap -p > "$OUT/sh-04-second-body.png" 2>/dev/null
 echo "SH 04 $(stat -c%s "$OUT/sh-04-second-body.png" 2>/dev/null||echo 0)" >&3
 tadb logcat -d > "$OUT/sh-logcat.txt" 2>/dev/null
-grep -a "LBCON PHASE\|LBCON FPS" "$OUT/sh-logcat.txt" | sed 's/.*LBCON *: //' | tail -20 > "$OUT/sh-probe.txt"
+grep -a "LBCON PHASE\|LBCON FPS\|LBCON CAM" "$OUT/sh-logcat.txt" | sed 's/.*LBCON *: //' | tail -20 > "$OUT/sh-probe.txt"
 echo "SH CRASH $(tadb logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
 git config user.name "ci"; git config user.email "ci@example.com"
 git checkout --orphan sh-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
