@@ -45,7 +45,7 @@ sleep 5
 if [ -f ci/mind-gameplay ] && [ -f ci/mind5 ]; then ADB="$ADB" bash ci/mind-gameplay.sh; echo "MN5 DONE" >&3; exit 0; fi
 
 # ci/cdda-ar: does the CDDA engine draw Arabic connected and right-to-left?
-if [ -f ci/cdda-ar ]; then ADB="$ADB" bash ci/cdda-ar.sh; echo "CDDA DONE" >&3; exit 0; fi
+if [ -f ci/cdda-ar ] && [ -f ci/cdda2 ]; then ADB="$ADB" bash ci/cdda-ar.sh; echo "CDDA2 DONE" >&3; exit 0; fi
 
 # ci/mind-gameplay2: English control, then Arabic, both walking into the campaign.
 if [ -f ci/mind-gameplay2 ]; then ADB="$ADB" bash ci/mind-gameplay2.sh; echo "MN-GAME2 DONE" >&3; exit 0; fi
