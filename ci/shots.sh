@@ -42,7 +42,7 @@ for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r'
 sleep 5
 
 # ci/mind-gameplay: menu -> planet pick -> sector -> gameplay, in Arabic.
-if [ -f ci/mind-gameplay ] && [ -f ci/mind6 ]; then ADB="$ADB" bash ci/mind-gameplay.sh; echo "MN5 DONE" >&3; exit 0; fi
+if [ -f ci/mind-gameplay ] && [ -f ci/mind7 ]; then ADB="$ADB" bash ci/mind-gameplay.sh; echo "MN5 DONE" >&3; exit 0; fi
 
 # ci/cdda-ar: does the CDDA engine draw Arabic connected and right-to-left?
 if [ -f ci/cdda-ar ] && [ -f ci/cdda2 ]; then ADB="$ADB" bash ci/cdda-ar.sh; echo "CDDA2 DONE" >&3; exit 0; fi
