@@ -13,12 +13,12 @@ tadb install -r "$APK" >&3 2>&1 | tail -1
 tadb logcat -c >/dev/null 2>&1
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 10
-tadb shell input tap 540 1461 >/dev/null 2>&1
+tadb shell input tap 428 1401 >/dev/null 2>&1
 sleep 28
 tadb exec-out screencap -p > "$OUT/sh-01-home.png" 2>/dev/null
 echo "SH 01 $(stat -c%s "$OUT/sh-01-home.png" 2>/dev/null||echo 0)" >&3
-# body chips row: tap Earth
-tadb shell input tap 585 1575 >/dev/null 2>&1
+# body chips row: tap Mars (second body)
+tadb shell input tap 255 1401 >/dev/null 2>&1
 sleep 6
 tadb exec-out screencap -p > "$OUT/sh-02-earth-card.png" 2>/dev/null
 echo "SH 02 $(stat -c%s "$OUT/sh-02-earth-card.png" 2>/dev/null||echo 0)" >&3
@@ -27,8 +27,8 @@ tadb shell input swipe 540 1900 540 1200 300 >/dev/null 2>&1
 sleep 3
 tadb exec-out screencap -p > "$OUT/sh-03-map-source.png" 2>/dev/null
 echo "SH 03 $(stat -c%s "$OUT/sh-03-map-source.png" 2>/dev/null||echo 0)" >&3
-# a moon with a small map: tap Ganymede via the moons chip row if present, else Europa
-tadb shell input tap 300 1575 >/dev/null 2>&1
+# third body: Venus
+tadb shell input tap 602 1401 >/dev/null 2>&1
 sleep 5
 tadb exec-out screencap -p > "$OUT/sh-04-second-body.png" 2>/dev/null
 echo "SH 04 $(stat -c%s "$OUT/sh-04-second-body.png" 2>/dev/null||echo 0)" >&3
