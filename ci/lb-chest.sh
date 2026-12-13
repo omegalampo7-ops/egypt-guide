@@ -24,18 +24,11 @@ tap_label(){ local pat="$1" st="$2" hit x y
 sleep 12; dump ch-00
 tadb shell input tap 540 1461 >/dev/null 2>&1; echo "CH-TAP dontallow" >&3
 sleep 40; shot ch-01-home.png; dump ch-01
-# The WebView's tabs are not in the accessibility tree, so sweep the two likely tab-bar rows
-# and photograph after every tap; one run then shows which position is the treasures tab.
-for y in 210 2200; do
-  for x in 120 320 540 760 960; do
-    tadb shell input tap $x $y >/dev/null 2>&1; sleep 3
-    shot ch-tap-$y-$x.png
-  done
-done
-tap_label "الكنوز" ch-01 && { sleep 4; shot ch-02-treasures.png; dump ch-02; }
-tap_label "خزانة" ch-02 && { sleep 4; shot ch-03-cabinet.png; dump ch-03; }
-tap_label "الإنجازات" ch-02 && { sleep 4; shot ch-03b-cabinet.png; dump ch-03b; }
-tadb shell input swipe 540 1600 540 900 400 >/dev/null 2>&1; sleep 3; shot ch-04-scrolled.png
+# The trophy button at the top right opens the achievements cabinet.
+tadb shell input tap 983 198 >/dev/null 2>&1; echo "CH-TAP trophy 983,198" >&3
+sleep 5; shot ch-02-cabinet.png
+tadb shell input swipe 540 1700 540 900 400 >/dev/null 2>&1; sleep 2
+tadb shell input swipe 540 1700 540 900 400 >/dev/null 2>&1; sleep 3; shot ch-03-cabinet-scrolled.png
 echo "CH CRASH $(tadb logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
