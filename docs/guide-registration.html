@@ -61,6 +61,7 @@ footer a{margin-inline-end:14px}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.wrap{padding:0 16px}nav{padding:15px 0}.hero{border-radius:19px}.card{padding:17px}.btn{width:100%}.actions{gap:9px}.pill{font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
+.hp{position:absolute;left:-9999px;top:auto;width:1px;height:1px;opacity:0;overflow:hidden}
 form#gf{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:var(--shadow)}
 .fld{display:block;margin:0 0 14px}
 .fld>span{display:block;font-size:14px;font-weight:700;margin-bottom:6px;color:var(--ink)}
@@ -181,6 +182,7 @@ button.btn[disabled]{opacity:.6;cursor:default}
         <input id="f-bio" type="text" maxlength="300" placeholder="خبرتك ونوع الرحلات اللي بتعملها">
       </label>
     </div>
+    <input id="f-hp" class="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
     <label class="consent"><input id="f-consent" type="checkbox">
       <span>أوافق على نقل بيانات ملفي (الاسم، الموبايل، المحافظة، اللغات، السعر، رقم الرخصة، النبذة) وتخزينها على خوادم Supabase خارج مصر، وأعرف إن ملفي مش هيظهر للسايحين غير بعد المراجعة، وإنني أقدر أطلب حذفه في أي وقت.</span>
     </label>
@@ -330,6 +332,30 @@ button.btn[disabled]{opacity:.6;cursor:default}
     box.appendChild(code); box.appendChild(btn); d.appendChild(box);
   }
 
+  // Throttling that runs in the page. The server already refuses a second profile for the same
+  // phone number at all (not just for a day), and caps new profiles at 20 an hour overall; these
+  // two rules stop the cheap flood from one browser before it ever reaches that cap.
+  var LOADED = Date.now();
+  function tries() {
+    try { return JSON.parse(localStorage.getItem("eg_guide_tries") || "{}"); } catch (e) { return {}; }
+  }
+  function throttle(phone) {
+    var now = Date.now(), t = tries(), last = t[phone] || 0;
+    if (last && now - last < 86400000) {
+      var hrs = Math.ceil((86400000 - (now - last)) / 3600000);
+      return "الرقم ده اتبعت منه ملف من الجهاز ده خلال آخر ٢٤ ساعة. جرّب تاني بعد " + hrs + " ساعة.";
+    }
+    var recent = (t._all || []).filter(function (x) { return now - x < 3600000; });
+    if (recent.length >= 3) return "بعّتت ٣ ملفات من الجهاز ده في آخر ساعة. استنى شوية قبل أي محاولة تانية.";
+    return null;
+  }
+  function markTry(phone) {
+    var now = Date.now(), t = tries();
+    t[phone] = now;
+    t._all = (t._all || []).filter(function (x) { return now - x < 86400000; }).concat([now]);
+    try { localStorage.setItem("eg_guide_tries", JSON.stringify(t)); } catch (e) {}
+  }
+
   function submit(e) {
     e.preventDefault();
     hideMsg();
@@ -346,9 +372,14 @@ button.btn[disabled]{opacity:.6;cursor:default}
     if (!/^[0-9]{5,12}$/.test(lic)) return say("رقم الرخصة لازم يكون من ٥ لـ ١٢ رقم.", false);
     if (!langs.length) return say("اختار لغة واحدة على الأقل.", false);
     if (!el("f-consent").checked) return say("لازم توافق على نقل بيانات ملفك وتخزينها قبل الإرسال.", false);
+    if (el("f-hp").value) return say("مش قادرين نبعت دلوقتي. جرّب تاني بعد شوية.", false);
+    if (Date.now() - LOADED < 2500) return say("استنى ثانية كمان وابعت تاني.", false);
+    var blocked = throttle(phone);
+    if (blocked) return say(blocked, false);
     if (!isFinite(price) || price < 0) price = 0;
 
     var key = newKey();
+    markTry(phone);
     var btn = el("gsub");
     btn.disabled = true;
     say("بنبعت ملفك…", true);
