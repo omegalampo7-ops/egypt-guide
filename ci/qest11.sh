@@ -20,7 +20,7 @@ tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 7; shot q11-01-app.png
 
 # --- widget: the same call the page's button makes ---
-tadb shell am start -n $PKG/.Main --ez qest_test widget >/dev/null 2>&1
+tadb shell am start -n $PKG/.Main --es qest_test widget >/dev/null 2>&1
 sleep 5; shot q11-02-pin-dialog.png
 ui
 COORD=$(python3 ci/uipick.py "$OUT/ui.xml" "Add automatically" "إضافة" "Add" 2>>$OUT/ui.log)
@@ -45,7 +45,7 @@ if [ "$INST" = "0" ]; then
     done
     echo "Q11 WIDGET-ITEM [$C]" >&3
     if [ -n "$C" ]; then
-      tadb shell input swipe $C 540 900 1400 >/dev/null 2>&1
+      tadb shell input draganddrop $C 540 900 1600 >/dev/null 2>&1
       sleep 3; shot q11-03b-widget-placed.png
     fi
   fi
@@ -67,7 +67,7 @@ sleep 4; shot q11-05-widget-250k.png
 
 # --- PDF export ---
 tadb shell am force-stop $PKG >/dev/null 2>&1
-tadb shell am start -n $PKG/.Main --ez qest_test pdf >/dev/null 2>&1
+tadb shell am start -n $PKG/.Main --es qest_test pdf >/dev/null 2>&1
 sleep 12; shot q11-06-pdf-export.png
 tadb shell ls -l /sdcard/Download/ > $OUT/downloads.txt 2>&1
 cat $OUT/downloads.txt >&3
