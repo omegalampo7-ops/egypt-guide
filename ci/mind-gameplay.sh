@@ -28,26 +28,28 @@ tadb shell input tap 540 1900 >/dev/null 2>&1; sleep 5
 tadb shell am force-stop $PKG >/dev/null 2>&1; sleep 3
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 30
-focus menu; shot mn3-01-menu-ar.png
+focus menu; shot mn5-01-menu-ar.png
 # الحملة (Campaign): image (272,548) on the 719-wide frame, x1.502 to device.
 tadb shell input tap 409 823 >/dev/null 2>&1
-sleep 10; focus camp10; shot mn3-02-camp-10s.png
-sleep 10; shot mn3-03-camp-20s.png
-sleep 15; shot mn3-04-camp-35s.png
-focus camp35
-echo "MN-MEM $($ADB shell dumpsys meminfo $PKG 2>/dev/null | grep -m1 TOTAL | tr -d '\r')" >&3
-# planet centre, then the sector panel's action button, then let the map load
-tadb shell input tap 540 1200 >/dev/null 2>&1; sleep 7; shot mn3-05-sector.png
-tadb shell input tap 900 2150 >/dev/null 2>&1; sleep 10; shot mn3-06-launchtap.png
-sleep 25; shot mn3-07-game-35s.png
-sleep 20; shot mn3-08-game-55s.png
+sleep 12; shot mn5-02-planets.png
+sleep 12; shot mn5-03-planets-24s.png
+# سيربيول card: image (209,730) -> device (314,1097)
+tadb shell input tap 314 1097 >/dev/null 2>&1
+sleep 12; shot mn5-04-planetview.png
+sleep 12; shot mn5-05-planetview-24s.png
+# starting sector near the planet centre, then the sector panel's action button
+tadb shell input tap 540 1150 >/dev/null 2>&1
+sleep 8; shot mn5-06-sectorpanel.png
+tadb shell input tap 540 2280 >/dev/null 2>&1
+sleep 10; shot mn5-07-afterpanel.png
+sleep 30; shot mn5-08-game-40s.png
+sleep 25; shot mn5-09-game-65s.png
 focus end
 echo "MN-CRASH $(tadb logcat -d -b crash 2>/dev/null|grep -c 'FATAL EXCEPTION')" >&3
-echo "MN-KILL $(tadb logcat -d 2>/dev/null|grep -icE 'lowmemorykiller|am_kill|Killing .*mindustry|ANR in io.anuke')" >&3
-echo "MN-ACT $(tadb logcat -d 2>/dev/null|grep -iE 'mindustry'|tail -12|tr '\n' ';')" >&3
+echo "MN-MEM $($ADB shell dumpsys meminfo $PKG 2>/dev/null | grep -m1 TOTAL | tr -d '\r')" >&3
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
-git checkout --orphan mn3-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-cp "$OUT"/mn3-*.png . 2>/dev/null
-git add -A; git commit -qm mn3 >/dev/null 2>&1; git push -f origin mn3-out > "$OUT/push-mn3.log" 2>&1
-echo "MN3-PUSH $?" >&3; tail -2 "$OUT/push-mn3.log" >&3
+git checkout --orphan mn5-out; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp "$OUT"/mn5-*.png . 2>/dev/null
+git add -A; git commit -qm mn5 >/dev/null 2>&1; git push -f origin mn5-out > "$OUT/push-mn5.log" 2>&1
+echo "MN5-PUSH $?" >&3; tail -2 "$OUT/push-mn5.log" >&3

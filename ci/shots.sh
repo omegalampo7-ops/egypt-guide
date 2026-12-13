@@ -41,6 +41,9 @@ timeout 120 $ADB wait-for-device
 for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 4; done
 sleep 5
 
+# ci/mind-gameplay: menu -> planet pick -> sector -> gameplay, in Arabic.
+if [ -f ci/mind-gameplay ] && [ -f ci/mind5 ]; then ADB="$ADB" bash ci/mind-gameplay.sh; echo "MN5 DONE" >&3; exit 0; fi
+
 # ci/cdda-ar: does the CDDA engine draw Arabic connected and right-to-left?
 if [ -f ci/cdda-ar ]; then ADB="$ADB" bash ci/cdda-ar.sh; echo "CDDA DONE" >&3; exit 0; fi
 
