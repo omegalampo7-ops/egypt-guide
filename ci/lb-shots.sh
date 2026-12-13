@@ -15,7 +15,7 @@ tadb logcat -c >/dev/null 2>&1
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 12
 tadb shell input tap 540 1463 >/dev/null 2>&1   # dismiss the notification prompt if it shows
-sleep 20
+sleep 42
 tadb exec-out screencap -p > "$OUT/sh-01-home.png" 2>/dev/null
 tadb shell input swipe 200 1401 900 1401 300 >/dev/null 2>&1   # chips row back to its start
 sleep 2
