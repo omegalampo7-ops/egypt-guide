@@ -23,7 +23,15 @@ tap_label(){ local pat="$1" st="$2" hit x y
   tadb shell input tap "$x" "$y" >/dev/null 2>&1; sleep 5; return 0; }
 sleep 12; dump ch-00
 tadb shell input tap 540 1461 >/dev/null 2>&1; echo "CH-TAP dontallow" >&3
-sleep 14; shot ch-01-home.png; dump ch-01
+sleep 40; shot ch-01-home.png; dump ch-01
+# The WebView's tabs are not in the accessibility tree, so sweep the two likely tab-bar rows
+# and photograph after every tap; one run then shows which position is the treasures tab.
+for y in 210 2200; do
+  for x in 120 320 540 760 960; do
+    tadb shell input tap $x $y >/dev/null 2>&1; sleep 3
+    shot ch-tap-$y-$x.png
+  done
+done
 tap_label "الكنوز" ch-01 && { sleep 4; shot ch-02-treasures.png; dump ch-02; }
 tap_label "خزانة" ch-02 && { sleep 4; shot ch-03-cabinet.png; dump ch-03; }
 tap_label "الإنجازات" ch-02 && { sleep 4; shot ch-03b-cabinet.png; dump ch-03b; }
