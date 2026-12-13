@@ -16,6 +16,8 @@ echo "NB-PERMS $(/opt/hostedtoolcache 2>/dev/null; $ANDROID_HOME/build-tools/$(l
 tadb uninstall $PKG >/dev/null 2>&1
 tadb install -r "$APK" >&3 2>&1 | tail -1
 tadb shell dumpsys package $PKG | grep -m2 -E 'versionName|versionCode' >&3
+tadb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+echo "NB-GRANT $(tadb shell dumpsys package $PKG | grep -m1 POST_NOTIFICATIONS | tr -d '\r')" >&3
 tadb logcat -c >/dev/null 2>&1
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 10; shot nb-01-open.png
@@ -40,6 +42,17 @@ echo "NB-NOTIF $(tadb shell dumpsys notification --noredact | grep -A8 "pkg=$PKG
 echo "NB-PREF-C $(tadb shell "run-as $PKG cat /data/data/$PKG/shared_prefs/lampbook.xml" 2>&1 | tr -d '\r' | tr '\n' ' ')" >&3
 tadb shell cmd statusbar expand-notifications >/dev/null 2>&1
 sleep 4; shot nb-02-notification.png
+# --- 3: the user denies notifications -> nothing posted, app keeps working, no crash
+tadb shell pm revoke $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+printf '%s\n' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>' '<map>' '    <string name="lastVid">AAAAAAAAAAA</string>' '</map>' > $OUT/lampbook.xml
+tadb push $OUT/lampbook.xml /data/local/tmp/lampbook.xml >/dev/null 2>&1
+tadb shell "run-as $PKG cp /data/local/tmp/lampbook.xml /data/data/$PKG/shared_prefs/lampbook.xml" >/dev/null 2>&1
+tadb shell am broadcast -n $PKG/.NotifReceiver >/dev/null 2>&1
+sleep 8
+echo "NB-COUNT-DENIED $(tadb shell dumpsys notification --noredact | grep -c "pkg=$PKG")" >&3
+tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 6; shot nb-03-denied-still-runs.png
+echo "NB-FOCUS-DENIED $(tadb shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r')" >&3
 echo "NB-CRASH $(tadb logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
 tadb logcat -d > "$OUT/nb-logcat.txt" 2>/dev/null
 cd $GITHUB_WORKSPACE
