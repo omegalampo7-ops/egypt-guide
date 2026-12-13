@@ -12,10 +12,10 @@ tadb uninstall $PKG >/dev/null 2>&1
 tadb install -r "$APK" >&3 2>&1 | tail -1
 tadb logcat -c >/dev/null 2>&1
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-sleep 10
-tadb shell input tap 428 1401 >/dev/null 2>&1
-sleep 28
+sleep 32
 tadb exec-out screencap -p > "$OUT/sh-01-home.png" 2>/dev/null
+tadb shell input tap 428 1401 >/dev/null 2>&1
+sleep 6
 echo "SH 01 $(stat -c%s "$OUT/sh-01-home.png" 2>/dev/null||echo 0)" >&3
 # body chips row: tap Mars (second body)
 tadb shell input tap 255 1401 >/dev/null 2>&1
