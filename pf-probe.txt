@@ -1,0 +1,72 @@
+Allow attribute will take precedence over 'allowfullscreen'. @119 file:///android_asset/index.html
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation @1 file:///android_asset/js/three.min.js
+[MODE]  @464 file:///android_asset/js/app.js
+LAMPBOOK_TEXTEST {"r":255,"g":255,"b":255,"a":255} @359 file:///android_asset/js/app.js
+LAMPBOOK_TEXTEST_RESULT textures_ok @364 file:///android_asset/js/app.js
+[PROBE] --- probe start --- @3 file:///android_asset/js/probe.js
+[PROBE] VERSION=WebGL 2.0 (OpenGL ES 3.0 Chromium) @3 file:///android_asset/js/probe.js
+[PROBE] RENDERER=WebKit WebGL @3 file:///android_asset/js/probe.js
+[PROBE] GLSL=WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium) @3 file:///android_asset/js/probe.js
+[PROBE] UNMASKED=Android Emulator OpenGL ES Translator (Google SwiftShader) @3 file:///android_asset/js/probe.js
+[PROBE] frag_highp_precision=23 mediump=23 @3 file:///android_asset/js/probe.js
+[PROBE] MAX_TEXTURE_SIZE=4096 @3 file:///android_asset/js/probe.js
+[PROBE] CONTEXT_LOST=false @3 file:///android_asset/js/probe.js
+[PROBE] CANVAS px=515x355 dpr=2.625 @3 file:///android_asset/js/probe.js
+THREE.WebGLState: [object DOMException] @7 file:///android_asset/js/three.min.js
+THREE.WebGLState: [object DOMException] @7 file:///android_asset/js/three.min.js
+THREE.WebGLState: [object DOMException] @7 file:///android_asset/js/three.min.js
+THREE.WebGLState: [object DOMException] @7 file:///android_asset/js/three.min.js
+[PROBE] TEX OK earth 2048x1024 @3 file:///android_asset/js/probe.js
+[PROBE] TEX OK moon 2048x1024 @3 file:///android_asset/js/probe.js
+[PROBE] TEX OK mars 2048x1024 @3 file:///android_asset/js/probe.js
+[PROBE] TEX OK jupiter 3601x1801 @3 file:///android_asset/js/probe.js
+[PROBE] TEX OK saturn 2048x1024 @3 file:///android_asset/js/probe.js
+[PROBE] TEX OK stars 3840x1920 @3 file:///android_asset/js/probe.js
+THREE.WebGLState: [object DOMException] @7 file:///android_asset/js/three.min.js
+THREE.WebGLState: [object DOMException] @7 file:///android_asset/js/three.min.js
+THREE.WebGLState: [object DOMException] @7 file:///android_asset/js/three.min.js
+[PROBE] FPS 2.4 @3 file:///android_asset/js/probe.js
+[PROBE] TEX OK sun 2048x1024 @3 file:///android_asset/js/probe.js
+[PROBE] FPS 6.4 @3 file:///android_asset/js/probe.js
+[PROBE] FPS 8.4 @3 file:///android_asset/js/probe.js
+[PROBE] FPS 10.9 @3 file:///android_asset/js/probe.js
+[PROBE] FPS 10.2 @3 file:///android_asset/js/probe.js
+[PROBE] FPS 10.4 @3 file:///android_asset/js/probe.js
+[PROBE] FPS 9.9 @3 file:///android_asset/js/probe.js
+[PROBE] FPS 10.7 @3 file:///android_asset/js/probe.js
+[PROBE] FPS 9.3 @3 file:///android_asset/js/probe.js
+Allow attribute will take precedence over 'allowfullscreen'. @119 file:///android_asset/index.html#basic
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation @1 file:///android_asset/js/three.min.js
+[MODE] basic @464 file:///android_asset/js/app.js
+LAMPBOOK_TEXTEST {"r":255,"g":255,"b":255,"a":255} @359 file:///android_asset/js/app.js
+LAMPBOOK_TEXTEST_RESULT textures_ok @364 file:///android_asset/js/app.js
+[PROBE] --- probe start --- @3 file:///android_asset/js/probe.js
+[PROBE] VERSION=WebGL 2.0 (OpenGL ES 3.0 Chromium) @3 file:///android_asset/js/probe.js
+[PROBE] RENDERER=WebKit WebGL @3 file:///android_asset/js/probe.js
+[PROBE] GLSL=WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium) @3 file:///android_asset/js/probe.js
+[PROBE] UNMASKED=Android Emulator OpenGL ES Translator (Google SwiftShader) @3 file:///android_asset/js/probe.js
+[PROBE] frag_highp_precision=23 mediump=23 @3 file:///android_asset/js/probe.js
+[PROBE] MAX_TEXTURE_SIZE=4096 @3 file:///android_asset/js/probe.js
+[PROBE] CONTEXT_LOST=false @3 file:///android_asset/js/probe.js
+[PROBE] CANVAS px=515x355 dpr=2.625 @3 file:///android_asset/js/probe.js
+[PROBE] TEX OK moon 2048x1024 @3 file:///android_asset/js/probe.js
+[PROBE] TEX OK saturn 2048x1024 @3 file:///android_asset/js/probe.js
+THREE.WebGLState: [object DOMException] @7 file:///android_asset/js/three.min.js
+[PROBE] TEX OK mars 2048x1024 @3 file:///android_asset/js/probe.js
+[PROBE] TEX OK jupiter 3601x1801 @3 file:///android_asset/js/probe.js
+THREE.WebGLState: [object DOMException] @7 file:///android_asset/js/three.min.js
+THREE.WebGLState: [object DOMException] @7 file:///android_asset/js/three.min.js
+[PROBE] TEX OK earth 2048x1024 @3 file:///android_asset/js/probe.js
+THREE.WebGLState: [object DOMException] @7 file:///android_asset/js/three.min.js
+THREE.WebGLState: [object DOMException] @7 file:///android_asset/js/three.min.js
+THREE.WebGLState: [object DOMException] @7 file:///android_asset/js/three.min.js
+[PROBE] TEX OK stars 3840x1920 @3 file:///android_asset/js/probe.js
+THREE.WebGLState: [object DOMException] @7 file:///android_asset/js/three.min.js
+[PROBE] FPS 3.0 @3 file:///android_asset/js/probe.js
+[PROBE] TEX OK sun 2048x1024 @3 file:///android_asset/js/probe.js
+[PROBE] FPS 9.8 @3 file:///android_asset/js/probe.js
+Allow attribute will take precedence over 'allowfullscreen'. @119 file:///android_asset/index.html#ambient
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation @1 file:///android_asset/js/three.min.js
+[MODE] ambient @464 file:///android_asset/js/app.js
+LAMPBOOK_TEXTEST {"r":255,"g":255,"b":255,"a":255} @359 file:///android_asset/js/app.js
+LAMPBOOK_TEXTEST_RESULT textures_ok @364 file:///android_asset/js/app.js
