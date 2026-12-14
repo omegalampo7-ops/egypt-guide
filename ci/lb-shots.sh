@@ -48,7 +48,7 @@ for m in ach apps zoom; do
   tadb shell am force-stop $PKG >/dev/null 2>&1
   sleep 2
   tadb shell am start -n $PKG/.Main --es lb_mode $m >&3 2>&1 | tail -1
-  sleep 18
+  sleep 50
   tadb exec-out screencap -p > "$OUT/sh-07-$m.png" 2>/dev/null
   echo "SH $m $(stat -c%s "$OUT/sh-07-$m.png" 2>/dev/null||echo 0)" >&3
 done
