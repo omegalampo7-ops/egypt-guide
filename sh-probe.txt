@@ -1,0 +1,20 @@
+LBCON FPS 8.2 t=58677 @2156 https://appassets.androidplatform.net/js/app.js
+LBCON PHASE base calls=26 tris=25870 t=60381 @2220 https://appassets.androidplatform.net/js/app.js
+LBCON FPS 7.9 t=60696 @2156 https://appassets.androidplatform.net/js/app.js
+LBCON FPS 7.3 t=62742 @2156 https://appassets.androidplatform.net/js/app.js
+LBCON FPS 8.3 t=64800 @2156 https://appassets.androidplatform.net/js/app.js
+LBCON FPS 9.4 t=66829 @2156 https://appassets.androidplatform.net/js/app.js
+LBCON FPS 8.3 t=68877 @2156 https://appassets.androidplatform.net/js/app.js
+LBCON FPS 8.1 t=70975 @2156 https://appassets.androidplatform.net/js/app.js
+LBCON FPS 8.9 t=72996 @2156 https://appassets.androidplatform.net/js/app.js
+LBCON FPS 8.9 t=75014 @2156 https://appassets.androidplatform.net/js/app.js
+LBCON FPS 9.1 t=77093 @2156 https://appassets.androidplatform.net/js/app.js
+LBCON FPS 9.5 t=79205 @2156 https://appassets.androidplatform.net/js/app.js
+LBCON FPS 8.6 t=81300 @2156 https://appassets.androidplatform.net/js/app.js
+LBCON FPS 8.7 t=83371 @2156 https://appassets.androidplatform.net/js/app.js
+LBCON PHASE pr075 calls=26 tris=25870 t=83660 @2220 https://appassets.androidplatform.net/js/app.js
+LBCON FPS 10.0 t=85466 @2156 https://appassets.androidplatform.net/js/app.js
+LBCON FPS 11.0 t=87471 @2156 https://appassets.androidplatform.net/js/app.js
+LBCON FPS3 0.9 frames=3 ms=3289 @2152 https://appassets.androidplatform.net/js/app.js
+LBCON FPS3 1.0 frames=4 ms=4062 @2152 https://appassets.androidplatform.net/js/app.js
+LBCON FPS3 3.2 frames=10 ms=3152 @2152 https://appassets.androidplatform.net/js/app.js

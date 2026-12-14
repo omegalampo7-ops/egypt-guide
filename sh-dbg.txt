@@ -1,0 +1,216 @@
+LBCON DBG build=8c9f1b72 renderer=515x590 cssCanvas=412x472@120 stage=412x472@120 aspect=0.873 earth=inScene:true geoR=0.223 scale=1.15 vis=true mat=MeshBasicMaterial op=1 map=1 camR=4.77 near=0.0057 far=900 calls=23 tris=22890 @448 https://appassets.androidplatform.net/js/app.js
+LBCON DBG build=8c9f1b72 renderer=515x590 cssCanvas=412x472@120 stage=412x472@120 aspect=0.873 earth=inScene:true geoR=0.223 scale=1.15 vis=true mat=MeshBasicMaterial op=1 map=1 camR=4.77 near=0.0057 far=900 calls=23 tris=22890 @448 https://appassets.androidplatform.net/js/app.js
+LBCON DBG build=8c9f1b72 renderer=515x590 cssCanvas=412x472@120 stage=412x472@120 aspect=0.873 earth=inScene:true geoR=0.223 scale=1.15 vis=true mat=MeshBasicMaterial op=1 map=1 camR=4.77 near=0.0057 far=900 calls=23 tris=22890 @448 https://appassets.androidplatform.net/js/app.js
+LBCON DBG build=8c9f1b72 renderer=515x590 cssCanvas=412x472@120 stage=412x472@120 aspect=0.873 earth=inScene:true geoR=0.223 scale=1.00 vis=true mat=MeshBasicMaterial op=1 map=1 camR=0.89 near=0.0011 far=900 calls=11 tris=9980 @448 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS mercury=41@184,291 d=120 venus=25@330,371 d=120 earth=18@257,160 d=104 blue=2% mars=29@145,417 d=99 jupiter=offscreen sun=58 peak=250 d=120 empty=9 peak=27 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-SOUT mercury=9@246,294 d=93 venus=8@269,307 d=76 earth=8@257,275 d=104 blue=3% mars=8@240,314 d=53 jupiter=6@314,290 d=65 sun=9 peak=248 d=103 empty=11 peak=24 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-EDGE mercury=offscreen venus=offscreen earth=offscreen mars=offscreen jupiter=offscreen empty=9 peak=25 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-SIN mercury=offscreen venus=offscreen earth=offscreen mars=offscreen jupiter=offscreen sun=238 peak=253 d=120 empty=68 peak=230 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-EDGE mercury=offscreen venus=offscreen earth=offscreen mars=offscreen jupiter=offscreen empty=9 peak=25 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-BASIC mercury=41@184,291 d=120 venus=25@330,371 d=120 earth=53@257,160 d=104 blue=2% mars=29@145,417 d=99 jupiter=offscreen sun=58 peak=250 d=120 empty=9 peak=27 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-RESTORED mercury=41@184,291 d=120 venus=25@330,371 d=120 earth=18@257,160 d=104 blue=2% mars=29@145,417 d=99 jupiter=offscreen sun=58 peak=250 d=120 empty=9 peak=27 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS mercury=41@184,290 d=120 venus=25@330,372 d=120 earth=19@257,160 d=104 blue=2% mars=29@145,416 d=100 jupiter=offscreen sun=58 peak=251 d=120 empty=9 peak=26 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-SOUT mercury=9@246,294 d=93 venus=8@269,307 d=76 earth=8@257,275 d=103 blue=3% mars=8@240,314 d=72 jupiter=6@314,290 d=66 sun=8 peak=248 d=103 empty=11 peak=24 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-EDGE mercury=offscreen venus=offscreen earth=offscreen mars=offscreen jupiter=offscreen empty=8 peak=27 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-SIN mercury=offscreen venus=offscreen earth=offscreen mars=offscreen jupiter=offscreen sun=237 peak=253 d=120 empty=68 peak=232 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-EDGE mercury=offscreen venus=offscreen earth=offscreen mars=offscreen jupiter=offscreen empty=8 peak=27 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-BASIC mercury=41@184,290 d=120 venus=25@330,372 d=120 earth=53@257,160 d=104 blue=2% mars=29@145,416 d=100 jupiter=offscreen sun=58 peak=251 d=120 empty=9 peak=26 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-RESTORED mercury=41@184,290 d=120 venus=25@330,372 d=120 earth=19@257,160 d=104 blue=2% mars=29@145,416 d=100 jupiter=offscreen sun=58 peak=251 d=120 empty=9 peak=26 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS mercury=40@184,293 d=120 venus=25@331,371 d=120 earth=21@256,160 d=106 blue=2% mars=27@146,417 d=100 jupiter=offscreen sun=58 peak=251 d=120 empty=8 peak=25 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-SOUT mercury=9@246,295 d=103 venus=8@269,307 d=76 earth=8@257,275 d=104 blue=3% mars=8@240,314 d=72 jupiter=6@314,290 d=64 sun=8 peak=248 d=103 empty=10 peak=23 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-EDGE mercury=offscreen venus=offscreen earth=offscreen mars=offscreen jupiter=offscreen empty=8 peak=25 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-SIN mercury=offscreen venus=offscreen earth=offscreen mars=offscreen jupiter=offscreen sun=237 peak=253 d=120 empty=67 peak=232 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-EDGE mercury=offscreen venus=offscreen earth=offscreen mars=offscreen jupiter=offscreen empty=8 peak=25 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-BASIC mercury=40@184,293 d=120 venus=25@331,371 d=120 earth=53@256,160 d=106 blue=2% mars=27@146,417 d=100 jupiter=offscreen sun=58 peak=251 d=120 empty=8 peak=25 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-RESTORED mercury=40@184,293 d=120 venus=25@331,371 d=120 earth=21@256,160 d=106 blue=2% mars=27@146,417 d=100 jupiter=offscreen sun=58 peak=251 d=120 empty=8 peak=25 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS mercury=offscreen venus=offscreen earth=57@259,295 d=120 blue=0% mars=offscreen jupiter=offscreen empty=1 peak=18 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-SOUT mercury=11@325,188 d=34 venus=22@181,115 d=65 earth=10@258,295 d=82 blue=0% mars=13@375,64 d=76 jupiter=offscreen sun=8 peak=249 d=98 empty=1 peak=91 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-EDGE mercury=offscreen venus=offscreen earth=offscreen mars=offscreen jupiter=offscreen empty=1 peak=18 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-SIN mercury=offscreen venus=offscreen earth=2@268,295 d=0 blue=0% mars=offscreen jupiter=offscreen empty=1 peak=17 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-EDGE mercury=offscreen venus=offscreen earth=offscreen mars=offscreen jupiter=offscreen empty=1 peak=18 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-BASIC mercury=offscreen venus=offscreen earth=255@259,295 d=120 blue=0% mars=offscreen jupiter=offscreen empty=1 peak=18 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON MEAS-RESTORED mercury=offscreen venus=offscreen earth=57@259,295 d=120 blue=0% mars=offscreen jupiter=offscreen empty=1 peak=18 canvas=515x590 @1711 https://appassets.androidplatform.net/js/app.js
+LBCON BOOTBREAK scene_ms=4225 input+resize_ms=323 to_scene_ms=9841 @441 https://appassets.androidplatform.net/js/app.js
+LBCON BOOTTIME first_frame_ms=24907 dom=19731 tex=0/0 @2159 https://appassets.androidplatform.net/js/app.js
+LBCON BOOT theta0=0.600 earthMesh=true zoomed=false @2167 https://appassets.androidplatform.net/js/app.js
+LBCON BOOT theta1=0.657 pitch=0.419 orbR=1.25 @2175 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX mercury.jpg 2048x1024 109,109,109 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR mercury.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX venus.jpg 2048x1024 221,152,59 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR venus.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX earth.jpg 2048x1024 11,10,50 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR earth.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX mars.jpg 2048x1024 86,67,68 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR mars.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX jupiter.jpg 3601x1801 213,212,208 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR jupiter.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX saturn.jpg 2048x1024 254,235,202 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR saturn.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX uranus.jpg 2048x1024 163,212,219 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR uranus.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX neptune.jpg 2048x1024 70,132,217 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR neptune.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX moon.jpg 1024x512 53,53,53 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR moon.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX io.jpg 1024x512 150,132,96 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR io.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX europa.jpg 1024x512 147,147,147 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR europa.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX callisto.jpg 1024x512 47,47,47 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR callisto.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX titan.jpg 1024x512 33,33,33 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR titan.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX enceladus.jpg 2048x1024 131,122,116 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR enceladus.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX pluto.jpg 985x493 67,54,43 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR pluto.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX ceres.jpg 1024x512 126,126,126 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR ceres.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX triton.jpg 4096x2048 177,192,189 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR triton.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX charon.jpg 2048x1024 184,172,196 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR charon.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX stars.jpg 1024x512 4,4,4 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR stars.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX ganymede.jpg 4096x2048 54,54,54 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR ganymede.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON BASIC before type=MeshBasicMaterial uHas=- uAmb=- img=none @1751 https://appassets.androidplatform.net/js/app.js
+LBCON BOOTBREAK scene_ms=7124 input+resize_ms=191 to_scene_ms=5175 @441 https://appassets.androidplatform.net/js/app.js
+LBCON BOOTTIME first_frame_ms=19734 dom=16940 tex=0/0 @2159 https://appassets.androidplatform.net/js/app.js
+LBCON BOOT theta0=0.600 earthMesh=true zoomed=false @2167 https://appassets.androidplatform.net/js/app.js
+LBCON BOOT theta1=0.657 pitch=0.419 orbR=1.25 @2175 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX mercury.jpg 2048x1024 110,110,110 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR mercury.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX venus.jpg 2048x1024 221,152,59 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR venus.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX earth.jpg 2048x1024 11,10,50 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR earth.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX mars.jpg 2048x1024 87,67,69 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR mars.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX jupiter.jpg 3601x1801 213,212,208 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR jupiter.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX saturn.jpg 2048x1024 254,235,201 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR saturn.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX uranus.jpg 2048x1024 163,212,219 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR uranus.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX neptune.jpg 2048x1024 70,132,217 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR neptune.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX moon.jpg 1024x512 53,53,53 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR moon.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX io.jpg 1024x512 150,132,96 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR io.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX europa.jpg 1024x512 147,147,147 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR europa.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX callisto.jpg 1024x512 47,47,47 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR callisto.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX titan.jpg 1024x512 33,33,33 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR titan.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX enceladus.jpg 2048x1024 133,125,119 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR enceladus.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX triton.jpg 4096x2048 177,192,189 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR triton.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX charon.jpg 2048x1024 184,172,196 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR charon.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX pluto.jpg 985x493 67,54,43 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR pluto.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX ceres.jpg 1024x512 126,126,126 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR ceres.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX stars.jpg 1024x512 5,5,5 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR stars.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX ganymede.jpg 4096x2048 54,54,54 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR ganymede.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON BASIC before type=MeshBasicMaterial uHas=- uAmb=- img=none @1751 https://appassets.androidplatform.net/js/app.js
+LBCON BOOTBREAK scene_ms=4759 input+resize_ms=101 to_scene_ms=4964 @441 https://appassets.androidplatform.net/js/app.js
+LBCON BOOTTIME first_frame_ms=14016 dom=11928 tex=0/0 @2159 https://appassets.androidplatform.net/js/app.js
+LBCON BOOT theta0=0.600 earthMesh=true zoomed=false @2167 https://appassets.androidplatform.net/js/app.js
+LBCON BOOT theta1=0.657 pitch=0.419 orbR=1.25 @2175 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX mercury.jpg 2048x1024 110,110,110 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR mercury.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX venus.jpg 2048x1024 221,152,59 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR venus.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX earth.jpg 2048x1024 11,10,50 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR earth.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX mars.jpg 2048x1024 87,67,69 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR mars.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX jupiter.jpg 3601x1801 213,212,208 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR jupiter.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX saturn.jpg 2048x1024 254,235,201 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR saturn.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX uranus.jpg 2048x1024 163,212,219 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR uranus.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX neptune.jpg 2048x1024 70,132,217 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR neptune.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX moon.jpg 1024x512 53,53,53 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR moon.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX io.jpg 1024x512 150,132,96 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR io.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX europa.jpg 1024x512 147,147,147 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR europa.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX callisto.jpg 1024x512 47,47,47 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR callisto.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX titan.jpg 1024x512 33,33,33 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR titan.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX enceladus.jpg 2048x1024 133,125,119 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR enceladus.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX triton.jpg 4096x2048 177,192,189 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR triton.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX charon.jpg 2048x1024 184,172,196 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR charon.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX pluto.jpg 985x493 67,54,43 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR pluto.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX ceres.jpg 1024x512 126,126,126 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR ceres.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX stars.jpg 1024x512 5,5,5 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR stars.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX ganymede.jpg 4096x2048 54,54,54 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR ganymede.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON BASIC before type=MeshBasicMaterial uHas=- uAmb=- img=none @1751 https://appassets.androidplatform.net/js/app.js
+LBCON BOOTBREAK scene_ms=3734 input+resize_ms=43 to_scene_ms=3926 @441 https://appassets.androidplatform.net/js/app.js
+LBCON BOOTTIME first_frame_ms=11319 dom=9450 tex=0/0 @2159 https://appassets.androidplatform.net/js/app.js
+LBCON BOOT theta0=0.600 earthMesh=true zoomed=false @2167 https://appassets.androidplatform.net/js/app.js
+LBCON BOOT theta1=0.657 pitch=0.419 orbR=1.25 @2175 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX mercury.jpg 2048x1024 110,110,110 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR mercury.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX venus.jpg 2048x1024 221,152,59 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR venus.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX earth.jpg 2048x1024 11,10,50 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR earth.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX mars.jpg 2048x1024 87,67,69 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR mars.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX jupiter.jpg 3601x1801 213,212,208 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR jupiter.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX saturn.jpg 2048x1024 254,235,201 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR saturn.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX uranus.jpg 2048x1024 163,212,219 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR uranus.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX neptune.jpg 2048x1024 70,132,217 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR neptune.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX moon.jpg 1024x512 53,53,53 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR moon.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX io.jpg 1024x512 150,132,96 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR io.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX europa.jpg 1024x512 147,147,147 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR europa.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX callisto.jpg 1024x512 47,47,47 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR callisto.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX titan.jpg 1024x512 33,33,33 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR titan.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX enceladus.jpg 2048x1024 133,125,119 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR enceladus.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX triton.jpg 4096x2048 177,192,189 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR triton.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX charon.jpg 2048x1024 184,172,196 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR charon.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX pluto.jpg 985x493 67,54,43 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR pluto.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX ceres.jpg 1024x512 126,126,126 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR ceres.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX stars.jpg 1024x512 5,5,5 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR stars.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON TEXPX ganymede.jpg 4096x2048 54,54,54 @326 https://appassets.androidplatform.net/js/app.js
+LBCON GLERR ganymede.jpg 0 @345 https://appassets.androidplatform.net/js/app.js
+LBCON BASIC before type=MeshBasicMaterial uHas=- uAmb=- img=none @1751 https://appassets.androidplatform.net/js/app.js
+CMP CANVAS clean tex/earth.jpg @91 https://appassets.androidplatform.net/cmp.html
+CMP CANVAS clean tex/moon.jpg @91 https://appassets.androidplatform.net/cmp.html
+CMP CANVAS clean tex/mars.jpg @91 https://appassets.androidplatform.net/cmp.html
+LBCON CMP earth=24 moon=42 mars=52 build=8c9f1b72 @145 https://appassets.androidplatform.net/cmp.html
