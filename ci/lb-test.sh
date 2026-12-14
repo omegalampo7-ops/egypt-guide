@@ -49,6 +49,9 @@ for i in $(seq 1 200); do
 done
 sleep 3
 snap "$OUT/t-99-final.png"
+tadb logcat -d > "$OUT/t-logcat.txt" 2>/dev/null
+grep -a "LBTEST" "$OUT/t-logcat.txt" | sed 's/.*LBCON *: //' | sed 's/ @[0-9]* .*//' > "$OUT/t-log.txt"
+grep -a "LBCON" "$OUT/t-logcat.txt" | grep -av "LBTEST" | sed 's/.*LBCON *: //' | sed 's/ @[0-9]* .*//' | tail -200 > "$OUT/t-console.txt"
 
 # ---- 14. التدوير ----
 tadb shell settings put system accelerometer_rotation 0 >/dev/null 2>&1
@@ -68,9 +71,6 @@ tadb shell am start -n $PKG/.Main --es lb_mode offline >/dev/null 2>&1
 sleep 30; snap "$OUT/t-92-offline-boot.png"
 echo "TEST OFFLINECRASH $(tadb logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
 tadb shell cmd connectivity airplane-mode disable >/dev/null 2>&1
-tadb logcat -d > "$OUT/t-logcat.txt" 2>/dev/null
-grep -a "LBTEST" "$OUT/t-logcat.txt" | sed 's/.*LBCON *: //' | sed 's/ @[0-9]* .*//' > "$OUT/t-log.txt"
-grep -a "LBCON" "$OUT/t-logcat.txt" | grep -av "LBTEST" | sed 's/.*LBCON *: //' | sed 's/ @[0-9]* .*//' | tail -200 > "$OUT/t-console.txt"
 echo "TEST CRASH $(tadb logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
 echo "TEST LOGLINES $(wc -l < "$OUT/t-log.txt")" >&3
 git config user.name "ci"; git config user.email "ci@example.com"
