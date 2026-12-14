@@ -37,9 +37,15 @@ sleep 5
 tadb exec-out screencap -p > "$OUT/sh-04-second-body.png" 2>/dev/null
 echo "SH 04 $(stat -c%s "$OUT/sh-04-second-body.png" 2>/dev/null||echo 0)" >&3
 # صفحة المقارنة: الأرض والقمر والمريخ من نفس البناء، كل واحد بخرينطته الحقيقية
-tadb shell am force-stop $PKG >/dev/null 2>&1
-tadb shell am start -n $PKG/.Main --es lb_mode cmp >/dev/null 2>&1
-sleep 14
+for try in 1 2 3; do
+  tadb shell am force-stop $PKG >/dev/null 2>&1
+  sleep 2
+  tadb shell am start -n $PKG/.Main --es lb_mode cmp >&3 2>&1 | tail -1
+  sleep 16
+  FOCUS=$(tadb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus)
+  echo "SH CMP try=$try focus=$FOCUS" >&3
+  case "$FOCUS" in *lampbook*) break;; esac
+done
 tadb exec-out screencap -p > "$OUT/sh-05-compare.png" 2>/dev/null
 echo "SH 05 $(stat -c%s "$OUT/sh-05-compare.png" 2>/dev/null||echo 0)" >&3
 tadb logcat -d > "$OUT/sh-logcat.txt" 2>/dev/null
