@@ -43,6 +43,15 @@ tadb exec-out screencap -p > "$OUT/sh-06-fitall.png" 2>/dev/null
 echo "SH 06 $(stat -c%s "$OUT/sh-06-fitall.png" 2>/dev/null||echo 0)" >&3
 FOCUS2=$(tadb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus)
 echo "SH AFTER-FITALL focus=$FOCUS2" >&3
+# الإنجازات وخانة التطبيقات والتكبير — نفس أزرار المستخدم
+for m in ach apps zoom; do
+  tadb shell am force-stop $PKG >/dev/null 2>&1
+  sleep 2
+  tadb shell am start -n $PKG/.Main --es lb_mode $m >&3 2>&1 | tail -1
+  sleep 18
+  tadb exec-out screencap -p > "$OUT/sh-07-$m.png" 2>/dev/null
+  echo "SH $m $(stat -c%s "$OUT/sh-07-$m.png" 2>/dev/null||echo 0)" >&3
+done
 # صفحة المقارنة: الأرض والقمر والمريخ من نفس البناء، كل واحد بخرينطته الحقيقية
 for try in 1 2 3; do
   tadb shell am force-stop $PKG >/dev/null 2>&1
