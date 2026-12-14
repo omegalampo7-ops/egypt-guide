@@ -41,6 +41,15 @@ for i in $(seq 1 200); do
     # الإيميوليتور بيعيد الرسم بعد الحالة بتأخير: من غير المهلة دي اللقطة بتطلع للحالة اللي قبلها
     sleep 2
     snap "$OUT/t-$(printf %02d "$IDX")-$NAME.png"
+    if [ "$NAME" = "back-chain-open" ]; then
+      # اختبار زرار الرجوع الحقيقي: شاشتين مفتوحين، وبعدين رجوع، رجوع
+      tadb shell input keyevent 4 >/dev/null 2>&1; sleep 2
+      snap "$OUT/t-91a-back-press-1.png"
+      tadb shell input keyevent 4 >/dev/null 2>&1; sleep 2
+      snap "$OUT/t-91b-back-press-2.png"
+      FOCUS=$(tadb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus)
+      echo "TEST BACKFOCUS $FOCUS" >&3
+    fi
   fi
   if tadb logcat -d -s LBCON:I 2>/dev/null | grep -qa "LBTEST FINISH"; then
     echo "FINISH SEEN" >&3; break
