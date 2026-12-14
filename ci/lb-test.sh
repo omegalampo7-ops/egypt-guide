@@ -1,0 +1,60 @@
+#!/bin/bash
+# LampBook test matrix run: installs the APK, drives the in-app #test driver, and captures one
+# screenshot per named state. The driver logs "LBTEST READY <i> <name>" and this script snaps
+# when it sees a new one, so a screenshot always matches a named state.
+set +e
+PKG=com.omegasong.lampbook
+ADB="${ADB:-adb}"
+OUT=/tmp/shots; mkdir -p "$OUT"; rm -f "$OUT"/t-*.png
+tadb(){ timeout 60 "$ADB" "$@"; }
+snap(){  # $1 = file
+  tadb exec-out screencap -p > "$1" 2>/dev/null
+  if [ "$(stat -c%s "$1" 2>/dev/null || echo 0)" -lt 5000 ]; then
+    sleep 1; tadb exec-out screencap -p > "$1" 2>/dev/null
+  fi
+  echo "SNAP $1 bytes=$(stat -c%s "$1" 2>/dev/null||echo 0)" >&3
+}
+cd $GITHUB_WORKSPACE
+APK="$GITHUB_WORKSPACE/LampBook-perf.apk"
+echo "TEST APK bytes=$(stat -c%s "$APK") sha256=$(sha256sum "$APK" | cut -c1-16)" >&3
+tadb uninstall $PKG >/dev/null 2>&1
+tadb install -r "$APK" >&3 2>&1 | tail -1
+tadb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+tadb logcat -c >/dev/null 2>&1
+tadb shell am start -n $PKG/.Main --es lb_mode test >&3 2>&1 | tail -1
+
+# ---- 1. boot: loading screen, first frame ----
+sleep 2;  snap "$OUT/t-00-boot-2s.png"
+sleep 3;  snap "$OUT/t-00-boot-5s.png"
+sleep 4;  snap "$OUT/t-00-boot-9s.png"
+sleep 6;  snap "$OUT/t-00-boot-15s.png"
+
+# ---- states: snap each named READY as it appears ----
+LAST=""
+for i in $(seq 1 200); do
+  LINE=$(tadb logcat -d -s LBCON:I 2>/dev/null | grep -a "LBTEST READY" | tail -1)
+  if [ -n "$LINE" ] && [ "$LINE" != "$LAST" ]; then
+    LAST="$LINE"
+    IDX=$(echo "$LINE" | sed -n 's/.*LBTEST READY \([0-9]*\) .*/\1/p')
+    NAME=$(echo "$LINE" | sed -n 's/.*LBTEST READY [0-9]* \([a-z0-9-]*\) .*/\1/p')
+    echo "STATE $IDX $NAME" >&3
+    snap "$OUT/t-$(printf %02d "$IDX")-$NAME.png"
+  fi
+  if tadb logcat -d -s LBCON:I 2>/dev/null | grep -qa "LBTEST FINISH"; then
+    echo "FINISH SEEN" >&3; break
+  fi
+  sleep 1
+done
+sleep 3
+snap "$OUT/t-99-final.png"
+tadb logcat -d > "$OUT/t-logcat.txt" 2>/dev/null
+grep -a "LBTEST" "$OUT/t-logcat.txt" | sed 's/.*LBCON *: //' | sed 's/ @[0-9]* .*//' > "$OUT/t-log.txt"
+grep -a "LBCON" "$OUT/t-logcat.txt" | grep -av "LBTEST" | sed 's/.*LBCON *: //' | sed 's/ @[0-9]* .*//' | tail -200 > "$OUT/t-console.txt"
+echo "TEST CRASH $(tadb logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
+echo "TEST LOGLINES $(wc -l < "$OUT/t-log.txt")" >&3
+git config user.name "ci"; git config user.email "ci@example.com"
+git checkout --orphan t-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp "$OUT"/t-* . 2>/dev/null
+git add -A; git commit -qm "lampbook test matrix" >/dev/null 2>&1
+git push -f origin t-out > "$OUT/push.log" 2>&1
+echo "TEST PUSH $?" >&3
