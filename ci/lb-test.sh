@@ -21,6 +21,11 @@ tadb uninstall $PKG >/dev/null 2>&1
 tadb install -r "$APK" >&3 2>&1 | tail -1
 tadb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 tadb logcat -c >/dev/null 2>&1
+# DPR 3: the same run used to sit at 2.625, and testing at desktop density is what hid empty tiles.
+# Density only — the pixel size stays 1080x2400, so screenshots stay comparable.
+tadb shell wm density 480 >/dev/null 2>&1
+sleep 2
+echo "DENSITY $(tadb shell wm density 2>/dev/null | tr -d '\r')" >&3
 tadb shell am start -n $PKG/.Main --es lb_mode test >&3 2>&1 | tail -1
 
 # ---- 1. boot: loading screen, first frame ----
