@@ -59,7 +59,7 @@ tadb logcat -d > "$OUT/sh-logcat.txt" 2>/dev/null
 grep -a "LBCON DBG" "$OUT/sh-logcat.txt" | sed 's/.*LBCON *: //' > "$OUT/sh-dbg.txt"
 grep -a "LBCON DBG2" "$OUT/sh-logcat.txt" | sed 's/.*LBCON *: //' >> "$OUT/sh-dbg.txt"
 grep -a "LBCON MEAS" "$OUT/sh-logcat.txt" | sed 's/.*LBCON *: //' >> "$OUT/sh-dbg.txt"
-grep -a "LBCON CMP\|LBCON TEXPX\|LBCON GLERR\|CMP CANVAS\|CMP TEXFAIL" "$OUT/sh-logcat.txt" | sed 's/.*LBCON *: //' >> "$OUT/sh-dbg.txt"
+grep -a "LBCON CMP\|LBCON TEXPX\|LBCON GLERR\|LBCON BOOT\|LBCON BASIC\|CMP CANVAS\|CMP TEXFAIL" "$OUT/sh-logcat.txt" | sed 's/.*LBCON *: //' >> "$OUT/sh-dbg.txt"
 grep -a "LBCON CAM" "$OUT/sh-logcat.txt" | sed 's/.*LBCON *: //' | tail -2 > "$OUT/sh-cam.txt"
 grep -a "LBCON PHASE\|LBCON FPS" "$OUT/sh-logcat.txt" | sed 's/.*LBCON *: //' | tail -20 > "$OUT/sh-probe.txt"
 echo "SH CRASH $(tadb logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
