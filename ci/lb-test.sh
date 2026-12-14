@@ -49,6 +49,25 @@ for i in $(seq 1 200); do
 done
 sleep 3
 snap "$OUT/t-99-final.png"
+
+# ---- 14. التدوير ----
+tadb shell settings put system accelerometer_rotation 0 >/dev/null 2>&1
+tadb shell settings put system user_rotation 1 >/dev/null 2>&1
+sleep 5; snap "$OUT/t-90-rotated-landscape.png"
+tadb shell settings put system user_rotation 0 >/dev/null 2>&1
+sleep 4; snap "$OUT/t-91-rotated-back.png"
+echo "TEST ROTCRASH $(tadb logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
+
+# ---- 15. أوفلاين ----
+tadb shell cmd connectivity airplane-mode enable >/dev/null 2>&1
+sleep 2
+tadb shell am force-stop $PKG >/dev/null 2>&1
+sleep 1
+tadb logcat -c >/dev/null 2>&1
+tadb shell am start -n $PKG/.Main --es lb_mode offline >/dev/null 2>&1
+sleep 30; snap "$OUT/t-92-offline-boot.png"
+echo "TEST OFFLINECRASH $(tadb logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
+tadb shell cmd connectivity airplane-mode disable >/dev/null 2>&1
 tadb logcat -d > "$OUT/t-logcat.txt" 2>/dev/null
 grep -a "LBTEST" "$OUT/t-logcat.txt" | sed 's/.*LBCON *: //' | sed 's/ @[0-9]* .*//' > "$OUT/t-log.txt"
 grep -a "LBCON" "$OUT/t-logcat.txt" | grep -av "LBTEST" | sed 's/.*LBCON *: //' | sed 's/ @[0-9]* .*//' | tail -200 > "$OUT/t-console.txt"
