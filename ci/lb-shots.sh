@@ -36,6 +36,13 @@ tadb shell input tap 602 1401 >/dev/null 2>&1
 sleep 5
 tadb exec-out screencap -p > "$OUT/sh-04-second-body.png" 2>/dev/null
 echo "SH 04 $(stat -c%s "$OUT/sh-04-second-body.png" 2>/dev/null||echo 0)" >&3
+# كل الكواكب: إبعاد الكاميرا لأقصى مدى — اختبار بالعين إن التطبيق ما قفلش
+tadb shell input tap 540 1965 >/dev/null 2>&1
+sleep 6
+tadb exec-out screencap -p > "$OUT/sh-06-fitall.png" 2>/dev/null
+echo "SH 06 $(stat -c%s "$OUT/sh-06-fitall.png" 2>/dev/null||echo 0)" >&3
+FOCUS2=$(tadb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus)
+echo "SH AFTER-FITALL focus=$FOCUS2" >&3
 # صفحة المقارنة: الأرض والقمر والمريخ من نفس البناء، كل واحد بخرينطته الحقيقية
 for try in 1 2 3; do
   tadb shell am force-stop $PKG >/dev/null 2>&1
