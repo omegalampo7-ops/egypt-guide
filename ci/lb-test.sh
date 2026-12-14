@@ -45,10 +45,13 @@ for i in $(seq 1 420); do
       # اختبار زرار الرجوع الحقيقي: شاشتين مفتوحين، وبعدين رجوع، رجوع
       tadb shell input keyevent 4 >/dev/null 2>&1; sleep 2
       snap "$OUT/t-91a-back-press-1.png"
+      F1=$(tadb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus)
+      echo "TEST BACKFOCUS-1 $F1" >&3
       tadb shell input keyevent 4 >/dev/null 2>&1; sleep 2
       snap "$OUT/t-91b-back-press-2.png"
-      FOCUS=$(tadb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus)
-      echo "TEST BACKFOCUS $FOCUS" >&3
+      F2=$(tadb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus)
+      echo "TEST BACKFOCUS-2 $F2" >&3
+      tadb shell am start -n $PKG/.Main --es lb_mode test >/dev/null 2>&1
     fi
   fi
   if tadb logcat -d -s LBCON:I 2>/dev/null | grep -qa "LBTEST FINISH"; then
