@@ -41,18 +41,6 @@ for i in $(seq 1 420); do
     # الإيميوليتور بيعيد الرسم بعد الحالة بتأخير: من غير المهلة دي اللقطة بتطلع للحالة اللي قبلها
     sleep 2
     snap "$OUT/t-$(printf %02d "$IDX")-$NAME.png"
-    if [ "$NAME" = "back-chain-open" ]; then
-      # اختبار زرار الرجوع الحقيقي: شاشتين مفتوحين، وبعدين رجوع، رجوع
-      tadb shell input keyevent 4 >/dev/null 2>&1; sleep 2
-      snap "$OUT/t-91a-back-press-1.png"
-      F1=$(tadb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus)
-      echo "TEST BACKFOCUS-1 $F1" >&3
-      tadb shell input keyevent 4 >/dev/null 2>&1; sleep 2
-      snap "$OUT/t-91b-back-press-2.png"
-      F2=$(tadb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus)
-      echo "TEST BACKFOCUS-2 $F2" >&3
-      tadb shell am start -n $PKG/.Main --es lb_mode test >/dev/null 2>&1
-    fi
   fi
   if tadb logcat -d -s LBCON:I 2>/dev/null | grep -qa "LBTEST FINISH"; then
     echo "FINISH SEEN" >&3; break
@@ -83,6 +71,19 @@ tadb shell am start -n $PKG/.Main --es lb_mode offline >/dev/null 2>&1
 sleep 30; snap "$OUT/t-92-offline-boot.png"
 echo "TEST OFFLINECRASH $(tadb logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
 tadb shell cmd connectivity airplane-mode disable >/dev/null 2>&1
+
+# ---- 13b. زرار الرجوع الحقيقي على وضع مخصوص (بيفتح الخزانة ويستنى) ----
+tadb shell am force-stop $PKG >/dev/null 2>&1
+sleep 1
+tadb shell am start -n $PKG/.Main --es lb_mode test-back >/dev/null 2>&1
+sleep 22; snap "$OUT/t-93-backtest-open.png"
+tadb shell input keyevent 4 >/dev/null 2>&1; sleep 3
+snap "$OUT/t-94-backtest-after1.png"
+echo "TEST BACKFOCUS-1 $(tadb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus)" >&3
+tadb shell input keyevent 4 >/dev/null 2>&1; sleep 3
+snap "$OUT/t-95-backtest-after2.png"
+echo "TEST BACKFOCUS-2 $(tadb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus)" >&3
+echo "TEST BACKCRASH $(tadb logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
 echo "TEST CRASH $(tadb logcat -d -b crash 2>/dev/null | grep -c 'FATAL EXCEPTION')" >&3
 echo "TEST LOGLINES $(wc -l < "$OUT/t-log.txt")" >&3
 git config user.name "ci"; git config user.email "ci@example.com"
