@@ -38,6 +38,8 @@ for i in $(seq 1 200); do
     IDX=$(echo "$LINE" | sed -n 's/.*LBTEST READY \([0-9]*\) .*/\1/p')
     NAME=$(echo "$LINE" | sed -n 's/.*LBTEST READY [0-9]* \([a-z0-9-]*\) .*/\1/p')
     echo "STATE $IDX $NAME" >&3
+    # الإيميوليتور بيعيد الرسم بعد الحالة بتأخير: من غير المهلة دي اللقطة بتطلع للحالة اللي قبلها
+    sleep 2
     snap "$OUT/t-$(printf %02d "$IDX")-$NAME.png"
   fi
   if tadb logcat -d -s LBCON:I 2>/dev/null | grep -qa "LBTEST FINISH"; then
