@@ -31,7 +31,7 @@ sleep 6;  snap "$OUT/t-00-boot-15s.png"
 
 # ---- states: snap each named READY as it appears ----
 LAST=""
-for i in $(seq 1 200); do
+for i in $(seq 1 420); do
   LINE=$(tadb logcat -d -s LBCON:I 2>/dev/null | grep -a "LBTEST READY" | tail -1)
   if [ -n "$LINE" ] && [ "$LINE" != "$LAST" ]; then
     LAST="$LINE"
