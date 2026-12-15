@@ -78,4 +78,14 @@ tap_text "احجز" || tap_text "اطلب"
 sleep 5; shot "$OUT/e-07-booking.png"; echo "TEXTS booking: $(texts)" >&3
 
 tadb logcat -d > "$OUT/eg-tour-logcat.txt" 2>/dev/null
+
+# publish the shots: the tour exits before the harness's own push step, so it pushes them itself
+cd $GITHUB_WORKSPACE
+git config user.name "ci"; git config user.email "ci@example.com"
+git checkout --orphan t-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp "$OUT"/e-*.png . 2>/dev/null
+cp "$OUT/eg-tour.log" . 2>/dev/null
+git add -A; git commit -qm "egypt guide tour" >/dev/null 2>&1
+git push -f origin t-out > "$OUT/push.log" 2>&1
+echo "EG-TOUR PUSH $?" >&3
 echo "EG-TOUR DONE" >&3
