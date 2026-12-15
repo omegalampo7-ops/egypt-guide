@@ -40,11 +40,15 @@ tap_text(){
 }
 # tick every consent box: Compose only exposes the box itself as checkable, so take the y of each
 # agreement label and tap the box beside it (left in English, right in Arabic).
-tick_all(){ dumpui > /tmp/ui.xml
-  python3 /tmp/geotick.py /tmp/ui.xml > /tmp/pts.txt
-  while read -r x y; do
-    [ -n "$x" ] && { tadb shell input tap "$x" "$y"; say "TICK at $x,$y"; sleep 1; }
-  done < /tmp/pts.txt
+tick_all(){
+  # Each agreement row is now one checkable node. Tick the first unchecked one, re-read the screen,
+  # repeat: the layout can shift after a tap, so no coordinates are reused.
+  for i in 1 2 3 4; do
+    dumpui > /tmp/ui.xml
+    xy=$(python3 /tmp/firstunchecked.py /tmp/ui.xml)
+    [ -z "$xy" ] && break
+    tadb shell input tap $xy; say "TICK $i at $xy"; sleep 1
+  done
 }
 # tap the widest clickable node that carries text: the primary button on any screen
 tap_primary(){ dumpui > /tmp/ui.xml
