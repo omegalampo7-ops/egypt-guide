@@ -387,7 +387,9 @@ fun openUrl(ctx: Context, url: String) {
  *  (U+2068 ... U+2069) so it stays one left-to-right unit. A trailing full stop stays outside the
  *  isolate, otherwise it is drawn on the wrong side of the word. */
 fun bidiSafe(s: String): String =
-  Regex("[A-Za-z][A-Za-z0-9@:/_+]*(?:\\.[A-Za-z0-9@:/_+]+)*").replace(s) { m -> "\u2068" + m.value + "\u2069" }
+  // A run of Latin words separated by single spaces is ONE isolate: isolating each word separately let
+  // the Arabic line reorder "Google AdMob" into "AdMob Google".
+  Regex("[A-Za-z][A-Za-z0-9@:/_+]*(?:\\.[A-Za-z0-9@:/_+]+)*(?: [A-Za-z][A-Za-z0-9@:/_+]*(?:\\.[A-Za-z0-9@:/_+]+)*)*").replace(s) { m -> "\u2068" + m.value + "\u2069" }
 
 fun gateTextSha256(arabic: Boolean = true): String {
   val md = java.security.MessageDigest.getInstance("SHA-256")
