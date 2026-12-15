@@ -13,7 +13,7 @@ PKG=com.egyptguide.app
 ADB="${ADB:-adb}"
 OUT=/tmp/shots; mkdir -p "$OUT"
 exec 3>&1
-exec > "$OUT/eg-tour.log" 2>&1
+exec > >(tee "$OUT/eg-tour.log") 2>&1
 tadb(){ timeout 60 "$ADB" "$@"; }
 shot(){ tadb exec-out screencap -p > "$1" 2>/dev/null
   [ "$(stat -c%s "$1" 2>/dev/null || echo 0)" -lt 5000 ] && { sleep 2; tadb exec-out screencap -p > "$1" 2>/dev/null; }
@@ -50,7 +50,7 @@ echo "APK bytes=$(stat -c%s "$APK" 2>/dev/null||echo 0) sha256=$(sha256sum "$APK
 tadb uninstall $PKG >/dev/null 2>&1
 tadb install -r "$APK" >&3 2>&1 | tail -2
 tadb logcat -c >/dev/null 2>&1
-tadb shell am start -n $PKG/com.egyptguide.app.MainActivity >&3 2>&1 | tail -2
+tadb shell am start -n $PKG/com.egyptguide.MainActivity >&3 2>&1 | tail -2
 sleep 12
 shot "$OUT/e-01-home.png"; echo "TEXTS home: $(texts)" >&3
 
