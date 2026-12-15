@@ -1,3 +1,8 @@
+-- Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+-- This file is part of Egypt Guide (مرشد مصر), proprietary software.
+-- Copying, modification or distribution without written permission is prohibited.
+-- See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 -- A record of who agreed to the terms, which version, and when. The app has no accounts, so "who" is
 -- the anonymous install id the app already makes on first launch. Only agreements are written here:
 -- a person who says no is not recorded at all, and nothing leaves the phone before they say yes.

@@ -1,3 +1,8 @@
+-- Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+-- This file is part of Egypt Guide (مرشد مصر), proprietary software.
+-- Copying, modification or distribution without written permission is prohibited.
+-- See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 -- Two leaks closed, both found from the same test row that survived its own deletion.
 --
 -- 1. register_guide inserted a new row on every send with a fresh random guide_key. Nothing stopped

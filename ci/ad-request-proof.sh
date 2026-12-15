@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # Ad-request proof for 0.4.0. The question is not "does an ad show" but "does the app actually ask
 # AdMob for one", which is what was silently off for a week.
 #

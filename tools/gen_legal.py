@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 """One source for the legal text: app/src/main/assets/legal/*.txt (Arabic and English).
 
 Everything that shows the text is generated from those four files, so the app, the public pages and
@@ -31,6 +37,10 @@ PAGES = {
 HEADINGS = ("بند ", "Clause ")
 
 HTML_HEAD = """<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 OMEGA Song. All rights reserved.
+  Part of Egypt Guide (مرشد مصر), proprietary software. See LICENSE and COPYRIGHT.md.
+-->
 <html lang="{lang}" dir="{direction}">
 <head>
 <meta charset="utf-8">
@@ -89,7 +99,9 @@ def page_body(text):
 
 def page(text, title, lang, direction):
     head = HTML_HEAD.format(title=title, lang=lang, direction=direction)
-    return head + page_body(text) + "\n</body>\n</html>\n"
+    foot = ('\n<footer><p>© 2026 OMEGA Song. كل الحقوق محفوظة · All rights reserved. '
+            '<a href="rights.html">الحقوق · Rights</a></p></footer>')
+    return head + page_body(text) + foot + "\n</body>\n</html>\n"
 
 
 ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٫", "0123456789.")

@@ -1,3 +1,8 @@
+-- Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+-- This file is part of Egypt Guide (مرشد مصر), proprietary software.
+-- Copying, modification or distribution without written permission is prohibited.
+-- See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 -- A live test on 2026-12-10 (one test install, one test tourist, purged through the same two calls the
 -- app and the owner's panel make) showed the promise on the delete screen was wider than the purge:
 -- four rows went (booking, complaint, place request, consent) and two stayed behind, the install row in

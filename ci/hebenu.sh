@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # One frame: the Hebenu card after its pin was moved off the bad OpenStreetMap match to the coordinate
 # Trismegistos Places (TM Geo 2684) gives for the site. Index 124 is Hebenu in places.json; the debug
 # build opens a place by index from the launch intent (see MapScreen), the store build has no such path.

@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+ * This file is part of Egypt Guide (مرشد مصر), proprietary software.
+ * Copying, modification or distribution without written permission is prohibited.
+ * See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+ */
+
 package com.egyptguide
 
 import android.app.Activity
@@ -59,7 +66,11 @@ const val PUBLIC_PRIVACY_URL = "https://omegalampo7-ops.github.io/egypt-guide/pr
 // string above, and everyone is asked again.
 const val TERMS_TEXT_AR = """شروط الاستخدام
 
-النسخة ١٫٣ — آخر تحديث: ١١ ديسمبر ٢٠٢٦.
+النسخة ١٫٣ — بند ١٤: الملكية الفكرية والحقوق
+
+التطبيق «مرشد مصر» وكوده وتصميمه ونصوصه واسمه ملك أوميجا سونج، وكل الحقوق محفوظة. ممنوع نسخ التطبيق أو تعديله أو إعادة نشره أو توزيعه أو استخدامه داخل تطبيق أو خدمة أخرى، وممنوع استخدام اسم «مرشد مصر» أو شعاره في أي شيء يخصك بدون إذن كتابي. تفاصيل الحقوق في صفحة الحقوق: https://omegalampo7-ops.github.io/egypt-guide/rights.html
+
+آخر تحديث: ١١ ديسمبر ٢٠٢٦.
 
 بند ١: عن التطبيق
 
@@ -197,7 +208,11 @@ const val PRIVACY_TEXT_AR = """سياسة الخصوصية
 
 const val TERMS_TEXT_EN = """Terms of Use
 
-Version 1.3. Last updated: 11 December 2026.
+Version 1.3. Clause 14: Intellectual property and rights
+
+The Egypt Guide app, its code, its design, its written content and its name belong to OMEGA Song, and all rights are reserved. Copying, modifying, redistributing or using the app, or using the Egypt Guide name or logo, without written permission is prohibited. Full terms: https://omegalampo7-ops.github.io/egypt-guide/rights.html
+
+Last updated: 11 December 2026.
 
 Clause 1: About the app
 

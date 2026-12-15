@@ -1,3 +1,8 @@
+-- Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+-- This file is part of Egypt Guide (مرشد مصر), proprietary software.
+-- Copying, modification or distribution without written permission is prohibited.
+-- See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 \set ON_ERROR_STOP on
 \echo '== 1. create_post as a tourist (random key)'
 select public.create_post(null,'tourist','Test Tourist','proof-key-aaaa1111','Cairo','proof post, please ignore',null) as post_id \gset

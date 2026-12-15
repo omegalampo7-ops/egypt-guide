@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # Get Mindustry to actually run in Arabic and photograph the menu. Two routes, both tried:
 #  1) write the game's own locale setting in its prefs (needs adb root, fine on an emulator)
 #  2) fall back to tapping the "ar" row in the in-game language list

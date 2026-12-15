@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # HuntBot v2.3 proof on a real Android emulator: the accessibility permission screen, the floating
 # panel after the service is enabled over adb, and one capture+match cycle with its log lines.
 # Everything the run produces is published to the huntbot-proof branch: screenshots, the UI dump,

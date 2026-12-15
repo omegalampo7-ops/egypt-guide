@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # The audit again, in Arabic and with the city list actually open: every tab, then the three controls
 # that were reported (city, languages, price) and the review button refusing with a reason.
 set +e

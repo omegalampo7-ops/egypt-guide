@@ -1,3 +1,8 @@
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # DANGER: WRITES TO THE LIVE DATABASE (creates bookings and posts). Do not run against production.
 # E2E self-test: a brand-new tourist's journey. Two modes, picked from live data:
 #  - guide mode: the approved test guide exists -> full booking/accept/complete/rate/reply journey

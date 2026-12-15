@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # Mindustry before/after: the same three screens, once in English from the stock F-Droid build and once in
 # Arabic from the ARABIFY copy. One emulator, one run, so the pair is the same device and the same game.
 set +e

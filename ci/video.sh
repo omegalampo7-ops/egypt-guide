@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # Promo footage only. No database writes, no keys, no test rows: it shows the app as it really is.
 # It rebuilds without ads so no "Test Ad" banner is in a frame, installs, records the screen at the
 # emulator's native size, walks the screens slowly, and fills the guide registration form without sending it.

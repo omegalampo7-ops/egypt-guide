@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # LampBook: prove that a target="_blank" link leaves the WebView and opens the system browser.
 # The APK under test is the fixed build (shouldOverrideUrlLoading + setSupportMultipleWindows +
 # onCreateWindow), pushed to the ci/lampbook-test branch of this repo for the run.

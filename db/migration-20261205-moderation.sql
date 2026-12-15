@@ -1,3 +1,8 @@
+-- Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+-- This file is part of Egypt Guide (مرشد مصر), proprietary software.
+-- Copying, modification or distribution without written permission is prohibited.
+-- See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 -- Moderation: a report count never hides anything. Reports queue a post for an admin, and only an
 -- admin key can hide it, with a written reason. Three separate reports move a post to
 -- 'under_review' (still visible); it takes a person to take it down.

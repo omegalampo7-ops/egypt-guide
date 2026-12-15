@@ -1,3 +1,8 @@
+-- Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+-- This file is part of Egypt Guide (مرشد مصر), proprietary software.
+-- Copying, modification or distribution without written permission is prohibited.
+-- See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 -- Egypt Guide public schema, captured live on 2026-12-05 immediately before the moderation migration.
 -- Server: PostgreSQL 17.12 on aarch64-unknown-linu. Connection: Supavisor pooler aws-1-eu-west-1 (the direct db host is IPv6-only).
 -- This file is the rollback reference: the read policy and the two list functions can be put back verbatim.

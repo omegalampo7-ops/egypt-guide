@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # The update bar, proved on a real version step: the same code built as vc 10, while the release
 # publishes vc 11. The bar must appear, name 0.2.9, and its button must start a real download.
 set +e

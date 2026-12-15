@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # صنايع registration: does «ابعت الكود» really send a code? The network is on, the address the owner
 # allowed is typed into the email field, and the app's own words are recorded. When ci/otp.txt holds the
 # code that arrived by email, it is typed into the second field and «تأكيد الكود» is pressed.

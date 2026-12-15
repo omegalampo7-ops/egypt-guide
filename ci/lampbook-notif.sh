@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # LampBook 2.9.8: the daily notification. Prove three things on a real emulator, not from the code:
 #  1. with no baseline the check stores one and posts NOTHING,
 #  2. with an older baseline it posts exactly ONE notification carrying the real newest video title,

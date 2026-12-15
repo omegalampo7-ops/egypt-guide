@@ -1,3 +1,8 @@
+-- Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+-- This file is part of Egypt Guide (مرشد مصر), proprietary software.
+-- Copying, modification or distribution without written permission is prohibited.
+-- See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 -- The owner adds a real guide from his phone and the card is live when he saves.
 -- Additive: one new function. No column changes, no row rewritten at apply time, nothing dropped.
 -- It keeps the same rule as admin_review_guide: an approval carries the evidence it was made on, and

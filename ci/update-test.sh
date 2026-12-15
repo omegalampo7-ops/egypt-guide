@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # Proves the update path on a real emulator, end to end, without touching the store builds:
 #   1. boot an emulator (this script owns its own, it is called before the screenshot tour)
 #   2. build the new version (vc3) and publish it, with a version.json, on a test branch

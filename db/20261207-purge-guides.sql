@@ -1,3 +1,8 @@
+-- Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+-- This file is part of Egypt Guide (مرشد مصر), proprietary software.
+-- Copying, modification or distribution without written permission is prohibited.
+-- See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 -- Deletion has to cover a guide, not only a tourist. A guide's profile lives in public.guides and the
 -- previous admin_purge_install never touched it: it deleted bookings, complaints and place_requests for
 -- a tourist key, then wiped the consents and the request row, and left the guide row standing with the

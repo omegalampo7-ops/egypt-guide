@@ -1,3 +1,8 @@
+-- Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+-- This file is part of Egypt Guide (مرشد مصر), proprietary software.
+-- Copying, modification or distribution without written permission is prohibited.
+-- See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 -- Recording a review: who approved a guide, when, and on what evidence.
 -- Additive: five new columns, one new function. Nothing is dropped, no column type changes, no row is
 -- rewritten at apply time. The existing three-argument admin_set_guide_status keeps working so a copy

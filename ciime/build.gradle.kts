@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+ * This file is part of Egypt Guide (مرشد مصر), proprietary software.
+ * Copying, modification or distribution without written permission is prohibited.
+ * See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+ */
+
 // A capture tool for CI only, never shipped: an input method with no keyboard that commits whatever
 // text a broadcast hands it. `adb shell input text` turns each character into a key event from the
 // keyboard's own map and silently drops Arabic, so the promo's register frame cannot carry a real

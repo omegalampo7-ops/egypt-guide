@@ -1,1 +1,7 @@
+<!--
+  Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+  This file is part of Egypt Guide (مرشد مصر), proprietary software.
+  Copying, modification or distribution without written permission is prohibited.
+  See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+-->
 <resources><style name="Theme.EgyptGuide" parent="android:Theme.Material.Light.NoActionBar"><item name="android:statusBarColor">#B8860B</item><item name="android:windowBackground">#FFFBF2</item></style></resources>

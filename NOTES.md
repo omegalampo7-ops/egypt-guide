@@ -74,3 +74,15 @@ over roughly 470 bytes. It is now a gated rule, not an absolute one:
   (build #2639626), display name "Egypt Guide 0.3.2 (Android APK)". Public download verified at
   60,185,836 bytes, sha256 554256028feee859126ca72af835e38a6e803c26e61123a57aa5fcc0dfc6728c,
   versionCode 202 / versionName 0.3.2.
+
+
+---
+
+**© 2026 OMEGA Song (أوميجا سونج). All rights reserved.** Egypt Guide (مرشد مصر) is proprietary software. The
+code, design, written content and name in this repository belong to OMEGA Song (أوميجا سونج);
+copying, modification or redistribution without written permission is
+prohibited. See [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md). Contact:
+omegasong9@gmail.com.
+
+كل الحقوق محفوظة. الكود والتصميم والنصوص واسم التطبيق ملك OMEGA Song (أوميجا سونج)، وممنوع
+نسخها أو تعديلها أو إعادة نشرها بدون إذن كتابي.

@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # صنايع: build the app from sanaye3/ and prove the whole path on a real screen.
 # Anonymous sign-in (no email, no code), a customer sends a request, and the same device then acts as a
 # craftsman in that trade and must see the request. Nothing here is reported as working unless the

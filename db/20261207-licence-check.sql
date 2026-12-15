@@ -1,3 +1,8 @@
+-- Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+-- This file is part of Egypt Guide (مرشد مصر), proprietary software.
+-- Copying, modification or distribution without written permission is prohibited.
+-- See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 -- A guide's licence number is what the owner reads at review time, so an obvious junk value should never
 -- reach the queue: digits only, 5 to 12 of them, after trimming. The review by a person stays the real
 -- gate; this only stops "abc" from registering a guide.

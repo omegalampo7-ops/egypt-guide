@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # Four proofs in one run on the emulator, with no keys in the repo and no rows left behind:
 #   1. a booking status changes while the app is closed and the phone raises a notification;
 #   2. the licence field refuses "abc" with an Arabic sentence;

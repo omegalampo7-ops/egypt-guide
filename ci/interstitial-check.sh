@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # Proves the interstitial placement end to end on the emulator: publish a community post and check
 # that the Google ad activity actually comes to the front. Test units only (the caller builds with
 # Google's test ids), so no impression ever reaches the owner's AdMob account.

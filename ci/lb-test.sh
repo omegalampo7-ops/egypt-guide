@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # LampBook test matrix run: installs the APK, drives the in-app #test driver, and captures one
 # screenshot per named state. The driver logs "LBTEST READY <i> <name>" and this script snaps
 # when it sees a new one, so a screenshot always matches a named state.

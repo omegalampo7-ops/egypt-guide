@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # HuntBot install and setup, recorded for the owner. The video shows the screens he will see on his own
 # phone: uninstall the old copy, install 2.10 from the download (including the unknown-source step),
 # open the app, turn the accessibility service on, then START.

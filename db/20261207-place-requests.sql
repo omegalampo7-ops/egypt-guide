@@ -1,3 +1,8 @@
+-- Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+-- This file is part of Egypt Guide (مرشد مصر), proprietary software.
+-- Copying, modification or distribution without written permission is prohibited.
+-- See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 -- "I cannot find this place": a tourist drops a point on the map, names it, and sends it. It stays off
 -- the map until the owner approves it, and approving it is what puts it on the map for everyone.
 create table if not exists public.place_requests (

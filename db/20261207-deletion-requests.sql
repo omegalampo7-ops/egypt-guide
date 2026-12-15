@@ -1,3 +1,8 @@
+-- Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+-- This file is part of Egypt Guide (مرشد مصر), proprietary software.
+-- Copying, modification or distribution without written permission is prohibited.
+-- See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 -- A person can ask for their data to be deleted from inside the app. The ask lands here and shows up
 -- in the owner's panel. Nothing is deleted by asking; the owner decides, and the purge function below
 -- is the only thing that removes rows.

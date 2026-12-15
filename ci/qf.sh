@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # Builds another of the owner's apps from its own repo on this runner, because the token used here has no
 # workflow scope and cannot add a workflow file to that repo. The release APK comes out unsigned; it is
 # signed outside with the app's own key and published to its release.

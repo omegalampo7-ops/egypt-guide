@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # The Arabic audit, with every adb call on a timeout and every step printed to the job log, so a dead
 # emulator shows up as a named step instead of eighteen silent minutes. Also prints the launch crash
 # lines the release build produced, which the previous run counted but never showed.

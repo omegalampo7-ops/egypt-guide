@@ -1,3 +1,8 @@
+-- Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+-- This file is part of Egypt Guide (مرشد مصر), proprietary software.
+-- Copying, modification or distribution without written permission is prohibited.
+-- See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 -- One deletion path for a guide. Both buttons end in the same rows: the in-app "delete my guide
 -- profile" (delete_own_guide) and the "delete my data" request the owner actions from the panel
 -- (admin_purge_install). A guide's ratings and reviews are written on the booking rows about them,

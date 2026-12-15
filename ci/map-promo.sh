@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # Promo footage of the map tab and the register tab in one session, so the clock in the status bar is
 # the same from the first frame to the last. Read-only: nothing is typed into a field that writes,
 # nothing is sent, no key, no database row.

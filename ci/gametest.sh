@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # Can we run انتقام السلاطين ourselves? This answers it with evidence instead of a guess:
 #   1. does this x86_64 emulator run an arm64-only app at all (HuntBot 2.10 is arm64-only and small)
 #   2. does the game's own APK from ONEMT install and launch, and what does it print if it does not

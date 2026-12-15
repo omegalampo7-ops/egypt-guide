@@ -1,3 +1,8 @@
+-- Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+-- This file is part of Egypt Guide (مرشد مصر), proprietary software.
+-- Copying, modification or distribution without written permission is prohibited.
+-- See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 -- The app promises deletion within 30 days. Until now nothing in the system knew how old a request was,
 -- so a request could sit for ever and the owner would never see that it is late.
 -- This replaces admin_deletion_requests with the same rows plus two read-only fields:

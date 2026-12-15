@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # Prove two things about the published code on a Play-services emulator: the empty-guides screen reads
 # truthfully, and the banner slot renders. It builds the release variant with Google's TEST ad units,
 # never the real ones: an emulator impression on a real unit is invalid traffic against the owner's

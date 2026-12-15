@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # First launch on a phone that never opened the app: the terms gate, the refusal that closes the app,
 # the agreement, the deletion request, and that request in the owner's panel. Frames from the build.
 set +e

@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # Mindustry: the language list inside the game, scrolled to the bottom, to show whether العربية is
 # there. Runs the APK that is actually published on GitHub releases, not a rebuild.
 set +e

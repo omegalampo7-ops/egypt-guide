@@ -1,4 +1,10 @@
 #!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
 # Twenty place cards photographed on the emulator: ten from the places that have a sourced description and
 # ten from the places that do not, so the second kind is proven to open with something useful in it rather
 # than an empty box. The debug build reads a place index from the launch intent (see MapScreen); the store
