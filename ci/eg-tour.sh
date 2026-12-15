@@ -48,7 +48,7 @@ tick_all(){
   python3 /tmp/agreerows.py /tmp/ui.xml > /tmp/pts.txt
   say "AGREE ROWS: $(wc -l < /tmp/pts.txt)"
   while read -r x y; do
-    [ -n "$x" ] && { tadb shell input tap "$x" "$y"; say "TICK at $x,$y"; sleep 1; }
+    [ -n "$x" ] && { tadb shell input tap "$x" "$y" </dev/null; say "TICK at $x,$y"; sleep 1; }
   done < /tmp/pts.txt
 }
 # tap the widest clickable node that carries text: the primary button on any screen
