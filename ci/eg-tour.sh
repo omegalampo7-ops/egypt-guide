@@ -86,30 +86,37 @@ case "$FG" in
      exit 1 ;;
 esac
 
-shot "$OUT/e-01-home.png"; say "TEXTS home: $(texts)"
+shot "$OUT/e-01-gate.png"; say "TEXTS gate: $(texts)"
 
-# 1. the guide directory (search + filters live here)
-tap_text "دليل" || tap_text "مرشد"
-sleep 6; shot "$OUT/e-02-catalog.png"; say "TEXTS catalog: $(texts)"
+# The first screen is the consent gate. It renders in English on an English device, and the button
+# stays disabled until all three boxes are ticked, so tick by label and then press the button.
+tap_text "I agree to the Terms"
+sleep 1; tap_text "I agree to the Privacy"
+sleep 1; tap_text "I agree that my data"
+sleep 2; shot "$OUT/e-02-gate-ticked.png"
+tap_text "I agree and start"
+sleep 8; shot "$OUT/e-03-after-gate.png"; say "TEXTS after-gate: $(texts)"
 
-# 2. a filter, if the catalog offers one
-tap_text "القاهرة" && { sleep 5; shot "$OUT/e-03-filter.png"; say "TEXTS filter: $(texts)"; }
+# whatever comes next: a language picker, or straight into the app. Prefer Arabic if offered.
+tap_text "العربية" || tap_text "Arabic"
+sleep 5; shot "$OUT/e-04-arabic.png"; say "TEXTS arabic: $(texts)"
 
-# 3. the registration screen
-tadb shell input keyevent 4 >/dev/null 2>&1; sleep 3
-tap_text "أنا مرشد" || tap_text "سجّل"
-sleep 6; shot "$OUT/e-04-register.png"; say "TEXTS register: $(texts)"
+# the guide directory (search + filters live here)
+tap_text "دليل" || tap_text "مرشد" || tap_text "Directory" || tap_text "Guides"
+sleep 6; shot "$OUT/e-05-catalog.png"; say "TEXTS catalog: $(texts)"
 
-# 4. about / menu
-tadb shell input keyevent 4 >/dev/null 2>&1; sleep 3
-tap_text "عن التطبيق" || tap_text "المزيد" || tap_text "إعدادات"
-sleep 5; shot "$OUT/e-05-about.png"; say "TEXTS about: $(texts)"
+# a filter, if the catalog offers one
+tap_text "القاهرة" || tap_text "Cairo"
+sleep 5; shot "$OUT/e-06-filter.png"; say "TEXTS filter: $(texts)"
 
-# 5. back home, then try to open a guide profile and the booking sheet
-tadb shell input keyevent 4 >/dev/null 2>&1; sleep 3
-shot "$OUT/e-06-back-home.png"; say "TEXTS back: $(texts)"
-tap_text "احجز" || tap_text "اطلب"
-sleep 5; shot "$OUT/e-07-booking.png"; say "TEXTS booking: $(texts)"
+# the registration screen
+tap_text "أنا مرشد" || tap_text "سجّل" || tap_text "I am a guide" || tap_text "Register"
+sleep 6; shot "$OUT/e-07-register.png"; say "TEXTS register: $(texts)"
+
+# about / settings
+tap_text "عن التطبيق" || tap_text "المزيد" || tap_text "About" || tap_text "Settings"
+sleep 5; shot "$OUT/e-08-about.png"; say "TEXTS about: $(texts)"
+
 say "FG END: $(fgact)"
 
 tadb logcat -d > "$OUT/eg-tour-logcat.txt" 2>/dev/null
