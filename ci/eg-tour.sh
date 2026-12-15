@@ -148,7 +148,8 @@ say "BOOT completed=$(tadb shell getprop sys.boot_completed | tr -d '\r') sdk=$(
 APK=/tmp/eg-release.apk
 TAG=$(cat ci/apk-tag 2>/dev/null | tr -d "[:space:]"); [ -z "$TAG" ] && TAG=store-apk
 say "APK TAG: $TAG"
-curl -sL -o "$APK" "https://github.com/omegalampo7-ops/egypt-guide/releases/download/$TAG/egypt-guide-release.apk"
+ASSET=egypt-guide-release.apk; [ "$TAG" = latest-apk ] && ASSET=egypt-guide.apk
+curl -sL -o "$APK" "https://github.com/omegalampo7-ops/egypt-guide/releases/download/$TAG/$ASSET"
 say "APK bytes=$(stat -c%s "$APK" 2>/dev/null||echo 0) sha256=$(sha256sum "$APK" 2>/dev/null | cut -c1-16)"
 tadb uninstall $PKG >/dev/null 2>&1
 tadb install -r "$APK" > "$OUT/install.txt" 2>&1
