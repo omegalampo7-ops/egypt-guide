@@ -28,6 +28,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -491,8 +493,17 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
 
 @Composable
 private fun ConsentRow(checked: Boolean, onChange: (Boolean) -> Unit, label: String) {
-  Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-    Checkbox(checked = checked, onCheckedChange = onChange)
+  // The whole row toggles, not only the small box: this is a legal consent screen, and a label that
+  // does nothing when tapped reads as a broken box. The row also carries the toggle state, so a
+  // screen reader gets one target with a checked state instead of a stray box beside dead text.
+  Row(
+    Modifier
+      .fillMaxWidth()
+      .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange)
+      .padding(vertical = 4.dp),
+    verticalAlignment = Alignment.CenterVertically
+  ) {
+    Checkbox(checked = checked, onCheckedChange = null)
     Text(bidiSafe(label), fontSize = 14.sp, modifier = Modifier.padding(end = 4.dp))
   }
 }
