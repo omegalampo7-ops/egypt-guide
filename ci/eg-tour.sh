@@ -38,9 +38,10 @@ tap_text(){
   if [ -n "$xy" ]; then tadb shell input tap $xy; say "TAP '$1' at $xy"; return 0; fi
   say "TAP '$1' NOT FOUND"; return 1
 }
-# tick every unticked checkbox, whatever language its label is in
+# tick every consent box: Compose only exposes the box itself as checkable, so take the y of each
+# agreement label and tap the box beside it (left in English, right in Arabic).
 tick_all(){ dumpui > /tmp/ui.xml
-  python3 /tmp/tickfind.py /tmp/ui.xml > /tmp/pts.txt
+  python3 /tmp/labeltick.py /tmp/ui.xml > /tmp/pts.txt
   while read -r x y; do
     [ -n "$x" ] && { tadb shell input tap "$x" "$y"; say "TICK at $x,$y"; sleep 1; }
   done < /tmp/pts.txt
@@ -68,6 +69,22 @@ for m in re.finditer(r'<node[^>]*>', xml):
 print('')
 PYEOF
 
+cat > /tmp/labeltick.py <<'PYEOF'
+import re,sys
+xml=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
+m=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+W=int(m.group(3)) if m else 1080
+for m in re.finditer(r'<node[^>]*>', xml):
+    tag=m.group(0)
+    t=re.search(r'text="([^"]*)"', tag)
+    b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+    if not t or not b: continue
+    txt=t.group(1)
+    if ('I agree' in txt) or ('\u0623\u0648\u0627\u0641\u0642' in txt):
+        x1,y1,x2,y2=map(int,b.groups())
+        yc=(y1+y2)//2
+        print(117, yc) if 'I agree' in txt else print(W-117, yc)
+PYEOF
 cat > /tmp/tickfind.py <<'PYEOF'
 import re,sys
 xml=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
@@ -134,7 +151,7 @@ shot "$OUT/e-01-gate.png"; say "TEXTS gate: $(texts)"
 
 # The first screen is the consent gate. Its button stays disabled until every box is ticked.
 tick_all; sleep 2; shot "$OUT/e-02-gate-ticked.png"
-tap_primary; sleep 9; shot "$OUT/e-03-after-gate.png"; say "TEXTS after-gate: $(texts)"
+tap_text "I agree and start" || tap_text "أوافق" || tap_primary; sleep 9; shot "$OUT/e-03-after-gate.png"; say "TEXTS after-gate: $(texts)"
 
 # consent must be remembered: kill the app and bring it back, the gate must not return
 tadb shell am force-stop $PKG >/dev/null 2>&1; sleep 3
@@ -166,8 +183,8 @@ tadb shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1
 sleep 14
 shot "$OUT/a-01-gate.png"; say "TEXTS ar-gate: $(texts)"
 tick_all; sleep 2; shot "$OUT/a-02-ticked.png"
-tap_primary; sleep 9; shot "$OUT/a-03-after-gate.png"; say "TEXTS ar-after-gate: $(texts)"
-tap_primary; sleep 8; shot "$OUT/a-04-next.png"; say "TEXTS ar-next: $(texts)"
+tap_text "I agree and start" || tap_text "أوافق" || tap_primary; sleep 9; shot "$OUT/a-03-after-gate.png"; say "TEXTS ar-after-gate: $(texts)"
+tap_text "التالي" || tap_text "Next" || tap_text "متابعة" || tap_primary; sleep 8; shot "$OUT/a-04-next.png"; say "TEXTS ar-next: $(texts)"
 say "AR FG: $(fgact)"
 
 tadb logcat -d > "$OUT/eg-tour-logcat.txt" 2>/dev/null
