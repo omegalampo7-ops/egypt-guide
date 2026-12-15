@@ -487,6 +487,9 @@ fun ConsentGate(prefs: Prefs, onAccepted: () -> Unit) {
     TextButton(onClick = { refused = true }, modifier = Modifier.fillMaxWidth()) {
       Text(g("I do not agree", "غير موافق"), color = Color(0xFF8B0000), fontSize = 15.sp)
     }
+    // The build number is on screen so a screenshot proves which file is running, no log needed.
+    Text(g("Version ", "الإصدار ") + "\u2066" + appVersion(ctx) + " (" + BuildConfig.VERSION_CODE + ")\u2069",
+      fontSize = 12.sp, color = Color(0xFF8A8576), modifier = Modifier.fillMaxWidth().padding(top = 4.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
   }
   }
 }
