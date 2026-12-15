@@ -58,6 +58,21 @@ tap_primary(){ dumpui > /tmp/ui.xml
   if [ -n "$xy" ]; then tadb shell input tap $xy; say "PRIMARY at $xy"; else say "PRIMARY NOT FOUND"; fi
 }
 
+cat > /tmp/agreerows.py <<'PYEOF'
+import re,sys
+xml=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
+for m in re.finditer(r'<node[^>]*>', xml):
+    tag=m.group(0)
+    t=re.search(r'text="([^"]*)"', tag)
+    b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+    if not t or not b: continue
+    txt=t.group(1)
+    for ch in ('\u2066','\u2067','\u2068','\u2069'): txt=txt.replace(ch,'')
+    agree = txt.startswith('I agree') or txt.startswith('\u0623\u0648\u0627\u0641\u0642')
+    start = ('start' in txt) or ('\u0648\u0623\u0628\u062f\u0623' in txt)
+    if agree and not start:
+        x1,y1,x2,y2=map(int,b.groups()); print((x1+x2)//2,(y1+y2)//2)
+PYEOF
 cat > /tmp/tapfind.py <<'PYEOF'
 import re,sys
 needle=sys.argv[1]
