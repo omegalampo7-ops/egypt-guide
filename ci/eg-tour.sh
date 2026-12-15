@@ -129,6 +129,7 @@ case "$FG" in
 esac
 
 # ---- English pass (device locale is English) ---------------------------------
+dumpui > "$OUT/ui-gate.xml"
 shot "$OUT/e-01-gate.png"; say "TEXTS gate: $(texts)"
 
 # The first screen is the consent gate. Its button stays disabled until every box is ticked.
@@ -178,6 +179,7 @@ git checkout --orphan t-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git c
 cp "$OUT"/*.png . 2>/dev/null
 cp "$LOG" . 2>/dev/null
 cp "$OUT"/install.txt "$OUT"/amstart.txt . 2>/dev/null
+cp "$OUT"/*.xml . 2>/dev/null
 git add -A; git commit -qm "egypt guide tour" >/dev/null 2>&1
 git push -f origin t-out > "$OUT/push.log" 2>&1
 say "PUSH $(cat "$OUT/push.log" | tail -c 200)"
