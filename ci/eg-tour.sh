@@ -41,7 +41,7 @@ tap_text(){
 # tick every consent box: Compose only exposes the box itself as checkable, so take the y of each
 # agreement label and tap the box beside it (left in English, right in Arabic).
 tick_all(){ dumpui > /tmp/ui.xml
-  python3 /tmp/labeltick.py /tmp/ui.xml > /tmp/pts.txt
+  python3 /tmp/geotick.py /tmp/ui.xml > /tmp/pts.txt
   while read -r x y; do
     [ -n "$x" ] && { tadb shell input tap "$x" "$y"; say "TICK at $x,$y"; sleep 1; }
   done < /tmp/pts.txt
@@ -69,6 +69,35 @@ for m in re.finditer(r'<node[^>]*>', xml):
 print('')
 PYEOF
 
+cat > /tmp/geotick.py <<'PYEOF'
+import re,sys
+# The consent rows are the last three long text nodes above the primary button. Matching by text
+# breaks in the other language, so this matches by where the rows sit instead.
+xml=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
+nodes=[]
+for m in re.finditer(r'<node[^>]*>', xml):
+    tag=m.group(0)
+    t=re.search(r'text="([^"]*)"', tag)
+    b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+    if not t or not b: continue
+    txt=t.group(1).replace('\u2068','').replace('\u2069','').strip()
+    x1,y1,x2,y2=map(int,b.groups())
+    nodes.append((txt,x1,y1,x2,y2))
+btn=None
+for txt,x1,y1,x2,y2 in nodes:
+    low=txt.lower()
+    if 'i agree and start' in low or '\u0623\u0648\u0627\u0641\u0642 \u0648\u0623\u0628\u062f\u0623' in txt:
+        btn=(x1,y1,x2,y2); break
+if btn is None:
+    cands=[n for n in nodes if len(n[0])<=40 and n[2]>800]
+    if cands: btn=max(cands,key=lambda n:(n[3]-n[1]))
+if btn is None: raise SystemExit
+by=(btn[1]+btn[3])//2
+rows=[n for n in nodes if len(n[0])>12 and ((n[2]+n[4])//2)<by]
+rows.sort(key=lambda n:(n[2]+n[4])//2)
+for txt,x1,y1,x2,y2 in rows[-3:]:
+    print((x1+x2)//2,(y1+y2)//2)
+PYEOF
 cat > /tmp/labeltick.py <<'PYEOF'
 import re,sys
 xml=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
@@ -117,7 +146,9 @@ say "DEVICES: $(tadb devices | tr '\n' ' ')"
 say "BOOT completed=$(tadb shell getprop sys.boot_completed | tr -d '\r') sdk=$(tadb shell getprop ro.build.version.sdk | tr -d '\r')"
 
 APK=/tmp/eg-release.apk
-curl -sL -o "$APK" "https://github.com/omegalampo7-ops/egypt-guide/releases/download/store-apk/egypt-guide-release.apk"
+TAG=$(cat ci/apk-tag 2>/dev/null | tr -d "[:space:]"); [ -z "$TAG" ] && TAG=store-apk
+say "APK TAG: $TAG"
+curl -sL -o "$APK" "https://github.com/omegalampo7-ops/egypt-guide/releases/download/$TAG/egypt-guide-release.apk"
 say "APK bytes=$(stat -c%s "$APK" 2>/dev/null||echo 0) sha256=$(sha256sum "$APK" 2>/dev/null | cut -c1-16)"
 tadb uninstall $PKG >/dev/null 2>&1
 tadb install -r "$APK" > "$OUT/install.txt" 2>&1
