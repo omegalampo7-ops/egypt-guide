@@ -1,0 +1,21 @@
+PROOF start 03:24:28
+BOOT completed=1
+INSTALL Performing Streamed Install Success 
+SHOT sd-01-gate.png bytes=173244
+TEXTS gate: Before you start|⁨Egypt Guide connects you with tourist guides⁩. ⁨To do that we collect your name⁩, ⁨your phone number and your trip details⁩, ⁨and the guide sees them after accepting your request⁩. ⁨The data is stored outside Egypt⁩, ⁨on Supabase hosting⁩. ⁨We do not store national ID card images or licence images⁩.|⁨I agree to the Terms of Use⁩ (⁨version⁩ 1.3).|⁨I agree to the Privacy Policy⁩ (⁨version⁩ 1.2).|⁨I agree that my data is transferred and stored outside Egypt⁩, ⁨hosted on Supabase⁩, ⁨and that the app shows ads through Google AdMob⁩.|I agree and start|Terms of Use|Privacy Policy|Terms and privacy (public copy)|I do not agree|Version ⁦0.4.1 (212)⁩|
+AGREE ROWS 3
+TAP 'I agree and start' at 540 1333
+SHOT sd-02-after-gate.png bytes=168952
+TEXTS after-gate: Language / اللغة|العربية  (ar)|English  (en)|Deutsch  (de)|Español  (es)|Français  (fr)|Italiano  (it)|Português  (pt)|Türkçe  (tr)|Русский  (ru)|中文  (zh)|OK|
+TAP 'English' at 540 823
+SHOT sd-03-language.png bytes=232317
+TEXTS language: Welcome to Egypt|Pick a guide who stays with you for the whole trip. No scams, ratings from real tourists.|1|Pick a guide|2|Send a request|3|Meet and pay cash|My YouTube channel|Short videos about space and the sea.|Open|Need help?|Tell us what went wrong. It reaches the app owner only.|Send a complaint|Customer service|Terms of Use|Privacy Policy|Delete my data|omegasong9@gmail.com|All|Cairo|Giza|Alexandria|Luxor|Aswan|No guides yet|No guide has finished registration yet. Every guide is read by a person before they appear, so the list fills one guide at a time. Guides can register for free from «I am a guide». Leave your trip request below and the first approved guide who takes it gets your name and number.|Terms of use|Privacy|Egypt Guide|&#127760; EN|Guides|Map|Community|My trips|I am a guide|
+TAP 'Community' at 540 2279
+SHOT sd-04-community.png bytes=107507
+TEXTS community: Community|Tourists share trips and questions, guides answer.|Share your trip or ask a question|2026-12-17 01:13  ·  Cairo|Guide|This post was deleted. The replies are kept.|Replies|Egypt Guide|&#127760; EN|Guides|Map|Community|My trips|I am a guide|
+PASS en deleted post shows the tombstone
+TAP 'Replies' at 153 974
+SHOT sd-05-replies.png bytes=120152
+TEXTS replies: Replies|TEST tourist|TEST reply by someone else|Tourist|Your reply|Send|Close|
+PASS en the other person's reply is still visible
+PROOF done 03:25:59
