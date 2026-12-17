@@ -86,7 +86,14 @@ sleep 10
 shot "$OUT/sd-02-after-gate.png"; say "TEXTS after-gate: $(texts)"
 
 # the app asks for a language once, before anything else
-tap_text "English"; sleep 6
+tap_text "English"; sleep 5
+# picking a language can raise a system prompt (notifications) and needs its OK
+for i in 1 2 3 4; do
+  if texts | grep -q "Community"; then break; fi
+  tap_text "OK" >/dev/null 2>&1
+  tap_text "Allow" >/dev/null 2>&1
+  sleep 4
+done
 shot "$OUT/sd-03-language.png"; say "TEXTS language: $(texts)"
 
 tap_text "Community"; sleep 8
