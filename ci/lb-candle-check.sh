@@ -105,6 +105,13 @@ for i in $(seq 1 25); do
   sleep 1
 done
 say "WARM_START_MS=$(( $(date +%s%3N) - W0 )) ready=$WREADY"
+# الرقم اللي يهم المستخدم: من الدوسة لحد ما المشهد نفسه يبقى على الشاشة (مش شريط التبويبات)
+WSCENE=0
+for i in $(seq 1 40); do
+  if texts | grep -q "عرض تقريبي"; then WSCENE=1; break; fi
+  sleep 1
+done
+say "WARM_SCENE_MS=$(( $(date +%s%3N) - W0 )) scene=$WSCENE"
 shot "$OUT/lc-05-warm.png"
 
 tadb logcat -d > "$OUT/logcat.txt" 2>/dev/null
