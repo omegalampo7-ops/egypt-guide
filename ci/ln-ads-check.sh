@@ -44,6 +44,9 @@ say "START $(tr '\n' ' ' < "$OUT/start.txt" | tail -c 160)"
 # the emulator must have a network before an ad request means anything: a device without internet
 # would fail every request and make a healthy build look dead
 say "NET ping=$(tadb shell ping -c1 -W2 8.8.8.8 2>&1 | tr '\n' ' ' | tail -c 120)"
+# ICMP can be blocked on a device that still has working HTTP, so prove HTTP itself
+say "NET http=$(tadb shell 'toybox wget -O - http://example.com 2>&1 | head -c 60' 2>&1 | tr '\n' ' ' | tail -c 120)"
+say "NET dns=$(tadb shell 'getprop net.dns1' 2>&1 | tr -d '\r')"
 say "NET wifi=$(tadb shell dumpsys connectivity 2>/dev/null | grep -m1 -o 'Active default network.*' | cut -c1-90)"
 
 sleep 12
@@ -71,8 +74,16 @@ XY=$(python3 /tmp/tapfind.py "العربية" /tmp/ui.xml)
 if [ -n "$XY" ]; then tadb shell input tap $XY </dev/null; say "TAP language at $XY"; else say "TAP language NOT FOUND"; fi
 sleep 8
 shot "$OUT/ln-02-after-lang.png"; say "TEXTS2 $(texts)"
-sleep 12
-shot "$OUT/ln-03-20s.png"; say "PID3=$(tadb shell pidof $PKG | tr -d '\r')"; say "TEXTS3 $(texts)"
+sleep 6
+shot "$OUT/ln-03-onboard.png"; say "TEXTS3 $(texts)"
+# walk the onboarding to the screen the banner lives on
+for step in 1 2 3 4 5 6; do
+  if tap_text "التالي" || tap_text "تخطي" || tap_text "Next" || tap_text "Skip"; then sleep 5; else break; fi
+done
+sleep 8
+shot "$OUT/ln-04-main.png"; say "PID4=$(tadb shell pidof $PKG | tr -d '\r')"; say "TEXTS4 $(texts)"
+sleep 8
+shot "$OUT/ln-05-20s.png"; say "TEXTS5 $(texts)"
 
 tadb logcat -d -v time > "$OUT/logcat.txt" 2>/dev/null
 say "LOGCAT bytes=$(stat -c%s "$OUT/logcat.txt" 2>/dev/null || echo 0)"
