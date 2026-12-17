@@ -1,0 +1,24 @@
+APK bytes=18413423 sha256=ec4bbdddb89addfc0dcfd4cf77dfec0216dcffb6a4ee1031cc80beaa92dab186
+CHECK start 07:51:00
+BOOT completed=1
+INSTALL Performing Streamed Install Success 
+LAUNCH 07:51:05
+START Starting: Intent { cmp=com.omegasong.lampbook/.Main } 
+SHOT lb-01-3s.png bytes=59560
+PID3=3357
+RESUMED3  topResumedActivity=ActivityRecord{f22df42 u0 com.omegasong.lampbook/.Main t8}
+TEXTS3 بنحضّر النظام الشمسي…|
+SHOT lb-02-8s.png bytes=47223
+PID8=3357
+TEXTS8 بنحضّر النظام الشمسي…|
+SHOT lb-03-15s.png bytes=46490
+PID15=3357
+RESUMED15  topResumedActivity=ActivityRecord{f22df42 u0 com.omegasong.lampbook/.Main t8}
+TEXTS15 
+FATAL 0
+ANR 0
+CRASHCTX 
+WEBVIEW_ERRORS 5
+SHOT lb-04-scrolled.png bytes=320239
+TEXTS-scroll LampBook — النظام الشمسي|LampBook|النظام الشمسي · تحكّم في الزمن بنفسك|خيارات|الإنجازات|إيقاف الموسيقى|المزيد من التابات|النظام الشمسي|الجوار|المجرات|الفضاء السحيق|محاكيات|الأحجام|المركبات والبشر|١ و.ف|اسحب بإصبعك لتدوير المشهد · دوس على كوكب|قناة LampBook|⏸|×٠٫٥|مرّ ٠ يوم|الشمس|عطارد|الزهرة|الأرض|المريخ|المشتري|زحل|أورانوس|نبتون|القمر|آيو|أوروبا|جانيميد|كاليستو|تيتان|إنسيلادوس|ترايتون|شارون|بلوتو|سيريس|إيريس|هاوميا|ماكيماكي|مسافات حقيقية بالوحدات الفلكية · الزوم بيفرّج الكواكب · الأحجام الحقيقية في تاب «الأحجام»|الشمس|نصف القطر: ٦٩٦٬٣٤٠ كم|الزاوية = ٣٦٠° × الزمن ÷ زمن الدورة|عمر الشمس حوالي ٤٫٥ مليار سنة، وتبعد عن الأرض حوالي ١٥٠ مليون كم.|المصدر: NASA Science — Sun Facts|قطر الشمس حوالي ١٫٤ مليون كم، أي حوالي ١٠٠ ضعف قطر الأرض.|المصدر: NASA Science — Sun Facts|حرارة قلب الشمس حوالي ١٥ مليون درجة مئوية، وهي اللي بتخلّي الاندماج النووي يحصل.|المصدر: NASA Science — Sun Facts|▶ القناة على يوتيوب|خرائط الكواكب: Solar System Scope (solarsystemscope.com/textures) — CC BY ٤٫٠، مبنية على بيانات ناسا.|المصادر والصور: |خرائط الكواكب (تكستشرات equirectangular) — Solar System Scope — CC BY ٤٫٠، مبنية على بيانات ناسا| · |حقائق الأجسام — NASA Science| · |خريطة النجوم (Deep Star Maps ٢٠٢٠) — NASA SVS — ملك عام| · |صور المجرات والسدم والنجوم — NASA / JPL-Caltech / STScI — ملك عام|&#10;|المسافات مرسومة بمعادلة تقريب (المسافة ∝ نصف قطر المدار^٠٫٥٥)، والأحجام مكبّرة للنسبة عشان تبان (نصف القطر ∝ نصف القطر الحقيقي^٠٫٣٣). الأرقام الحقيقية مكتوبة تحت كل جسم.|الموسيقى: «Spacious» — Indieteur · رخصة CC0 (مِلك عام) · |OpenGameArt|
+CHECK done 07:51:50
