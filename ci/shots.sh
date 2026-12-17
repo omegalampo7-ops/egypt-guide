@@ -50,8 +50,10 @@ sleep 5
 # ci/lampbook-26: 2.9.4 theme + background music, on the emulator.
 if [ -f ci/lb-ab ]; then ADB="$ADB" GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash ci/lb-ab.sh; echo "LB-AB DONE" >&3; exit 0; fi
 if [ -f ci/lb-boot ]; then ADB="$ADB" GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash ci/lb-boot.sh; echo "LB-BOOT DONE" >&3; exit 0; fi
+if [ -f ci/lb-treasure-link ]; then ADB="$ADB" GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash ci/lb-treasure-link.sh; echo "LB-LINK DONE" >&3; exit 0; fi
 if [ -f ci/lb-demo-video ]; then ADB="$ADB" GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash ci/lb-demo-video.sh; echo "LB-DEMO DONE" >&3; exit 0; fi
 if [ -f ci/lb-flat-card ]; then ADB="$ADB" GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash ci/lb-flat-card.sh; echo "LB-FLAT DONE" >&3; exit 0; fi
+if [ -f ci/lb-treasure-link ]; then ADB="$ADB" GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash ci/lb-treasure-link.sh; echo "LB-LINK DONE" >&3; exit 0; fi
 if [ -f ci/lb-demo-video ]; then ADB="$ADB" GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash ci/lb-demo-video.sh; echo "LB-DEMO DONE" >&3; exit 0; fi
 if [ -f ci/lb-candle-check ]; then ADB="$ADB" GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash ci/lb-candle-check.sh; echo "LB-CANDLE DONE" >&3; exit 0; fi
 if [ -f ci/ln-ads-check ]; then ADB="$ADB" GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash ci/ln-ads-check.sh; echo "LN-ADS-CHECK DONE" >&3; exit 0; fi
