@@ -41,15 +41,45 @@ tadb logcat -c >/dev/null 2>&1
 say "LAUNCH $(date -u +%H:%M:%S)"
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > "$OUT/start.txt" 2>&1
 say "START $(tr '\n' ' ' < "$OUT/start.txt" | tail -c 160)"
-sleep 6
-shot "$OUT/ln-01-6s.png"; say "PID6=$(tadb shell pidof $PKG | tr -d '\r')"; say "TEXTS6 $(texts)"
-sleep 10
-shot "$OUT/ln-02-16s.png"; say "PID16=$(tadb shell pidof $PKG | tr -d '\r')"; say "TEXTS16 $(texts)"
-sleep 12
-shot "$OUT/ln-03-28s.png"; say "PID28=$(tadb shell pidof $PKG | tr -d '\r')"; say "TEXTS28 $(texts)"
+# the emulator must have a network before an ad request means anything: a device without internet
+# would fail every request and make a healthy build look dead
+say "NET ping=$(tadb shell ping -c1 -W2 8.8.8.8 2>&1 | tr '\n' ' ' | tail -c 120)"
+say "NET wifi=$(tadb shell dumpsys connectivity 2>/dev/null | grep -m1 -o 'Active default network.*' | cut -c1-90)"
 
-tadb logcat -d > "$OUT/logcat.txt" 2>/dev/null
+sleep 12
+shot "$OUT/ln-01-picker.png"; say "PID1=$(tadb shell pidof $PKG | tr -d '\r')"; say "TEXTS1 $(texts)"
+
+# past the language picker, where the app's own screens and its ads live
+cat > /tmp/tapfind.py <<'PYEOF'
+import re,sys
+needle=sys.argv[1]
+try: xml=open(sys.argv[2],encoding='utf-8',errors='ignore').read()
+except Exception: print(''); raise SystemExit
+for m in re.finditer(r'<node[^>]*>', xml):
+    tag=m.group(0)
+    t=re.search(r'text="([^"]*)"', tag)
+    b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+    if not t or not b: continue
+    if needle in t.group(1):
+        x1,y1,x2,y2=map(int,b.groups())
+        print(f'{(x1+x2)//2} {(y1+y2)//2}'); raise SystemExit
+print('')
+PYEOF
+dumpui > /tmp/ui.xml
+XY=$(python3 /tmp/tapfind.py "العربية" /tmp/ui.xml)
+[ -z "$XY" ] && XY=$(python3 /tmp/tapfind.py "English" /tmp/ui.xml)
+if [ -n "$XY" ]; then tadb shell input tap $XY </dev/null; say "TAP language at $XY"; else say "TAP language NOT FOUND"; fi
+sleep 8
+shot "$OUT/ln-02-after-lang.png"; say "TEXTS2 $(texts)"
+sleep 12
+shot "$OUT/ln-03-20s.png"; say "PID3=$(tadb shell pidof $PKG | tr -d '\r')"; say "TEXTS3 $(texts)"
+
+tadb logcat -d -v time > "$OUT/logcat.txt" 2>/dev/null
+say "LOGCAT bytes=$(stat -c%s "$OUT/logcat.txt" 2>/dev/null || echo 0)"
 say "FATAL $(grep -c -E 'FATAL EXCEPTION' "$OUT/logcat.txt")"
+say "ADS_TAG_LINES $(grep -cE ' (Ads|Ads-Gma|GMA|AdRequest|Cronet) *[:/]' "$OUT/logcat.txt")"
+say "ADS_TAGGED $(grep -E ' (Ads|Ads-Gma|GMA|AdRequest) *[:/]' "$OUT/logcat.txt" | head -c 1500 | tr '\n' ' ')"
+say "AD_FAIL $(grep -iE 'onAdFailedToLoad|failed to load ad|no fill|ERROR_CODE' "$OUT/logcat.txt" | head -c 800 | tr '\n' ' ')"
 # every line the ads SDK wrote, plus the failure paths a request leaves behind
 grep -iE "ads|gma|admob|adrequest|onAdFailedToLoad|onAdLoaded|AdView|InterstitialAd|RewardedAd|RequestConfiguration" "$OUT/logcat.txt" > "$OUT/ads-lines.txt" 2>/dev/null
 say "ADSLINES $(wc -l < "$OUT/ads-lines.txt")"
