@@ -57,14 +57,26 @@ tadb install -r "$APK" > "$OUT/install.txt" 2>&1
 say "INSTALL $(tr '\n' ' ' < "$OUT/install.txt" | tail -c 160)"
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > "$OUT/start.txt" 2>&1
 say "START $(tr '\n' ' ' < "$OUT/start.txt" | tail -c 120)"
-sleep 30
+# cold start measured, not described: poll until the scene's own tabs are on screen
+COLD0=$(date +%s)
+READY=0
+for i in $(seq 1 40); do
+  if texts | grep -q "الجوار"; then READY=1; break; fi
+  sleep 2
+done
+COLD=$(( $(date +%s) - COLD0 ))
+say "COLD_START_SECONDS=$COLD ready=$READY"
 shot "$OUT/lc-01-loaded.png"; say "TEXTS1 $(texts)"
 
-tap_text "الجوار"; sleep 6
-shot "$OUT/lc-02-neighborhood.png"; say "TEXTS2 $(texts)"
+# the candle lives on the Moon's surface at Mare Tranquillitatis (treasures.js: candle-moon)
+tap_text "سافر إلى"; sleep 6
+shot "$OUT/lc-02-travel.png"; say "TEXTS2 $(texts)"
 
-tap_text "القمر"; sleep 7
+tap_text "القمر"; sleep 8
 shot "$OUT/lc-03-moon.png"; say "TEXTS3 $(texts)"
+
+tap_text "الإنجازات"; sleep 5
+shot "$OUT/lc-03b-ach.png"; say "TEXTS3b $(texts)"
 
 # a tap in the middle of the scene selects what is under the finger
 tadb shell input tap 540 1000 </dev/null; sleep 5
@@ -77,6 +89,21 @@ shot "$OUT/lc-05-tap2.png"; say "TEXTS5 $(texts)"
 
 if tap_text "شمعة"; then sleep 5; shot "$OUT/lc-06-candle.png"; say "TEXTS6 $(texts)"; fi
 if tap_text "شاهد"; then sleep 5; shot "$OUT/lc-07-watch.png"; say "TEXTS7 $(texts)"; fi
+
+# warm start on the same install, measured the same way
+tadb shell am force-stop $PKG >/dev/null 2>&1; sleep 3
+tadb logcat -c >/dev/null 2>&1
+WARM0=$(date +%s)
+tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+WREADY=0
+for i in $(seq 1 40); do
+  if texts | grep -q "الجوار"; then WREADY=1; break; fi
+  sleep 2
+done
+WARM=$(( $(date +%s) - WARM0 ))
+say "WARM_START_SECONDS=$WARM ready=$WREADY"
+shot "$OUT/lc-08-warm.png"
+say "DISPLAYED $(tadb logcat -d | grep -m2 -E 'Displayed com.omegasong.lampbook' | tr '\n' ' ' | tail -c 200)"
 
 tadb logcat -d -v brief > "$OUT/logcat.txt" 2>/dev/null
 say "LOGCAT bytes=$(stat -c%s "$OUT/logcat.txt" 2>/dev/null || echo 0)"
