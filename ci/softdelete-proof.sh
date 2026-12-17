@@ -72,6 +72,9 @@ say "BOOT completed=$(tadb shell getprop sys.boot_completed | tr -d '\r')"
 tadb install -r app/build/outputs/apk/debug/app-debug.apk > "$OUT/install.txt" 2>&1
 say "INSTALL $(tr '\n' ' ' < "$OUT/install.txt" | tail -c 200)"
 tadb shell pm clear $PKG >/dev/null 2>&1; sleep 2
+# The notification prompt is a system dialog that would sit over the community screen. Grant the
+# permission up front so it is never asked.
+tadb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 tadb shell am start -n $PKG/com.egyptguide.MainActivity >/dev/null 2>&1; sleep 14
 shot "$OUT/sd-01-gate.png"; say "TEXTS gate: $(texts)"
 
