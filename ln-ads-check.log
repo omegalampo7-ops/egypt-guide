@@ -1,0 +1,38 @@
+APK bytes=8709038 sha256=59a18f168931b87541ba29aead91a33fd1151aba706aad531adae734cccf759e
+PKGID ca-app-pub-9364958832360252~7356580871
+CHECK start 08:10:29
+BOOT completed=1
+INSTALL Performing Streamed Install Success 
+LAUNCH 08:10:34
+START io.spaceocean.rvmpxq" data="android.intent.category.LAUNCHER" Events injected: 1 ## Network stats: elapsed time=38ms (0ms mobile, 0ms wifi, 38ms not connected) 
+NET ping=) 56(84) bytes of data.  --- 8.8.8.8 ping statistics --- 1 packets transmitted, 0 received, 100% packet loss, time 0ms  
+NET http=toybox: Unknown command wget (see "toybox --help") 
+NET dns=
+NET wifi=Active default network: 101
+SHOT ln-01-picker.png bytes=128696
+PID1=3333
+TEXTS1 اختر لغتك|Choose your language|&#127480;&#127462;|العربية|&#127482;&#127480;|English|&#127465;&#127466;|Deutsch|&#127466;&#127480;|Español|&#127467;&#127479;|Français|&#127471;&#127477;|日本語|يمكنك تغيير اللغة في أي وقت من الإعدادات|You can change this any time in settings|
+TAP language at 301 581
+SHOT ln-02-after-lang.png bytes=194405
+TEXTS2 تخطي|أهلاً بك في Lampo Note|دفترك الخاص بأسلوب عربي أصيل: ملاحظات، ملصقات، ثيمات ورقية، وفيديوهات قصصية من كلماتك.|التالي|
+SHOT ln-03-onboard.png bytes=244705
+TEXTS3 تخطي|أهلاً بك في Lampo Note|دفترك الخاص بأسلوب عربي أصيل: ملاحظات، ملصقات، ثيمات ورقية، وفيديوهات قصصية من كلماتك.|التالي|
+ci/ln-ads-check.sh: line 81: tap_text: command not found
+ci/ln-ads-check.sh: line 81: tap_text: command not found
+ci/ln-ads-check.sh: line 81: tap_text: command not found
+ci/ln-ads-check.sh: line 81: tap_text: command not found
+SHOT ln-04-main.png bytes=226591
+PID4=3333
+TEXTS4 تخطي|أهلاً بك في Lampo Note|دفترك الخاص بأسلوب عربي أصيل: ملاحظات، ملصقات، ثيمات ورقية، وفيديوهات قصصية من كلماتك.|التالي|
+SHOT ln-05-20s.png bytes=229289
+TEXTS5 تخطي|أهلاً بك في Lampo Note|دفترك الخاص بأسلوب عربي أصيل: ملاحظات، ملصقات، ثيمات ورقية، وفيديوهات قصصية من كلماتك.|التالي|
+LOGCAT bytes=2472614
+FATAL 0
+ADS_TAG_LINES 1
+ADS_TAGGED 
+AD_FAIL 
+ADSLINES 184
+ADSFIRST 12-17 08:10:34.443 I/HeadsetPhoneState( 1011): stopListenForPhoneState(), no listener indicates nothing is listening 12-17 08:10:34.443 W/HeadsetPhoneState( 1011): startListenForPhoneState, no event to listen 12-17 08:10:34.810 W/kch     ( 2513): [Gmail] PhenotypeManagerImpl: Account is null, skip calling setAccount. 12-17 08:10:35.605 W/GoogleTagManager( 1745): Failed to extract the container from the resource file. Resource is a UTF-8 encoded string but doesn't contain a JSON container 12-17 08:10:35.897 E/GoogleTagManager( 1745): Invalid macro: _gtm.loadEventEnabled 12-17 08:10:36.189 E/GoogleTagManager( 1745): Invalid macro: _gtm.loadEventEnabled 12-17 08:10:36.942 I/SuperDelight( 1522): SuperDelightDownloadSlicingStrategy.getSlices():68 DownloadSlicing#getSlices() : Locale = [en_US] 12-17 08:10:36.945 I/SuperDelight( 1522): SuperDelightDownloadSlicingStrategy.getSlices():125 DownloadSlicing#getSlices(): result {slices=[{delight:main_en_us_2022101700_1, m:*:*:*, fg}], last batch=true, sync metadata=false} 12-17 08:10:37.430 D/AppWidgetServiceImpl(  523): Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider} won't be persisted. 
+ERRCODES 
+NETLINES 122
+CHECK done 08:11:52
