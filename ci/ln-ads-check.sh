@@ -9,7 +9,7 @@
 # answer. Nothing is fixed here — the run records what the build actually does: the ad-related log
 # lines, any error code, the screen, and whether the process stayed alive.
 set +e
-PKG=com.omegasong.lampo
+PKG=com.aistudio.spaceocean.rvmpxq
 ADB="${ADB:-adb}"
 OUT=/tmp/shots; mkdir -p "$OUT"
 LOG="$OUT/ln-ads-check.log"
@@ -39,7 +39,7 @@ say "INSTALL $(tr '\n' ' ' < "$OUT/install.txt" | tail -c 200)"
 tadb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 tadb logcat -c >/dev/null 2>&1
 say "LAUNCH $(date -u +%H:%M:%S)"
-tadb shell am start -n $PKG/.MainActivity > "$OUT/start.txt" 2>&1
+tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > "$OUT/start.txt" 2>&1
 say "START $(tr '\n' ' ' < "$OUT/start.txt" | tail -c 160)"
 sleep 6
 shot "$OUT/ln-01-6s.png"; say "PID6=$(tadb shell pidof $PKG | tr -d '\r')"; say "TEXTS6 $(texts)"
