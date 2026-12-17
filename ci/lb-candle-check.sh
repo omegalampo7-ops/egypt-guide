@@ -27,7 +27,7 @@ dumpui(){ tadb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; tadb shell
 texts(){ dumpui | tr '<' '\n' | grep -o 'text="[^"]\+"' | sed 's/text="//;s/"$//' | tr '\n' '|'; }
 resumed(){ tadb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'topResumedActivity|mResumedActivity' | tr -s ' ' | cut -c1-140; }
 
-APK="$GITHUB_WORKSPACE/LampBook-2.9.8-release.apk"
+APK="$GITHUB_WORKSPACE/LampBook-2.9.9-boot.apk"
 say "APK bytes=$(stat -c%s "$APK") sha256=$(sha256sum "$APK" | cut -d' ' -f1)"
 tadb wait-for-device
 for i in $(seq 1 40); do
