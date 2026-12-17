@@ -62,6 +62,12 @@ tap_text(){
   say "TAP '$1' NOT FOUND"; return 1
 }
 
+# The workflow that calls this builds the app without NO_ADS, so build the ads-off debug APK here:
+# nothing on a public page may show an ad strip, and an emulator must never request the real units.
+say "BUILD start $(date -u +%H:%M:%S)"
+NO_ADS=1 ./gradlew assembleDebug --console=plain > "$OUT/build.log" 2>&1
+say "BUILD exit=$? apk=$(ls -la app/build/outputs/apk/debug/app-debug.apk 2>/dev/null | awk '{print $5}')"
+
 say "PAGESHOTS start $(date -u +%H:%M:%S)"
 tadb wait-for-device
 for i in $(seq 1 40); do
