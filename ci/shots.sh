@@ -48,6 +48,7 @@ for i in $(seq 1 60); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r'
 sleep 5
 
 # ci/lampbook-26: 2.9.4 theme + background music, on the emulator.
+if [ -f ci/lb-candle-check ]; then ADB="$ADB" GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash ci/lb-candle-check.sh; echo "LB-CANDLE DONE" >&3; exit 0; fi
 if [ -f ci/ln-ads-check ]; then ADB="$ADB" GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash ci/ln-ads-check.sh; echo "LN-ADS-CHECK DONE" >&3; exit 0; fi
 if [ -f ci/lampbook-check ]; then ADB="$ADB" GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash ci/lampbook-check.sh; echo "LAMPBOOK-CHECK DONE" >&3; exit 0; fi
 if [ -f ci/page-shots ]; then ADB="$ADB" GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash ci/page-shots.sh; echo "PAGE-SHOTS DONE" >&3; exit 0; fi

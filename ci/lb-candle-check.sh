@@ -1,0 +1,93 @@
+#!/bin/bash
+
+# Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
+# This file is part of Egypt Guide (مرشد مصر), proprietary software.
+# Copying, modification or distribution without written permission is prohibited.
+# See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+
+# The Moon and the candle, from the shipped build: wait for the scene, open الجوار, pick القمر, then
+# look for the candle element and what pressing it opens. One screenshot per step plus the visible
+# text of that step, so each claim in the promo script is checked against a screen and not a plan.
+set +e
+PKG=com.omegasong.lampbook
+ADB="${ADB:-adb}"
+OUT=/tmp/shots; mkdir -p "$OUT"
+LOG="$OUT/lb-candle.log"
+exec 3>&1
+exec > "$LOG" 2>&1
+say(){ echo "$@" >&3; echo "$@"; }
+tadb(){ timeout 90 "$ADB" "$@"; }
+shot(){ tadb exec-out screencap -p > "$1" 2>/dev/null
+  [ "$(stat -c%s "$1" 2>/dev/null || echo 0)" -lt 5000 ] && { sleep 3; tadb exec-out screencap -p > "$1" 2>/dev/null; }
+  say "SHOT $(basename "$1") bytes=$(stat -c%s "$1" 2>/dev/null||echo 0)"; }
+dumpui(){ tadb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; tadb shell cat /sdcard/ui.xml 2>/dev/null; }
+texts(){ dumpui | tr '<' '\n' | grep -o 'text="[^"]\+"' | sed 's/text="//;s/"$//' | tr '\n' '|'; }
+cat > /tmp/tapfind.py <<'PYEOF'
+import re,sys
+needle=sys.argv[1]
+try: xml=open(sys.argv[2],encoding='utf-8',errors='ignore').read()
+except Exception: print(''); raise SystemExit
+for m in re.finditer(r'<node[^>]*>', xml):
+    tag=m.group(0)
+    t=re.search(r'text="([^"]*)"', tag)
+    b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+    if not t or not b: continue
+    if needle in t.group(1):
+        x1,y1,x2,y2=map(int,b.groups())
+        print(f'{(x1+x2)//2} {(y1+y2)//2}'); raise SystemExit
+print('')
+PYEOF
+tap_text(){
+  dumpui > /tmp/ui.xml
+  local xy
+  xy=$(python3 /tmp/tapfind.py "$1" /tmp/ui.xml)
+  if [ -n "$xy" ]; then tadb shell input tap $xy </dev/null; say "TAP '$1' at $xy"; return 0; fi
+  say "TAP '$1' NOT FOUND"; return 1
+}
+
+APK="$GITHUB_WORKSPACE/LampBook-2.9.8-release.apk"
+say "APK bytes=$(stat -c%s "$APK") sha256=$(sha256sum "$APK" | cut -d' ' -f1)"
+tadb wait-for-device
+for i in $(seq 1 40); do
+  [ "$(tadb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+  sleep 5
+done
+tadb uninstall $PKG >/dev/null 2>&1
+tadb install -r "$APK" > "$OUT/install.txt" 2>&1
+say "INSTALL $(tr '\n' ' ' < "$OUT/install.txt" | tail -c 160)"
+tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > "$OUT/start.txt" 2>&1
+say "START $(tr '\n' ' ' < "$OUT/start.txt" | tail -c 120)"
+sleep 30
+shot "$OUT/lc-01-loaded.png"; say "TEXTS1 $(texts)"
+
+tap_text "الجوار"; sleep 6
+shot "$OUT/lc-02-neighborhood.png"; say "TEXTS2 $(texts)"
+
+tap_text "القمر"; sleep 7
+shot "$OUT/lc-03-moon.png"; say "TEXTS3 $(texts)"
+
+# a tap in the middle of the scene selects what is under the finger
+tadb shell input tap 540 1000 </dev/null; sleep 5
+shot "$OUT/lc-04-tap.png"; say "TEXTS4 $(texts)"
+
+# the app's own hint says dragging rotates and tapping a planet picks it; a second tap after the
+# camera has moved is what reaches a surface element
+tadb shell input tap 540 950 </dev/null; sleep 5
+shot "$OUT/lc-05-tap2.png"; say "TEXTS5 $(texts)"
+
+if tap_text "شمعة"; then sleep 5; shot "$OUT/lc-06-candle.png"; say "TEXTS6 $(texts)"; fi
+if tap_text "شاهد"; then sleep 5; shot "$OUT/lc-07-watch.png"; say "TEXTS7 $(texts)"; fi
+
+tadb logcat -d -v brief > "$OUT/logcat.txt" 2>/dev/null
+say "LOGCAT bytes=$(stat -c%s "$OUT/logcat.txt" 2>/dev/null || echo 0)"
+say "FATAL $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt")"
+say "CRASH $(grep -c -iE 'onRenderProcessGone|Renderer process' "$OUT/logcat.txt")"
+
+cd $GITHUB_WORKSPACE
+git config user.name "ci"; git config user.email "ci@example.com"
+git checkout --orphan lc-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp "$OUT"/lc-0*.png . 2>/dev/null
+cp "$LOG" logcat.txt . 2>/dev/null
+git add -A; git commit -qm "lampbook candle check" >/dev/null 2>&1
+git push -f origin lc-out > "$OUT/push.log" 2>&1
+say "PUSH $(tail -c 200 "$OUT/push.log")"
