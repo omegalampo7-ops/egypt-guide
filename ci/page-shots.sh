@@ -110,8 +110,20 @@ shot "$OUT/ps-02-guides.png"; say "TEXTS guides: $(texts)"
 tap_text "الخريطة"; sleep 10
 shot "$OUT/ps-03-map.png"; say "TEXTS map: $(texts)"
 
+# a place on the map: the sheet is the app's richest screen and the one a tourist actually uses
+tadb shell input tap 563 949 </dev/null; sleep 7
+shot "$OUT/ps-04-place.png"; say "TEXTS place1: $(texts)"
+tadb shell input tap 563 949 </dev/null; sleep 7
+shot "$OUT/ps-05-place2.png"; say "TEXTS place2: $(texts)"
+
+tap_text "رحلاتي"; sleep 8
+shot "$OUT/ps-06-trips.png"; say "TEXTS trips: $(texts)"
+
+tap_text "أنا مرشد"; sleep 8
+shot "$OUT/ps-07-guide.png"; say "TEXTS guide: $(texts)"
+
 tap_text "المجتمع"; sleep 9
-shot "$OUT/ps-04-community.png"; say "TEXTS community: $(texts)"
+shot "$OUT/ps-08-community.png"; say "TEXTS community: $(texts)"
 
 say "PAGESHOTS done $(date -u +%H:%M:%S)"
 
