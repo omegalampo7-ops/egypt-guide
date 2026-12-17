@@ -61,6 +61,14 @@ tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > "$OUT/start.tx
 sleep 4
 tap_text "Allow" >/dev/null 2>&1
 say "START $(tr '\n' ' ' < "$OUT/start.txt" | tail -c 120)"
+# phase timing: a shot every second for the first 15 s, so the gap between the native splash, the
+# WebView boot overlay and the first rendered frame is measured rather than guessed
+T0=$(date +%s%3N)
+for i in $(seq 1 15); do
+  tadb exec-out screencap -p > "$OUT/lc-t$(printf %02d $i).png" 2>/dev/null
+  say "T$i ms=$(( $(date +%s%3N) - T0 )) bytes=$(stat -c%s "$OUT/lc-t$(printf %02d $i).png" 2>/dev/null || echo 0)"
+done
+
 # cold start measured, not described: poll until the scene's own tabs are on screen
 COLD0=$(date +%s)
 READY=0
@@ -117,6 +125,8 @@ say "DISPLAYED $(tadb logcat -d | grep -m2 -E 'Displayed com.omegasong.lampbook'
 tadb logcat -d -v brief > "$OUT/logcat.txt" 2>/dev/null
 say "LOGCAT bytes=$(stat -c%s "$OUT/logcat.txt" 2>/dev/null || echo 0)"
 say "FATAL $(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt")"
+say "LAMPBOOK_LOGS $(grep -o 'LAMPBOOK_[A-Z_]* [^"]\{0,80\}' "$OUT/logcat.txt" | head -20 | tr '\n' '|')"
+say "CONSOLE_FIRST $(grep -m6 -o 'chromium: \[INFO:CONSOLE[^\"]*' "$OUT/logcat.txt" | tr '\n' '|' | head -c 600)"
 say "CRASH $(grep -c -iE 'onRenderProcessGone|Renderer process' "$OUT/logcat.txt")"
 
 cd $GITHUB_WORKSPACE
