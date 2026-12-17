@@ -237,6 +237,15 @@ shot "$OUT/a-01-gate.png"; say "TEXTS ar-gate: $(texts)"
 tick_all; sleep 2; shot "$OUT/a-02-ticked.png"
 tap_text "I agree and start" || tap_text "أوافق" || tap_primary; sleep 9; shot "$OUT/a-03-after-gate.png"; say "TEXTS ar-after-gate: $(texts)"
 tap_text "التالي" || tap_text "Next" || tap_text "متابعة" || tap_primary; sleep 8; shot "$OUT/a-04-next.png"; say "TEXTS ar-next: $(texts)"
+
+# Deleting a guide profile must not take other people's replies with it
+# (db/20261217-soft-delete-posts.sql). The tombstone post is the newest one in the feed.
+tap_text "المجتمع" || tap_text "Community"; sleep 6
+shot "$OUT/a-05-community.png"; say "TEXTS ar-community: $(texts)"
+if texts | grep -q "المنشور ده اتمسح"; then say "PASS ar deleted post shows the tombstone"; else say "FAIL ar deleted post shows the tombstone"; fi
+tap_text "الردود"; sleep 5
+shot "$OUT/a-06-replies.png"; say "TEXTS ar-replies: $(texts)"
+if texts | grep -q "TEST reply by someone else"; then say "PASS ar the other person's reply is still visible"; else say "FAIL ar the other person's reply is still visible"; fi
 say "AR FG: $(fgact)"
 
 tadb logcat -d > "$OUT/eg-tour-logcat.txt" 2>/dev/null
