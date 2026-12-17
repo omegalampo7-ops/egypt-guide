@@ -58,16 +58,24 @@ tap_text "الإنجازات"; sleep 6
 shot "$OUT/demo-01-cabinet.png"; say "TEXTS1 $(texts)"
 tadb shell input tap 540 980 </dev/null; say "TAP treasure 540 980"; sleep 8
 shot "$OUT/demo-02-treasure.png"; say "TEXTS2 $(texts)"
-tadb shell input tap 547 2181 </dev/null; say "TAP video 547 2181"; sleep 12
-shot "$OUT/demo-03-video.png"; say "TEXTS3 $(texts)"
+# خد الإنجاز الأول (زرار يمين الشريط السفلي) عشان الخزانة تبان فيها إنجاز مفتوح
+tadb shell input tap 863 2171 </dev/null; say "TAP take-achievement 863 2171"; sleep 5
+shot "$OUT/demo-03-achievement.png"; say "TEXTS3 $(texts)"
+# بعدها الفيديو
+tadb shell input tap 563 2171 </dev/null; say "TAP video 563 2171"; sleep 6
+shot "$OUT/demo-04-player.png"; say "TEXTS4 $(texts)"
+# زرار التشغيل في نص البوستر
+tadb shell input tap 541 1202 </dev/null; say "TAP play 541 1202"; sleep 14
+shot "$OUT/demo-05-playing.png"; say "TEXTS5 $(texts)"
 wait $RECPID
 tadb pull /sdcard/lb-demo.mp4 "$OUT/lb-demo.mp4" >/dev/null 2>&1
 say "VIDEO bytes=$(stat -c%s "$OUT/lb-demo.mp4" 2>/dev/null || echo 0)"
 
 # خانة تطبيقاتنا
 tadb shell input keyevent 4 </dev/null; sleep 3
-tap_text "تطبيقاتنا"; sleep 4
-shot "$OUT/demo-04-apps.png"; say "TEXTS4 $(texts)"
+tap_text "تطبيقات" 4 || tadb shell input tap 1009 196
+sleep 3
+shot "$OUT/demo-06-apps.png"; say "TEXTS6 $(texts)"
 say "DEMO DONE"
 
 cd $GITHUB_WORKSPACE
