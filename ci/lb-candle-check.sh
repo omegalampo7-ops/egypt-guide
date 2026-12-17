@@ -77,8 +77,14 @@ tap_text "الإنجازات"; sleep 6
 shot "$OUT/lc-02-cabinet.png"; say "TEXTS2 $(texts)"
 # what a locked treasure does when it is pressed: this is the honest answer to "press it and the
 # video opens"
-tadb shell input tap 540 980 </dev/null; sleep 5
-shot "$OUT/lc-03-cabinet-tap.png"; say "TEXTS3 $(texts)"
+tadb shell input tap 540 980 </dev/null; sleep 6
+shot "$OUT/lc-03-candle-model.png"; say "TEXTS3 $(texts)"
+# the card's own الفيديو button: does it really open the channel video
+tap_text "الفيديو"; sleep 7
+shot "$OUT/lc-03b-video.png"; say "TEXTS3b $(texts)"
+say "RESUMED_AFTER_VIDEO $(tadb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'topResumedActivity|mResumedActivity' | tr -s ' ')"
+say "VIDEO_INTENT $(tadb shell dumpsys activity intents 2>/dev/null | grep -m1 -o 'https://[^ ]*youtu[^ ]*' | head -c 120)"
+tadb shell input keyevent 4 </dev/null; sleep 3
 tap_text "إغلاق" >/dev/null 2>&1 || tadb shell input tap 68 719 </dev/null; sleep 3
 
 tap_text "الجوار"; sleep 7
@@ -95,11 +101,11 @@ if tap_text "شاهد"; then sleep 5; shot "$OUT/lc-07b-watch.png"; say "TEXTS7b
 tadb shell am force-stop $PKG >/dev/null 2>&1; sleep 3
 tadb logcat -c >/dev/null 2>&1
 WARM0=$(date +%s)
-tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+tadb shell am start -n $PKG/.Main > "$OUT/warmstart.txt" 2>&1
 sleep 4
 tap_text "Allow" >/dev/null 2>&1
 WREADY=0
-for i in $(seq 1 40); do
+for i in $(seq 1 60); do
   if texts | grep -q "الجوار"; then WREADY=1; break; fi
   sleep 2
 done
