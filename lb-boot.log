@@ -1,0 +1,9 @@
+APK bytes=21991933 sha256=d0bd2745254c2750e36c129d0c169bbe7fbf942f6176628bdf9bbbe441c17c48 stamp=window.__lbBuild='00926b12';window.__lbDebug=false;
+INSTALL Performing Streamed Install Success 
+COLD_START_MS=36877 ready=1
+SHOT lb-frame.png bytes=372579
+SHOT lb-frame-sun.png bytes=380888
+BOOTBREAK LBCON BOOTBREAK scene_ms=787 input+resize_ms=475 to_scene_ms=10954 @459 http://127.0.0.1:42977/js/app.js
+DBG LBCON DBG build=00926b12 renderer=515x590 cssCanvas=412x472@120 stage=412x472@120 aspect=0.873 earth=inScene:true geoR=0.026 scale=6.88 vis=true mat=MeshBasicMaterial op=1 map=1 camR=4.77 near=0.0057 far=900 calls=16 tris=19856 @466 http://127.0.0.1:42977/js/app.js
+TEXTS LampBook — النظام الشمسي|LampBook|النظام الشمسي · تحكّم في الزمن بنفسك|خيارات|الإنجازات|إيقاف الموسيقى|المزيد من التابات|النظام الشمسي|الجوار|المجرات|الفضاء السحيق|محاكيات|الأحجام|المركبات والبشر|بنحضّر النظام الشمسي…|الشمس|عطارد|الزهرة|الأرض|المريخ|عرض تقريبي: المسافات والأحجام مكبّرة.|اسحب بإصبعك لتدوير المشهد · دوس على كوكب|قناة LampBook|⏸|×٠٫٥|الشمس|عطارد|الزهرة|الأرض|المريخ|المشتري|زحل|أورانوس|نبتون|القمر|آيو|أوروبا|جانيميد|كاليستو|تيتان|إنسيلادوس|ترايتون|شارون|بلوتو|سيريس|إيريس|هاوميا|ماكيماكي|عرض مضغوط: المسافات والأحجام مكبّرة · «المقياس» للوضع الحقيقي|الأحجام الحقيقية ←|▶ القناة على يوتيوب|خرائط الكواكب: Solar System Scope (solarsystemscope.com/textures) — CC BY ٤٫٠، مبنية على بيانات ناسا.|المصادر والصور: |خرائط الكواكب (تكستشرات equirectangular) — Solar System Scope — CC BY ٤٫٠، مبنية على بيانات ناسا| · |حقائق الأجسام — NASA Science| · |خريطة النجوم (Deep Star Maps ٢٠٢٠) — NASA SVS — ملك عام| · |صور المجرات والسدم والنجوم — NASA / JPL-Caltech / STScI — ملك عام|&#10;|المسافات مرسومة بمعادلة تقريب (المسافة ∝ نصف قطر المدار^٠٫٥٥)، والأحجام مكبّرة للنسبة عشان تبان (نصف القطر ∝ نصف القطر الحقيقي^٠٫٣٣). الأرقام الحقيقية مكتوبة تحت كل جسم.|الموسيقى: «Spacious» — Indieteur · رخصة CC0 (مِلك عام) · |OpenGameArt|
+FATAL 0
