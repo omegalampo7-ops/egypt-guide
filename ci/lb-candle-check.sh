@@ -72,27 +72,24 @@ COLD=$(( $(date +%s) - COLD0 ))
 say "COLD_START_SECONDS=$COLD ready=$READY"
 shot "$OUT/lc-01-loaded.png"; say "TEXTS1 $(texts)"
 
-# the candle lives on the Moon's surface at Mare Tranquillitatis (treasures.js: candle-moon)
-tap_text "سافر إلى"; sleep 6
-shot "$OUT/lc-02-travel.png"; say "TEXTS2 $(texts)"
+# the candle lives on the Moon at Mare Tranquillitatis (treasures.js: candle-moon)
+tap_text "الإنجازات"; sleep 6
+shot "$OUT/lc-02-cabinet.png"; say "TEXTS2 $(texts)"
+# what a locked treasure does when it is pressed: this is the honest answer to "press it and the
+# video opens"
+tadb shell input tap 540 980 </dev/null; sleep 5
+shot "$OUT/lc-03-cabinet-tap.png"; say "TEXTS3 $(texts)"
+tap_text "إغلاق" >/dev/null 2>&1 || tadb shell input tap 68 719 </dev/null; sleep 3
 
+tap_text "الجوار"; sleep 7
+shot "$OUT/lc-04-neighborhood.png"; say "TEXTS4 $(texts)"
 tap_text "القمر"; sleep 8
-shot "$OUT/lc-03-moon.png"; say "TEXTS3 $(texts)"
-
-tap_text "الإنجازات"; sleep 5
-shot "$OUT/lc-03b-ach.png"; say "TEXTS3b $(texts)"
-
-# a tap in the middle of the scene selects what is under the finger
-tadb shell input tap 540 1000 </dev/null; sleep 5
-shot "$OUT/lc-04-tap.png"; say "TEXTS4 $(texts)"
-
-# the app's own hint says dragging rotates and tapping a planet picks it; a second tap after the
-# camera has moved is what reaches a surface element
-tadb shell input tap 540 950 </dev/null; sleep 5
-shot "$OUT/lc-05-tap2.png"; say "TEXTS5 $(texts)"
-
-if tap_text "شمعة"; then sleep 5; shot "$OUT/lc-06-candle.png"; say "TEXTS6 $(texts)"; fi
-if tap_text "شاهد"; then sleep 5; shot "$OUT/lc-07-watch.png"; say "TEXTS7 $(texts)"; fi
+shot "$OUT/lc-05-moon.png"; say "TEXTS5 $(texts)"
+tadb shell input tap 540 1000 </dev/null; sleep 6
+shot "$OUT/lc-06-moon-tap.png"; say "TEXTS6 $(texts)"
+tadb shell input swipe 540 1400 540 700 300 </dev/null; sleep 5
+shot "$OUT/lc-07-zoom.png"; say "TEXTS7 $(texts)"
+if tap_text "شاهد"; then sleep 5; shot "$OUT/lc-07b-watch.png"; say "TEXTS7b $(texts)"; fi
 
 # warm start on the same install, measured the same way
 tadb shell am force-stop $PKG >/dev/null 2>&1; sleep 3
