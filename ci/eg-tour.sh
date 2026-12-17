@@ -15,6 +15,9 @@
 #  - pressing BACK exits the app, so the walk never uses keyevent 4;
 #  - the app must be checked in Arabic too, because its audience is Egyptian.
 set +e
+# One-question tours switch the harness to a short script: ci/softdelete-only asks only whether a
+# deleted post keeps other people's replies.
+if [ -f ci/softdelete-only ]; then ADB="${ADB:-adb}" GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash ci/softdelete-proof.sh; echo "SOFTDELETE DONE" >&3; exit 0; fi
 PKG=com.egyptguide.app
 ADB="${ADB:-adb}"
 OUT=/tmp/shots; mkdir -p "$OUT"
