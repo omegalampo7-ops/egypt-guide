@@ -740,13 +740,13 @@
     // المدارات في عنصرين: الداخلي (عطارد→المريخ) والخارجي — الخارجي بيظهر بس لما تبعد
     if (_orbitPts.length) {
       var _og = new THREE.BufferGeometry().setFromPoints(_orbitPts);
-      var _ol = new THREE.LineSegments(_og, new THREE.LineBasicMaterial({ color: 0x2b3566 }));
+      var _ol = new THREE.LineSegments(_og, new THREE.LineBasicMaterial({ color: 0x6d86d6, transparent: true, opacity: 0.5 }));
       scene.add(_ol);
       orbitLines.push(_ol);
     }
     if (_orbitPtsOuter.length) {
       var _og2 = new THREE.BufferGeometry().setFromPoints(_orbitPtsOuter);
-      orbitOuter = new THREE.LineSegments(_og2, new THREE.LineBasicMaterial({ color: 0x232b52 }));
+      orbitOuter = new THREE.LineSegments(_og2, new THREE.LineBasicMaterial({ color: 0x5a6fae, transparent: true, opacity: 0.35 }));
       scene.add(orbitOuter);
       orbitLines.push(orbitOuter);
     }
