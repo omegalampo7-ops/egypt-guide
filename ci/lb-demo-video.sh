@@ -60,12 +60,19 @@ shot "$OUT/demo-01-cabinet.png"; say "TEXTS1 $(texts)"
 tadb shell input tap 540 990 </dev/null; say "TAP first treasure row"; sleep 7
 shot "$OUT/demo-02-card.png"
 # خد الإنجاز (يمين تحت) بعدين الفيديو (شمال تحت)
-tadb shell input tap 786 2168 </dev/null; say "TAP claim"; sleep 4
+tadb shell input tap 786 2168 </dev/null; say "TAP claim"; sleep 5; tadb shell input tap 786 2168 </dev/null; sleep 3
 shot "$OUT/demo-03-claimed.png"
-tadb shell input tap 272 2168 </dev/null; say "TAP video"; sleep 6
+tadb shell input tap 272 2168 </dev/null; say "TAP video"; sleep 7; tadb shell input tap 272 2168 </dev/null; sleep 7
 shot "$OUT/demo-04-player.png"
 tadb shell input tap 541 1202 </dev/null; say "TAP play"; sleep 15
 shot "$OUT/demo-05-playing.png"; say "TEXTS5 $(texts)"
+# وقّف التسجيل واسحبه — السطرين دول كانوا اتشالوا في إعادة الكتابة والـmp4 ضاع
+tadb shell pkill -INT screenrecord >/dev/null 2>&1
+wait $RECPID 2>/dev/null
+sleep 2
+tadb pull /sdcard/lb-demo.mp4 "$OUT/lb-demo.mp4" >/dev/null 2>&1
+say "VIDEO bytes=$(stat -c%s "$OUT/lb-demo.mp4" 2>/dev/null || echo 0)"
+[ "$(stat -c%s "$OUT/lb-demo.mp4" 2>/dev/null || echo 0)" -gt 100000 ] || say "VIDEO-FAIL recorder produced nothing"
 # خانة تطبيقاتنا
 tadb shell input keyevent 4 </dev/null; sleep 3
 tap_text "تطبيقات" 4 || tadb shell input tap 1009 196
