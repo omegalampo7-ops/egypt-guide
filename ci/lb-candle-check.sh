@@ -96,12 +96,13 @@ say "VIEW_INTENT $(grep -m3 -iE 'START u0.*(VIEW|youtube)' "$OUT/logcat-video.tx
 
 # warm start on the same install, measured the same way
 tadb shell am force-stop $PKG >/dev/null 2>&1; sleep 3
-tadb shell am start -n $PKG/.Main > "$OUT/warmstart.txt" 2>&1
+# المؤقّت يبدأ قبل أمر التشغيل نفسه، والتشغيل بـmonkey (نفس الطريقة اللي بتشتغل في البارد)
 W0=$(date +%s%3N)
+tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > "$OUT/warmstart.txt" 2>&1
 WREADY=0
-for i in $(seq 1 60); do
+for i in $(seq 1 25); do
   if texts | grep -q "الجوار"; then WREADY=1; break; fi
-  sleep 2
+  sleep 1
 done
 say "WARM_START_MS=$(( $(date +%s%3N) - W0 )) ready=$WREADY"
 shot "$OUT/lc-05-warm.png"
