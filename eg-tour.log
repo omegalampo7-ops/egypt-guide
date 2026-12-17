@@ -1,0 +1,73 @@
+TOUR start 02:20:53
+DEVICES: List of devices attached emulator-5554	device  
+BOOT completed=1 sdk=34
+APK TAG: latest-apk
+APK bytes=121780218 sha256=a3d431af6a5d7cad
+INSTALL: Performing Streamed Install Success 
+PKG listed: 1
+AMSTART: Starting: Intent { cmp=com.egyptguide.app/com.egyptguide.MainActivity } Status: ok LaunchState: COLD Activity: com.egyptguide.app/com.egyptguide.MainActivity TotalTime: 4351 WaitTime: 4365 Complete 
+FG: topResumedActivity=ActivityRecord{3539bee u0 com.egyptguide.app/com.egyptguide.MainActivity t8}
+FOREGROUND ok - the app is on screen
+SHOT e-01-gate.png bytes=172196
+TEXTS gate: Before you start|⁨Egypt Guide connects you with tourist guides⁩. ⁨To do that we collect your name⁩, ⁨your phone number and your trip details⁩, ⁨and the guide sees them after accepting your request⁩. ⁨The data is stored outside Egypt⁩, ⁨on Supabase hosting⁩. ⁨We do not store national ID card images or licence images⁩.|⁨I agree to the Terms of Use⁩ (⁨version⁩ 1.3).|⁨I agree to the Privacy Policy⁩ (⁨version⁩ 1.2).|⁨I agree that my data is transferred and stored outside Egypt⁩, ⁨hosted on Supabase⁩, ⁨and that the app shows ads through Google AdMob⁩.|I agree and start|Terms of Use|Privacy Policy|Terms and privacy (public copy)|I do not agree|Version ⁦0.4.1 (212)⁩|
+AGREE ROWS: 3
+TICK at 473,853
+TICK at 479,964
+TICK at 566,1138
+SHOT e-02-gate-ticked.png bytes=173768
+TAP 'I agree and start' at 540 1333
+SHOT e-03-after-gate.png bytes=167710
+TEXTS after-gate: Language / اللغة|العربية  (ar)|English  (en)|Deutsch  (de)|Español  (es)|Français  (fr)|Italiano  (it)|Português  (pt)|Türkçe  (tr)|Русский  (ru)|中文  (zh)|OK|
+SHOT e-04-relaunch.png bytes=20904
+TEXTS relaunch: 
+TAP 'دليل' NOT FOUND
+TAP 'مرشد' NOT FOUND
+TAP 'Directory' NOT FOUND
+TAP 'Guides' NOT FOUND
+SHOT e-05-catalog.png bytes=20844
+TEXTS catalog: 
+TAP 'القاهرة' NOT FOUND
+TAP 'Cairo' NOT FOUND
+SHOT e-06-filter.png bytes=20844
+TEXTS filter: 
+TAP 'أنا مرشد' NOT FOUND
+TAP 'سجّل' NOT FOUND
+TAP 'I am a guide' NOT FOUND
+TAP 'Register' NOT FOUND
+SHOT e-07-register.png bytes=20844
+TEXTS register: 
+TAP 'عن التطبيق' NOT FOUND
+TAP 'المزيد' NOT FOUND
+TAP 'About' NOT FOUND
+TAP 'Settings' NOT FOUND
+SHOT e-08-about.png bytes=21573
+TEXTS about: 
+TAP 'Community' NOT FOUND
+SHOT e-09-community.png bytes=21573
+TEXTS en-community: 
+FAIL en deleted post shows the tombstone
+TAP 'Replies' NOT FOUND
+SHOT e-10-replies.png bytes=21573
+TEXTS en-replies: 
+FAIL en the other person's reply is still visible
+EN FG: topResumedActivity=ActivityRecord{65c3811 u0 com.egyptguide.app/com.egyptguide.MainActivity t9}
+AR PASS start
+AR LOCALE: ar-EG
+SHOT a-01-gate.png bytes=179236
+TEXTS ar-gate: قبل ما تبدأ|«مرشد مصر» يوصلك بمرشدين سياحيين. ولكي نتمكن من ذلك نجمع اسمك ورقم هاتفك وتفاصيل رحلتك، ويراها المرشد بعد قبول طلبك. وتُخزَّن البيانات خارج مصر، على خدمة استضافة ⁨Supabase⁩. ولا نخزّن صور بطاقة الرقم القومي ولا صور الرخصة.|أوافق على شروط الاستخدام (نسخة ١٫٣).|أوافق على سياسة الخصوصية (نسخة ١٫٢).|أوافق على نقل بياناتي وتخزينها خارج مصر، والاستضافة على خدمة ⁨Supabase⁩، والإعلانات عبر خدمة ⁨Google AdMob⁩.|أوافق وأبدأ|شروط الاستخدام|سياسة الخصوصية|الشروط وسياسة الخصوصية (نسخة عامة)|غير موافق|الإصدار ⁦0.4.1 (212)⁩|
+AGREE ROWS: 3
+TICK at 692,739
+TICK at 685,850
+TICK at 514,993
+SHOT a-02-ticked.png bytes=180019
+TAP 'I agree and start' NOT FOUND
+TAP 'أوافق' at 692 739
+SHOT a-03-after-gate.png bytes=179401
+TEXTS ar-after-gate: قبل ما تبدأ|«مرشد مصر» يوصلك بمرشدين سياحيين. ولكي نتمكن من ذلك نجمع اسمك ورقم هاتفك وتفاصيل رحلتك، ويراها المرشد بعد قبول طلبك. وتُخزَّن البيانات خارج مصر، على خدمة استضافة ⁨Supabase⁩. ولا نخزّن صور بطاقة الرقم القومي ولا صور الرخصة.|أوافق على شروط الاستخدام (نسخة ١٫٣).|أوافق على سياسة الخصوصية (نسخة ١٫٢).|أوافق على نقل بياناتي وتخزينها خارج مصر، والاستضافة على خدمة ⁨Supabase⁩، والإعلانات عبر خدمة ⁨Google AdMob⁩.|أوافق وأبدأ|شروط الاستخدام|سياسة الخصوصية|الشروط وسياسة الخصوصية (نسخة عامة)|غير موافق|الإصدار ⁦0.4.1 (212)⁩|
+TAP 'التالي' NOT FOUND
+TAP 'Next' NOT FOUND
+TAP 'متابعة' NOT FOUND
+PRIMARY NOT FOUND
+SHOT a-04-next.png bytes=179365
+TEXTS ar-next: قبل ما تبدأ|«مرشد مصر» يوصلك بمرشدين سياحيين. ولكي نتمكن من ذلك نجمع اسمك ورقم هاتفك وتفاصيل رحلتك، ويراها المرشد بعد قبول طلبك. وتُخزَّن البيانات خارج مصر، على خدمة استضافة ⁨Supabase⁩. ولا نخزّن صور بطاقة الرقم القومي ولا صور الرخصة.|أوافق على شروط الاستخدام (نسخة ١٫٣).|أوافق على سياسة الخصوصية (نسخة ١٫٢).|أوافق على نقل بياناتي وتخزينها خارج مصر، والاستضافة على خدمة ⁨Supabase⁩، والإعلانات عبر خدمة ⁨Google AdMob⁩.|أوافق وأبدأ|شروط الاستخدام|سياسة الخصوصية|الشروط وسياسة الخصوصية (نسخة عامة)|غير موافق|الإصدار ⁦0.4.1 (212)⁩|
+AR FG: topResumedActivity=ActivityRecord{5107ad u0 com.egyptguide.app/com.egyptguide.MainActivity t7}

@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.egyptguide.app/com.egyptguide.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.egyptguide.app/com.egyptguide.MainActivity
+TotalTime: 4351
+WaitTime: 4365
+Complete
