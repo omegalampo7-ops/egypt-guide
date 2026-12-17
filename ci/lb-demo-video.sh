@@ -56,21 +56,16 @@ say "RECORDING start"
 
 tap_text "الإنجازات"; sleep 6
 shot "$OUT/demo-01-cabinet.png"; say "TEXTS1 $(texts)"
-tadb shell input tap 540 980 </dev/null; say "TAP treasure 540 980"; sleep 8
-shot "$OUT/demo-02-treasure.png"; say "TEXTS2 $(texts)"
-# خد الإنجاز الأول (زرار يمين الشريط السفلي) عشان الخزانة تبان فيها إنجاز مفتوح
-tadb shell input tap 863 2171 </dev/null; say "TAP take-achievement 863 2171"; sleep 5
-shot "$OUT/demo-03-achievement.png"; say "TEXTS3 $(texts)"
-# بعدها الفيديو
-tadb shell input tap 563 2171 </dev/null; say "TAP video 563 2171"; sleep 6
-shot "$OUT/demo-04-player.png"; say "TEXTS4 $(texts)"
-# زرار التشغيل في نص البوستر
-tadb shell input tap 541 1202 </dev/null; say "TAP play 541 1202"; sleep 14
+# أول صف في الخزانة = كنز الشمعة
+tadb shell input tap 540 990 </dev/null; say "TAP first treasure row"; sleep 7
+shot "$OUT/demo-02-card.png"
+# خد الإنجاز (يمين تحت) بعدين الفيديو (شمال تحت)
+tadb shell input tap 786 2168 </dev/null; say "TAP claim"; sleep 4
+shot "$OUT/demo-03-claimed.png"
+tadb shell input tap 272 2168 </dev/null; say "TAP video"; sleep 6
+shot "$OUT/demo-04-player.png"
+tadb shell input tap 541 1202 </dev/null; say "TAP play"; sleep 15
 shot "$OUT/demo-05-playing.png"; say "TEXTS5 $(texts)"
-wait $RECPID
-tadb pull /sdcard/lb-demo.mp4 "$OUT/lb-demo.mp4" >/dev/null 2>&1
-say "VIDEO bytes=$(stat -c%s "$OUT/lb-demo.mp4" 2>/dev/null || echo 0)"
-
 # خانة تطبيقاتنا
 tadb shell input keyevent 4 </dev/null; sleep 3
 tap_text "تطبيقات" 4 || tadb shell input tap 1009 196
@@ -80,10 +75,10 @@ say "DEMO DONE"
 
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
-git checkout --orphan lc-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+git checkout --orphan demo-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
 cp "$OUT"/demo-*.png . 2>/dev/null
 cp "$OUT"/lb-demo.mp4 . 2>/dev/null
 cp "$LOG" lb-demo.log.txt . 2>/dev/null
 git add -A; git commit -qm "lampbook demo video + apps tab" >/dev/null 2>&1
-git push -f origin lc-out > "$OUT/push.log" 2>&1
+git push -f origin demo-out > "$OUT/push.log" 2>&1
 say "PUSH $(tail -c 200 "$OUT/push.log")"
