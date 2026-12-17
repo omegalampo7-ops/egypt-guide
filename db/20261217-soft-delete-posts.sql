@@ -16,6 +16,9 @@
 -- the author's own key, as before.
 
 alter table public.posts add column if not exists deleted_at timestamptz;
+-- The words and the photo are removed from the row itself, not only hidden by a filter: a deleted
+-- post keeps no content. body was NOT NULL, so it has to allow null before it can be emptied that way.
+alter table public.posts alter column body drop not null;
 create index if not exists posts_deleted_idx on public.posts(deleted_at) where deleted_at is not null;
 
 -- Direct table reads never see a deleted post; the list functions below decide what to show.
@@ -59,7 +62,7 @@ $f$;
 create or replace function public.delete_own_post(p_post uuid, p_key text) returns void
 language plpgsql security definer set search_path = public as $f$
 begin
-  update public.posts set deleted_at = now(), body = '', photo = null
+  update public.posts set deleted_at = now(), body = null, photo = null
   where id = p_post and author_key = p_key and deleted_at is null;
 end $f$;
 
@@ -78,7 +81,7 @@ begin
   get diagnostics ncancel = row_count;
   update public.bookings set guide_id = null, rating = null, review = null where guide_id = p_guide;
   get diagnostics nb = row_count;
-  update public.posts set deleted_at = now(), body = '', photo = null
+  update public.posts set deleted_at = now(), body = null, photo = null
     where author_key = v_key and deleted_at is null;
   get diagnostics np = row_count;
   delete from public.guides where id = p_guide; get diagnostics ng = row_count;

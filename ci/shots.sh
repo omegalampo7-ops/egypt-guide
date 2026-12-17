@@ -1664,6 +1664,22 @@ pin_tap REGION
 zoom_to 12.5 CITY map-zoom-city.png
 pin_tap CITY
 tap "المجتمع" || true; sleep 6; shot $OUT/raw-community-ar.png; pause_for_view
+# Deleting a guide profile must not take other people's replies with it
+# (db/20261217-soft-delete-posts.sql). The tombstone post is the newest in the feed.
+dump_ui $OUT/community-softdelete-ar.xml || true
+if grep -qF "المنشور ده اتمسح" $OUT/community-softdelete-ar.xml 2>/dev/null; then
+  echo "PASS ar deleted post shows the tombstone" >> $OUT/tour.log
+else
+  echo "FAIL ar deleted post shows the tombstone" >> $OUT/tour.log
+fi
+tap "الردود" || true; sleep 4; shot $OUT/community-softdelete-replies-ar.png
+dump_ui $OUT/community-softdelete-replies-ar.xml || true
+if grep -qF "TEST reply by someone else" $OUT/community-softdelete-replies-ar.xml 2>/dev/null; then
+  echo "PASS ar the other person's reply is still visible" >> $OUT/tour.log
+else
+  echo "FAIL ar the other person's reply is still visible" >> $OUT/tour.log
+fi
+$ADB shell input keyevent 4; sleep 2
 tap "منشور جديد" || true; sleep 4; shot $OUT/raw-composer-ar.png
 $ADB shell uiautomator dump /sdcard/scp.xml >/dev/null 2>&1; $ADB shell cat /sdcard/scp.xml > $OUT/screen-raw-composer-ar.xml 2>&1
 $ADB shell input keyevent 4; sleep 2
