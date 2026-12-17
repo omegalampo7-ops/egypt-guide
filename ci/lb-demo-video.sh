@@ -57,7 +57,7 @@ say "RECORDING start"
 tap_text "الإنجازات"; sleep 6
 shot "$OUT/demo-01-cabinet.png"; say "TEXTS1 $(texts)"
 # أول صف في الخزانة = كنز الشمعة
-tadb shell input tap 540 990 </dev/null; say "TAP first treasure row"; sleep 7
+tadb shell input tap 540 878 </dev/null; say "TAP first treasure row"; sleep 7
 shot "$OUT/demo-02-card.png"
 # خد الإنجاز (يمين تحت) بعدين الفيديو (شمال تحت)
 tadb shell input tap 786 2168 </dev/null; say "TAP claim"; sleep 5; tadb shell input tap 786 2168 </dev/null; sleep 3
