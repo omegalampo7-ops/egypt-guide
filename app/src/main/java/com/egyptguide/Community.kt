@@ -67,15 +67,25 @@ fun PostCard(p: Post, own: Boolean, onReply: () -> Unit, onReport: () -> Unit, o
         }
         KindChip(p.kind)
       }
-      Text(p.body, fontSize = 15.sp)
+      // A post whose author deleted it keeps the row so the replies under it stay readable; the
+      // server sends an empty body for it. It is shown as a tombstone, with no reply or delete.
+      val gone = p.body.isBlank()
+      if (gone) {
+        Text(t("This post was deleted. The replies are kept.", "المنشور ده اتمسح. الردود اللي تحته محفوظة."),
+          fontSize = 14.sp, color = Color.Gray, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+      } else {
+        Text(p.body, fontSize = 15.sp)
+      }
       p.photo?.let { b64 ->
         val bmp = remember(b64) { decodePhoto(b64) }
         if (bmp != null) Image(bmp.asImageBitmap(), null, Modifier.fillMaxWidth().heightIn(max = 220.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
       }
       Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         TextButton(onClick = onReply) { Text(t("Replies", "الردود"), fontSize = 13.sp) }
-        TextButton(onClick = onReport) { Text(t("Report", "بلاغ"), fontSize = 13.sp, color = Color(0xFFB00020)) }
-        if (own) TextButton(onClick = onDelete) { Text(t("Delete", "امسح"), fontSize = 13.sp, color = Color.Gray) }
+        if (!gone) {
+          TextButton(onClick = onReport) { Text(t("Report", "بلاغ"), fontSize = 13.sp, color = Color(0xFFB00020)) }
+          if (own) TextButton(onClick = onDelete) { Text(t("Delete", "امسح"), fontSize = 13.sp, color = Color.Gray) }
+        }
       }
     }
   }
