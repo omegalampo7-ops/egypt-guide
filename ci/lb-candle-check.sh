@@ -55,7 +55,11 @@ done
 tadb uninstall $PKG >/dev/null 2>&1
 tadb install -r "$APK" > "$OUT/install.txt" 2>&1
 say "INSTALL $(tr '\n' ' ' < "$OUT/install.txt" | tail -c 160)"
+# the notification prompt is a system dialog that covers the scene and eats every tap
+tadb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > "$OUT/start.txt" 2>&1
+sleep 4
+tap_text "Allow" >/dev/null 2>&1
 say "START $(tr '\n' ' ' < "$OUT/start.txt" | tail -c 120)"
 # cold start measured, not described: poll until the scene's own tabs are on screen
 COLD0=$(date +%s)
@@ -95,6 +99,8 @@ tadb shell am force-stop $PKG >/dev/null 2>&1; sleep 3
 tadb logcat -c >/dev/null 2>&1
 WARM0=$(date +%s)
 tadb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 4
+tap_text "Allow" >/dev/null 2>&1
 WREADY=0
 for i in $(seq 1 40); do
   if texts | grep -q "الجوار"; then WREADY=1; break; fi
