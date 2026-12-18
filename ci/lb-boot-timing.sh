@@ -21,7 +21,9 @@ $ADB logcat -d -v time -s LBTIME > "$OUT/lb-time.log" 2>/dev/null
 say "LBTIME LINES $(wc -l < "$OUT/lb-time.log")"
 grep -o "LBTIME.*" "$OUT/lb-time.log" | head -12 | tee -a "$OUT/lb-boot.log"
 # نوع الـGPU: swiftshader معناها الأرقام دي مش دليل على موبايل حقيقي
-$ADB shell dumpsys SurfaceFlinger 2>/dev/null | grep -iE "GLES|Vendor" | head -3 | tee -a "$OUT/lb-boot.log"
+say "EGL $( $ADB shell getprop ro.hardware.egl 2>/dev/null | tr -d "\r" )"
+say "QEMU $( $ADB shell getprop ro.kernel.qemu 2>/dev/null | tr -d "\r" )"
+say "GLES $( $ADB shell dumpsys SurfaceFlinger 2>/dev/null | grep -iE "GLES" | head -1 | tr -d "\r" )"
 
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
