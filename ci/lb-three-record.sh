@@ -40,7 +40,7 @@ record com.omegalampo.hadouta hadouta
 cd $GITHUB_WORKSPACE
 git config user.name ci; git config user.email ci@example.com
 git checkout --orphan rec-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
-cp "$OUT"/*.png "$OUT"/*.mp4 "$OUT/rec.log" . 2>/dev/null
+cp "$OUT"/*.png "$OUT"/*.mp4 "$OUT"/*.txt "$OUT/rec.log" . 2>/dev/null
 git add -A; git commit -qm "three app recordings" >/dev/null 2>&1
 git push -f origin rec-out > "$OUT/push.log" 2>&1
 say "PUSH $(tail -c 120 "$OUT/push.log")"
