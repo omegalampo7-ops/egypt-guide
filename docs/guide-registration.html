@@ -94,6 +94,7 @@ button.btn[disabled]{opacity:.6;cursor:default}
 .keybox code{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;direction:ltr;word-break:break-all}
 .keybox button{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--gold);background:#fff;color:var(--gold-dark);border-radius:10px;padding:8px 12px;cursor:pointer}
 @media(max-width:700px){.two{grid-template-columns:1fr}}
+.badge{display:inline-block;background:#eaf5ee;color:var(--ok,#1b6b3a);border-radius:999px;padding:2px 10px;font-size:12px;margin-inline-start:8px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -197,6 +198,21 @@ button.btn[disabled]{opacity:.6;cursor:default}
     <div id="gdone" class="done" hidden></div>
   </form>
   <div id="gstate" class="note" hidden style="margin-top:16px"></div>
+
+  <div class="note" style="margin-top:18px">
+    بعد ما تبعت ملفك، هنراجع اكتمال البيانات ورقم الرخصة قبل ظهور الملف. مدة المراجعة غير محددة حاليًا. بعد الموافقة، يظهر ملفك بالبيانات التي وافقت على عرضها. السائح يرسل طلب رحلة من التطبيق، ورقم تواصلك لا يظهر له إلا بعد قبولك للطلب.
+  </div>
+
+  <div class="note" style="margin-top:12px">
+    <strong>شكل ملفك بعد المراجعة</strong>
+    <p style="margin:8px 0 0">بنطلب رقم الرخصة لمراجعة ملفك قبل ظهوره؛ الرقم نفسه لا يظهر للسائح.</p>
+    <div class="card" style="margin-top:12px">
+      <span class="badge">تمت مراجعة الملف</span>
+      <p style="margin:10px 0 0;font-weight:700">[الاسم] · [المدينة] · [اللغات] · [السعر اليومي]</p>
+      <p style="margin:10px 0 0"><span class="btn secondary" aria-hidden="true">اطلب رحلة</span></p>
+      <p style="margin:6px 0 0;font-size:12px;opacity:.75">معاينة توضيحية — مش بيانات مرشد حقيقي.</p>
+    </div>
+  </div>
 </section>
 
 <section aria-labelledby="benefits">
@@ -227,7 +243,11 @@ button.btn[disabled]{opacity:.6;cursor:default}
 
 <section class="note" aria-label="إقرار نقل البيانات خارج مصر" style="border-color:#b3261e;background:#fff4f2">
   <strong>إقرار صريح مطلوب قبل التسجيل</strong>
+  <p style="margin:8px 0 0">بيانات ملفك تُخزَّن على خوادم خارج مصر. اقرأ الإقرار الكامل قبل الموافقة.</p>
+  <details style="margin-top:8px">
+  <summary style="cursor:pointer;font-weight:700">اقرأ الإقرار الكامل</summary>
   <p style="margin:8px 0 0;font-weight:700">بإرسالك ملفك كمرشد، أنت توافق صراحةً على نقل بيانات ملفك (الاسم، المدينة، اللغات، السعر، رقم الرخصة، رقم التواصل، النبذة، والصورة إن أضفتها) إلى خارج مصر وتخزينها على خوادم Supabase التابعة لـ Amazon Web Services، وقد تختلف قوانين حماية البيانات هناك عن قوانين مصر. هذا الإقرار منفصل عن موافقتك على سياسة الخصوصية، ويمكنك سحب موافقتك وطلب حذف ملفك في أي وقت من داخل التطبيق أو بالبريد.</p>
+  </details>
 </section>
 
 <section class="final">
