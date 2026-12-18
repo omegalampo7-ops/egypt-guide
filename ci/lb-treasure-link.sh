@@ -24,14 +24,22 @@ tadb logcat -c >/dev/null 2>&1
 
 # 1) معرّف غلط الأول: التطبيق لازم يفتح عادي مش يكرش
 tadb shell am start -n $PKG/.Main --es lb_treasure no-such-treasure >/dev/null 2>&1
-sleep 14
+for i in $(seq 1 30); do
+  tadb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+  tadb shell cat /sdcard/u.xml 2>/dev/null | grep -q "الإنجازات" && break
+  sleep 4
+done
 shot "$OUT/link-01-bad-id.png"
 say "CRASH-BADID $(tadb shell dumpsys activity activities 2>/dev/null | grep -c 'com.omegasong.lampbook/.Main')"
 tadb shell am force-stop $PKG; sleep 3
 
 # 2) المعرّف الصح
 tadb shell am start -n $PKG/.Main --es lb_treasure candle-moon >/dev/null 2>&1
-sleep 16
+for i in $(seq 1 30); do
+  tadb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+  tadb shell cat /sdcard/u.xml 2>/dev/null | grep -qE "الشمعة|خذ الإنجاز" && break
+  sleep 4
+done
 shot "$OUT/link-02-card.png"
 say "HASHLOG $(tadb logcat -d 2>/dev/null | grep -o 'LBHASH[^"]\{0,40\}' | tail -2 | tr '\n' '|')"
 # زرار الفيديو في الكارت
@@ -44,7 +52,11 @@ shot "$OUT/link-04-playing.png"
 tadb shell am force-stop $PKG; sleep 3
 # خانة تطبيقاتنا عبر lb_mode=apps (بيدوس على الزرار من الكود، مش بإحداثيات)
 tadb shell am start -n $PKG/.Main --es lb_mode apps >/dev/null 2>&1
-sleep 14
+for i in $(seq 1 30); do
+  tadb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+  tadb shell cat /sdcard/u.xml 2>/dev/null | grep -qE "تطبيقاتنا|LampBook" && break
+  sleep 4
+done
 shot "$OUT/link-05-apps.png"
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
