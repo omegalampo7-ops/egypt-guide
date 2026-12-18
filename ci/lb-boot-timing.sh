@@ -17,7 +17,9 @@ sleep 10; shot boot-20s.png
 sleep 10; shot boot-30s.png
 
 # ساعة الإقلاع: كل النقاط على elapsedRealtime
-$ADB logcat -d -v time -s LBTIME > "$OUT/lb-time.log" 2>/dev/null
+$ADB logcat -d -v time > "$OUT/lb-all.log" 2>/dev/null
+grep -E "LBTIME" "$OUT/lb-all.log" > "$OUT/lb-time.log" 2>/dev/null
+say "ALLLOG $(wc -l < "$OUT/lb-all.log") TIMELOG $(wc -l < "$OUT/lb-time.log")"
 say "LBTIME LINES $(wc -l < "$OUT/lb-time.log")"
 grep -o "LBTIME.*" "$OUT/lb-time.log" | head -12 | tee -a "$OUT/lb-boot.log"
 # نوع الـGPU: swiftshader معناها الأرقام دي مش دليل على موبايل حقيقي
