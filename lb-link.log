@@ -1,0 +1,11 @@
+APK bytes=21996094 sha256=65f03a1f4ded7dc32d5fbe8d39e10603e93b6b10f38b87574adc3807c645a83b
+INSTALL Performing Streamed Install Success 
+SHOT link-01-bad-id.png bytes=220788
+CRASH-BADID 10
+SHOT link-02-card.png bytes=223182
+HASHLOG LBHASH open candle-moon tex=0 @3941 http://127|LBHASH open candle-moon tex=1 @3941 http://127|
+TAP video
+SHOT link-03-player.png bytes=572392
+TAP play
+SHOT link-04-playing.png bytes=572392
+SHOT link-05-apps.png bytes=1371139
