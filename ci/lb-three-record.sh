@@ -11,7 +11,10 @@ record() { # pkg name
   $ADB shell pm uninstall "$pkg" >/dev/null 2>&1
   $ADB install -r -t apks/$name.apk 2>&1 | tail -1 | tee -a "$OUT/rec.log"
   $ADB shell am force-stop "$pkg" >/dev/null 2>&1
-  $ADB shell am start -n "$pkg/.MainActivity" >/dev/null 2>&1 || $ADB shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  # اسم الـActivity من المانيفست نفسه، مش تخمين
+  ACT=$($ADB shell cmd package resolve-activity --brief "$pkg" 2>/dev/null | tail -1 | tr -d "\r")
+  say "ACT $ACT"
+  $ADB shell am start -n "$ACT" >/dev/null 2>&1
   sleep 6
   shot "$name-first.png"
   $ADB shell screenrecord --time-limit 14 --bit-rate 6000000 --size 1080x1920 /sdcard/$name.mp4 >/dev/null 2>&1 &
