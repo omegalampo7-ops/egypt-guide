@@ -14,3 +14,11 @@ sleep 4;  shot boot-04s.png
 sleep 6;  shot boot-10s.png
 sleep 10; shot boot-20s.png
 sleep 10; shot boot-30s.png
+cd $GITHUB_WORKSPACE
+git config user.name "ci"; git config user.email "ci@example.com"
+git checkout --orphan boot-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
+cp "$OUT"/boot-*.png . 2>/dev/null
+cp "$OUT/lb-boot.log" lb-boot.log.txt 2>/dev/null
+git add -A; git commit -qm "boot timing" >/dev/null 2>&1
+git push -f origin boot-out > "$OUT/push.log" 2>&1
+say "PUSH $(tail -c 140 "$OUT/push.log")"
