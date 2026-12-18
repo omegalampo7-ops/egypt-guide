@@ -9,6 +9,7 @@ say "APK bytes=$(stat -c%s LampBook-2.9.9-boot.apk) sha256=$(sha256sum LampBook-
 $ADB install -r -t LampBook-2.9.9-boot.apk 2>&1 | tail -2 | tee -a "$OUT/lb-boot.log"
 $ADB shell am force-stop $PKG; sleep 2
 $ADB logcat -c 2>/dev/null || true
+$ADB logcat -c 2>/dev/null || true
 $ADB shell am start -n $PKG/.Main >/dev/null 2>&1
 sleep 4;  shot boot-04s.png
 sleep 6;  shot boot-10s.png
@@ -21,4 +22,7 @@ cp "$OUT"/boot-*.png . 2>/dev/null
 cp "$OUT/lb-boot.log" lb-boot.log.txt 2>/dev/null
 git add -A; git commit -qm "boot timing" >/dev/null 2>&1
 git push -f origin boot-out > "$OUT/push.log" 2>&1
+$ADB logcat -d -s LBTIME:I > "$OUT/lb-time.log" 2>/dev/null
+say "LBTIME LINES $(wc -l < "$OUT/lb-time.log")"
+grep -o "LBTIME.*" "$OUT/lb-time.log" | head -12 | tee -a "$OUT/lb-boot.log"
 say "PUSH $(tail -c 140 "$OUT/push.log")"
