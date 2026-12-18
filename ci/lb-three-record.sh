@@ -11,6 +11,7 @@ record() { # pkg name [apkdir]
   $ADB shell pm uninstall "$pkg" >/dev/null 2>&1
   $ADB install -r -t "$dir/$name.apk" 2>&1 | tail -1 | tee -a "$OUT/rec.log"
   $ADB shell am force-stop "$pkg" >/dev/null 2>&1
+  $ADB logcat -c >/dev/null 2>&1 || true   # اللوج بتاع التطبيق اللي قبله مايتلوّثش
   # اسم الـActivity من المانيفست نفسه، مش تخمين
   ACT=$($ADB shell cmd package resolve-activity --brief "$pkg" 2>/dev/null | tail -1 | tr -d "\r")
   say "ACT $ACT"
