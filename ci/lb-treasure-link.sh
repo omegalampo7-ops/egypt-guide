@@ -23,7 +23,7 @@ tadb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 tadb logcat -c >/dev/null 2>&1
 
 # 1) معرّف غلط الأول: التطبيق لازم يفتح عادي مش يكرش
-tadb shell am start -n $PKG/.Main --es lb_treasure no-such-treasure >/dev/null 2>&1
+tadb shell am start -n $PKG/.Main --es lb_treasure candle-moon >/dev/null 2>&1
 for i in $(seq 1 30); do
   tadb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
   tadb shell cat /sdcard/u.xml 2>/dev/null | grep -q "الإنجازات" && break
