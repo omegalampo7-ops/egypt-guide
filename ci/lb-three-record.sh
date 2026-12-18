@@ -5,11 +5,11 @@ ADB="${ADB:-adb}"
 say(){ echo "$*" | tee -a "$OUT/rec.log"; }
 shot(){ $ADB exec-out screencap -p > "$OUT/$1"; say "SHOT $1 $(stat -c%s "$OUT/$1")"; }
 
-record() { # pkg name
-  local pkg="$1" name="$2"
+record() { # pkg name [apkdir]
+  local pkg="$1" name="$2" dir="${3:-apks}"
   say "== $name ($pkg)"
   $ADB shell pm uninstall "$pkg" >/dev/null 2>&1
-  $ADB install -r -t apks/$name.apk 2>&1 | tail -1 | tee -a "$OUT/rec.log"
+  $ADB install -r -t "$dir/$name.apk" 2>&1 | tail -1 | tee -a "$OUT/rec.log"
   $ADB shell am force-stop "$pkg" >/dev/null 2>&1
   # اسم الـActivity من المانيفست نفسه، مش تخمين
   ACT=$($ADB shell cmd package resolve-activity --brief "$pkg" 2>/dev/null | tail -1 | tr -d "\r")
@@ -36,6 +36,7 @@ record() { # pkg name
 record com.omegalampo.fakka fakka
 record com.omegalampo.makhrag makhrag
 record com.omegalampo.hadouta hadouta
+record com.omegalampo.fakka fakka-full apks-full
 
 cd $GITHUB_WORKSPACE
 git config user.name ci; git config user.email ci@example.com
