@@ -1,0 +1,17 @@
+APK bytes=10883671 sha256=022221f5c402ccf84ff445023c455b001a506d566ebdaa10d731fd64b07abc92
+Performing Streamed Install
+Success
+SHOT boot-04s.png bytes=55818
+SHOT boot-10s.png bytes=46528
+SHOT boot-20s.png bytes=46431
+SHOT boot-30s.png bytes=372070
+ALLLOG 15152 TIMELOG 5
+LBTIME LINES 5
+LBTIME  ( 3267): onCreate-start t=41746
+LBTIME  ( 3267): webview-created t=43475
+LBTIME  ( 3267): about-to-loadUrl t=43479
+LBTIME  ( 3267): LBTIME js-first t=48708
+LBTIME  ( 3267): LBTIME raf1 t=60323
+EGL emulation
+QEMU 1
+GLES     Connection{0x70863e69cf50, VSyncRequest::SingleSuppressCallback}
