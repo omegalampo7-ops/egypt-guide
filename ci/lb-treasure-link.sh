@@ -41,6 +41,11 @@ shot "$OUT/link-03-player.png"
 tadb shell input tap 541 1202 </dev/null; say "TAP play"
 sleep 14
 shot "$OUT/link-04-playing.png"
+tadb shell am force-stop $PKG; sleep 3
+# خانة تطبيقاتنا عبر lb_mode=apps (بيدوس على الزرار من الكود، مش بإحداثيات)
+tadb shell am start -n $PKG/.Main --es lb_mode apps >/dev/null 2>&1
+sleep 14
+shot "$OUT/link-05-apps.png"
 cd $GITHUB_WORKSPACE
 git config user.name "ci"; git config user.email "ci@example.com"
 git checkout --orphan link-out >/dev/null 2>&1; git rm -rf . >/dev/null 2>&1; git clean -fdx >/dev/null 2>&1
