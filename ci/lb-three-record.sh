@@ -17,6 +17,10 @@ record() { # pkg name
   $ADB shell am start -n "$ACT" >/dev/null 2>&1
   sleep 6
   shot "$name-first.png"
+  # هل التطبيق فاتح ولا كراش؟
+  $ADB shell dumpsys window 2>/dev/null | grep -m1 "mCurrentFocus" | tee -a "$OUT/rec.log"
+  $ADB logcat -d 2>/dev/null | grep -E "FATAL|AndroidRuntime|LBADS" | tail -12 > "$OUT/$name-crash.txt"
+  say "CRASHLOG $name $(wc -l < "$OUT/$name-crash.txt")"
   $ADB shell screenrecord --time-limit 14 --bit-rate 6000000 --size 1080x1920 /sdcard/$name.mp4 >/dev/null 2>&1 &
   sleep 2
   # لمسات عامة: نص الشاشة، وبعدها تحت شوية
