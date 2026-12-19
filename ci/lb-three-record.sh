@@ -16,11 +16,12 @@ record() { # pkg name [apkdir]
   ACT=$($ADB shell cmd package resolve-activity --brief "$pkg" 2>/dev/null | tail -1 | tr -d "\r")
   say "ACT $ACT"
   $ADB shell am start -n "$ACT" >/dev/null 2>&1
-  sleep 6
+  sleep 10
   shot "$name-first.png"
   # هل التطبيق فاتح ولا كراش؟
   $ADB shell dumpsys window 2>/dev/null | grep -m1 "mCurrentFocus" | tee -a "$OUT/rec.log"
-  $ADB logcat -d 2>/dev/null | grep -E "FATAL|AndroidRuntime|LBADS" | tail -12 > "$OUT/$name-crash.txt"
+  $ADB logcat -d 2>/dev/null | grep -A40 -m1 "FATAL EXCEPTION" > "$OUT/$name-crash.txt"
+  $ADB logcat -d 2>/dev/null | grep -E "LBADS" | tail -8 >> "$OUT/$name-crash.txt"
   say "CRASHLOG $name $(wc -l < "$OUT/$name-crash.txt")"
   $ADB shell screenrecord --time-limit 14 --bit-rate 6000000 --size 1080x1920 /sdcard/$name.mp4 >/dev/null 2>&1 &
   sleep 2
