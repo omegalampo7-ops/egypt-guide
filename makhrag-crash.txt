@@ -1,0 +1,41 @@
+12-19 07:16:19.129  4834  4867 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-19 07:16:19.129  4834  4867 E AndroidRuntime: Process: com.omegalampo.makhrag, PID: 4834
+12-19 07:16:19.129  4834  4867 E AndroidRuntime: java.lang.NoClassDefFoundError: Failed resolution of: Lcom/google/android/gms/common/R$string;
+12-19 07:16:19.129  4834  4867 E AndroidRuntime: 	at com.google.android.gms.measurement.internal.zzga.zza(com.google.android.gms:play-services-measurement-base@@20.1.2:1)
+12-19 07:16:19.129  4834  4867 E AndroidRuntime: 	at com.google.android.gms.internal.measurement.zzee.<init>(com.google.android.gms:play-services-measurement-sdk-api@@20.1.2:8)
+12-19 07:16:19.129  4834  4867 E AndroidRuntime: 	at com.google.android.gms.internal.measurement.zzee.zzg(com.google.android.gms:play-services-measurement-sdk-api@@20.1.2:2)
+12-19 07:16:19.129  4834  4867 E AndroidRuntime: 	at com.google.android.gms.measurement.api.AppMeasurementSdk.getInstance(com.google.android.gms:play-services-measurement-sdk-api@@20.1.2:3)
+12-19 07:16:19.129  4834  4867 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzbov.run(com.google.android.gms:play-services-ads-lite@@23.6.0:12)
+12-19 07:16:19.129  4834  4867 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 07:16:19.129  4834  4867 E AndroidRuntime: Caused by: java.lang.ClassNotFoundException: com.google.android.gms.common.R$string
+12-19 07:16:19.129  4834  4867 E AndroidRuntime: 	... 6 more
+12-19 07:16:19.131  4274  4866 I BugleNetwork: RegistrationProvider: Refresh Tachyon Registration Now
+12-19 07:16:19.133   825   862 W Looper  : Drained
+12-19 07:16:19.133   825   862 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#10)android.os.BinderProxy@6366df0@0
+12-19 07:16:19.134   524   541 V WindowManager: Finish Transition #10: created at 12-19 07:16:18.495 collect-started=0.021ms request-sent=9.769ms started=16.097ms ready=170.703ms sent=217.535ms finished=638.721ms
+12-19 07:16:19.138   825  1357 D KeyguardService: setOccluded(true)
+12-19 07:16:19.138   825  1357 D KeyguardViewMediator: setOccluded(true)
+12-19 07:16:19.138   825   825 D KeyguardViewMediator: handleSetOccluded(true)
+12-19 07:16:19.142   825   825 D CentralSurfaces: Received new disable state: enaihbcrso.qingr (unchanged)
+12-19 07:16:19.145  4274  4383 I BugleNetwork: RegistrationProvider: Tachyon registration token is null, ignore immediate refresh
+12-19 07:16:19.145   825   862 V WindowManagerShell: Track 0 became idle
+12-19 07:16:19.145   825   862 V WindowManagerShell: All active transition animations finished
+12-19 07:16:19.146   524   543 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-19 07:16:19.175   524   929 W ActivityTaskManager:   Force finishing activity com.omegalampo.makhrag/.MainActivity
+12-19 07:16:19.185  4274  4383 I BugleNetwork: NewLightTickleFcmHandler: Successfully handled firebase new token.
+12-19 07:16:19.251  4834  4871 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-19 07:16:19.252  4834  4871 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-19 07:16:19.257  4834  4871 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-19 07:16:19.261   524  4873 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-19 07:16:19.266  1502  1502 V ContactsProvider: Scheduled notifyChange started.
+12-19 07:16:19.299   825   862 V WindowManagerShell: Transition requested: android.os.BinderProxy@e111eb2 TransitionRequestInfo { type = CLOSE, triggerTask = null, remoteTransition = null, displayChange = null }
+12-19 07:16:19.304   524  1260 D ConnectivityService: requestNetwork for uid/pid:10128/2743 activeRequest: null callbackRequest: 114 [NetworkRequest [ REQUEST id=115, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-19 07:16:19.309   471  4859 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-19 07:16:19.310   476  4230 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x7916e33f3f38 cached: 0/0M, 0/0% in use; allocs: 0, 0% recycled; transfers: 0, 0% unfetched
+12-19 07:16:19.310   476  4231 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-19 07:16:19.320  2743  2743 I DialerConstellationSyncWorker: com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.startWork:66 starting work
+12-19 07:16:19.321   471  4858 D MediaCodec: flushMediametrics
+12-19 07:16:19.326   524   756 D ConnectivityService: NetReassign [115 : null → 100] [c 0] [a 0] [i 4]
+12-19 07:16:19.326  1430  4550 W PeopleGmsPhenoRgstrIntentOp: Google Api connection failed
+12-19 07:16:19.329   524   749 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=115, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-19 07:16:19.330   524   749 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=115, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]

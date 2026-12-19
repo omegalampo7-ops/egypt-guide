@@ -1,0 +1,41 @@
+12-19 07:15:51.070  3516  3593 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-19 07:15:51.070  3516  3593 E AndroidRuntime: Process: com.omegalampo.fakka, PID: 3516
+12-19 07:15:51.070  3516  3593 E AndroidRuntime: java.lang.NoClassDefFoundError: Failed resolution of: Lcom/google/android/gms/common/R$string;
+12-19 07:15:51.070  3516  3593 E AndroidRuntime: 	at com.google.android.gms.measurement.internal.zzga.zza(com.google.android.gms:play-services-measurement-base@@20.1.2:1)
+12-19 07:15:51.070  3516  3593 E AndroidRuntime: 	at com.google.android.gms.internal.measurement.zzee.<init>(com.google.android.gms:play-services-measurement-sdk-api@@20.1.2:8)
+12-19 07:15:51.070  3516  3593 E AndroidRuntime: 	at com.google.android.gms.internal.measurement.zzee.zzg(com.google.android.gms:play-services-measurement-sdk-api@@20.1.2:2)
+12-19 07:15:51.070  3516  3593 E AndroidRuntime: 	at com.google.android.gms.measurement.api.AppMeasurementSdk.getInstance(com.google.android.gms:play-services-measurement-sdk-api@@20.1.2:3)
+12-19 07:15:51.070  3516  3593 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzbov.run(com.google.android.gms:play-services-ads-lite@@23.6.0:12)
+12-19 07:15:51.070  3516  3593 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 07:15:51.070  3516  3593 E AndroidRuntime: Caused by: java.lang.ClassNotFoundException: com.google.android.gms.common.R$string
+12-19 07:15:51.070  3516  3593 E AndroidRuntime: 	... 6 more
+12-19 07:15:51.071  1430  3180 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-19 07:15:51.073  1013  1480 D BtGatt.ScanManager: startScan()  [ScanClient scanModeApp -1 scanModeUsed -1 [appScanStats com.google.uid.shared:10131]]
+12-19 07:15:51.073  1013  1480 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.google.android.bluetooth deviceAddress=no_active_device_address
+12-19 07:15:51.073  1013  1480 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+12-19 07:15:51.075  1390  1465 I NearbySharing: Started scanning for FastInitiation with mode: SCAN_MODE_OPPORTUNISTIC [CONTEXT service_id=194 ]
+12-19 07:15:51.077  1430  3180 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-19 07:15:51.078  1430  3180 I NamespaceManager: Package 1 name not found! Using module version.
+12-19 07:15:51.084   524  1845 W ActivityManager: finishReceiver: no app for android.os.BinderProxy@bb396f5
+12-19 07:15:51.086  1013  1297 D BtGatt.ScanManager: handling starting scan
+12-19 07:15:51.086   825   893 D EGL_emulation: app_time_stats: avg=34.92ms min=2.29ms max=227.01ms count=27
+12-19 07:15:51.088  1038  1038 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 1000; state: ENABLED
+12-19 07:15:51.088  1038  1038 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 1000; state: ENABLED
+12-19 07:15:51.093   524   781 W system_server: Long monitor contention with owner android.bg (551) at void com.android.server.appwidget.AppWidgetServiceImpl$SaveStateRunnable.run()(AppWidgetServiceImpl.java:4516) waiters=0 in void com.android.server.appwidget.AppWidgetServiceImpl.onPackageBroadcastReceived(android.content.Intent, int) for 159ms
+12-19 07:15:51.095  2680  3545 D TrafficStats: tagSocket(102) with statsTag=0x1803, statsUid=10131
+12-19 07:15:51.105   524   537 W system_server: Long monitor contention with owner ActivityManager (552) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:551) waiters=3 in void com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied() for 175ms
+12-19 07:15:51.105   524   537 V ActivityManager: Got obituary of 3508:com.android.intentresolver
+12-19 07:15:51.109  1671  2279 I SP.AiAi : Scheduling: job start ({m:b:u:l, bg}), 1 started, 0 paused, 1 scheduled, 4 pending: manifests:webref-2-en-us-19071200 @ * {m:b:u:l, bg}, manifests:spelling_correction-22110320 * {W:b:I:l, bg}, manifests:kg_collections_table-21051103 @ {W:b:u:l, bg}, manifests:actions-ranking-table-211005 @ {W:b:u:l, bg}
+12-19 07:15:51.111  1671  2279 I AiAiSuperpacks: No superpacks to release, will no-op
+12-19 07:15:51.111  1671  2292 I SP.AiAi : Starting garbage collection
+12-19 07:15:51.111  1671  2292 I SP.AiAi : GC for 'global' (1) with ttl of 172800000 ms took 0 ms (0/0/0)
+12-19 07:15:51.111  1671  2279 I SP.AiAi : Requesting download of URL https://gstatic.com/webref-ondevice/aiai/19071200_pir/2/en-us/superpacks_manifest.zip to webref-2-en-us-19071200.zip.fetched (constraints: m:b:u:l)
+12-19 07:15:51.112  1671  2279 I SP.AiAi : Download stopped: manifests:kg_collections_table-21051103, succeeded, size: 406
+12-19 07:15:51.126   524  2491 D SafetySourceDataValidator: No cert check requested for package com.android.settings
+12-19 07:15:51.129  2608  2977 I HttpGrpcBindableService: Responding with header information for URL 'https://gstatic.com/matchmaker/kg_actions_ranking_table/211005/superpacks_manifest.zip'
+12-19 07:15:51.132   524   623 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-19 07:15:51.133   825   892 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-19 07:15:51.139  1671  2965 I AstreaHttpConnection: Started download from url='https://gstatic.com/matchmaker/kg_actions_ranking_table/211005/superpacks_manifest.zip'
+12-19 07:15:51.139  2608  3525 I HttpGrpcBindableService: [pfd-write] DOWNLOAD COMPLETE: Downloaded 396 bytes from URL [https://gstatic.com/matchmaker/kg_actions_ranking_table/211005/superpacks_manifest.zip].
+12-19 07:15:51.144   524  2491 W system_server: Core platform API violation: Llibcore/io/Memory;->pokeByte(JB)V from Lcom/android/permission/jarjar/com/google/protobuf/UnsafeUtil; using reflection
+12-19 07:15:51.144   524  2491 W system_server: Core platform API violation: Llibcore/io/Memory;->peekByte(J)B from Lcom/android/permission/jarjar/com/google/protobuf/UnsafeUtil; using reflection
