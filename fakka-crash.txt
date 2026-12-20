@@ -1,0 +1,41 @@
+12-20 11:45:07.186  3411  3527 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-20 11:45:07.186  3411  3527 E AndroidRuntime: Process: com.omegalampo.fakka, PID: 3411
+12-20 11:45:07.186  3411  3527 E AndroidRuntime: java.lang.NoClassDefFoundError: Failed resolution of: Lcom/google/android/gms/common/R$string;
+12-20 11:45:07.186  3411  3527 E AndroidRuntime: 	at com.google.android.gms.measurement.internal.zzga.zza(com.google.android.gms:play-services-measurement-base@@20.1.2:1)
+12-20 11:45:07.186  3411  3527 E AndroidRuntime: 	at com.google.android.gms.internal.measurement.zzee.<init>(com.google.android.gms:play-services-measurement-sdk-api@@20.1.2:8)
+12-20 11:45:07.186  3411  3527 E AndroidRuntime: 	at com.google.android.gms.internal.measurement.zzee.zzg(com.google.android.gms:play-services-measurement-sdk-api@@20.1.2:2)
+12-20 11:45:07.186  3411  3527 E AndroidRuntime: 	at com.google.android.gms.measurement.api.AppMeasurementSdk.getInstance(com.google.android.gms:play-services-measurement-sdk-api@@20.1.2:3)
+12-20 11:45:07.186  3411  3527 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzbov.run(com.google.android.gms:play-services-ads-lite@@23.6.0:12)
+12-20 11:45:07.186  3411  3527 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 11:45:07.186  3411  3527 E AndroidRuntime: Caused by: java.lang.ClassNotFoundException: com.google.android.gms.common.R$string
+12-20 11:45:07.186  3411  3527 E AndroidRuntime: 	... 6 more
+12-20 11:45:07.186   521  2437 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 3411
+12-20 11:45:07.196   521  2436 W ActivityTaskManager:   Force finishing activity com.omegalampo.fakka/.MainActivity
+12-20 11:45:07.197   821   860 V WindowManagerShell: Transition requested: android.os.BinderProxy@a379d93 TransitionRequestInfo { type = CLOSE, triggerTask = null, remoteTransition = null, displayChange = null }
+12-20 11:45:07.202  3411  3527 I Process : Sending signal. PID: 3411 SIG: 9
+12-20 11:45:07.208  1366  1366 I NearbySharing: NearbySharingService created [CONTEXT service_id=194 ]
+12-20 11:45:07.214   335  3526 I resolv  : res_nsend: used send_dg 178 terrno: 0
+12-20 11:45:07.214   335  3526 I resolv  : doQuery: rcode=0, ancount=8, return value=178
+12-20 11:45:07.232   335  3525 I resolv  : res_nsend: used send_dg 274 terrno: 0
+12-20 11:45:07.232   335  3525 I resolv  : doQuery: rcode=0, ancount=8, return value=274
+12-20 11:45:07.235  3483  3483 V GraphicsEnvironment: Currently set values for:
+12-20 11:45:07.235   399   399 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-20 11:45:07.238  3483  3483 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-20 11:45:07.238  3483  3483 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-20 11:45:07.238  3483  3483 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.packageinstaller: false
+12-20 11:45:07.238  3483  3483 V GraphicsEnvironment: com.google.android.packageinstaller is not listed in per-application setting
+12-20 11:45:07.238  3483  3483 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-20 11:45:07.249  1011  1018 I droid.bluetooth: Background concurrent copying GC freed 32017(2020KB) AllocSpace objects, 8(416KB) LOS objects, 49% free, 2687KB/5374KB, paused 23us,14us total 130.978ms
+12-20 11:45:07.249   521   548 D CompatibilityChangeReporter: Compat change id reported: 171306433; UID 1000; state: ENABLED
+12-20 11:45:07.258   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.widget.screentime.ScreenTimeWidgetProviderReceiver_Receiver} won't be persisted.
+12-20 11:45:07.258   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.youtube.music/com.google.android.apps.youtube.music.player.widget.MusicWidgetProvider} won't be persisted.
+12-20 11:45:07.258  1011  1020 W System  : A resource failed to call close. 
+12-20 11:45:07.258   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.youtube.music/com.google.android.apps.youtube.music.player.widget.gm3.FreeformMusicWidgetProvider} won't be persisted.
+12-20 11:45:07.258   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.googlequicksearchbox.SearchWidgetProvider} won't be persisted.
+12-20 11:45:07.258   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.searchwidget.GoogleSearchWidgetProvider} won't be persisted.
+12-20 11:45:07.258   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.smartspace.widget.SmartspaceWidgetProvider} won't be persisted.
+12-20 11:45:07.258   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.youtube/com.google.android.apps.youtube.app.widget.YtQuickActionsWidgetProvider} won't be persisted.
+12-20 11:45:07.258   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.youtube/com.google.android.apps.youtube.app.widget.YtSearchWidgetProvider} won't be persisted.
+12-20 11:45:07.258   521   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.youtube.music/com.google.android.apps.youtube.music.player.widget.gm3.NowPlayingWidgetProvider} won't be persisted.
+12-20 11:45:07.263  1510  1574 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-20 11:45:07.281  1736  2865 W TimedProcessReaper: Scheduling killing of process to refresh configuration

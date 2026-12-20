@@ -1,0 +1,41 @@
+12-20 11:46:05.611  5947  5963 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-20 11:46:05.611  5947  5963 E AndroidRuntime: Process: com.omegalampo.hadouta, PID: 5947
+12-20 11:46:05.611  5947  5963 E AndroidRuntime: java.lang.NoClassDefFoundError: Failed resolution of: Lcom/google/android/gms/common/R$string;
+12-20 11:46:05.611  5947  5963 E AndroidRuntime: 	at com.google.android.gms.measurement.internal.zzga.zza(com.google.android.gms:play-services-measurement-base@@20.1.2:1)
+12-20 11:46:05.611  5947  5963 E AndroidRuntime: 	at com.google.android.gms.internal.measurement.zzee.<init>(com.google.android.gms:play-services-measurement-sdk-api@@20.1.2:8)
+12-20 11:46:05.611  5947  5963 E AndroidRuntime: 	at com.google.android.gms.internal.measurement.zzee.zzg(com.google.android.gms:play-services-measurement-sdk-api@@20.1.2:2)
+12-20 11:46:05.611  5947  5963 E AndroidRuntime: 	at com.google.android.gms.measurement.api.AppMeasurementSdk.getInstance(com.google.android.gms:play-services-measurement-sdk-api@@20.1.2:3)
+12-20 11:46:05.611  5947  5963 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzbov.run(com.google.android.gms:play-services-ads-lite@@23.6.0:12)
+12-20 11:46:05.611  5947  5963 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 11:46:05.611  5947  5963 E AndroidRuntime: Caused by: java.lang.ClassNotFoundException: com.google.android.gms.common.R$string
+12-20 11:46:05.611  5947  5963 E AndroidRuntime: 	... 6 more
+12-20 11:46:05.629  1691  1691 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package: flg=0x4000010 (has extras) }
+12-20 11:46:05.656   521   607 D ActivityManager: freezing 5603 com.google.android.gms.ui
+12-20 11:46:05.659   521  2465 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10194. pid: 5947
+12-20 11:46:05.670   521  1564 W ActivityTaskManager:   Force finishing activity com.omegalampo.hadouta/.MainActivity
+12-20 11:46:05.671   521  2395 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10194; state: DISABLED
+12-20 11:46:05.673   821   860 V WindowManagerShell: Transition requested: android.os.BinderProxy@22dd26d TransitionRequestInfo { type = CLOSE, triggerTask = null, remoteTransition = null, displayChange = null }
+12-20 11:46:05.693  5947  5963 I Process : Sending signal. PID: 5947 SIG: 9
+12-20 11:46:05.705   399   399 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-20 11:46:05.707  5324  5350 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 11:46:05.727   521  5965 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+--------- beginning of kernel
+12-20 11:46:05.977     0     0 I binder  : undelivered TRANSACTION_COMPLETE
+12-20 11:46:05.984     0     0 I binder  : undelivered transaction 667894, process died.
+12-20 11:46:05.986     0     0 I binder  : undelivered TRANSACTION_COMPLETE
+12-20 11:46:05.762   521   902 I ActivityManager: Process com.omegalampo.hadouta (pid 5947) has died: fg  TOP 
+12-20 11:46:05.763   521   551 I libprocessgroup: Successfully killed process cgroup uid 10194 pid 5947 in 0ms
+12-20 11:46:05.764   336   336 I Zygote  : Process 5947 exited due to signal 9 (Killed)
+12-20 11:46:05.766  1035  1035 D CarrierSvcBindHelper: onPackageModified: com.google.android.contacts
+12-20 11:46:05.766  1011  1011 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 11:46:05.994     0     0 I binder  : undelivered transaction 667888, process died.
+12-20 11:46:05.771  1011  1011 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 11:46:05.771   823  5006 I PermissionControllerServiceImpl: Updating user sensitive for uid 10154
+12-20 11:46:05.772  1035  1035 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 11:46:05.773   521   539 D DisplayManagerService: Drop pending events for gone uid 10194
+12-20 11:46:05.776  1035  1331 D ImsResolver: maybeAddedImsService, packageName: com.google.android.contacts
+12-20 11:46:05.790  5324  5350 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 11:46:05.795   821   821 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 11:46:05.838  5324  5784 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-20 11:46:05.869  5348  5566 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-20 11:46:05.882  5324  5548 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]

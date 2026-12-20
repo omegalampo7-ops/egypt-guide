@@ -1,0 +1,32 @@
+== fakka (com.omegalampo.fakka)
+Success
+ACT com.omegalampo.fakka/.MainActivity
+SHOT fakka-first.png 1372158
+  mCurrentFocus=Window{601dc84 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+CRASHLOG fakka 41
+MP4 fakka 351986
+SHOT fakka-last.png 1382920
+== makhrag (com.omegalampo.makhrag)
+Success
+ACT com.omegalampo.makhrag/.MainActivity
+SHOT makhrag-first.png 1377561
+  mCurrentFocus=Window{601dc84 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+CRASHLOG makhrag 41
+MP4 makhrag 48080
+SHOT makhrag-last.png 1377606
+== hadouta (com.omegalampo.hadouta)
+Success
+ACT com.omegalampo.hadouta/.MainActivity
+SHOT hadouta-first.png 1376158
+  mCurrentFocus=Window{601dc84 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+CRASHLOG hadouta 41
+MP4 hadouta 47551
+SHOT hadouta-last.png 1376158
+== fakka-full (com.omegalampo.fakka)
+adb: failed to stat apks-full/fakka-full.apk: No such file or directory
+ACT No activity found
+SHOT fakka-full-first.png 1376158
+  mCurrentFocus=Window{601dc84 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+CRASHLOG fakka-full 0
+MP4 fakka-full 47304
+SHOT fakka-full-last.png 1376158
