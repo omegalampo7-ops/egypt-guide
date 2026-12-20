@@ -2,7 +2,7 @@
 
 **Holder:** OMEGA Song (أوميجا سونج)
 **Repository:** https://github.com/omegalampo7-ops/egypt-guide
-**Contact:** omegasong9@gmail.com
+**Contact:** omegaemrat@gmail.com
 
 ## Ownership timeline (from git history)
 
