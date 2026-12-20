@@ -85,6 +85,12 @@ android {
       }
     }
   }
+  packaging {
+    // The AGP default stores the native libraries uncompressed, which made the arm64 APK 38 MB.
+    // useLegacyPackaging compresses them and extracts them at install, the path every Android
+    // version supports.
+    jniLibs { useLegacyPackaging = true }
+  }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11
     targetCompatibility = JavaVersion.VERSION_11
