@@ -2,7 +2,7 @@
  * Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
  * This file is part of Egypt Guide (مرشد مصر), proprietary software.
  * Copying, modification or distribution without written permission is prohibited.
- * See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+ * See the LICENSE file in the repository root. Contact: omegaemrat@gmail.com
  */
 
 package com.egyptguide
@@ -57,7 +57,7 @@ import kotlinx.coroutines.launch
  * the version below moves with it: a new version means everyone is asked again.
  */
 const val TERMS_VERSION = "2026-12-11-legal-v1.3"
-const val TERMS_SUPPORT_EMAIL = "omegasong9@gmail.com"
+const val TERMS_SUPPORT_EMAIL = "omegaemrat@gmail.com"
 // The public copy of the terms, served without a sign-in, and the same link the store listing and the
 // data-deletion entry use. The gate and the settings both open this one, never a private file.
 const val PUBLIC_TERMS_URL = "https://omegalampo7-ops.github.io/egypt-guide/terms.html"
@@ -76,7 +76,7 @@ const val TERMS_TEXT_AR = """شروط الاستخدام
 
 بند ١: عن التطبيق
 
-«مرشد مصر» تطبيق أندرويد يتيح للسائحين الاطلاع على ملفات المرشدين وإرسال طلبات الرحلات، ويتيح للمرشدين مراجعة الطلبات والرد عليها. للتواصل: omegasong9@gmail.com.
+«مرشد مصر» تطبيق أندرويد يتيح للسائحين الاطلاع على ملفات المرشدين وإرسال طلبات الرحلات، ويتيح للمرشدين مراجعة الطلبات والرد عليها. للتواصل: omegaemrat@gmail.com.
 
 بند ٢: ما يقدمه التطبيق
 
@@ -126,7 +126,7 @@ const val TERMS_TEXT_AR = """شروط الاستخدام
 
 بند ١٠: الشكاوى والتواصل
 
-يمكنك إرسال شكوى من داخل التطبيق أو إلى omegasong9@gmail.com. أرسل اسمك ورقم الطلب وما حدث حتى نتمكن من مراجعته. نرد خلال ٧ أيام عمل، ونتخذ إجراءً داخل التطبيق إذا ثبتت مخالفة قواعده، مثل التنبيه أو إيقاف الملف أو إزالة المحتوى.
+يمكنك إرسال شكوى من داخل التطبيق أو إلى omegaemrat@gmail.com. أرسل اسمك ورقم الطلب وما حدث حتى نتمكن من مراجعته. نرد خلال ٧ أيام عمل، ونتخذ إجراءً داخل التطبيق إذا ثبتت مخالفة قواعده، مثل التنبيه أو إيقاف الملف أو إزالة المحتوى.
 
 بند ١١: دور التطبيق
 
@@ -138,7 +138,7 @@ const val TERMS_TEXT_AR = """شروط الاستخدام
 
 بند ١٣: حذف البيانات
 
-يمكنك طلب حذف بياناتك من وظيفة الحذف في التطبيق أو بإرسال طلب إلى omegasong9@gmail.com. نراجع الطلب ونتابع معك.
+يمكنك طلب حذف بياناتك من وظيفة الحذف في التطبيق أو بإرسال طلب إلى omegaemrat@gmail.com. نراجع الطلب ونتابع معك.
 
 إذا كنت مرشداً، لا يُحذف ملفك إذا كانت لديك رحلة مقبولة لم تنتهِ، إلى أن تنهيها أو تلغيها. عند حذف ملفك، يُحذف ملفك ومنشوراتك وردودك، وتُحذف معها ردود المستخدمين الآخرين على منشوراتك، لأن الردود مرتبطة بالمنشور نفسه. تتحول طلباتك التي حالتها «مطلوب» إلى «ملغى». تظل حجوزاتك ظاهرة في حسابات السائحين، لكن يُزال منها معرّف المرشد والتقييم والمراجعة. ويبقى سجل موافقتك على الشروط محفوظاً.
 
@@ -146,7 +146,7 @@ const val TERMS_TEXT_AR = """شروط الاستخدام
 
 آخر تحديث: ١١ ديسمبر ٢٠٢٦. الإصدار ١٫٣.
 
-الجهة المسؤولة عن تشغيل التطبيق: «مرشد مصر». للتواصل: omegasong9@gmail.com."""
+الجهة المسؤولة عن تشغيل التطبيق: «مرشد مصر». للتواصل: omegaemrat@gmail.com."""
 
 const val PRIVACY_TEXT_AR = """سياسة الخصوصية
 
@@ -154,7 +154,7 @@ const val PRIVACY_TEXT_AR = """سياسة الخصوصية
 
 بند ١: عن التطبيق والتواصل
 
-«مرشد مصر» تطبيق يتيح للسائحين الاطلاع على ملفات المرشدين وإرسال طلبات الرحلات. للتواصل بشأن بياناتك أو استخدام التطبيق: omegasong9@gmail.com.
+«مرشد مصر» تطبيق يتيح للسائحين الاطلاع على ملفات المرشدين وإرسال طلبات الرحلات. للتواصل بشأن بياناتك أو استخدام التطبيق: omegaemrat@gmail.com.
 
 بند ٢: البيانات التي يستخدمها التطبيق
 
@@ -196,7 +196,7 @@ const val PRIVACY_TEXT_AR = """سياسة الخصوصية
 
 بند ٥: حذف البيانات
 
-يمكنك حذف المنشورات التي أنشأتها من داخل التطبيق. لطلب حذف بياناتك الأخرى، استخدم وظيفة الحذف في التطبيق أو راسلنا على omegasong9@gmail.com. اذكر اسم الملف أو وسيلة التواصل التي استخدمتها حتى نعرف البيانات المقصودة. نراجع الطلب ونتابع معك. قد تحتاج بعض الرحلات المقبولة إلى إغلاقها قبل حذف ملف المرشد.
+يمكنك حذف المنشورات التي أنشأتها من داخل التطبيق. لطلب حذف بياناتك الأخرى، استخدم وظيفة الحذف في التطبيق أو راسلنا على omegaemrat@gmail.com. اذكر اسم الملف أو وسيلة التواصل التي استخدمتها حتى نعرف البيانات المقصودة. نراجع الطلب ونتابع معك. قد تحتاج بعض الرحلات المقبولة إلى إغلاقها قبل حذف ملف المرشد.
 
 بند ٦: الإعلانات والعمر
 
@@ -206,7 +206,7 @@ const val PRIVACY_TEXT_AR = """سياسة الخصوصية
 
 إذا غيّرنا هذه الصفحة، نحدّث رقم النسخة وتاريخها. تعرض بوابة التطبيق رقم نسخة سياسة الخصوصية التي توافق عليها.
 
-للتواصل: omegasong9@gmail.com"""
+للتواصل: omegaemrat@gmail.com"""
 
 const val TERMS_TEXT_EN = """Terms of Use
 
@@ -218,7 +218,7 @@ Last updated: 11 December 2026.
 
 Clause 1: About the app
 
-Egypt Guide is an Android app that lets tourists view guide profiles and send trip requests, and lets guides review and respond to requests. Contact: omegasong9@gmail.com.
+Egypt Guide is an Android app that lets tourists view guide profiles and send trip requests, and lets guides review and respond to requests. Contact: omegaemrat@gmail.com.
 
 Clause 2: What the app does
 
@@ -268,7 +268,7 @@ You remain responsible for the text and photos you choose to submit. You give th
 
 Clause 10: Complaints and contact
 
-You can submit a complaint in the app or email omegasong9@gmail.com. Include your name, request number, and what happened so we can review it. We reply within 7 business days and take action inside the app if a violation of its rules is confirmed, such as issuing a warning, stopping a profile from being shown, or removing content.
+You can submit a complaint in the app or email omegaemrat@gmail.com. Include your name, request number, and what happened so we can review it. We reply within 7 business days and take action inside the app if a violation of its rules is confirmed, such as issuing a warning, stopping a profile from being shown, or removing content.
 
 Clause 11: The app's role
 
@@ -280,7 +280,7 @@ If we change the terms, we publish a new version number and date. The app's cons
 
 Clause 13: Deleting data
 
-You can request deletion of your data using the deletion feature in the app or by emailing omegasong9@gmail.com. We review the request and follow up with you.
+You can request deletion of your data using the deletion feature in the app or by emailing omegaemrat@gmail.com. We review the request and follow up with you.
 
 If you are a guide, your profile is not deleted while you have an accepted trip that has not ended, until you finish or cancel it. When your profile is deleted, your profile and posts are deleted, along with your replies and other users' replies to your posts, because the replies are linked to the post itself. Your requests with the status "requested" are changed to "cancelled". Your bookings remain visible in tourists' accounts, but the guide ID, rating, and review are removed from them. Your terms consent record is retained.
 
@@ -288,7 +288,7 @@ If you are a tourist, your bookings, complaints, place-addition requests, posts,
 
 Last updated: 11 December 2026. Version 1.3.
 
-The app operator: Egypt Guide. Contact: omegasong9@gmail.com."""
+The app operator: Egypt Guide. Contact: omegaemrat@gmail.com."""
 
 const val PRIVACY_TEXT_EN = """Privacy Policy
 
@@ -296,7 +296,7 @@ Version 1.2. Last updated: 10 December 2026.
 
 Clause 1: About the app and contact
 
-Egypt Guide is an app that lets tourists view guide profiles and send trip requests. To contact us about your data or use of the app: omegasong9@gmail.com.
+Egypt Guide is an app that lets tourists view guide profiles and send trip requests. To contact us about your data or use of the app: omegaemrat@gmail.com.
 
 Clause 2: Data the app uses
 
@@ -338,7 +338,7 @@ The app connects to other services to operate its features:
 
 Clause 5: Deleting data
 
-You can delete posts you created from inside the app. To request deletion of your other data, use the deletion feature in the app or email us at omegasong9@gmail.com. Include the profile name or contact method you used so we can identify the data involved. We review the request and follow up with you. Some accepted trips may need to be closed before a guide profile can be deleted.
+You can delete posts you created from inside the app. To request deletion of your other data, use the deletion feature in the app or email us at omegaemrat@gmail.com. Include the profile name or contact method you used so we can identify the data involved. We review the request and follow up with you. Some accepted trips may need to be closed before a guide profile can be deleted.
 
 Clause 6: Ads and age
 
@@ -348,7 +348,7 @@ Clause 7: Changes to this page
 
 If we change this page, we update its version number and date. The app's consent gate shows the version of the privacy policy you are agreeing to.
 
-Contact: omegasong9@gmail.com"""
+Contact: omegaemrat@gmail.com"""
 
 // The documents follow the app's language, like every other screen.
 fun termsText(arabic: Boolean = I18n.lang == "ar"): String = if (arabic) TERMS_TEXT_AR else TERMS_TEXT_EN

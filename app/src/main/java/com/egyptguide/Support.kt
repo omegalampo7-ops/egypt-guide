@@ -2,7 +2,7 @@
  * Copyright (c) 2026 OMEGA Song (أوميجا سونج). All rights reserved.
  * This file is part of Egypt Guide (مرشد مصر), proprietary software.
  * Copying, modification or distribution without written permission is prohibited.
- * See the LICENSE file in the repository root. Contact: omegasong9@gmail.com
+ * See the LICENSE file in the repository root. Contact: omegaemrat@gmail.com
  */
 
 package com.egyptguide
@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** The app's own address. No personal phone number goes in this app, and support is email only. */
-const val SUPPORT_EMAIL = "omegasong9@gmail.com"
+const val SUPPORT_EMAIL = "omegaemrat@gmail.com"
 
 /**
  * One card, on the first screen, under the channel card: the two things a person needs when something
