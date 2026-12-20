@@ -1,8 +1,12 @@
-name: arm64 APK (build, install test, publish)
+name: arm64 APK (build, static proof, publish)
 
-# Manual only, on purpose. The store download stays the universal APK; this builds the slim arm64
-# one, proves it installs and opens on an arm64 emulator, and only then publishes it under its own
-# asset name. It never deletes or overwrites egypt-guide-release.apk.
+# Manual only. The store download stays the universal APK and version.json keeps pointing at it.
+# This builds the slim arm64 APK, proves from the file itself that Android will extract the
+# compressed native libraries at install, and only then publishes it under its own asset name.
+#
+# There is no install test: Google publishes no Android emulator or system image for Linux arm64,
+# the macOS runner cancels the job within a second, and an x86_64 host cannot run an arm64 APK.
+# So the install itself stays unverified, and the proof here is static and named as such.
 
 on:
   workflow_dispatch:
@@ -33,28 +37,43 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           ABI_FILTER: arm64-v8a
         run: ./gradlew assembleRelease --stacktrace
-      - name: Check the file itself (signature, one ABI, compressed libraries, size, sha256)
+      - name: Check the file itself and record the numbers
         run: |
           set -e
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
           BT="$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)"
-          "$BT/apksigner" verify --print-certs "$APK" | tee cert.txt
-          if grep -qi "Android Debug" cert.txt; then echo "debug-signed, refusing"; exit 1; fi
           cp "$APK" egypt-guide-release-arm64.apk
-          ls -l egypt-guide-release-arm64.apk
+          "$BT/apksigner" verify --print-certs egypt-guide-release-arm64.apk | tee cert.txt
+          if grep -qi "Android Debug" cert.txt; then echo "debug-signed, refusing"; exit 1; fi
           sha256sum egypt-guide-release-arm64.apk | tee sha.txt
+          SIZE=$(stat -c%s egypt-guide-release-arm64.apk)
+          echo "size: $SIZE bytes"
+
+          echo "--- one ABI only ---"
           "$BT/aapt2" dump badging egypt-guide-release-arm64.apk | grep -E '^package:|native-code'
-          echo "--- native entries (length / compressed length) ---"
-          unzip -v egypt-guide-release-arm64.apk | grep -E '\.so$'
           if unzip -l egypt-guide-release-arm64.apk | grep -q 'lib/armeabi-v7a/'; then
             echo "32-bit libraries are still inside"; exit 1
           fi
-          SIZE=$(stat -c%s egypt-guide-release-arm64.apk)
-          echo "size: $SIZE bytes"
+          "$BT/aapt2" dump badging egypt-guide-release-arm64.apk | grep -q "native-code: 'arm64-v8a'" \
+            || { echo "native-code is not arm64-v8a alone"; exit 1; }
+
+          echo "--- the libraries are deflated, not stored ---"
+          unzip -v egypt-guide-release-arm64.apk | grep -E 'lib/arm64-v8a/.*\.so$' | tee libs.txt
+          if grep -E 'lib/arm64-v8a/.*\.so$' libs.txt | grep -qv 'Defl'; then
+            echo "a native library is stored uncompressed"; exit 1
+          fi
+
+          echo "--- Android will extract them at install ---"
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml egypt-guide-release-arm64.apk | grep -i extractNativeLibs | tee ext.txt
+          if ! grep -qiE 'extractNativeLibs.*(0xffffffff|true)' ext.txt; then
+            echo "extractNativeLibs is not true, the compressed libraries would not be extracted"; exit 1
+          fi
+
+          echo "--- size and privacy ---"
           if [ "$SIZE" -gt 26214400 ]; then echo "still over 25 MiB: $SIZE"; exit 1; fi
           rm -rf extracted && mkdir extracted && cd extracted && unzip -q ../egypt-guide-release-arm64.apk && cd ..
           if grep -rl 'omegasong9' extracted; then echo "personal address inside the APK"; exit 1; fi
-          echo "no personal address inside the APK"
+          echo "all checks passed"
       - uses: actions/upload-artifact@v4
         with:
           name: arm64-apk
@@ -63,50 +82,15 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: arm64-report
-          path: sha.txt
+          path: |
+            sha.txt
+            cert.txt
+            libs.txt
+            ext.txt
           if-no-files-found: error
 
-  install-test:
-    needs: build
-    # An arm64 Linux runner runs the arm64 emulator natively. The macOS route cancels the job
-    # within a second, so it is not used.
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: arm64-apk
-      # No KVM here: on an arm64 host the arm64 emulator runs natively, and the runner has no /dev/kvm.
-      - name: Install it, open it, and screenshot the home screen on an arm64 emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: arm64-v8a
-          profile: pixel_6
-          disable-animations: true
-          script: |
-            set -x
-            adb install -r egypt-guide-release-arm64.apk
-            COMP=$(adb shell cmd package resolve-activity --brief com.egyptguide.app | tail -1 | tr -d '\r')
-            echo "launcher: $COMP"
-            adb shell am start -W -n "$COMP"
-            sleep 12
-            adb exec-out screencap -p > arm64-home.png
-            adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
-            PID=$(adb shell pidof com.egyptguide.app | tr -d '\r')
-            echo "pid: $PID"
-            if [ -z "$PID" ]; then echo "the app is not running after the install"; exit 1; fi
-            ls -l arm64-home.png
-      - uses: actions/upload-artifact@v4
-        with:
-          name: arm64-home
-          path: arm64-home.png
-          if-no-files-found: warn
-
   publish:
-    needs: install-test
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
