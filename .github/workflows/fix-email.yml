@@ -13,25 +13,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Replace the personal address where the app ships and on the public pages
+      - name: Replace the personal address everywhere it ships or is published
         run: |
-          grep -rl 'omegasong9@gmail.com' app shared docs --include='*.kt' --include='*.xml' --include='*.html' --include='*.json' --include='*.md' > /tmp/files.txt || true
+          # The first pass missed the shipped legal text: app/src/main/assets/legal/*.txt are .txt
+          # files and were not in its include list, so the APK still carried the personal address.
+          find . -type f \
+            -not -path './.git/*' -not -path './.github/*' \
+            -not -path './ci/*' -not -path './db/*' \
+            -not -path './sanaye3/*' -not -path './ciime/*' \
+            -print0 | xargs -0 grep -lI 'omegasong9@gmail.com' > /tmp/files.txt || true
           echo "files: $(wc -l < /tmp/files.txt)"
+          cat /tmp/files.txt
           while read -r f; do [ -n "$f" ] && sed -i 's/omegasong9@gmail\.com/omegaemrat@gmail.com/g' "$f"; done < /tmp/files.txt
-          echo "--- leftovers in app, shared, docs ---"
-          grep -rn 'omegasong9' app shared docs || echo none
+          echo "--- leftovers outside ci, db and the frozen apps ---"
+          find . -type f -not -path './.git/*' -not -path './ci/*' -not -path './db/*' \
+            -not -path './sanaye3/*' -not -path './ciime/*' \
+            -print0 | xargs -0 grep -lI 'omegasong9@gmail.com' || echo none
 
       - name: Push a branch and open a pull request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -x
           git config user.name "lampo-bot"
           git config user.email "lampo-bot@users.noreply.github.com"
-          git checkout -b support-email
+          git checkout -b support-email2
           git add -A
-          git commit -m "use the support address instead of the personal one in the app and the pages" || echo "nothing to commit"
-          git push -u origin support-email --force
+          git commit -m "use the support address in the shipped legal text as well" || echo "nothing to commit"
+          git push -u origin support-email2 --force
           curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
             https://api.github.com/repos/${{ github.repository }}/pulls \
-            -d '{"title":"Use the support address instead of the personal one","head":"support-email","base":"main","body":"Replaces omegasong9@gmail.com with omegaemrat@gmail.com in app/, shared/ and docs/. The legacy ci/huntbot* copies are left alone."}' | head -c 600
+            -d '{"title":"Use the support address in the shipped legal text","head":"support-email2","base":"main","body":"The first pass skipped app/src/main/assets/legal/*.txt because they are .txt, so the 0.4.2 APK still shipped omegasong9@gmail.com in the privacy policy and the terms. This pass replaces it with omegaemrat@gmail.com everywhere outside the legacy ci/ and db/ records and the frozen sanaye3/ciime copies."}' | head -c 400
