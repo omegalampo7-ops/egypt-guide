@@ -1,0 +1,36 @@
+name: Replace personal email
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Replace the personal address with the support address
+        run: |
+          grep -rl 'omegasong9@gmail.com' --include='*.kt' --include='*.xml' --include='*.html' --include='*.json' --include='*.md' --include='*.sh' --include='*.yml' . > /tmp/files.txt || true
+          echo "files: $(wc -l < /tmp/files.txt)"
+          while read -r f; do sed -i 's/omegasong9@gmail\.com/omegaemrat@gmail.com/g' "$f"; done < /tmp/files.txt
+          echo "--- leftovers ---"
+          grep -rn 'omegasong9' . --exclude-dir=.git || echo none
+
+      - name: Commit
+        run: |
+          git config user.name "lampo-bot"
+          git config user.email "lampo-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "use the support address everywhere instead of the personal one" || echo "nothing to commit"
+          git push
+
+      - name: Report other personal details
+        run: |
+          echo "--- other mail addresses ---"
+          grep -rhoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.(com|net|org)' --include='*.kt' --include='*.xml' --include='*.html' . | sort | uniq -c | sort -rn | head -20 || echo none
+          echo "--- egyptian phone numbers ---"
+          grep -rEn '(\+20|0020)?1[0125][0-9]{8}' --include='*.kt' --include='*.xml' --include='*.html' . | head -20 || echo none
