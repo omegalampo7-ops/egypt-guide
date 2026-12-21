@@ -1,0 +1,46 @@
+name: Universal ABI launch check (no release)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  universal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Accept licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+      - name: Debug keystore
+        run: |
+          [ -f debug.keystore ] || keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      - run: chmod +x ./gradlew
+      - name: Build debug with every ABI
+        env:
+          ABI_ALL: '1'
+        run: ./gradlew assembleDebug --stacktrace
+      - name: Which ABIs landed in the APK
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          echo "APK=$APK"
+          ls -la "$APK"
+          sha256sum "$APK" | tee universal.sha256
+          unzip -l "$APK" | grep -E '\.so$' || echo NO_SO
+          echo "--- abi dirs ---"
+          unzip -l "$APK" | grep -oE 'lib/[a-z0-9_-]+/' | sort -u
+          echo "--- x86_64 check ---"
+          for f in libmaplibre.so libtranslate_jni.so libandroidx.graphics.path.so; do
+            if unzip -l "$APK" | grep -q "lib/x86_64/$f"; then echo "OK lib/x86_64/$f"; else echo "MISSING lib/x86_64/$f"; fi
+          done
+          cp "$APK" egypt-guide-universal-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: egypt-guide-universal-debug
+          path: |
+            egypt-guide-universal-debug.apk
+            universal.sha256
+          retention-days: 7
