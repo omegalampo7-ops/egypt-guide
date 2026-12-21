@@ -1,5 +1,7 @@
 name: Universal ABI launch check (no release)
 on:
+  push:
+    branches: [ci-universal]
   workflow_dispatch:
 permissions:
   contents: read
