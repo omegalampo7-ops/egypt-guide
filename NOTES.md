@@ -35,3 +35,13 @@
 - المضغوط: `releases/download/store-apk-compressed/egypt-guide-release-compressed.apk`
 - القديم زى ما هو (نسخة احتياطية): `releases/download/store-apk/egypt-guide-release.apk`
 - صفحة itch بتودّى على المضغوط من ٢٢ ديسمبر ٢٠٢٦.
+
+## تحقق صفحة itch (٢٢ ديسمبر ٢٠٢٦)
+
+- الصفحة العامة بتعرض **تحميل واحد بس**: «Egypt Guide 0.4.2 (Android APK)» وهو ملف خارجى.
+- الـupload الزايد اللى اترفع بالغلط على قناة `android` (ملف `eg-compressed.apk`، 31 ميجا) **اتمسح**، وقبل الحذف كانت الصفحة بتعرض التحميل الخارجى بس.
+- **بعد الحذف** اتراجعت الصفحة: أصل واحد باقى، واللينك فيه لسه المضغوط.
+- **بعد تحديث الوصف** اتراجعت الصفحة تانى: السطر بيقول 0.4.2 و32,186,517 بايت والـsha الصح.
+- **زرار التحميل** بيرجّع من itch نفسها:
+  `{"url":"https://github.com/omegalampo7-ops/egypt-guide/releases/download/store-apk-compressed/egypt-guide-release-compressed.apk","external":true}`
+- سطر «الجديد في 0.4.1» فى الوصف **سِيب زى ما هو**: وصف حقيقى لتغيير فى 0.4.1، و0.4.2 تغليف مش نسخة جديدة.
