@@ -66,24 +66,7 @@ jobs:
           arch: x86_64
           profile: Nexus 5
           disable-animations: true
-          script: |
-            set -uo pipefail
-            OUT=/tmp/eglaunch; mkdir -p "$OUT"
-            adb install -r egypt-guide-universal-debug.apk 2>&1 | tail -3 | tee "$OUT/install.txt"
-            adb shell pm list packages | grep -i egypt | tee "$OUT/pkgs.txt"
-            adb shell cmd package resolve-activity --brief com.egyptguide.app 2>/dev/null | tail -1 | tee "$OUT/activity.txt"
-            adb logcat -c
-            adb shell am start -W -n "$(adb shell cmd package resolve-activity --brief com.egyptguide.app 2>/dev/null | tail -1)" 2>&1 | tee "$OUT/start.txt"
-            sleep 18
-            adb exec-out screencap -p > "$OUT/eg1-open.png"
-            sleep 6
-            adb exec-out screencap -p > "$OUT/eg2-open.png"
-            adb shell dumpsys window 2>/dev/null | grep mCurrentFocus | head -1 | tee "$OUT/focus.txt"
-            adb logcat -d -v time > "$OUT/logcat.txt" 2>&1 || true
-            grep -aE "AndroidRuntime|FATAL|egyptguide" "$OUT/logcat.txt" | head -40 | tee "$OUT/errors.txt"
-            adb logcat -b crash -d > "$OUT/crash.txt" 2>&1 || true
-            echo "=== crash ==="; cat "$OUT/crash.txt"
-            ls -la "$OUT"
+          script: bash ci/launch-egypt.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
